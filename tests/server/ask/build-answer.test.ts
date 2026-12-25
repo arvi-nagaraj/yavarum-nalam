@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildMedicinesAnswer } from "@/server/ask/build-answer";
-import { getCurrentMedicines, getFamilyPeople, type Medicine } from "@/server/db/sample-records";
+import { getCurrentMedicines, getFamilyPeople } from "@/server/db/sample-records";
+import type { Medicine } from "@/server/db/types";
 import { phrases } from "@/shared/phrases/en";
 import family from "@/tests/data/family.json";
 

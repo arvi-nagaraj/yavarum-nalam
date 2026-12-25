@@ -1,0 +1,182 @@
+[
+  {
+    "id": "new-recap-01",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "பாட்டிக்கு முதுகு வலியாம், ராத்திரி தூங்க முடியலையாம்.",
+    "english": "Paati has back pain and can’t sleep at night.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "back pain",
+          "exactWords": "முதுகு வலியாம்"
+        },
+        {
+          "problem": "poor sleep",
+          "exactWords": "தூங்க முடியலையாம்"
+        }
+      ],
+      "readings": []
+    }
+  },
+  {
+    "id": "new-recap-02",
+    "speaker": "Appa",
+    "about": "Paati",
+    "text": "அம்மாவுக்கு இன்னைக்கு BP 132/80 வந்துச்சு.",
+    "english": "Amma’s BP came to 132 over 80 today.",
+    "expected": {
+      "problems": [],
+      "readings": [
+        {
+          "kind": "bp",
+          "value": 132,
+          "value2": 80,
+          "unit": "mmHg",
+          "exactWords": "BP 132/80"
+        }
+      ]
+    }
+  },
+  {
+    "id": "new-recap-03",
+    "speaker": "Priya",
+    "about": "Paati",
+    "text": "பாட்டி இன்னைக்கு ரொம்ப ஜாலியா பேசினாங்க, தோட்டத்துல பூ பூத்திருக்காம்.",
+    "english": "Paati was cheerful today, the garden is in flower.",
+    "expected": {
+      "problems": [],
+      "readings": []
+    },
+    "note": "Good news only."
+  },
+  {
+    "id": "new-recap-04",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "பாட்டிக்கு ரெண்டு நாளா இருமல் இருக்காம், ஆனா காய்ச்சல் இல்லையாம்.",
+    "english": "Paati has had a cough for two days, but no fever.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "cough",
+          "exactWords": "இருமல்"
+        }
+      ],
+      "readings": []
+    },
+    "note": "The fever is denied, so it must not be saved."
+  },
+  {
+    "id": "new-recap-05",
+    "speaker": "Priya",
+    "about": "Paati",
+    "text": "பாட்டிக்கு காலைல சாப்பிடறதுக்கு முன்னாடி sugar 118 இருந்துச்சாம்.",
+    "english": "Paati’s sugar was 118 in the morning before eating.",
+    "expected": {
+      "problems": [],
+      "readings": [
+        {
+          "kind": "sugar_fasting",
+          "value": 118,
+          "value2": null,
+          "unit": "mg/dL",
+          "exactWords": "சாப்பிடறதுக்கு முன்னாடி sugar 118"
+        }
+      ]
+    },
+    "note": "Before food means fasting sugar."
+  },
+  {
+    "id": "new-recap-06",
+    "speaker": "Appa",
+    "about": "Paati",
+    "text": "அம்மாவுக்கு கண்ணு சரியா தெரியலைன்னு சொன்னாங்க. எடை 57 கிலோ.",
+    "english": "Amma said she can’t see clearly. Her weight is 57 kilos.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "blurred sight",
+          "exactWords": "கண்ணு சரியா தெரியலை"
+        }
+      ],
+      "readings": [
+        {
+          "kind": "weight",
+          "value": 57,
+          "value2": null,
+          "unit": "kg",
+          "exactWords": "எடை 57 கிலோ"
+        }
+      ]
+    }
+  },
+  {
+    "id": "new-recap-07",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "பாட்டியோட தலைவலி சரியாயிடுச்சாம், இப்ப நல்லா இருக்காங்களாம்.",
+    "english": "Paati’s headache is gone, she is fine now.",
+    "expected": {
+      "problems": [],
+      "readings": []
+    },
+    "note": "The problem is over."
+  },
+  {
+    "id": "new-recap-08",
+    "speaker": "Priya",
+    "about": "Paati",
+    "text": "எனக்கு தான் ஜலதோஷம், பாட்டி நல்லா இருக்காங்க.",
+    "english": "I’m the one with a cold, Paati is fine.",
+    "expected": {
+      "problems": [],
+      "readings": []
+    },
+    "note": "The cold is Priya’s."
+  },
+  {
+    "id": "new-recap-09",
+    "speaker": "Appa",
+    "about": "Paati",
+    "text": "அம்மா சரியா சாப்பிடறதில்லையாம், ரொம்ப சோர்வா இருக்காங்களாம்.",
+    "english": "Amma isn’t eating well and is very tired.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "poor appetite",
+          "exactWords": "சரியா சாப்பிடறதில்லையாம்"
+        },
+        {
+          "problem": "tiredness",
+          "exactWords": "சோர்வா இருக்காங்களாம்"
+        }
+      ],
+      "readings": []
+    }
+  },
+  {
+    "id": "new-recap-10",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "Paati-க்கு left shoulder pain இருக்காம், BP 146/92 இருந்துச்சாம்.",
+    "english": "Paati has left shoulder pain, and her BP was 146 over 92.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "shoulder pain",
+          "exactWords": "left shoulder pain"
+        }
+      ],
+      "readings": [
+        {
+          "kind": "bp",
+          "value": 146,
+          "value2": 92,
+          "unit": "mmHg",
+          "exactWords": "BP 146/92"
+        }
+      ]
+    }
+  }
+]

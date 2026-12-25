@@ -4,10 +4,10 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
 import { ApiError } from "@/server/api-error";
-import { getSarvamApiKey } from "@/server/config";
+import { getSarvamConnection } from "@/server/config";
 import { PAPER_FIELDS, PAPER_INSTRUCTIONS } from "@/server/sarvam/paper-fields";
 
-const JOB_URL = "https://api.sarvam.ai/doc-ai/v1/job";
+const JOB_PATH = "/doc-ai/v1/job";
 const REQUEST_TIMEOUT_MILLISECONDS = 30_000;
 const JOB_TIMEOUT_MILLISECONDS = 120_000;
 const CHECK_EVERY_MILLISECONDS = 2_000;
@@ -23,7 +23,7 @@ export async function readPaper(paper: Blob, fileName: string) {
 
   await waitForJob(jobId);
 
-  return sendWithOneRetry(`${JOB_URL}/${jobId}/results`, {});
+  return sendWithOneRetry(`${JOB_PATH}/${jobId}/results`, {});
 }
 
 async function submitPaper(paper: Blob, fileName: string) {
@@ -35,7 +35,7 @@ async function submitPaper(paper: Blob, fileName: string) {
   form.set("mode", "basic");
 
   // The same key on a retry returns the first job, so one paper is never paid for twice.
-  const reply = await sendWithOneRetry(`${JOB_URL}/extract`, {
+  const reply = await sendWithOneRetry(`${JOB_PATH}/extract`, {
     method: "POST",
     headers: { "Idempotency-Key": randomUUID() },
     body: form,
@@ -48,7 +48,7 @@ async function waitForJob(jobId: string) {
   const deadline = Date.now() + JOB_TIMEOUT_MILLISECONDS;
 
   while (Date.now() < deadline) {
-    const { status } = readJob(await sendWithOneRetry(`${JOB_URL}/${jobId}/status`, {}));
+    const { status } = readJob(await sendWithOneRetry(`${JOB_PATH}/${jobId}/status`, {}));
 
     if (status === "completed" || status === "partially_completed") {
       return;
@@ -77,12 +77,12 @@ function readJob(reply: unknown) {
   return job.data;
 }
 
-async function sendWithOneRetry(url: string, request: RequestInit): Promise<unknown> {
-  let result = await sendRequest(url, request);
+async function sendWithOneRetry(path: string, request: RequestInit): Promise<unknown> {
+  let result = await sendRequest(path, request);
 
   if (RETRY_OUTCOMES.includes(result.outcome)) {
     await wait(RETRY_WAIT_MILLISECONDS);
-    result = await sendRequest(url, request);
+    result = await sendRequest(path, request);
   }
 
   if (typeof result.outcome !== "number" || result.outcome >= 300) {
@@ -92,14 +92,14 @@ async function sendWithOneRetry(url: string, request: RequestInit): Promise<unkn
   return result.body;
 }
 
-async function sendRequest(url: string, request: RequestInit) {
-  const apiKey = getSarvamApiKey();
+async function sendRequest(path: string, request: RequestInit) {
+  const { url, apiKey } = getSarvamConnection();
   const startedAt = Date.now();
   let outcome: number | string = "failed";
   let body: unknown = null;
 
   try {
-    const response = await fetch(url, {
+    const response = await fetch(`${url}${path}`, {
       ...request,
       headers: { ...request.headers, "api-subscription-key": apiKey },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),

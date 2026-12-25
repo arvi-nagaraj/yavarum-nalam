@@ -1,0 +1,25 @@
+// Words for family members, as spoken and as written in Tamil. Who "Amma" is depends on who speaks,
+// so these words only spot that someone was named. They never decide who it is.
+
+export const FAMILY_WORDS = [
+  { english: ["amma"], tamil: ["அம்மா"] },
+  { english: ["appa"], tamil: ["அப்பா"] },
+  { english: ["paati", "patti"], tamil: ["பாட்டி"] },
+  { english: ["thatha", "thaatha"], tamil: ["தாத்தா"] },
+  { english: ["ammamma"], tamil: ["அம்மம்மா"] },
+  { english: ["athai", "atthai"], tamil: ["அத்தை"] },
+  { english: ["maama", "mama"], tamil: ["மாமா"] },
+  { english: ["maami", "mami"], tamil: ["மாமி"] },
+  { english: ["chithi"], tamil: ["சித்தி"] },
+  { english: ["chithappa"], tamil: ["சித்தப்பா"] },
+  { english: ["periyamma"], tamil: ["பெரியம்மா"] },
+  { english: ["periyappa"], tamil: ["பெரியப்பா"] },
+  { english: ["anna"], tamil: ["அண்ணா"] },
+  { english: ["akka"], tamil: ["அக்கா"] },
+  { english: ["thambi"], tamil: ["தம்பி"] },
+  { english: ["thangachi"], tamil: ["தங்கச்சி"] },
+  { english: ["mother", "mom", "mum"], tamil: [] },
+  { english: ["father", "dad"], tamil: [] },
+  { english: ["grandmother", "grandma"], tamil: [] },
+  { english: ["grandfather", "grandpa"], tamil: [] },
+];

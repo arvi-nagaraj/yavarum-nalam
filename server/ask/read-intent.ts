@@ -1,9 +1,9 @@
 // Turns a question into a small checked form. A reply that fails twice becomes "unknown".
 
 import { z } from "zod";
-import { intentSchema, type Intent } from "@/server/sarvam/intent-form";
+import { parseIntent, type Intent } from "@/server/sarvam/intent-form";
 import { requestIntent } from "@/server/sarvam/request-intent";
-import type { Person } from "@/server/db/sample-records";
+import type { Person } from "@/server/db/types";
 
 const INDIAN_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
 
@@ -24,12 +24,4 @@ export async function readIntent(text: string, speaker: Person, people: Person[]
 
   console.warn("intent reply was not valid twice, treated as unknown");
   return { type: "unknown", person: null, topic: null, period: null, sure: false };
-}
-
-function parseIntent(reply: string) {
-  try {
-    return intentSchema.safeParse(JSON.parse(reply));
-  } catch {
-    return intentSchema.safeParse(null);
-  }
 }

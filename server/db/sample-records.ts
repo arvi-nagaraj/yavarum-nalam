@@ -1,20 +1,7 @@
 // Made-up records that stand in for the database. Real queries will keep these function names.
 
 import family from "@/tests/data/family.json";
-
-export type Person = {
-  name: string;
-  fullName: string;
-  role: string;
-  state?: string;
-  callsThem?: Record<string, string | undefined>;
-};
-
-type SampleMedicine = (typeof family.records.currentMedicines)[number];
-
-export type Medicine = Omit<SampleMedicine, "times"> & {
-  times: ("morning" | "noon" | "evening" | "night" | "as_needed")[];
-};
+import type { Medicine, Person } from "@/server/db/types";
 
 const people: Person[] = family.people;
 // A JSON file can only say "a list of text", so the allowed times are stated here.

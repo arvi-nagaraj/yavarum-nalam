@@ -2,7 +2,7 @@
 
 import { findEmergencyNumbers } from "@/shared/emergency";
 import { phrases } from "@/shared/phrases/en";
-import type { Medicine } from "@/server/db/sample-records";
+import type { Medicine } from "@/server/db/types";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
 const { answers } = phrases;

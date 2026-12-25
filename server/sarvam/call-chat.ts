@@ -3,14 +3,17 @@
 import { setTimeout as wait } from "node:timers/promises";
 import { z } from "zod";
 import { ApiError } from "@/server/api-error";
-import { getSarvamApiKey } from "@/server/config";
+import { getSarvamConnection } from "@/server/config";
 
-const CHAT_URL = "https://api.sarvam.ai/v2/chat/completions";
-const TIMEOUT_MILLISECONDS = 8_000;
+const CHAT_PATH = "/v2/chat/completions";
 const RETRY_WAIT_MILLISECONDS = 500;
 const RETRY_OUTCOMES = [429, 502, 503, "timeout"];
-// Reasoning counts towards this too, so a small limit could leave no room for the reply.
-const MAX_REPLY_TOKENS = 2_048;
+const DEFAULTS = {
+  effort: "low",
+  timeoutMilliseconds: 8_000,
+  // Reasoning counts towards this too, so a small limit could leave no room for the reply.
+  maxTokens: 2_048,
+};
 
 const chatReplySchema = z.object({
   choices: z
@@ -21,9 +24,10 @@ const chatReplySchema = z.object({
       }),
     )
     .min(1),
+  usage: z.object({ completion_tokens: z.number() }).nullish(),
 });
 
-type ReplyForm = { name: string; schema: z.ZodType };
+type ReplyForm = { name: string; schema: z.ZodType } & Partial<typeof DEFAULTS>;
 
 /** Sarvam must fill in the given form, but the caller still checks the reply. */
 export async function callChat(instructions: string, text: string, form: ReplyForm) {
@@ -43,7 +47,7 @@ export async function callChat(instructions: string, text: string, form: ReplyFo
 
 async function sendTimedRequest(instructions: string, text: string, form: ReplyForm) {
   const startedAt = Date.now();
-  const result = await sendRequest(getSarvamApiKey(), instructions, text, form);
+  const result = await sendRequest(instructions, text, form);
   console.info(`sarvam chat ${Date.now() - startedAt}ms ${result.outcome}`);
 
   return result;
@@ -53,6 +57,9 @@ async function sendTimedRequest(instructions: string, text: string, form: ReplyF
 function readContent(body: unknown) {
   const reply = chatReplySchema.safeParse(body);
   const choice = reply.data?.choices[0];
+  const tokens = reply.data?.usage?.completion_tokens;
+  // "length" here means the reply was cut off.
+  console.info(`sarvam chat finished: ${choice?.finish_reason}, ${tokens} tokens`);
 
   if (!choice?.message.content) {
     console.warn(`sarvam chat unusable reply, finish_reason: ${choice?.finish_reason ?? "none"}`);
@@ -61,16 +68,19 @@ function readContent(body: unknown) {
   return choice?.message.content ?? "";
 }
 
-async function sendRequest(apiKey: string, instructions: string, text: string, form: ReplyForm) {
+async function sendRequest(instructions: string, text: string, form: ReplyForm) {
+  const { url, apiKey } = getSarvamConnection();
+  const { effort, timeoutMilliseconds, maxTokens } = { ...DEFAULTS, ...form };
+
   try {
-    const response = await fetch(CHAT_URL, {
+    const response = await fetch(`${url}${CHAT_PATH}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "api-subscription-key": apiKey },
       body: JSON.stringify({
         model: "sarvam-105b",
         temperature: 0,
-        reasoning_effort: "low",
-        max_tokens: MAX_REPLY_TOKENS,
+        reasoning_effort: effort,
+        max_tokens: maxTokens,
         response_format: {
           type: "json_schema",
           json_schema: { name: form.name, strict: true, schema: z.toJSONSchema(form.schema) },
@@ -80,7 +90,7 @@ async function sendRequest(apiKey: string, instructions: string, text: string, f
           { role: "user", content: text },
         ],
       }),
-      signal: AbortSignal.timeout(TIMEOUT_MILLISECONDS),
+      signal: AbortSignal.timeout(timeoutMilliseconds),
     });
 
     return { outcome: response.status, body: response.ok ? await response.json() : null };

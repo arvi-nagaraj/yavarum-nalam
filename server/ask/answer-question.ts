@@ -8,17 +8,17 @@ import {
   buildWhoAnswer,
 } from "@/server/ask/build-answer";
 import { hasEmergencyWords } from "@/server/ask/emergency-words";
-import { findPeople, getSpokenName } from "@/server/ask/find-person";
+import { getSpokenName } from "@/server/ask/find-person";
 import { readIntent } from "@/server/ask/read-intent";
-import {
-  getCurrentMedicines,
-  getCurrentPerson,
-  getFamilyPeople,
-  type Person,
-} from "@/server/db/sample-records";
+import { resolvePerson } from "@/server/ask/resolve-person";
+import { getCurrentMedicines, getCurrentPerson, getFamilyPeople } from "@/server/db/sample-records";
+import type { Person } from "@/server/db/types";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
-export async function answerQuestion(question: string): Promise<AskAnswer> {
+export async function answerQuestion(
+  question: string,
+  previousPerson: string | null = null,
+): Promise<AskAnswer> {
   const [speaker, people] = await Promise.all([getCurrentPerson(), getFamilyPeople()]);
 
   if (hasEmergencyWords(question)) {
@@ -33,15 +33,14 @@ export async function answerQuestion(question: string): Promise<AskAnswer> {
     case "ask_advice":
       return buildAdviceAnswer();
     case "ask_medicines": {
-      const matches = findPeople(intent.person, speaker, people);
+      const { person, choices } = resolvePerson(question, { speaker, people, previousPerson });
 
-      if (matches.length !== 1) {
-        const choices = matches.length > 1 ? matches : people;
-        return buildWhoAnswer(choices.map((person) => getSpokenName(person, speaker)));
+      if (!person) {
+        return buildWhoAnswer(choices.map((choice) => getSpokenName(choice, speaker)));
       }
 
-      const medicines = await getCurrentMedicines(matches[0]);
-      return buildMedicinesAnswer(getSpokenName(matches[0], speaker), medicines, intent.topic);
+      const medicines = await getCurrentMedicines(person);
+      return buildMedicinesAnswer(getSpokenName(person, speaker), medicines, intent.topic);
     }
     // The other types are understood, but their answers aren't built yet.
     default:

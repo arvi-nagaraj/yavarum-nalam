@@ -24,3 +24,27 @@ export const intentSchema = z.object({
 });
 
 export type Intent = z.infer<typeof intentSchema>;
+
+/** Reads one reply. Sarvam sometimes writes the word "null" instead of leaving a field empty. */
+export function parseIntent(reply: string) {
+  try {
+    const intent = intentSchema.safeParse(JSON.parse(reply));
+
+    if (intent.success) {
+      const { person, topic, period } = intent.data;
+      Object.assign(intent.data, {
+        person: emptyNullWord(person),
+        topic: emptyNullWord(topic),
+        period: emptyNullWord(period),
+      });
+    }
+
+    return intent;
+  } catch {
+    return intentSchema.safeParse(null);
+  }
+}
+
+function emptyNullWord(value: string | null) {
+  return value?.trim().toLowerCase() === "null" ? null : value;
+}

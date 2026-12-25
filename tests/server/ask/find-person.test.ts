@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { findPeople } from "@/server/ask/find-person";
 import family from "@/tests/data/family.json";
-import type { Person } from "@/server/db/sample-records";
+import type { Person } from "@/server/db/types";
 
 const people: Person[] = family.people;
 const [priya, , appa, paati] = people;

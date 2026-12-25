@@ -1,14 +1,19 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answerQuestion } from "@/server/ask/answer-question";
 import { getFamilyPeople } from "@/server/db/sample-records";
 import { requestIntent } from "@/server/sarvam/request-intent";
 import { phrases } from "@/shared/phrases/en";
+import { createFakeIntent } from "@/tests/fakes/fake-intent.mjs";
 import adviceQuestions from "@/tests/data/advice-questions.json";
 import questions from "@/tests/data/questions.json";
 
 // The fake Sarvam answers, unless a test gives its own reply.
 vi.mock("@/server/sarvam/request-intent", { spy: true });
 vi.mock("@/server/db/sample-records", { spy: true });
+
+beforeEach(() => {
+  vi.mocked(requestIntent).mockImplementation(async ({ text }) => createFakeIntent(text));
+});
 
 afterEach(() => {
   vi.mocked(requestIntent).mockReset();

@@ -1,6 +1,6 @@
 // Tells Sarvam who is in the family and which word the speaker uses for each person.
 
-import type { Person } from "@/server/db/sample-records";
+import type { Person } from "@/server/db/types";
 
 export function describeFamily(speaker: Person, people: Person[]) {
   const lines = people.map((person) => {

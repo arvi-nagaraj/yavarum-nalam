@@ -6,20 +6,18 @@ const ADVICE_WORDS =
 const MEDICINE_WORDS = /\b(tablets?|medicines?|takes?|taking|pills?)\b|மாத்திரை/i;
 const TOPIC_WORDS = /\b(?:for|at)\s+(?:(?:her|his|their|the)\s+)?([a-z]+)/i;
 
-export function createFakeIntent(question: string, knownNames: string[]) {
-  const lowerQuestion = question.toLowerCase();
-  const person = knownNames.find((name) => lowerQuestion.includes(name.toLowerCase())) ?? null;
-
+// The app finds the person itself, so the fake names nobody.
+export function createFakeIntent(question) {
   return JSON.stringify({
     type: chooseType(question),
-    person,
+    person: null,
     topic: question.match(TOPIC_WORDS)?.[1] ?? null,
     period: null,
     sure: true,
   });
 }
 
-function chooseType(question: string) {
+function chooseType(question) {
   if (ADVICE_WORDS.test(question)) {
     return "ask_advice";
   }

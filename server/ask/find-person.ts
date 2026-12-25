@@ -1,6 +1,6 @@
 // Finds who a question is about. Returns everyone who fits, so nobody is chosen silently.
 
-import type { Person } from "@/server/db/sample-records";
+import type { Person } from "@/server/db/types";
 
 export function findPeople(spokenName: string | null, speaker: Person, people: Person[]) {
   if (!spokenName) {

@@ -4,12 +4,11 @@ export function isProduction() {
   return process.env.NODE_ENV === "production";
 }
 
-export function isSarvamReal() {
-  return process.env.SARVAM_MODE === "real";
-}
-
-export function getSarvamApiKey() {
-  return readSetting("SARVAM_API_KEY");
+/** Unless real mode is on, the app talks to the stand-in started by `npm run fake:sarvam`. */
+export function getSarvamConnection() {
+  return process.env.SARVAM_MODE === "real"
+    ? { url: "https://api.sarvam.ai", apiKey: readSetting("SARVAM_API_KEY") }
+    : { url: "http://127.0.0.1:3101", apiKey: "no-key" };
 }
 
 function readSetting(name: string) {
