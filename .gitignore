@@ -12,6 +12,9 @@ test-results/
 playwright-report/
 tests/ai/output/
 
+# real voices
+tests/data/voice/
+
 # settings and keys
 .env*
 !.env.example

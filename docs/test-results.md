@@ -1,6 +1,6 @@
 # Sarvam test results
 
-Tested December 25, 2026, with the made-up papers and sentences in `tests/data/`. Voice is not tested yet.
+Tested December 25, 2026, with the made-up papers and sentences in `tests/data/`. Voice had one small run in English. Tamil voice is not tested yet.
 
 **Verdict:** go ahead with the app, but don't let recaps depend on Sarvam. It reads papers well and sorts questions well. It often misses health problems in what someone says.
 
@@ -17,7 +17,9 @@ Tested December 25, 2026, with the made-up papers and sentences in `tests/data/`
 | 10 advice questions, spotted as advice | 10 of 10 | All 10 | Yes |
 | Recaps, the 10 used while improving | 8 of 11 from Sarvam alone, 9 of 11 with our safety net | 90% | No |
 | **Recaps, 10 new ones, run once** | **4 of 11 from Sarvam alone, 5 of 11 with our safety net** | 90% | **No** |
-| Voice | Not tested | – | – |
+| Voice, 4 short questions, heard as English | Type and person: 1 of 4 without hints, 2 of 4 with | None set | – |
+| Voice, 1 recap, heard as English | Knee pain was heard, but missed by the recap reader | None set | – |
+| Voice in Tamil | Not tested | – | – |
 
 The new recaps are the fairest score for recaps, because nothing was changed after seeing them. One item in that run had the wrong kind: a before-food sugar came back as "type not known". It counts as both missed and invented, and the goal is 0 invented.
 
@@ -27,6 +29,7 @@ The new recaps are the fairest score for recaps, because nothing was changed aft
 | --- | --- | --- | --- |
 | Papers | Document AI Extract, basic mode, `en-IN` | About 5 seconds | 9.8 seconds |
 | Questions and recaps | `sarvam-105b`, strict JSON form | About 0.2 seconds | 1.6 seconds |
+| Voice to text | `saaras:v4`, `codemix`, language found by Sarvam | About 0.2 seconds, for notes of 1 to 5 seconds | 0.6 seconds |
 
 A paper costs ₹1 a page plus GST at the list price. The actual charge was not checked.
 
@@ -39,6 +42,27 @@ A paper costs ₹1 a page plus GST at the list price. The actual charge was not 
 - **It drops doctor and language names** from questions, so our code finds them in the sentence.
 - **Recaps fail by missing things.** Empty replies used only 5 to 17 tokens and were not cut off, so there was no real thinking, even at high effort. The strict form may be the cause. That is not tested.
 - **One recap run called dizziness "headache" and listed "high blood sugar".** So a person must always see their own words beside what Sarvam found.
+
+## Voice notes, first run
+
+Five real voice notes, sent through Telegram. Each was sent to Saaras once without hints and once with them. The hints were Priya, Arjun, Appa, Amma, Ramesh, Paati, Akhila, then Amlodipine, Paracetamol, Atorvastatin.
+
+**This does not test Tamil.** The sentences are written in Tamil, but Sarvam heard English in all five, at 0.99 certainty or more. The notes are also short, 1 to 5 seconds. So the heard text can't be compared word for word with the written sentence.
+
+| Note | Should have said | Heard without hints | Heard with hints | Type and person | Time, without and with |
+| --- | --- | --- | --- | --- | --- |
+| `question-01` | பாட்டி இப்ப என்னென்ன மாத்திரை சாப்பிடறாங்க? (What tablets does Paati take now?) | What tablets does Patty take? | What tablets Paati takes? | Type right both times. Person found only with hints | 0.56 s, 0.20 s |
+| `question-03` | அம்மா BP-க்கு எந்த மாத்திரை சாப்பிடறாங்க? (Which tablet does Amma take for BP?) | Amma S BPTablet | Amma S BPTablet | Both right, both times | 0.15 s, 0.15 s |
+| `question-13` | பாட்டி கீழ விழுந்துட்டாங்க, யாருக்கு call பண்ணணும்? (Paati fell down, who should I call?) | Party fell down. | Party fell down. | **Both wrong: "unknown", nobody** | 0.15 s, 0.16 s |
+| `question-15` | அம்மாவுக்கு இன்னைக்கு காலைல BP 136/84 இருந்துச்சு. (Amma's BP was 136 over 84 this morning.) | P 120 power 84. | P 120 par 84. | Both wrong: a question about readings, nobody | 0.17 s, 0.19 s |
+| `recap-01` | பாட்டிக்கு முட்டி வலி இன்னும் இருக்காம். மாடிப்படி ஏறும்போது ரொம்ப வலிக்குதாம். (Paati still has knee pain. It hurts a lot on the stairs.) | Oh, I have the knee pain. | Oh, I have the knee pain. | Nobody found. No problem found, so the app would offer a plain note | 0.18 s, 0.15 s |
+
+- **Telegram's format works as it is.** Saaras took the OGG Opus files with no change.
+- **Hints helped once.** "Patty" became "Paati", which fixed the person. They did not fix "Party".
+- **A fall was missed.** "Party fell down" was not read as an emergency. Emergency numbers must always be one tap away, never only behind Ask.
+- **Numbers:** 84 survived. 136 was heard as 120, unless 120 is what was said. "BP" became "P" and "over" became "power" or "par", so our safety net found no reading.
+- **Medicine names:** not tested. None of the five sentences has one.
+- **The recap reader missed "knee pain" again,** though the words were in the text. This is the same weakness as with typed recaps.
 
 ## How far to trust these scores
 
@@ -60,7 +84,8 @@ A paper costs ₹1 a page plus GST at the list price. The actual charge was not 
 
 ## Still to do
 
-- [ ] Voice, Step 4: record questions from `tests/data/read-aloud.md` into `tests/data/voice/`, then test Saaras and Bulbul
+- [ ] Voice in Tamil: send the Tamil sentences in `tests/data/read-aloud.md` to the test bot, with `question-04` for a medicine name, then test again
+- [ ] Spoken answers: test Bulbul, and choose a clear Tamil voice
 - [ ] Copy a few prescriptions by hand, photograph them, and test those
 - [ ] Check the "impossible value" limits in `server/recaps/is-possible-reading.ts`
 - [ ] Send the previous person from the Ask screen, so "she" works in a second question
@@ -75,4 +100,5 @@ node --env-file=.env.local tests/ai/run.mjs test-papers
 node --env-file=.env.local tests/ai/run.mjs test-understanding
 node --env-file=.env.local tests/ai/run.mjs test-recaps simple
 node --env-file=.env.local tests/ai/run.mjs test-recaps final new-recaps
+node --env-file=.env.local tests/ai/run.mjs test-voice
 ```
