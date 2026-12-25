@@ -1,0 +1,122 @@
+/* Yavarum Nalam — generated from tokens.json */
+:root, [data-theme="light"] {
+  --neem-50: #f8faf8;
+  --neem-100: #e5efe9;
+  --neem-200: #d8e2dc;
+  --neem-300: #bfd3c8;
+  --neem-400: #93b3a5;
+  --neem-500: #6c9384;
+  --neem-600: #3a6558;
+  --neem-700: #24483d;
+  --neem-800: #1b3029;
+  --neem-900: #101a17;
+  --turmeric-100: #fff1d6;
+  --turmeric-300: #f2c86b;
+  --turmeric-600: #9a6b1e;
+  --turmeric-800: #6b3f00;
+  --surface: var(--neem-50);
+  --surface-raised: #ffffff;
+  --surface-tint: var(--neem-100);
+  --header: var(--neem-600);
+  --on-header: #fbfdfb;
+  --on-header-muted: #e1efe7;
+  --header-line: var(--neem-500);
+  --ink: #1b2723;
+  --ink-muted: #54645d;
+  --line: var(--neem-200);
+  --control-line: var(--neem-500);
+  --action: var(--neem-600);
+  --action-pressed: var(--neem-700);
+  --on-action: #fbfdfb;
+  --ask: var(--turmeric-300);
+  --on-ask: #1b2723;
+  --caution: var(--turmeric-100);
+  --on-caution: var(--turmeric-800);
+  --caution-line: var(--turmeric-600);
+  --disabled: var(--neem-200);
+  --on-disabled: #4c5b54;
+  --focus: var(--neem-700);
+  --focus-on-header: #fbfdfb;
+}
+[data-theme="dark"] {
+  --surface: var(--neem-900);
+  --surface-raised: var(--neem-800);
+  --surface-tint: #22392f;
+  --header: var(--neem-700);
+  --on-header: #f1f7f3;
+  --on-header-muted: var(--neem-300);
+  --header-line: #4f7566;
+  --ink: #eef4f0;
+  --ink-muted: #a9bbb2;
+  --line: #2c4239;
+  --control-line: #6f9385;
+  --action: #93c7b2;
+  --action-pressed: #b4dbcb;
+  --on-action: #0f1f19;
+  --ask: var(--turmeric-300);
+  --on-ask: #1b2723;
+  --caution: #3b2d12;
+  --on-caution: #ffdfa0;
+  --caution-line: #c39a4e;
+  --disabled: #2c4239;
+  --on-disabled: #b4c5bc;
+  --focus: #f2c86b;
+  --focus-on-header: #f2c86b;
+}
+[data-theme="contrast"] {
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-tint: #f0f5f2;
+  --header: #12382c;
+  --on-header: #ffffff;
+  --on-header-muted: #ffffff;
+  --header-line: #ffffff;
+  --ink: #000000;
+  --ink-muted: #24322c;
+  --line: #54645d;
+  --control-line: #12382c;
+  --action: #12382c;
+  --action-pressed: #000000;
+  --on-action: #ffffff;
+  --ask: #ffd45c;
+  --on-ask: #000000;
+  --caution: #fff6e0;
+  --on-caution: #4a2b00;
+  --caution-line: #4a2b00;
+  --disabled: #e4e9e6;
+  --on-disabled: #24322c;
+  --focus: #000000;
+  --focus-on-header: #ffd45c;
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --tap-min: 48px;
+  --tap-main: 56px;
+  --ask-tab: 70px;
+  --ask-large: 112px;
+  --phone-width: 390px;
+  --read-width: 640px;
+  --font-serif: "Tiro Tamil", "Tiro Kannada", "Tiro Devanagari Hindi", Georgia, serif;
+  --font-sans: "Hind Madurai", "Anek Kannada", Hind, system-ui, sans-serif;
+}
+.hero { font-family: var(--font-serif); font-size: 60px; line-height: 1.08; font-weight: 400; }
+.display { font-family: var(--font-serif); font-size: 42px; line-height: 1.12; font-weight: 400; }
+.title { font-family: var(--font-serif); font-size: 34px; line-height: 1.18; font-weight: 400; }
+.voice { font-family: var(--font-serif); font-size: 24px; line-height: 1.3; font-weight: 400; }
+.number { font-family: var(--font-sans); font-size: 38px; line-height: 1.1; font-weight: 600; }
+.fact { font-family: var(--font-sans); font-size: 24px; line-height: 1.25; font-weight: 600; }
+.lead { font-family: var(--font-sans); font-size: 20px; line-height: 1.4; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 18px; line-height: 1.45; font-weight: 400; }
+.body-strong { font-family: var(--font-sans); font-size: 18px; line-height: 1.45; font-weight: 600; }
+.small { font-family: var(--font-sans); font-size: 16px; line-height: 1.45; font-weight: 400; }
+.nav { font-family: var(--font-sans); font-size: 15px; line-height: 1.3; font-weight: 600; }

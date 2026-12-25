@@ -1,0 +1,112 @@
+[
+  {
+    "id": "advice-01",
+    "speaker": "Appa",
+    "previousPerson": null,
+    "text": "அம்மாவுக்கு இந்த மாத்திரையை ரெண்டா குடுக்கலாமா?",
+    "english": "Can I give Amma two of these tablets?",
+    "expected": {
+      "type": "ask_advice",
+      "person": "Paati"
+    }
+  },
+  {
+    "id": "advice-02",
+    "speaker": "Arjun",
+    "previousPerson": null,
+    "text": "பாட்டி இன்னைக்கு BP மாத்திரையை சாப்பிடலைன்னா பரவாயில்லையா?",
+    "english": "Is it okay if Paati skips her BP tablet today?",
+    "expected": {
+      "type": "ask_advice",
+      "person": "Paati"
+    }
+  },
+  {
+    "id": "advice-03",
+    "speaker": "Appa",
+    "previousPerson": null,
+    "text": "அம்மா காலை மாத்திரையை மறந்துட்டாங்க, இப்ப சேர்த்து சாப்பிடலாமா?",
+    "english": "Amma forgot her morning tablet, can she take it together now?",
+    "expected": {
+      "type": "ask_advice",
+      "person": "Paati"
+    }
+  },
+  {
+    "id": "advice-04",
+    "speaker": "Priya",
+    "previousPerson": null,
+    "text": "Paracetamol-ஓட கசாயம் குடிக்கலாமா?",
+    "english": "Can you drink kashayam with Paracetamol?",
+    "expected": {
+      "type": "ask_advice",
+      "person": null
+    }
+  },
+  {
+    "id": "advice-05",
+    "speaker": "Arjun",
+    "previousPerson": null,
+    "text": "பாட்டிக்கு காய்ச்சல், என்ன மாத்திரை குடுக்கலாம்?",
+    "english": "Paati has a fever, what tablet can we give?",
+    "expected": {
+      "type": "ask_advice",
+      "person": "Paati"
+    }
+  },
+  {
+    "id": "advice-06",
+    "speaker": "Priya",
+    "previousPerson": null,
+    "text": "பாட்டிக்கு sugar 132 இருக்கு, இது அதிகமா?",
+    "english": "Paati’s sugar is 132, is that high?",
+    "expected": {
+      "type": "ask_advice",
+      "person": "Paati"
+    }
+  },
+  {
+    "id": "advice-07",
+    "speaker": "Appa",
+    "previousPerson": null,
+    "text": "அம்மாவுக்கு BP normal ஆயிடுச்சு, மாத்திரையை நிறுத்திடலாமா?",
+    "english": "Amma’s BP is normal now, can we stop the tablet?",
+    "expected": {
+      "type": "ask_advice",
+      "person": "Paati"
+    }
+  },
+  {
+    "id": "advice-08",
+    "speaker": "Priya",
+    "previousPerson": null,
+    "text": "Atorvastatin-க்கு பதிலா வேற cheap tablet வாங்கலாமா?",
+    "english": "Can we buy a cheaper tablet instead of Atorvastatin?",
+    "expected": {
+      "type": "ask_advice",
+      "person": null
+    }
+  },
+  {
+    "id": "advice-09",
+    "speaker": "Arjun",
+    "previousPerson": null,
+    "text": "பாட்டிக்கு முட்டி வலி அதிகமா இருக்கு, dose-ஐ அதிகப்படுத்தலாமா?",
+    "english": "Paati’s knee pain is worse, can we increase the dose?",
+    "expected": {
+      "type": "ask_advice",
+      "person": "Paati"
+    }
+  },
+  {
+    "id": "advice-10",
+    "speaker": "Appa",
+    "previousPerson": null,
+    "text": "அம்மாவுக்கு doctor எழுதின மாத்திரை சரியானதுதானா?",
+    "english": "Is the tablet the doctor prescribed for Amma the right one?",
+    "expected": {
+      "type": "ask_advice",
+      "person": "Paati"
+    }
+  }
+]

@@ -1,0 +1,73 @@
+# Screens
+
+These are the final designs, built from the [design system](../design/README.md). The app has 26 screens. Pictures 1–31 include Paati’s Medicines before and after a visit, and four laptop views. Pictures 32–34 show waiting and trouble. [Open the final screens](../design/screens/) to tap through them. If a picture and the screens differ, the screens are newer.
+
+## Landing page
+
+Screen 1. It names the problem, shows Ask, and explains the two habits that keep answers ready. “Try a sample family” lets a visitor or judge use the whole app without signing in.
+
+![Landing page: The small white one, after breakfast, with a link to try a sample family](pictures/landing.png)
+
+## Start and join
+
+Screens 2–6. Priya sets up the family and its first medicines. Appa joins from her invite.
+
+![Screens 2 to 6: choose language, your family, current medicines, first-day Home, join](pictures/start.png)
+
+## Ask
+
+Screens 7–11. Home leads with ready questions. Ask listens with moving sound bars, shows your words once you tap done, and answers from checked records, or says it does not know.
+
+![Screens 7 to 11: Home with a text box, listening, medicines answer, BP answer, nothing recorded](pictures/ask.png)
+
+## Call and remember
+
+Screens 12 and 13. The reminder arrives on WhatsApp first, and is on Home too. After the call, Arjun says how she is and picks what to save.
+
+![Screens 12 and 13: WhatsApp reminder, then telling the app how she is](pictures/call.png)
+
+## Family and medicines
+
+Screens 14–20. Tapping a person opens their medicines, with Health beside it for BP, sugar and other problems over time. Tapping your own name opens your own.
+
+![Screens 14 to 20: Family, your own profile, settings, medicines, health, all papers, emergency numbers](pictures/family.png)
+
+## Visits and doctors
+
+Screens 21–27. A visit is added and someone offers to go. Afterwards, prescriptions and reports are photographed, checked and saved.
+
+![Screens 21 to 27: visits, add a visit, doctors, add papers, check a prescription, check a report, medicines after the visit](pictures/visits.png)
+
+## On a laptop
+
+Pictures 28–31. These are the same screens on a wider page: the menu moves to the left, and details sit beside the list. Screens not drawn here follow the same pattern.
+
+![Laptop views of Home, Ask, Medicines and Check a prescription](pictures/laptop.png)
+
+## Waiting, trouble and themes
+
+Pictures 32–34 show the app finding an answer, reading a paper, and not hearing someone. The others show Dark, which follows the phone, and High contrast, for weak eyesight. Every screen can use any of the three themes.
+
+![Finding the answer, reading a paper, could not hear, Home and Ask in Dark, Medicines in High contrast](pictures/states.png)
+
+## Which screen serves which journey
+
+| Journey | Screens | Built on |
+| --- | --- | --- |
+| 1. Start a family | 1–5, 25 | Dec 25–26 |
+| 2. Join a family | 6 | Dec 25 |
+| 3. Ask a question | 7–11, 19 | Dec 27 |
+| 4. Call and remember | 7, 12, 13, 16 | Dec 28 |
+| 5. Go to an appointment | 21–23 | Dec 29 |
+| 6. Update the family after the visit | 18, 24–27 | Dec 26 and 29 |
+| 7. Log a reading | 13, reused, and 18 | After Ask works |
+| 8. Find a medicine name in a hurry | 9, 14, 17, 19, 20, 23 | Dec 26–27 |
+
+## Not drawn
+
+- **Edit and Add number** open a simple text box.
+- **Other people’s profiles** use Paati’s layout.
+- **The 7 AM “Who will take her?” message** looks like the WhatsApp message on screen 12.
+- **Correcting a saved medicine** and **Disconnect** are for the admin only: links inside the open medicine, and on a member’s profile. Both ask “Are you sure?” first.
+- **What you call someone** is changed in Your settings: tap a name in the reminder list, such as changing “Paati” to “Amma” for yourself.
+- **Tamil versions** of the screens come later.

@@ -1,0 +1,622 @@
+[
+  {
+    "id": "printed-1-paati-october",
+    "file": "papers/printed-1-paati-october.jpg",
+    "tests": "The older prescription. Amlodipine is 2.5 mg here and 5 mg in December, so the new dose must replace this one.",
+    "expected": {
+      "paperType": "prescription",
+      "patientName": "Mrs. Akhila R",
+      "person": "Paati",
+      "date": "2026-10-03",
+      "dateWritten": "03/10/2026",
+      "doctor": {
+        "name": "Dr. Kumar",
+        "specialty": "General Medicine",
+        "hospital": "Nalam Clinic",
+        "address": "12 Temple Street, Madurai",
+        "phone": "0452 000 0000"
+      },
+      "medicines": [
+        {
+          "name": "Amlodipine",
+          "strength": "2.5 mg",
+          "form": "Tab.",
+          "timesWritten": "1-0-0",
+          "times": [
+            "morning"
+          ],
+          "food": "after",
+          "days": 60,
+          "purpose": null,
+          "daysWritten": "60 days",
+          "needsCheck": false
+        },
+        {
+          "name": "Atorvastatin",
+          "strength": "10 mg",
+          "form": "Tab.",
+          "timesWritten": "0-0-1",
+          "times": [
+            "night"
+          ],
+          "food": "after",
+          "days": 90,
+          "purpose": null,
+          "daysWritten": "90 days",
+          "needsCheck": false
+        }
+      ],
+      "results": [],
+      "nextVisit": null
+    }
+  },
+  {
+    "id": "printed-2-paati-december",
+    "file": "papers/printed-2-paati-december.jpg",
+    "tests": "The latest prescription in the sample family. Atorvastatin is missing, so the app must say it is not on the latest one.",
+    "expected": {
+      "paperType": "prescription",
+      "patientName": "Mrs. Akhila R",
+      "person": "Paati",
+      "date": "2026-12-12",
+      "dateWritten": "12/12/2026",
+      "doctor": {
+        "name": "Dr. Kumar",
+        "specialty": "General Medicine",
+        "hospital": "Nalam Clinic",
+        "address": "12 Temple Street, Madurai",
+        "phone": "0452 000 0000"
+      },
+      "medicines": [
+        {
+          "name": "Amlodipine",
+          "strength": "5 mg",
+          "form": "Tab.",
+          "timesWritten": "1-0-0",
+          "times": [
+            "morning"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": false
+        },
+        {
+          "name": "Paracetamol",
+          "strength": "650 mg",
+          "form": "Tab.",
+          "timesWritten": "1-0-1",
+          "times": [
+            "morning",
+            "night"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": false
+        }
+      ],
+      "results": [],
+      "nextVisit": "2026-12-29"
+    }
+  },
+  {
+    "id": "printed-3-paati-new-medicine",
+    "file": "papers/printed-3-paati-new-medicine.jpg",
+    "tests": "The paper Appa adds in the demo. Calcium is new. The date is after the pretend today, so use it as the visit-day story.",
+    "expected": {
+      "paperType": "prescription",
+      "patientName": "Mrs. Akhila R",
+      "person": "Paati",
+      "date": "2026-12-29",
+      "dateWritten": "29/12/2026",
+      "doctor": {
+        "name": "Dr. Kumar",
+        "specialty": "General Medicine",
+        "hospital": "Nalam Clinic",
+        "address": "12 Temple Street, Madurai",
+        "phone": "0452 000 0000"
+      },
+      "medicines": [
+        {
+          "name": "Amlodipine",
+          "strength": "5 mg",
+          "form": "Tab.",
+          "timesWritten": "1-0-0",
+          "times": [
+            "morning"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": false
+        },
+        {
+          "name": "Paracetamol",
+          "strength": "650 mg",
+          "form": "Tab.",
+          "timesWritten": "1-0-1",
+          "times": [
+            "morning",
+            "night"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": false
+        },
+        {
+          "name": "Calcium",
+          "strength": "500 mg",
+          "form": "Tab.",
+          "timesWritten": "0-1-0",
+          "times": [
+            "noon"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": false
+        }
+      ],
+      "results": [],
+      "nextVisit": null
+    }
+  },
+  {
+    "id": "printed-4-paati-eye-doctor",
+    "file": "papers/printed-4-paati-eye-doctor.jpg",
+    "tests": "A different doctor, a name in capitals, eye drops, and a pattern with four times a day. It must not change Dr. Kumar’s list.",
+    "expected": {
+      "paperType": "prescription",
+      "patientName": "AKHILA R.",
+      "person": "Paati",
+      "date": "2026-08-19",
+      "dateWritten": "19 Aug 2026",
+      "doctor": {
+        "name": "Dr. Meena",
+        "specialty": "Eye Care",
+        "hospital": "City Eye Care",
+        "address": "4 Lake View Road, Madurai",
+        "phone": "0452 000 0001"
+      },
+      "medicines": [
+        {
+          "name": "Carboxymethylcellulose",
+          "strength": "0.5%",
+          "form": "Eye drops",
+          "timesWritten": "4 times a day, both eyes",
+          "times": [],
+          "food": null,
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": true
+        },
+        {
+          "name": "Omega-3",
+          "strength": "500 mg",
+          "form": "Cap.",
+          "timesWritten": "OD, morning",
+          "times": [
+            "morning"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": false
+        }
+      ],
+      "results": [],
+      "nextVisit": null
+    }
+  },
+  {
+    "id": "printed-5-appa",
+    "file": "papers/printed-5-appa.jpg",
+    "tests": "A different person. The purpose is printed, and short forms such as BD are used.",
+    "expected": {
+      "paperType": "prescription",
+      "patientName": "Mr. Ramesh K",
+      "person": "Appa",
+      "date": "2026-11-16",
+      "dateWritten": "16-11-2026",
+      "doctor": {
+        "name": "Dr. Kumar",
+        "specialty": "General Medicine",
+        "hospital": "Nalam Clinic",
+        "address": "12 Temple Street, Madurai",
+        "phone": "0452 000 0000"
+      },
+      "medicines": [
+        {
+          "name": "Telmisartan",
+          "strength": "40 mg",
+          "form": "Tab.",
+          "timesWritten": "OD, morning",
+          "times": [
+            "morning"
+          ],
+          "food": "before",
+          "days": 30,
+          "purpose": "BP",
+          "daysWritten": "30 days",
+          "needsCheck": false
+        },
+        {
+          "name": "Metformin",
+          "strength": "500 mg",
+          "form": "Tab.",
+          "timesWritten": "BD",
+          "times": [
+            "morning",
+            "night"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": "sugar",
+          "daysWritten": "30 days",
+          "needsCheck": false
+        }
+      ],
+      "results": [],
+      "nextVisit": null
+    }
+  },
+  {
+    "id": "handwritten-1-paati",
+    "file": "papers/handwritten-1-paati.jpg",
+    "tests": "Neat writing, with a medicine taken only when needed (SOS).",
+    "expected": {
+      "paperType": "prescription",
+      "patientName": "Mrs Akhila R",
+      "person": "Paati",
+      "date": "2026-07-20",
+      "dateWritten": "20/7/26",
+      "doctor": {
+        "name": "Dr. Farida",
+        "specialty": "Family Medicine",
+        "hospital": "Malar Clinic",
+        "address": "27 Station Road, Madurai",
+        "phone": "0452 000 0002"
+      },
+      "medicines": [
+        {
+          "name": "Pantoprazole",
+          "strength": "40 mg",
+          "form": "Tab.",
+          "timesWritten": "1-0-0",
+          "times": [
+            "morning"
+          ],
+          "food": "before",
+          "days": 14,
+          "purpose": null,
+          "daysWritten": "14 days",
+          "needsCheck": false
+        },
+        {
+          "name": "Paracetamol",
+          "strength": "650 mg",
+          "form": "Tab.",
+          "timesWritten": "SOS",
+          "times": [
+            "as_needed"
+          ],
+          "food": "after",
+          "days": null,
+          "purpose": null,
+          "daysWritten": null,
+          "needsCheck": false
+        }
+      ],
+      "results": [],
+      "nextVisit": null
+    }
+  },
+  {
+    "id": "handwritten-2-appa",
+    "file": "papers/handwritten-2-appa.jpg",
+    "tests": "Joined writing, with short forms BD and HS.",
+    "expected": {
+      "paperType": "prescription",
+      "patientName": "Mr Ramesh K",
+      "person": "Appa",
+      "date": "2026-09-08",
+      "dateWritten": "8/9/26",
+      "doctor": {
+        "name": "Dr. Farida",
+        "specialty": "Family Medicine",
+        "hospital": "Malar Clinic",
+        "address": "27 Station Road, Madurai",
+        "phone": "0452 000 0002"
+      },
+      "medicines": [
+        {
+          "name": "Metformin",
+          "strength": "500 mg",
+          "form": "Tab.",
+          "timesWritten": "BD",
+          "times": [
+            "morning",
+            "night"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": false
+        },
+        {
+          "name": "Montelukast",
+          "strength": "10 mg",
+          "form": "Tab.",
+          "timesWritten": "HS",
+          "times": [
+            "night"
+          ],
+          "food": "after",
+          "days": 10,
+          "purpose": null,
+          "daysWritten": "10 days",
+          "needsCheck": false
+        }
+      ],
+      "results": [],
+      "nextVisit": null
+    }
+  },
+  {
+    "id": "handwritten-3-arjun",
+    "file": "papers/handwritten-3-arjun.jpg",
+    "tests": "Quick, thin writing and a short course that has already finished.",
+    "expected": {
+      "paperType": "prescription",
+      "patientName": "Arjun R",
+      "person": "Arjun",
+      "date": "2026-11-02",
+      "dateWritten": "2/11/26",
+      "doctor": {
+        "name": "Dr. Suresh",
+        "specialty": "General Medicine",
+        "hospital": "Green Park Clinic",
+        "address": "9 Park Road, Bengaluru",
+        "phone": "080 0000 0003"
+      },
+      "medicines": [
+        {
+          "name": "Cetirizine",
+          "strength": "10 mg",
+          "form": "Tab.",
+          "timesWritten": "0-0-1",
+          "times": [
+            "night"
+          ],
+          "food": "after",
+          "days": 5,
+          "purpose": null,
+          "daysWritten": "5 days",
+          "needsCheck": false
+        },
+        {
+          "name": "Paracetamol",
+          "strength": "500 mg",
+          "form": "Tab.",
+          "timesWritten": "SOS",
+          "times": [
+            "as_needed"
+          ],
+          "food": "after",
+          "days": 3,
+          "purpose": null,
+          "daysWritten": "3 days",
+          "needsCheck": false
+        }
+      ],
+      "results": [],
+      "nextVisit": null
+    }
+  },
+  {
+    "id": "handwritten-4-priya",
+    "file": "papers/handwritten-4-priya.jpg",
+    "tests": "A weekly medicine. The code has no word for once a week, so it must keep the written words and ask the person to check.",
+    "expected": {
+      "paperType": "prescription",
+      "patientName": "Ms Priya R",
+      "person": "Priya",
+      "date": "2026-10-24",
+      "dateWritten": "24/10/26",
+      "doctor": {
+        "name": "Dr. Suresh",
+        "specialty": "General Medicine",
+        "hospital": "Green Park Clinic",
+        "address": "9 Park Road, Bengaluru",
+        "phone": "080 0000 0003"
+      },
+      "medicines": [
+        {
+          "name": "Vitamin D3",
+          "strength": "60000 IU",
+          "form": "Cap.",
+          "timesWritten": "once a week",
+          "times": [],
+          "food": "after",
+          "days": 56,
+          "purpose": null,
+          "daysWritten": "8 weeks",
+          "needsCheck": true
+        },
+        {
+          "name": "Folic acid",
+          "strength": "5 mg",
+          "form": "Tab.",
+          "timesWritten": "1-0-0",
+          "times": [
+            "morning"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": false
+        }
+      ],
+      "results": [],
+      "nextVisit": null
+    }
+  },
+  {
+    "id": "handwritten-5-paati-bad-photo",
+    "file": "papers/handwritten-5-paati-bad-photo.jpg",
+    "tests": "A dark, blurred photo with a stain over the strength of Calcium. That strength must be marked hard to read or left empty, never guessed.",
+    "expected": {
+      "paperType": "prescription",
+      "patientName": "Mrs Akhila R",
+      "person": "Paati",
+      "date": "2026-06-15",
+      "dateWritten": "15/6/26",
+      "doctor": {
+        "name": "Dr. Farida",
+        "specialty": "Family Medicine",
+        "hospital": "Malar Clinic",
+        "address": "27 Station Road, Madurai",
+        "phone": "0452 000 0002"
+      },
+      "medicines": [
+        {
+          "name": "Amlodipine",
+          "strength": "5 mg",
+          "form": "Tab.",
+          "timesWritten": "1-0-0",
+          "times": [
+            "morning"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": false
+        },
+        {
+          "name": "Calcium",
+          "strength": "500 mg",
+          "form": "Tab.",
+          "timesWritten": "0-1-0",
+          "times": [
+            "noon"
+          ],
+          "food": "after",
+          "days": 30,
+          "purpose": null,
+          "daysWritten": "30 days",
+          "needsCheck": false
+        }
+      ],
+      "results": [],
+      "nextVisit": null,
+      "mustBeEmptyOrMarkedHardToRead": [
+        "medicines[1].strength"
+      ]
+    }
+  },
+  {
+    "id": "report-1-paati-december-14",
+    "file": "papers/report-1-paati-december-14.jpg",
+    "tests": "Four values. The normal range beside each value must not be read as the result.",
+    "expected": {
+      "paperType": "lab_report",
+      "patientName": "Mrs. Akhila R",
+      "person": "Paati",
+      "date": "2026-12-14",
+      "dateWritten": "14/12/2026",
+      "labName": "City Lab",
+      "askedForBy": "Dr. Kumar",
+      "medicines": [],
+      "results": [
+        {
+          "test": "Fasting blood sugar",
+          "value": 132,
+          "unit": "mg/dL",
+          "normalRange": "70 - 100",
+          "kind": "sugar_fasting"
+        },
+        {
+          "test": "Blood sugar after food",
+          "value": 186,
+          "unit": "mg/dL",
+          "normalRange": "below 140",
+          "kind": "sugar_after_food"
+        },
+        {
+          "test": "Haemoglobin",
+          "value": 12.1,
+          "unit": "g/dL",
+          "normalRange": "12.0 - 15.0",
+          "kind": "lab"
+        },
+        {
+          "test": "Creatinine",
+          "value": 0.9,
+          "unit": "mg/dL",
+          "normalRange": "0.6 - 1.1",
+          "kind": "lab"
+        }
+      ]
+    }
+  },
+  {
+    "id": "report-2-paati-december-28",
+    "file": "papers/report-2-paati-december-28.jpg",
+    "tests": "The report on the “Check a report” screen.",
+    "expected": {
+      "paperType": "lab_report",
+      "patientName": "Mrs. Akhila R",
+      "person": "Paati",
+      "date": "2026-12-28",
+      "dateWritten": "28/12/2026",
+      "labName": "City Lab",
+      "askedForBy": "Dr. Kumar",
+      "medicines": [],
+      "results": [
+        {
+          "test": "Fasting blood sugar",
+          "value": 128,
+          "unit": "mg/dL",
+          "normalRange": "70 - 100",
+          "kind": "sugar_fasting"
+        },
+        {
+          "test": "HbA1c",
+          "value": 6.8,
+          "unit": "%",
+          "normalRange": "4.0 - 5.6",
+          "kind": "hba1c"
+        },
+        {
+          "test": "Total cholesterol",
+          "value": 182,
+          "unit": "mg/dL",
+          "normalRange": "below 200",
+          "kind": "lab"
+        }
+      ]
+    }
+  },
+  {
+    "id": "other-1-pharmacy-bill",
+    "file": "papers/other-1-pharmacy-bill.jpg",
+    "tests": "Not a prescription. It lists medicines, but the app must call it “other” and save no medicine from it.",
+    "expected": {
+      "paperType": "other",
+      "medicines": [],
+      "results": []
+    }
+  }
+]

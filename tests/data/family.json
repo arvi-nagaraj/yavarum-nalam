@@ -1,0 +1,154 @@
+{
+  "about": "The made-up family for all tests. Every person, clinic and value is invented.",
+  "today": "2026-12-27",
+  "people": [
+    {
+      "name": "Priya",
+      "fullName": "Priya R",
+      "role": "admin",
+      "language": "en"
+    },
+    {
+      "name": "Arjun",
+      "fullName": "Arjun R",
+      "role": "member",
+      "language": "en"
+    },
+    {
+      "name": "Appa",
+      "fullName": "Ramesh K",
+      "role": "member",
+      "language": "ta",
+      "callsThem": {
+        "Paati": "Amma"
+      }
+    },
+    {
+      "name": "Paati",
+      "fullName": "Akhila R",
+      "role": "managed",
+      "language": "ta",
+      "state": "TN"
+    }
+  ],
+  "records": {
+    "person": "Paati",
+    "papersUsed": [
+      "printed-1-paati-october",
+      "printed-2-paati-december",
+      "report-1-paati-december-14"
+    ],
+    "currentMedicines": [
+      {
+        "name": "Amlodipine",
+        "strength": "5 mg",
+        "times": [
+          "morning"
+        ],
+        "timesWritten": "1-0-0",
+        "food": "after",
+        "doctor": "Dr. Kumar",
+        "prescriptionDate": "2026-12-12",
+        "fromPaper": "printed-2-paati-december",
+        "purpose": "BP",
+        "purposeConfirmed": true,
+        "nickname": "the small white one",
+        "onLatestPrescription": true
+      },
+      {
+        "name": "Paracetamol",
+        "strength": "650 mg",
+        "times": [
+          "morning",
+          "night"
+        ],
+        "timesWritten": "1-0-1",
+        "food": "after",
+        "doctor": "Dr. Kumar",
+        "prescriptionDate": "2026-12-12",
+        "fromPaper": "printed-2-paati-december",
+        "purpose": "knee",
+        "purposeConfirmed": true,
+        "nickname": "the big one",
+        "onLatestPrescription": true
+      },
+      {
+        "name": "Atorvastatin",
+        "strength": "10 mg",
+        "times": [
+          "night"
+        ],
+        "timesWritten": "0-0-1",
+        "food": "after",
+        "doctor": "Dr. Kumar",
+        "prescriptionDate": "2026-10-03",
+        "fromPaper": "printed-1-paati-october",
+        "purpose": null,
+        "purposeConfirmed": false,
+        "nickname": null,
+        "onLatestPrescription": false
+      }
+    ],
+    "readings": [
+      {
+        "kind": "bp",
+        "value": 138,
+        "value2": 88,
+        "unit": "mmHg",
+        "date": "2026-12-23",
+        "source": "Appa"
+      },
+      {
+        "kind": "bp",
+        "value": 142,
+        "value2": 90,
+        "unit": "mmHg",
+        "date": "2026-12-05",
+        "source": "Appa"
+      },
+      {
+        "kind": "sugar_fasting",
+        "value": 132,
+        "unit": "mg/dL",
+        "date": "2026-12-14",
+        "source": "City Lab"
+      },
+      {
+        "kind": "sugar_after_food",
+        "value": 186,
+        "unit": "mg/dL",
+        "date": "2026-12-14",
+        "source": "City Lab"
+      },
+      {
+        "kind": "sugar_fasting",
+        "value": 141,
+        "unit": "mg/dL",
+        "date": "2026-09-15",
+        "source": "City Lab"
+      }
+    ],
+    "notes": [
+      {
+        "problem": "knee pain",
+        "text": "Knee hurts on the stairs",
+        "date": "2026-12-26",
+        "toldTo": "Priya"
+      },
+      {
+        "problem": "knee pain",
+        "text": "Knee pain",
+        "date": "2026-12-01",
+        "toldTo": "Appa"
+      }
+    ],
+    "visits": [
+      {
+        "doctor": "Dr. Kumar",
+        "date": "2026-12-29",
+        "time": "10:00"
+      }
+    ],
+    "lastCall": "2026-12-26"
+  }
+}

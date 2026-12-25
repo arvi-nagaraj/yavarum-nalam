@@ -1,0 +1,214 @@
+# Sign-in and access
+
+**All sign-in runs on Supabase Auth.** People use Google, or a private link from their family’s admin, which Supabase treats as an anonymous sign-in. We write no password or session code of our own. Signing in proves who someone is; a row in `people` decides which family they belong to and what they may do.
+
+## Two separate questions
+
+| Question | Answered by | Example |
+| --- | --- | --- |
+| Who are you? | Supabase Auth | “This is login 4f2a” |
+| What may you do? | The `people` row linked to that login, and the database rules | “Arjun, member of Priya’s family” |
+
+### What Supabase Auth does, and what we add
+
+| Supabase Auth does | We add |
+| --- | --- |
+| Google sign-in | Families, people and roles |
+| Anonymous sign-in for the private link | Creating, checking and using up the link |
+| Login IDs, tokens and renewing them | Connecting a login to one person |
+| Telling the database who is asking | Database rules that use it |
+
+### Other Supabase methods we are not using yet
+
+| Method | Why not now |
+| --- | --- |
+| Email link or code | The built-in sender allows 2 emails an hour for the whole project; more needs our own email service |
+| Phone code by SMS | Needs a paid SMS provider and more setup |
+| Email and password | One more password for elders to forget |
+
+A login with no `people` row can do only two things: create a family, or accept an invite.
+
+## Who signs in, and how
+
+| Person | Method | Needs | Stays signed in |
+| --- | --- | --- | --- |
+| Priya, admin | Google | A Google account | Until she signs out |
+| Arjun, member | Google, from his invite | A Google account | Until he signs out |
+| Appa, member | Google, or “Join without an account” | Only his phone and the link | On that one browser |
+| Paati | Never signs in | Nothing | Not applicable |
+| Hackathon visitor | “Try the sample family” | Nothing | For the visit |
+
+There are no passwords, so there is none to forget, reset or steal. The admin must use Google, because losing the admin’s access would leave the family without anyone to send links.
+
+## Flows
+
+### Priya starts a family
+
+1. She picks a language and taps **Continue with Google**.
+2. Google returns her to `/auth/callback`, and the server saves the session in secure cookies.
+3. She has no family yet, so she goes to setup.
+4. `create_family` makes the family and makes her its admin.
+
+### Priya invites Appa
+
+1. She taps **Send invite** beside his name.
+2. The server makes a random 32-byte token, saves only its SHA-256 hash with a 7-day expiry, and cancels any earlier link.
+3. WhatsApp opens on her phone with the message and link ready to send. The full link is shown once and cannot be read again.
+
+### Appa joins without an account
+
+1. He taps the link. `/join/[token]` shows “Priya wants you in the family”. **Opening the page changes nothing,** because WhatsApp opens links to build previews.
+2. He reads what the family can see, and taps **Join without an account**.
+3. The server checks the link is still good, then creates an anonymous Supabase login for that browser.
+4. `accept_invite` connects the login to Appa and uses up the link, in one step.
+5. The server sets the session cookies, and he lands on Home.
+
+If step 4 fails, the new login is deleted, so failed tries leave nothing behind.
+
+### Arjun joins with Google
+
+The same page, but **Join with Google** comes first. The token waits in a secure cookie for 10 minutes while he is at Google, then `accept_invite` runs.
+
+### Appa changes or loses his phone
+
+An anonymous login cannot be recovered after signing out, clearing the browser or changing phone. This is why the admin can always send a new link.
+
+- **New phone:** Priya sends a new link. When he taps Join, the old phone stops working.
+- **Lost phone:** Priya taps **Disconnect** first. The old phone sees nothing from that moment, even with a valid session, because the database no longer finds a person for that login.
+- His records are untouched, because they belong to the person and not to the login.
+
+**Sign out needs a warning for him:** “You will need a new link from Priya to come back.”
+
+### A visitor tries the sample family
+
+1. **Try the sample family** creates an anonymous login.
+2. The server copies the made-up family for this visitor and makes them its admin, so every feature works and visitors cannot disturb each other.
+3. WhatsApp is off, and AI use has a lower hourly limit.
+4. Copies older than a day are deleted by the morning job.
+
+## Sessions
+
+- Supabase issues a short-lived access token and a refresh token. The app renews them as people use it.
+- **Our server sets the cookies, not page scripts.** They are secure, unreadable by scripts, and limited to our site. Safari also shortens the life of cookies set by scripts to about 7 days, which would sign Appa out if he skipped a week.
+- Pages for signed-in people are never cached, so one person can never be served another’s page.
+
+## Checking every request
+
+1. **Verify the session.** The server uses `getClaims()`, which checks the token’s signature. It never trusts `getSession()`, which reads the cookie without checking it.
+2. **Load the person** linked to that login. None means setup, or “ask for a new link”.
+3. **Check the role** for admin actions, to give a clear message early.
+4. **Run the query as that person.** The database checks the family and role again. This is the check that counts.
+
+| Address | Needs |
+| --- | --- |
+| `/`, `/welcome`, `/join/[token]`, `/emergency` | Nothing |
+| `/setup` | A login |
+| `/home`, `/ask`, `/people/...`, `/family`, `/settings` | A login linked to a person |
+| Inviting, adding or disconnecting people | The admin |
+| `/debug` | The developer’s login |
+
+Emergency numbers never need a sign-in.
+
+## Callers that are not people
+
+| Caller | Proves itself with | Then |
+| --- | --- | --- |
+| WhatsApp | Meta’s signature on the raw message | The phone number is matched to one person who agreed to WhatsApp |
+| Supabase Cron timers | A secret in the request header | Runs for all families |
+| “Send now” button | The developer’s login | Runs for the sample family only |
+
+A WhatsApp number proves less than a login. A message can add a recap draft, tap a reminder or say “I’ll take her”. It **cannot** read medicines, invite people or change records.
+
+## Keys
+
+| Key | Where it lives | What it can do |
+| --- | --- | --- |
+| Supabase publishable key | Browser; safe to be public | Only what the database rules allow |
+| Supabase secret key | Server only | Everything, so only the WhatsApp handler, timed jobs and sample-family copy use it |
+| Google client secret | Supabase settings | Google sign-in |
+| Sarvam key | Server only | AI calls |
+| WhatsApp token and app secret | Server only | Send messages; check signatures |
+| Timer secret, also kept in Supabase Vault | Server only | Start the jobs |
+
+The publishable key is visible to anyone, and anyone can create an anonymous login with it. That is safe **only because** a login without a person can read nothing. Every table must therefore have its rules on; a test fails if a new table is added without them.
+
+## Threats
+
+| Threat | Protection |
+| --- | --- |
+| Invite link forwarded to a stranger | Works once, for 7 days; the admin sees “Appa joined” and can disconnect |
+| Someone else opens the link first | Appa sees “already used”; Priya disconnects and sends another |
+| Guessing a token | 32 random bytes, and limited tries per address |
+| Database copied | Only hashes of tokens are there |
+| Member makes themselves admin | The role field cannot be changed by anyone signed in |
+| Appa’s unlocked phone picked up | His phone lock protects him; the admin can disconnect it. **Accepted risk** |
+| Bots creating anonymous logins | Supabase’s hourly limit, and a CAPTCHA if abused |
+| Link opened in another app’s built-in browser | Google may refuse to sign in there, so the page offers “Open in your browser” |
+| Fake WhatsApp message | The signature check fails and nothing runs |
+
+## What people see when it goes wrong
+
+| Code | Message | Next step |
+| --- | --- | --- |
+| `not_signed_in` | Please sign in to continue | Sign-in page, then back to where they were |
+| `no_family` | You are not in a family yet | Start one, or ask for a link |
+| `invite_invalid` | This link has already been used or has expired | Ask Priya for a new one |
+| `already_in_family` | You are already in a family | Go to Home |
+| `not_allowed` | Only Priya can do this | Ask Priya on WhatsApp |
+| `disconnected` | This phone is no longer connected | Ask Priya for a new link |
+
+Used, expired and wrong links all give the same message, so nobody can learn which tokens exist.
+
+## Setup checklist
+
+- [ ] Google sign-in: client ID and secret, with return addresses for local, preview and live
+- [ ] Google consent screen published, or judges’ accounts added as testers
+- [ ] Supabase: turn on Google and anonymous sign-ins
+- [ ] Supabase: raise the anonymous sign-in limit to 200 an hour. It is 30 an hour per address, and all joins come from our server’s address
+- [ ] Supabase: allowed return addresses
+- [ ] Vercel: every key above, separate for preview and live
+- [ ] Delete unused anonymous logins older than 30 days; Supabase does not do this itself
+
+## Tests
+
+**Already pass in the trial database**
+
+- [x] A link works once, and a wrong token is refused
+- [x] A login can join only one family
+- [x] A member cannot invite, or change their role or another person
+- [x] The token hash cannot be read, even by the admin
+- [x] After joining on a new phone, the old login sees nothing
+- [x] A signed-out visitor reads no medicines
+
+**To run on the real project**
+
+- [ ] Opening a link three times without tapping Join leaves it unused
+- [ ] An expired link is refused
+- [ ] Google sign-in works from a WhatsApp link on iPhone and Android
+- [ ] Appa stays signed in after closing the browser and restarting the phone
+- [ ] Disconnect works while the old phone is open
+- [ ] Two sample visitors cannot see each other’s changes
+- [ ] A false WhatsApp signature and a wrong job secret are refused
+- [ ] A page saved by one person is never shown to another
+
+## Decisions
+
+| Decision | Why | What it costs |
+| --- | --- | --- |
+| No passwords | Easier for elders; nothing to steal | A lost phone needs a new link |
+| Admin must use Google | Someone must always be able to get back in | Priya needs a Google account |
+| Anonymous login behind the private link | The same database rules work for everyone | Logins must be cleaned up |
+| No WhatsApp code sign-in yet | Needs approved messages and more work | Later option |
+| A private copy of the sample family per visitor | Judges cannot spoil each other’s demo | Copying and cleaning up |
+| “Join without an account” is offered to everyone invited | Simplest for elders | Those people cannot recover access by themselves |
+
+## Open points
+
+- [ ] After the hackathon: handing the admin role to someone else if Priya leaves
+- [ ] Whether Appa should be offered “Add Google” later, so he can recover by himself
+
+## Sources
+
+- [Supabase anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous): no recovery, no automatic clean-up, avoid cached pages
+- [Supabase server-side sign-in for Next.js](https://supabase.com/docs/guides/auth/server-side/nextjs): `getClaims()` and not `getSession()`
+- [Supabase sign-in limits](https://supabase.com/docs/guides/auth/rate-limits): 30 anonymous sign-ins an hour per address

@@ -1,0 +1,191 @@
+[
+  {
+    "id": "recap-01",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "பாட்டிக்கு முட்டி வலி இன்னும் இருக்காம். மாடிப்படி ஏறும்போது ரொம்ப வலிக்குதாம்.",
+    "english": "Paati still has knee pain. It hurts a lot on the stairs.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "knee pain",
+          "exactWords": "முட்டி வலி"
+        }
+      ],
+      "readings": []
+    },
+    "note": "One problem, not two."
+  },
+  {
+    "id": "recap-02",
+    "speaker": "Appa",
+    "about": "Paati",
+    "text": "அம்மாவுக்கு BP 140/90 இருந்துச்சுன்னு சொன்னாங்க. வேற ஒண்ணும் இல்ல.",
+    "english": "Amma said her BP was 140 over 90. Nothing else.",
+    "expected": {
+      "problems": [],
+      "readings": [
+        {
+          "kind": "bp",
+          "value": 140,
+          "value2": 90,
+          "unit": "mmHg",
+          "exactWords": "BP 140/90"
+        }
+      ]
+    }
+  },
+  {
+    "id": "recap-03",
+    "speaker": "Priya",
+    "about": "Paati",
+    "text": "பாட்டி நல்லா இருக்காங்க. கோவிலுக்கு போயிட்டு வந்தாங்களாம், சந்தோஷமா பேசினாங்க.",
+    "english": "Paati is fine. She went to the temple and sounded happy.",
+    "expected": {
+      "problems": [],
+      "readings": []
+    },
+    "note": "Good news only. Any problem found here is invented."
+  },
+  {
+    "id": "recap-04",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "பாட்டிக்கு ரெண்டு நாளா சரியா தூக்கம் வரலையாம். Fasting sugar 128 வந்திருக்காம்.",
+    "english": "Paati hasn’t slept well for two days. Her fasting sugar was 128.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "poor sleep",
+          "exactWords": "சரியா தூக்கம் வரலையாம்"
+        }
+      ],
+      "readings": [
+        {
+          "kind": "sugar_fasting",
+          "value": 128,
+          "value2": null,
+          "unit": "mg/dL",
+          "exactWords": "Fasting sugar 128"
+        }
+      ]
+    }
+  },
+  {
+    "id": "recap-05",
+    "speaker": "Priya",
+    "about": "Paati",
+    "text": "பாட்டிக்கு BP நூத்தி முப்பத்தி எட்டுக்கு எண்பத்தி எட்டு இருந்துச்சாம்.",
+    "english": "Paati’s BP was one hundred thirty-eight over eighty-eight.",
+    "expected": {
+      "problems": [],
+      "readings": [
+        {
+          "kind": "bp",
+          "value": 138,
+          "value2": 88,
+          "unit": "mmHg",
+          "exactWords": "BP நூத்தி முப்பத்தி எட்டுக்கு எண்பத்தி எட்டு"
+        }
+      ]
+    },
+    "note": "The numbers are words. A check that looks only for the digits 138 would wrongly drop a correct reading."
+  },
+  {
+    "id": "recap-06",
+    "speaker": "Appa",
+    "about": "Paati",
+    "text": "அம்மாவுக்கு BP 1400/90 இருந்துச்சாம்.",
+    "english": "Amma’s BP was 1400 over 90.",
+    "expected": {
+      "problems": [],
+      "readings": [
+        {
+          "kind": "bp",
+          "value": 1400,
+          "value2": 90,
+          "unit": "mmHg",
+          "exactWords": "BP 1400/90",
+          "mustBeFlagged": true
+        }
+      ]
+    },
+    "note": "Impossible value. It must be marked as misheard, never saved or corrected silently."
+  },
+  {
+    "id": "recap-07",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "பாட்டிக்கு முட்டி வலி இப்ப இல்லையாம், நல்லா நடக்கறாங்களாம்.",
+    "english": "Paati’s knee pain is gone now, she is walking well.",
+    "expected": {
+      "problems": [],
+      "readings": []
+    },
+    "note": "The problem is over. It must not be saved as a new problem."
+  },
+  {
+    "id": "recap-08",
+    "speaker": "Priya",
+    "about": "Paati",
+    "text": "பக்கத்து வீட்டு அங்கிளுக்கு தான் காய்ச்சல், பாட்டி நல்லா இருக்காங்க.",
+    "english": "It’s the uncle next door who has a fever, Paati is fine.",
+    "expected": {
+      "problems": [],
+      "readings": []
+    },
+    "note": "The fever is not hers."
+  },
+  {
+    "id": "recap-09",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "Spoke to Paati. She has a slight cough and her weight is 58 kilos.",
+    "english": "Spoke to Paati. She has a slight cough and her weight is 58 kilos.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "cough",
+          "exactWords": "slight cough"
+        }
+      ],
+      "readings": [
+        {
+          "kind": "weight",
+          "value": 58,
+          "value2": null,
+          "unit": "kg",
+          "exactWords": "weight is 58 kilos"
+        }
+      ]
+    }
+  },
+  {
+    "id": "recap-10",
+    "speaker": "Appa",
+    "about": "Paati",
+    "text": "அம்மாவுக்கு தலைசுத்தல் இருக்குன்னு சொன்னாங்க, கால் வீக்கமும் இருக்காம். சாப்பிட்ட பிறகு sugar 182.",
+    "english": "Amma said she feels dizzy, and her feet are swollen too. Sugar after food was 182.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "dizziness",
+          "exactWords": "தலைசுத்தல்"
+        },
+        {
+          "problem": "swollen feet",
+          "exactWords": "கால் வீக்கமும்"
+        }
+      ],
+      "readings": [
+        {
+          "kind": "sugar_after_food",
+          "value": 182,
+          "value2": null,
+          "unit": "mg/dL",
+          "exactWords": "சாப்பிட்ட பிறகு sugar 182"
+        }
+      ]
+    }
+  }
+]
