@@ -230,6 +230,12 @@ Every table starts closed. This table lists everything that is then opened to si
 | `deliveries` | Own rows | Nothing |
 | `answers`, `telegram_links`, `telegram_inbox`, `ai_runs` | Nobody | Server only |
 
+**Write every grant in the migration.** In our Supabase project, a new table gets no API access by default, and row-level security turns on by itself. Don't rely on either:
+
+- Write `enable row level security` for every table anyway, so the migration is just as safe in another project.
+- Write each `grant` explicitly, as below. A table without one can't be reached through the API at all.
+- This includes server-only tables such as `telegram_inbox`. Grant them to `service_role` only, with just the actions the server needs.
+
 **Two locks work together.** Policies choose which *rows* a person can touch. Column permissions choose which *fields*. Policies alone would let a member change their own role to admin, because it is their own row.
 
 ```sql
