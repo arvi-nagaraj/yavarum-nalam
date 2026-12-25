@@ -33,11 +33,11 @@ Read only the parts a task needs. Each file is long.
 7. **Emergency numbers come from `shared/emergency.ts`,** never from a model. The 104 numbers for Tamil Nadu and Karnataka still need checking.
 8. **Every table has row-level security on.** A test fails if a new table is added without it.
 9. **Use `getClaims()` on the server,** never `getSession()`. Never cache a signed-in page.
-10. **The Supabase secret key is used only** by the WhatsApp handler, the timed jobs and the sample-family copy.
+10. **The Supabase secret key is used only** by the Telegram handler, the timed jobs and the sample-family copy.
 11. **Voice is never stored.** Keep the text and confirmed notes only.
 12. **Never expose a key or secret,** in the code, the browser, the logs or production. See "Keys and secrets" below.
 13. **Use made-up people and medicines only,** in code, tests, screenshots and commits.
-14. **WhatsApp messages never name a medicine or a test result.**
+14. **Telegram messages never name a medicine or a test result.**
 
 ## How to build
 
@@ -49,7 +49,7 @@ Read only the parts a task needs. Each file is long.
 - Ask is a fixed lookup, not RAG: the model picks a question type, our code runs the query, and our own sentence states the answer.
 - No sentence is written inside a screen. All words live in the language files: `ta`, `kn`, `hi`, `en`.
 - Every screen has four states: loading, empty, error, ready. See `Message` in `docs/design/components/`.
-- Reminders are saved first, then sent on WhatsApp, and always shown on Home. Answering in one place clears both.
+- Reminders are saved first and always shown on Home. They are then sent on Telegram to anyone who has connected it by tapping Start. Answering in one place clears both.
 - Times are stored in UTC and shown in Indian time. Supabase Cron schedules are written in UTC.
 
 ## Keys and secrets

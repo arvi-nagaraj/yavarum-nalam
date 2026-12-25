@@ -18,7 +18,7 @@ Phone screens are 390 by 844. Numbers match `docs/2-screens.md`.
 | `09-ask-medicines` | 9 Ask: medicines (Priya) |
 | `10-ask-bp` | 10 Ask: BP (Arjun) |
 | `11-ask-nothing-recorded` | 11 Ask: nothing recorded (Arjun) |
-| `12-whatsapp-reminder` | 12 WhatsApp reminder (Arjun) |
+| `12-telegram-reminder` | 12 Telegram reminder (Arjun) |
 | `13-after-the-call-tap-the-mic` | 13 After the call, tap the mic (Arjun) |
 | `13b-after-the-call-heard` | 13 After the call, once it has heard you (picture only) |
 | `14-family` | 14 Family (Arjun) |

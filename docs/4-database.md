@@ -1,6 +1,6 @@
 # Database design
 
-The database is PostgreSQL on Supabase: 17 tables, one view and a set of functions. AI drafts are kept apart from confirmed facts, and the database itself decides who can read or change each row.
+The database is PostgreSQL on Supabase: 18 tables, one view and a set of functions. AI drafts are kept apart from confirmed facts, and the database itself decides who can read or change each row.
 
 A drawing of how the main tables link is in section 7 of System architecture.
 
@@ -22,7 +22,7 @@ This table has no `family_id`; its own `id` is the family.
 | Field | Type | Needed | Notes |
 | --- | --- | --- | --- |
 | `name` | text | Yes | Shown on the invite |
-| `is_sample` | yes/no | Yes | Marks made-up data; turns off WhatsApp |
+| `is_sample` | yes/no | Yes | Marks made-up data; turns off Telegram |
 
 ### `people`
 
@@ -36,7 +36,7 @@ This table has no `family_id`; its own `id` is the family.
 | `phone` | text | No | With country code; one person per number |
 | `language` | `ta`, `kn`, `hi`, `en` | Yes |  |
 | `state` | text | No | Picks the emergency numbers |
-| `whatsapp_ok` | yes/no | Yes | Off until they agree |
+| `telegram_ok` | yes/no | Yes | Off until they tap Start in our bot; they can switch it off again |
 | `reminders_paused` | yes/no | Yes |  |
 | `agreed_at` | time | No | When they, or the admin for them, agreed to records being kept |
 | `removed_at` | time | No | A removed person can no longer sign in |
@@ -204,9 +204,10 @@ Voice itself has no field, because it is never stored.
 | Table | Fields | Notes |
 | --- | --- | --- |
 | `updates` | `about_id`, `kind`, `facts` (JSON) | Stores facts, not sentences, so each person reads them in their language |
-| `deliveries` | `person_id`, `about_id`, `kind`, `facts` (JSON), `unique_key`, `whatsapp_status`, `provider_message_id`, `error_code`, `answered_at` | One row for each reminder. Home shows the rows with no answered\_at, so answering on WhatsApp or Home clears both. The unique key uses the Indian date and stops double sending. whatsapp\_status is not\_agreed, waiting, sent or failed. Also has attempts and claimed\_until; a failed message is tried 3 times, the same day only |
+| `deliveries` | `person_id`, `about_id`, `kind`, `facts` (JSON), `unique_key`, `telegram_status`, `telegram_message_id`, `error_code`, `answered_at` | One row for each reminder. Home shows the rows with no answered\_at, so answering on Home or Telegram clears both. The unique key uses the Indian date and stops double sending. telegram\_status is not\_connected, waiting, sent or failed. Also has attempts and claimed\_until; a failed message is tried 3 times, the same day only |
 | `answers` | `asked_by`, `text`, `language`, `expires_at` | Lets the app read aloud only its own sentences; deleted after a day |
-| `whatsapp_inbox` | `message_id`, `person_id`, `kind`, `handled_at` | No `family_id`; stops a repeated message being handled twice. Also has media\_id (WhatsApp’s own ID for a voice note, never the sound), button\_reply, attempts and claimed\_until, so an unfinished message can be picked up again |
+| `telegram_links` | `person_id`, `token_hash`, `expires_at`, `used_at`, `chat_id`, `stopped_at` | Connects one person to one Telegram chat. Only the token’s hash is kept, and it lasts 15 minutes. A chat belongs to one person; a new link replaces the old one. stopped\_at is set when they block the bot. Kept out of `people` so the family cannot read anyone’s chat ID |
+| `telegram_inbox` | `update_id`, `person_id`, `kind`, `handled_at` | No `family_id`; stops a repeated message being handled twice. Also has file\_id (Telegram’s own ID for a voice note, never the sound), button\_reply, attempts and claimed\_until, so an unfinished message can be picked up again |
 | `ai_runs` | `request_id`, `person_id`, `pipeline`, `model`, `milliseconds`, `result`, `error_code` | Also counts daily use per person, per family and for the whole app; no health content |
 
 ## Who can read and change what
@@ -216,7 +217,7 @@ Every table starts closed. This table lists everything that is then opened to si
 | Table | Can read | Can change directly |
 | --- | --- | --- |
 | `families` | Own family | Nothing |
-| `people` | Own family | Own language, state, WhatsApp choice and pause. **Never role** |
+| `people` | Own family | Own language, state, Telegram choice and pause. **Never role** |
 | `invites` | Admin, without the hash | Nothing |
 | `doctors` | Own family | Nothing; uses functions |
 | `records` | Confirmed ones, plus own drafts | Add an upload as themselves |
@@ -227,7 +228,7 @@ Every table starts closed. This table lists everything that is then opened to si
 | `nudges` | Own rows | Own gap, snooze and what they call the person |
 | `calls`, `updates` | Own family | Nothing; uses functions |
 | `deliveries` | Own rows | Nothing |
-| `answers`, `whatsapp_inbox`, `ai_runs` | Nobody | Server only |
+| `answers`, `telegram_links`, `telegram_inbox`, `ai_runs` | Nobody | Server only |
 
 **Two locks work together.** Policies choose which *rows* a person can touch. Column permissions choose which *fields*. Policies alone would let a member change their own role to admin, because it is their own row.
 
@@ -235,7 +236,7 @@ Every table starts closed. This table lists everything that is then opened to si
 alter table people enable row level security;
 revoke all on people from anon, authenticated;
 grant select on people to authenticated;
-grant update (language, state, whatsapp_ok, reminders_paused)
+grant update (language, state, telegram_ok, reminders_paused)
   on people to authenticated;
 
 create policy people_read_own_family on people for select to authenticated
@@ -263,6 +264,8 @@ create policy people_update_self on people for update to authenticated
 | `add_reading`, `record_call` | Member | Saves one reading or call |
 | `take_appointment` | Member | Sets who is going, only if nobody is |
 | `update_doctor`, `join_doctors` | Member; admin | Adds a number; joins two spellings |
+| `create_telegram_link` | Signed-in person, for themselves | Cancels the old link and saves a new one |
+| `connect_telegram` | Server only | Saves the chat ID and uses up the link |
 | `claim_unfinished_papers`, `claim_unsent_reminders`, `claim_unhandled_messages` | Server only | Hand out unfinished work, each piece to one worker |
 
 Functions that change data run with raised rights, so each one checks the person and family itself. Only signed-in people can call them, except `peek_invite`.
@@ -404,7 +407,7 @@ The other two claim functions follow the same pattern.
 
 ## Tested so far
 
-Ten of the 17 tables, their access rules, five functions and the view were tried in a throwaway PostgreSQL database on December 24, 2026. All 41 checks pass, and so do 7 more for picking up unfinished papers. The timers themselves need a real Supabase project and are not tested yet. It was not a real Supabase project, so they run again there on December 25.
+Ten of the 18 tables, their access rules, five functions and the view were tried in a throwaway PostgreSQL database on December 24, 2026. All 41 checks pass, and so do 7 more for picking up unfinished papers. The timers themselves need a real Supabase project and are not tested yet. It was not a real Supabase project, so they run again there on December 25.
 
 | Area | Confirmed |
 | --- | --- |
@@ -417,10 +420,10 @@ Ten of the 17 tables, their access rules, five functions and the view were tried
 
 **One error was found and fixed.** The first name matching did not remove “5 mg”, so the list showed both the old and the new dose of Amlodipine. The cases in the matching table above are now permanent tests.
 
-**Not tested yet:** `health_notes`, `nudges`, `updates`, `deliveries`, `answers`, `whatsapp_inbox`, `ai_runs`, storage rules, and the other functions.
+**Not tested yet:** `health_notes`, `nudges`, `updates`, `deliveries`, `answers`, `telegram_links`, `telegram_inbox`, `ai_runs`, storage rules, and the other functions.
 
 ## Open points
 
 - [ ] Whether the admin can bring back a removed medicine from the app
-- [ ] How long to keep `ai_runs` and `whatsapp_inbox`; 30 days is proposed
+- [ ] How long to keep `ai_runs` and `telegram_inbox`; 30 days is proposed
 - [ ] Whether someone can download their family’s records; planned for after the hackathon

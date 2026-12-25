@@ -13,13 +13,13 @@ One Next.js app does everything: AI turns speech and photos into structured draf
 | Understanding | Sarvam 105B (`sarvam-105b`), output checked with Zod |
 | Prescriptions and lab reports | Document AI Extract |
 | Recap and update translation | Mayura |
-| Notifications | WhatsApp Cloud API first, with the same reminder on Home and news in the family feed |
+| Notifications | Home first, with news in the family feed; then the same reminder through the Telegram Bot API |
 
 All Sarvam calls run on the server, so the API key never reaches the browser or the public repository.
 
 ## Where people use it
 
-The web app is the main interface, on phone and laptop browsers. Everything can be done there. WhatsApp brings people back with reminders and accepts voice notes, but nothing depends on it.
+The web app is the main interface, on phone and laptop browsers. Everything can be done there. Reminders are on Home first. Telegram also brings people back with the same reminders and accepts voice notes, but nothing depends on it.
 
 |  | Phone browser | Laptop browser |
 | --- | --- | --- |
@@ -35,19 +35,19 @@ The web app is the main interface, on phone and laptop browsers. Everything can 
 - **Photos go straight from the browser to Supabase storage,** so large files never hit Vercel’s request size limit.
 - **One extraction per paper.** The same request returns the paper type and its medicines or lab values.
 - **The app checks whether a paper is ready.** The Extract overview mentions no callback. The browser checks every few seconds, and the 5-minute check finishes the paper if the person has left.
-- **The WhatsApp handler replies at once** and processes the voice note afterwards.
-- **Database access uses the Supabase client with row-level security.** Only the WhatsApp handler, timed jobs and sample-family copy use the secret key.
+- **The Telegram handler replies at once** and processes the voice note afterwards.
+- **Database access uses the Supabase client with row-level security.** Only the Telegram handler, timed jobs and sample-family copy use the secret key.
 
 Sources: [Vercel scheduled jobs](https://vercel.com/docs/cron-jobs/quickstart), [Vercel function limits](https://vercel.com/docs/functions/limitations), [Sarvam Extract](https://docs.sarvam.ai/doc-ai/extract/overview.md).
 
 ## How a nudge and recap work
 
 1. At 6:00 PM, Supabase Cron starts a job that finds calls that are due and events worth a call, and picks at most one nudge per person.
-2. The nudge is saved, then sent on WhatsApp first, as an approved template with two buttons. The same nudge is on Home. The buttons are “I called her” and “Remind me tomorrow”.
+2. The nudge is saved, which puts it on Home. It is then sent on Telegram to anyone who has connected it. Both have the same two buttons: “I called her” and “Remind me tomorrow”.
 3. The person calls as they normally would, outside the app.
-4. “I called her” records the call and asks for a voice recap. That tap also opens WhatsApp’s 24-hour window, so the app can reply freely.
-5. The voice note arrives at the webhook. Saaras returns the text and language.
-6. Sarvam 105B picks out symptoms and readings as drafts. The caller confirms them with a WhatsApp button, or corrects them in the web app.
+4. “I called her” records the call and asks for a voice recap, on Home or in the Telegram chat.
+5. The person speaks in the app, or sends a Telegram voice note, which arrives at the webhook. Saaras returns the text and language.
+6. Sarvam 105B picks out symptoms and readings as drafts. The caller confirms them in the app or with a Telegram button, or corrects them in the web app.
 7. Confirmed notes are saved, and Mayura translates the recap for the family feed.
 
 If someone ignores a nudge, nothing more is sent about it that day. Recaps are limited to 30 seconds; longer ones get a polite request for a shorter version.
@@ -109,7 +109,7 @@ The tables, access rules and key queries are in [Database design](4-database.md)
 | --- | --- |
 | Landing | The problem, Ask, how it works |
 | Welcome | Language choice, Google sign-in |
-| Start a family | List of members and an “Add family member” button with what you call them, their name on prescriptions, WhatsApp number and consent |
+| Start a family | List of members and an “Add family member” button with what you call them, their name on prescriptions, phone number and consent |
 | Current medicines | Photograph the prescriptions she has now, or choose who is near her and send them a link |
 | Home | Ready questions to ask, call nudge, next appointment, family news. On the first day: add a prescription, resend invites |
 | Ask | Listening (sound bars, no live words), finding the answer, the spoken answer with its source, and “I don’t have that yet” |
@@ -119,10 +119,10 @@ The tables, access rules and key queries are in [Database design](4-database.md)
 | Profile: visits | Date, doctor, “I’ll take her”, visit card |
 | Confirm a prescription | Whose it is, doctor, date and every medicine, each editable, with unclear ones highlighted |
 | Profile: prescriptions | Original photos of prescriptions and reports, with doctor or lab and date |
-| Join a family | Who invited you, what everyone can see, WhatsApp consent, two ways to join |
+| Join a family | Who invited you, what everyone can see, where reminders appear, two ways to join |
 | Emergency numbers | Numbers for the state the person is in, a state switch, someone nearby, and a call button on each that opens the dialer |
 | Profile: doctors | Each doctor’s specialty, hospital, address, number and call button, or “Add number” |
-| Your settings | Language, who to be reminded to call and how often, pause all, sign out |
+| Your settings | Language, who to be reminded to call and how often, connect or switch off Telegram, pause all, sign out |
 | Add a visit | Person, doctor, date, time and an optional reason |
 | Profile: health | Latest and earlier BP, sugar, lab values and problems, from the readings and health notes tables |
 | Add papers | Photo or file, then a list of what was added, each with a check link |
@@ -136,16 +136,16 @@ Every route is listed in section 5 of System architecture.
 
 ## Details that are easy to get wrong
 
-- **Invite links:** WhatsApp opens links to build a preview. Opening the link must not use it up; only tapping “Join” does.
+- **Invite links:** chat apps open links to build a preview. Opening the link must not use it up; only tapping “Join” does.
 - **Reminder times:** the scheduler runs in UTC, so 7:00 AM in India is 1:30 AM UTC, and 6:00 PM is 12:30 PM UTC. The unique key on each reminder prevents duplicates.
-- **WhatsApp webhooks:** the same message can arrive twice, so check its ID first. Verify Meta’s signature, and reply quickly before doing slow work.
-- **Call button in a template:** a stretch goal. First check whether the phone number can change per message.
+- **Telegram webhooks:** check the secret header first. The same message can arrive twice, so check its `update_id` next, and reply quickly before doing slow work.
+- **Tapping Start:** a Telegram bot cannot write first. Offer the link after joining and in Your settings, never as a step someone must finish.
+- **Button data:** a Telegram button carries at most 64 bytes, so send the reminder’s ID and a short action, never a name or health detail.
+- **Call button in a Telegram message:** a stretch goal. Its buttons open web links, so it would open our page with the call button.
 - **Knowing a call happened:** the app cannot detect it. It relies on “I called her” or a recap.
-- **WhatsApp AI rules:** AI cannot be the main function of a WhatsApp service. Keep the bot to nudges, recaps and reminders, with no open-ended chat.
+- **Keep the bot small:** nudges, recaps and reminders only, with no open-ended chat. Medicines and results are answered in the web app, behind sign-in.
 - **Medicine names in speech:** send the family’s names, then their medicine names, to Saaras as key terms, up to 50 in all.
 - **Two people tapping “I’ll take her”:** the first tap wins, and the second person sees who is going.
-
-* **WhatsApp templates:** the nudge, the appointment reminder and the update alert each need approval in every language, 12 in all. Submit Tamil and English first, on December 25.
 
 ## Build plan
 
@@ -153,14 +153,14 @@ This plan uses 6 hours a day, 36 in total.
 
 | Day | Goal | Finished when |
 | --- | --- | --- |
-| Dec 25 | Sarvam tests, project setup, login, family group, language choice, phone and laptop layout; submit WhatsApp templates | Two people can join one family, on a phone and a laptop |
+| Dec 25 | Sarvam tests, project setup, login, family group, language choice, phone and laptop layout; make the Telegram bot | Two people can join one family, on a phone and a laptop |
 | Dec 26 | Prescription upload, confirm, medicine card with original photos, doctors, current medicines step, emergency numbers | A photo becomes a confirmed medicine card |
 | Dec 27 | Ask by voice or typing | A Tamil question gets a correct spoken answer with its source |
-| Dec 28 | Call reminders on Home and WhatsApp, voice recap in the browser, confirmed notes and readings, family news, your settings; then voice notes through WhatsApp | A WhatsApp reminder leads to a call, and Ask can use the recap |
+| Dec 28 | Call reminders on Home, voice recap in the browser, confirmed notes and readings, family news, your settings; then reminders and voice notes through Telegram | A reminder leads to a call, and Ask can use the recap |
 | Dec 29 | Lab report values, Health page, add a visit, “I’ll take her”, visit card, after-visit update, sample family | A visitor can follow the story alone |
 | Dec 30 | Fixes, README, demo video, submission | Submitted by midday |
 
-**WhatsApp decision point: night of December 28.** The plan is WhatsApp first, with the same reminder on Home. If Meta has not approved the messages by then, reminders stay on Home for the demo and we add a “Share on WhatsApp” link. The rest of the plan stays the same.
+**Telegram decision point: night of December 28.** Home reminders are built first, then Telegram. If Telegram is not working by then, the demo uses reminders on Home only. The rest of the plan stays the same.
 
 Commit every day for the build streak points. All P0 features should work by the night of December 28. If a day overruns, drop P2 first, then the after-visit update, then simplify the visit card to a plain list of notes. Do not cut the sample family.
 
@@ -179,7 +179,7 @@ These results can change the design, so they come before any other code.
 - [ ] Get reliable JSON from Sarvam 105B for 20 sample requests
 - [ ] Choose a clear Bulbul voice for Tamil
 
-* [ ] Send a WhatsApp message with buttons from the test number, receive a voice note back, and transcribe it
+* [ ] Tap Start in our Telegram test bot, get a message with buttons, send a voice note back, and transcribe it. Telegram voice notes are OGG with Opus, so check that Saaras accepts them as they are
 
 The [chat API reference](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2.md) does not confirm tool calling or structured output for Sarvam 105B, although the [hackathon page](https://www.sarvam.ai/year-end-hackathon) mentions tool calling. This design avoids depending on either. If the JSON is unreliable, use a Token Factory model for this step.
 
@@ -190,7 +190,5 @@ The [chat API reference](https://docs.sarvam.ai/api-reference/chat/chat-completi
 - [Document AI Extract](https://docs.sarvam.ai/doc-ai/extract/overview.md): job steps, confidence scores
 - [Sarvam 105B](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-105b.md)
 - [Rate limits](https://docs.sarvam.ai/api/getting-started/rate-limits.md)
-
-* [WhatsApp audio messages](https://developers.facebook.com/documentation/business-messaging/whatsapp/messages/audio-messages.md): voice note format
-* [WhatsApp messaging limits](https://developers.facebook.com/docs/whatsapp/messaging-limits): 250 people a day for new accounts
-* [WhatsApp chatbot policy report](https://techcrunch.com/2025/10/18/whatssapp-changes-its-terms-to-bar-general-purpose-chatbots-from-its-platform): AI as the primary function
+- [Telegram Bot API](https://core.telegram.org/bots/api): webhook secret, buttons, voice notes and files
+- [Telegram bot limits](https://core.telegram.org/bots/faq): messages a second, 20 MB downloads

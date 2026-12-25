@@ -53,17 +53,25 @@ There are no passwords, so there is none to forget, reset or steal. The admin mu
 
 1. She taps **Send invite** beside his name.
 2. The server makes a random 32-byte token, saves only its SHA-256 hash with a 7-day expiry, and cancels any earlier link.
-3. WhatsApp opens on her phone with the message and link ready to send. The full link is shown once and cannot be read again.
+3. Her phone’s share menu opens with the message and link ready, so she can send it in any app. A laptop shows a copy button. Our Telegram bot cannot send it, because Appa has not tapped Start yet. The full link is shown once and cannot be read again.
 
 ### Appa joins without an account
 
-1. He taps the link. `/join/[token]` shows “Priya wants you in the family”. **Opening the page changes nothing,** because WhatsApp opens links to build previews.
+1. He taps the link. `/join/[token]` shows “Priya wants you in the family”. **Opening the page changes nothing,** because chat apps open links to build previews.
 2. He reads what the family can see, and taps **Join without an account**.
 3. The server checks the link is still good, then creates an anonymous Supabase login for that browser.
 4. `accept_invite` connects the login to Appa and uses up the link, in one step.
 5. The server sets the session cookies, and he lands on Home.
 
 If step 4 fails, the new login is deleted, so failed tries leave nothing behind.
+
+### Appa connects Telegram, if he wants to
+
+1. On Home or in Your settings, he taps **Get them on Telegram too**.
+2. The server makes a random 32-byte token, saves only its hash with a 15-minute expiry, and opens our bot with it.
+3. He taps **Start**. The bot receives the token, and `connect_telegram` links that chat to him.
+
+This is not a sign-in. It only tells us where to send his reminders. Without it, everything still works on Home.
 
 ### Arjun joins with Google
 
@@ -83,7 +91,7 @@ An anonymous login cannot be recovered after signing out, clearing the browser o
 
 1. **Try the sample family** creates an anonymous login.
 2. The server copies the made-up family for this visitor and makes them its admin, so every feature works and visitors cannot disturb each other.
-3. WhatsApp is off, and AI use has a lower hourly limit.
+3. Telegram is off, and AI use has a lower hourly limit.
 4. Copies older than a day are deleted by the morning job.
 
 ## Sessions
@@ -113,21 +121,22 @@ Emergency numbers never need a sign-in.
 
 | Caller | Proves itself with | Then |
 | --- | --- | --- |
-| WhatsApp | Meta’s signature on the raw message | The phone number is matched to one person who agreed to WhatsApp |
+| Telegram | Our secret, in the `X-Telegram-Bot-Api-Secret-Token` header | The chat ID is matched to the one person who connected it |
 | Supabase Cron timers | A secret in the request header | Runs for all families |
 | “Send now” button | The developer’s login | Runs for the sample family only |
 
-A WhatsApp number proves less than a login. A message can add a recap draft, tap a reminder or say “I’ll take her”. It **cannot** read medicines, invite people or change records.
+A Telegram chat proves less than a login. A message can add a recap draft, tap a reminder or say “I’ll take her”. It **cannot** read medicines, invite people or change records.
 
 ## Keys
 
 | Key | Where it lives | What it can do |
 | --- | --- | --- |
 | Supabase publishable key | Browser; safe to be public | Only what the database rules allow |
-| Supabase secret key | Server only | Everything, so only the WhatsApp handler, timed jobs and sample-family copy use it |
+| Supabase secret key | Server only | Everything, so only the Telegram handler, timed jobs and sample-family copy use it |
 | Google client secret | Supabase settings | Google sign-in |
 | Sarvam key | Server only | AI calls |
-| WhatsApp token and app secret | Server only | Send messages; check signatures |
+| Telegram bot token | Server only | Send messages and fetch voice notes. It is part of every Telegram address we call, so never log those addresses |
+| Telegram webhook secret | Server only | Check that a message came from Telegram |
 | Timer secret, also kept in Supabase Vault | Server only | Start the jobs |
 
 The publishable key is visible to anyone, and anyone can create an anonymous login with it. That is safe **only because** a login without a person can read nothing. Every table must therefore have its rules on; a test fails if a new table is added without them.
@@ -144,7 +153,8 @@ The publishable key is visible to anyone, and anyone can create an anonymous log
 | Appa’s unlocked phone picked up | His phone lock protects him; the admin can disconnect it. **Accepted risk** |
 | Bots creating anonymous logins | Supabase’s hourly limit, and a CAPTCHA if abused |
 | Link opened in another app’s built-in browser | Google may refuse to sign in there, so the page offers “Open in your browser” |
-| Fake WhatsApp message | The signature check fails and nothing runs |
+| Fake Telegram message | The secret header check fails and nothing runs |
+| Telegram link opened by someone else | It works once, for 15 minutes; a new link replaces the wrong chat |
 
 ## What people see when it goes wrong
 
@@ -154,7 +164,7 @@ The publishable key is visible to anyone, and anyone can create an anonymous log
 | `no_family` | You are not in a family yet | Start one, or ask for a link |
 | `invite_invalid` | This link has already been used or has expired | Ask Priya for a new one |
 | `already_in_family` | You are already in a family | Go to Home |
-| `not_allowed` | Only Priya can do this | Ask Priya on WhatsApp |
+| `not_allowed` | Only Priya can do this | Ask Priya |
 | `disconnected` | This phone is no longer connected | Ask Priya for a new link |
 
 Used, expired and wrong links all give the same message, so nobody can learn which tokens exist.
@@ -166,6 +176,8 @@ Used, expired and wrong links all give the same message, so nobody can learn whi
 - [ ] Supabase: turn on Google and anonymous sign-ins
 - [ ] Supabase: raise the anonymous sign-in limit to 200 an hour. It is 30 an hour per address, and all joins come from our server’s address
 - [ ] Supabase: allowed return addresses
+- [ ] Telegram: make two bots in BotFather, one for preview and one for live, because a bot has only one webhook address
+- [ ] Telegram: set each webhook with its secret, and add a privacy policy to the bot
 - [ ] Vercel: every key above, separate for preview and live
 - [ ] Delete unused anonymous logins older than 30 days; Supabase does not do this itself
 
@@ -184,11 +196,12 @@ Used, expired and wrong links all give the same message, so nobody can learn whi
 
 - [ ] Opening a link three times without tapping Join leaves it unused
 - [ ] An expired link is refused
-- [ ] Google sign-in works from a WhatsApp link on iPhone and Android
+- [ ] Google sign-in works from a link opened in a chat app on iPhone and Android
 - [ ] Appa stays signed in after closing the browser and restarting the phone
 - [ ] Disconnect works while the old phone is open
 - [ ] Two sample visitors cannot see each other’s changes
-- [ ] A false WhatsApp signature and a wrong job secret are refused
+- [ ] A wrong Telegram secret and a wrong job secret are refused
+- [ ] A used or expired Telegram link connects nobody
 - [ ] A page saved by one person is never shown to another
 
 ## Decisions
@@ -198,7 +211,7 @@ Used, expired and wrong links all give the same message, so nobody can learn whi
 | No passwords | Easier for elders; nothing to steal | A lost phone needs a new link |
 | Admin must use Google | Someone must always be able to get back in | Priya needs a Google account |
 | Anonymous login behind the private link | The same database rules work for everyone | Logins must be cleaned up |
-| No WhatsApp code sign-in yet | Needs approved messages and more work | Later option |
+| No Telegram sign-in yet | Not everyone uses Telegram, and it is more work | Later option |
 | A private copy of the sample family per visitor | Judges cannot spoil each other’s demo | Copying and cleaning up |
 | “Join without an account” is offered to everyone invited | Simplest for elders | Those people cannot recover access by themselves |
 
@@ -212,3 +225,4 @@ Used, expired and wrong links all give the same message, so nobody can learn whi
 - [Supabase anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous): no recovery, no automatic clean-up, avoid cached pages
 - [Supabase server-side sign-in for Next.js](https://supabase.com/docs/guides/auth/server-side/nextjs): `getClaims()` and not `getSession()`
 - [Supabase sign-in limits](https://supabase.com/docs/guides/auth/rate-limits): 30 anonymous sign-ins an hour per address
+- [Telegram links that open a bot](https://core.telegram.org/bots/features#deep-linking) and [webhook secret](https://core.telegram.org/bots/api#setwebhook)

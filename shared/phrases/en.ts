@@ -26,7 +26,10 @@ export const phrases = {
         title: "Photograph prescriptions and reports",
         text: "Every tablet gets its real name. BP and sugar stay in one place, so you can see how she is doing.",
       },
-      { title: "Call home", text: "We remind you on WhatsApp. Then tell us how she is." },
+      {
+        title: "Call home",
+        text: "We remind you on Home, and on Telegram if you like. Then tell us how she is.",
+      },
     ],
     footer:
       "The people and medicines shown here are examples. Yavarum Nalam keeps records and does not give medical advice.",

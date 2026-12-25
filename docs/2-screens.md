@@ -22,9 +22,9 @@ Screens 7–11. Home leads with ready questions. Ask listens with moving sound b
 
 ## Call and remember
 
-Screens 12 and 13. The reminder arrives on WhatsApp first, and is on Home too. After the call, Arjun says how she is and picks what to save.
+Screens 12 and 13. The reminder is on Home first (screen 7). Screen 12 shows the same reminder on Telegram, for someone who has connected it. After the call, Arjun says how she is and picks what to save.
 
-![Screens 12 and 13: WhatsApp reminder, then telling the app how she is](pictures/call.png)
+![Screens 12 and 13: Telegram reminder, then telling the app how she is](pictures/call.png)
 
 ## Family and medicines
 
@@ -67,7 +67,9 @@ Pictures 32–34 show the app finding an answer, reading a paper, and not hearin
 
 - **Edit and Add number** open a simple text box.
 - **Other people’s profiles** use Paati’s layout.
-- **The 7 AM “Who will take her?” message** looks like the WhatsApp message on screen 12.
+- **The 7 AM “Who will take her?” message** looks like the Telegram message on screen 12.
+- **Connecting Telegram** happens outside our app: “Get them on Telegram too” opens our bot, and the person taps Start. Until then, Your settings shows “Get them on Telegram too” in place of the ticked box on screen 16.
+- **Sending an invite, or “Ask Appa”,** opens the phone’s own share menu, so the family can use any app. A laptop shows a copy button.
 - **Correcting a saved medicine** and **Disconnect** are for the admin only: links inside the open medicine, and on a member’s profile. Both ask “Are you sure?” first.
 - **What you call someone** is changed in Your settings: tap a name in the reminder list, such as changing “Paati” to “Amma” for yourself.
 - **Tamil versions** of the screens come later.

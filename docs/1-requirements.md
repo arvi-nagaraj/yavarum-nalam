@@ -16,7 +16,7 @@ Yavarum Nalam means someone in the family always knows. Each call and each presc
 
 One story about Paati shows both halves of the product. Asking (step 7) is the reason to use the app; calls and prescriptions are what make its answers good. Steps 1, 2, 3, 5 and 7 are built first, then steps 4 and 6.
 
-1. **Nudge.** Arjun, in Bengaluru, gets a WhatsApp message: “Five days since you heard Paati’s voice. Her knee was hurting.”
+1. **Nudge.** Arjun, in Bengaluru, sees a reminder on Home, and on Telegram because he connected it: “Five days since you heard Paati’s voice. Her knee was hurting.”
 2. **Talk.** He calls her the way he always does. The app is not part of the call.
 3. **Remember.** The app asks, “How is Paati?” He answers with a 20-second voice note: “She’s fine, but her knee hurts. BP was 140 over 90.” He confirms the details with one tap.
 4. **Prepare.** On the morning of her appointment, the family is asked who will take her. Appa taps “I’ll take her”. The visit card reminds him: “Knee pain came up in two calls since her last visit.”
@@ -60,8 +60,8 @@ Each journey says where it starts. [Screens](2-screens.md) shows every screen an
 1. Priya reads “The small white one, after breakfast” and taps “Add your family”.
 2. She chooses her language and signs in with Google.
 3. She adds Appa and Arjun with their phone numbers, and a managed profile for Paati, who agrees to it. She can also add the name on Paati’s prescriptions, Akhila, now or later. She becomes the admin.
-4. She sends the invite link on WhatsApp.
-5. She is asked, “What does Paati take today?” She photographs the prescriptions Paati has now, or, if she is not with her, picks who is near her, such as Appa, and sends them a WhatsApp link to take the photos. The app never guesses who that is. If they haven’t joined yet, the same link invites them.
+4. She sends the invite link from her phone, in whichever app the family already uses.
+5. She is asked, “What does Paati take today?” She photographs the prescriptions Paati has now, or, if she is not with her, picks who is near her, such as Appa, and sends them a link to take the photos. The app never guesses who that is. If they haven’t joined yet, the same link invites them.
 6. She confirms each medicine, and lands on Home with a medicine card already filled.
 
 ### 2. Join a family
@@ -69,7 +69,7 @@ Each journey says where it starts. [Screens](2-screens.md) shows every screen an
 1. Appa opens the invite link.
 2. The app suggests a language from his location, and he confirms or changes it.
 3. He sees that the whole family can view the records, and agrees.
-4. He agrees to receive the family’s WhatsApp messages.
+4. After joining, he can tap “Get them on Telegram too”. Telegram opens, and he taps Start. If he skips this, his reminders are on Home.
 
 ### 3. Ask a question
 
@@ -85,12 +85,12 @@ If it is not clear who the question is about, the app asks. If nothing is record
 
 ### 4. Call and remember
 
-**Starts from the WhatsApp reminder. The same reminder is on Home.**
+**Starts from the reminder on Home. People who connected Telegram get the same reminder there.**
 
-1. At 6 PM, Arjun gets a nudge on WhatsApp, even if he uses the app in a browser: “Five days since you heard Paati’s voice. Her knee was hurting.”
+1. At 6 PM, a nudge appears on Arjun’s Home: “Five days since you heard Paati’s voice. Her knee was hurting.” He connected Telegram, so it arrives there too.
 2. He calls her the way he always does, outside the app.
 3. He taps “I called her”, and is asked how she is. If he can’t call now, he taps “Remind me tomorrow”.
-4. He answers with a voice note in any supported language, on WhatsApp or in the app, or skips it.
+4. He answers with a voice note in any supported language, in the app or on Telegram, or skips it.
 5. The app shows the health details it heard, and saves only what he confirms.
 6. The family feed shows the recap in each person’s language, and Ask can now use it.
 
@@ -102,7 +102,7 @@ A nudge is sent when a call is due, a few days after a health problem was noted,
 
 1. Someone taps “Add a visit”, picks Paati and Dr. Kumar, and sets next Tuesday at 10.
 2. The visit appears on Paati’s profile and on everyone’s Home.
-3. At 7 AM on the day, every member gets a WhatsApp message asking who is taking her.
+3. At 7 AM on the day, everyone’s Home asks who is taking her. Members who connected Telegram are asked there too.
 4. Appa taps “I’ll take her”, and everyone can see that he is going.
 5. He opens the visit to see what to tell Dr. Kumar: health notes from family calls, with who noted each one and when, plus recent readings and current medicines.
 
@@ -114,7 +114,7 @@ A nudge is sent when a call is due, a few days after a health problem was noted,
 2. The prescription says “Mrs. Akhila R”, so the app chooses Paati and shows what the paper says. It also shows the doctor, the date and every medicine it read, with unclear ones marked. He corrects anything wrong and taps “Save for Paati”, which stays off until every unclear line is checked.
 3. For a report, the app shows the lab, the date and each value it read. Confirmed values appear under Health. Results that come days later can be added any time.
 4. The app compares it with Paati’s earlier medicines and updates her medicine card.
-5. The family is told on WhatsApp, in each person’s language. The message opens Paati’s Medicines, where a line at the top says what is new.
+5. The news appears on everyone’s Home, in each person’s language, and on Telegram for those who connected it. It opens Paati’s Medicines, where a line at the top says what is new.
 6. The same screen suggests calling her that evening.
 7. If the prescription mentions a next visit, the app offers to add it.
 
@@ -143,8 +143,8 @@ The app has three tabs. Home shows what needs you today, Ask answers questions, 
 
 The same picture in words:
 
-WhatsApp · Call nudges and · visit reminders\
 Home tab · Ready questions and · what needs you today\
+Telegram · The same nudges · and visit reminders\
 Ask tab · Say it aloud, · hear the answer\
 Family tab · Everyone, invites · and your settings\
 Record a recap · Say how she is, · confirm what to keep\
@@ -180,7 +180,7 @@ Medicines, health, visits and doctors are never separate tabs. They sit inside o
 - **Calls feed Visits.** Health notes from a recap appear under what to tell the doctor.
 - **Visits feed Medicines.** Marking a visit done leads straight to photographing the new prescription.
 - **Everything feeds Ask.** It answers only from what the family has confirmed.
-- **WhatsApp brings people back.** Each message leads to one action, such as “I called her” or “I’ll take her”.
+- **Reminders bring people back.** They are on Home first, and on Telegram for anyone who connects it. Each message leads to one action, such as “I called her” or “I’ll take her”.
 - **Prescriptions feed Doctors.** The doctor, hospital, address and number are checked along with the medicines. A new spelling of a known doctor’s name asks “Is this the same doctor?”
 - **Reports and calls feed Health.** Values from lab reports, spoken readings and problems heard on calls sit together, newest first.
 
@@ -201,7 +201,7 @@ Medicines, health, visits and doctors are never separate tabs. They sit inside o
 | 1 | Family group and personal language | Everyone in one place, each in their own language | One profile per person | P0 |
 | 2 | Prescriptions and medicine card | Someone in the family always knows what she takes | Names, strengths, times, doctors and the original prescription, starting with what she takes today | P0 |
 | 3 | Ask by voice | Anyone can find out without troubling her | Answers only from confirmed records, with the source | P0 |
-| 4 | Call reminders on WhatsApp first, and on Home | A reason to call, at the right moment | Follows up on earlier problems | P0 |
+| 4 | Call reminders on Home first, and on Telegram | A reason to call, at the right moment | Follows up on earlier problems | P0 |
 | 5 | Voice recap after a call | Everyone hears how Paati is doing | Saves symptoms and readings such as BP or sugar | P0 |
 | 6 | Emergency numbers | Shows someone near her to call | The right numbers for her state, one tap to dial | P0 |
 | 7 | Doctors | Anyone can reach her doctor | Hospital, address and phone number from the prescription | P1 |
@@ -211,10 +211,10 @@ Medicines, health, visits and doctors are never separate tabs. They sit inside o
 | 11 | After-visit update | Everyone hears the news, then calls | Shows what changed | P1 |
 | 12 | Sample family | A visitor can try the whole story alone | Uses made-up records | P1 |
 | 13 | Reports and health tracking | Everyone can follow how she is doing over time | Reads values from lab reports; keeps BP, sugar and problems such as knee pain, each with its date and source | P1 |
-| 14 | Prescription photo through WhatsApp | Appa never leaves the family chat app | Faster upload after a visit | P2 |
-| 15 | Voice notes through WhatsApp | Answer “How is she?” without opening the app | Saves what was said, once confirmed | P1 |
+| 14 | Prescription photo through Telegram | Appa can send it from the chat | Faster upload after a visit | P2 |
+| 15 | Voice notes through Telegram | Answer “How is she?” without opening the app | Saves what was said, once confirmed | P1 |
 
-The app is a web app for phone and laptop browsers, designed for phones first, with three menu items: Home, Ask and Family. Questions can be spoken or typed. Reminders arrive on WhatsApp first, and are always on Home too. Opening a person in Family shows their profile, with their own medicines, visits and doctors. People log in with Google; elders can instead use a private link that works once and keeps them signed in on that phone. WhatsApp carries call nudges, voice recaps, appointment reminders and update alerts; the same items always appear in a family feed inside the web app.
+The app is a web app for phone and laptop browsers, designed for phones first, with three menu items: Home, Ask and Family. Questions can be spoken or typed. Reminders are always on Home first, and also arrive on Telegram for anyone who has opened our bot and tapped Start. Opening a person in Family shows their profile, with their own medicines, visits and doctors. People log in with Google; elders can instead use a private link that works once and keeps them signed in on that phone. Telegram carries call nudges, voice recaps, appointment reminders and update alerts; the same items always appear inside the web app, so nobody needs Telegram.
 
 ## Design
 
@@ -235,9 +235,9 @@ The build has one developer, at most 6 hours a day, from December 25 to 30.
 
 These wait until every P0 and P1 feature works.
 
-1. Prescription photo through WhatsApp
-2. WhatsApp login
-3. Call button in the WhatsApp nudge. Call buttons for emergency numbers, family and doctors are in the main build, because they only open the phone’s dialer
+1. Prescription photo through Telegram
+2. Telegram login
+3. Call button in the Telegram nudge. Call buttons for emergency numbers, family and doctors are in the main build, because they only open the phone’s dialer
 
 **After the hackathon**
 
@@ -275,7 +275,7 @@ The demo script will be planned once the main story works. The sample family has
 
 - Everyone in the family can see all of its records, and people are told this before they join.
 - Families can never see each other’s records.
-- WhatsApp messages never name medicines or test results; those details open in the web app. A nudge may mention a symptom, and a recap confirmation repeats only what the sender just said.
+- Telegram messages never name medicines or test results; those details open in the web app. A nudge may mention a symptom, and a recap confirmation repeats only what the sender just said.
 - Development uses made-up records, because the code repository is public.
 
 **Calls and recaps**

@@ -6,7 +6,7 @@ Yavarum Nalam is one Next.js web app on Vercel. It stores family records in Supa
 
 1. **AI drafts, people confirm.** Nothing from speech or a photo becomes a fact until someone checks it.
 2. **Facts come from the database.** The language model never supplies a medicine, dose, reading or phone number.
-3. **The browser is enough.** Every journey works on a phone or laptop. Reminders go to WhatsApp first, and the same reminder is always on Home.
+3. **The browser is enough.** Every journey works on a phone or laptop. Reminders are always on Home first, and the same reminder goes to Telegram for anyone who has connected it.
 4. **One app, few services.** One developer has 36 hours, so there is no separate backend. Supabase Cron is the timer, and our own tables are the list of jobs.
 
 ## 1. Scope
@@ -15,11 +15,11 @@ The first version lets one family ask, by voice or typing, what a parent takes a
 
 | Built first (P0) | Built next (P1) | If time allows (P2) |
 | --- | --- | --- |
-| Family group, languages, sign-in | Doctors and settings | Prescription photo through WhatsApp |
-| Prescriptions and medicine card | Visits and “I’ll take her” | WhatsApp login |
-| Ask by voice or typing | Visit card and after-visit news | Call button inside WhatsApp |
-| Call reminders on WhatsApp and Home, voice recap | Lab reports and Health |  |
-| Emergency numbers | Voice notes through WhatsApp, sample family |  |
+| Family group, languages, sign-in | Doctors and settings | Prescription photo through Telegram |
+| Prescriptions and medicine card | Visits and “I’ll take her” | Telegram login |
+| Ask by voice or typing | Visit card and after-visit news | Call button inside Telegram |
+| Call reminders on Home and Telegram, voice recap | Lab reports and Health |  |
+| Emergency numbers | Voice notes through Telegram, sample family |  |
 
 **Out of scope:** medical advice, drug interaction checks, daily medicine alarms, charts, native apps, belonging to two families, and private records within a family.
 
@@ -34,7 +34,7 @@ We plan for 10 active families, about 40 people. We assume a busy day for one fa
 | Sarvam speech to text | About 120 a day | 150 a minute | Plenty |
 | Sarvam 105B | About 120 a day | 60 a minute | Plenty |
 | Document AI Extract | About 20 a day | 30 a minute | Plenty |
-| WhatsApp messages we start | About 80 a day, to 40 people | 250 people a day for a new account | Enough |
+| Telegram messages we start | At most 80 a day, to 40 people | About 30 a second, and 1 a second to one person | Plenty |
 | Unfinished-work check | A few an hour | 20 every 5 minutes | Plenty |
 | Anonymous joins and sample families | Up to 50 an hour when judges visit | 30 an hour unless raised | **Raise it to 200** |
 | Sarvam credits | Roughly ₹120 a day | ₹100 free when signing up | **Runs out within a day** |
@@ -104,7 +104,7 @@ One set of Next.js pages adapts to phone and laptop. Follow the [final screens](
 | `/emergency` | 20 Emergency numbers | The state list in code | None |
 | `/settings` | 16 Your settings | Own settings | `settings` |
 
-Screen 12 is the WhatsApp conversation, not a page.
+Screen 12 is the Telegram conversation, not a page.
 
 ### How the interface is built
 
@@ -137,7 +137,7 @@ Browser, on a phone or laptop\
 Screens · Home, Ask, Family\
 Recorder, player · Voice in and out\
 Uploader · Photos and files\
-WhatsApp · Reminders first, · then voice notes\
+Telegram · The same reminders, · then voice notes\
 Our server, on Vercel\
 Access check: who you are, and which family\
 Ask engine · Question to answer\
@@ -145,7 +145,7 @@ Paper reader · Photo to draft\
 Recap handler · Call to health notes\
 Medicine comparer · New or missing\
 Timed jobs · 7 AM, 6 PM, every 5 min\
-WhatsApp handler · Taps, voice notes\
+Telegram handler · Start, taps, voice notes\
 Sarvam module · The only code that calls Sarvam\
 Supabase · Login: Google or a private link · Photo storage: original papers · Database: confirmed family records · Privacy rules that separate families\
 Sarvam · Saaras: voice to text · 105B: what was asked or said · Document AI: reads papers · Bulbul: speaks. Mayura: translates
@@ -174,7 +174,7 @@ server/
   medicines/          comparer, current list
   recaps/             pick out notes and readings
   reminders/          who is due, send
-  whatsapp/           verify, receive, send
+  telegram/           verify, connect, receive, send
   sarvam/             the only code that calls Sarvam
   db/                 typed queries
 shared/
@@ -200,7 +200,7 @@ Services do not import from `app/`, so they can be tested without a browser.
 ### Access and family
 
 - All sign-in runs on Supabase Auth. Google is one method; the private link is the other.
-- **Private link:** the server creates a random token and stores only its hash, with an expiry of 7 days. Opening the link shows who invited you and changes nothing, because WhatsApp opens links to build previews. Tapping **Join** signs the phone in anonymously, connects that login to the person, and marks the token used, all in one database function.
+- **Private link:** the server creates a random token and stores only its hash, with an expiry of 7 days. Opening the link shows who invited you and changes nothing, because chat apps open links to build previews. Tapping **Join** signs the phone in anonymously, connects that login to the person, and marks the token used, all in one database function.
 - A lost or replaced phone needs a new link. The old login stops working when the new link is used, or at once if the admin taps Disconnect.
 
 Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
@@ -263,25 +263,38 @@ Supabase Cron calls the app at 7:00 AM and 6:00 PM Indian time, with a shared se
 - **Morning:** visits today with nobody going yet. Sends one message per member.
 - **Evening:** at most one call reminder per person, chosen in this order: a recent problem to follow up, a visit tomorrow, a new prescription, then the usual gap in days.
 
-**WhatsApp first, Home always.** The job saves the reminder, then sends it on WhatsApp to everyone who agreed, even if they use the app in a browser. The same reminder shows on Home, and answering it in one place clears it in the other. Someone who did not agree to WhatsApp, or whose message fails, sees it on Home only.
+**Home first, then Telegram.** The job saves the reminder, which puts it on Home for everyone. It then sends the same reminder on Telegram to each person who has connected it. Answering it in one place clears it in the other. Someone who has not connected Telegram, or whose message fails, sees it on Home only.
 
 **Unfinished work, every 5 minutes.** One small job looks for anything left half done:
 
 - **Papers** still uploaded or being read: asks Sarvam again. After about an hour, marks the paper failed and tells the uploader.
-- **WhatsApp messages** not sent: tries again, 3 times at most, the same day only.
-- **WhatsApp replies and voice notes** not handled: handles them now.
+- **Telegram messages** not sent: tries again, 3 times at most, the same day only.
+- **Telegram replies and voice notes** not handled: handles them now.
 
 Each piece of work is held by one worker for 4 minutes, so two checks never pick up the same job. Supabase Queues would also need a worker and a timer, which is more than this app needs. Move to it if the app reaches hundreds of families.
 
 Each reminder is written with a unique key (person, about whom, date) before it is sent, so a job that runs twice cannot send twice. Home reads the same table, so a failed message never loses a reminder. A private “send now” route runs the job on demand for testing and the demo.
 
-### WhatsApp handler
+### Telegram handler
 
-1. Verify Meta’s signature. A bad signature returns 401.
-2. Save the message ID. If it is already there, stop.
+**Connecting a person.** A bot cannot write to anyone first, so each person connects once.
+
+1. A signed-in person taps “Get them on Telegram too”. The server makes a random token, saves only its hash with a 15-minute expiry, and opens `t.me/<our bot>?start=<token>`.
+2. They tap Start. Telegram sends us `/start <token>` with their chat ID.
+3. `connect_telegram` saves the chat ID for that person and uses up the token, in one step. The bot replies “Connected”. A used, expired or wrong token gets “Please open the link from the app again”.
+
+**Handling each message.**
+
+1. Compare the `X-Telegram-Bot-Api-Secret-Token` header with our webhook secret. A wrong or missing one returns 401.
+2. Save the `update_id`. If it is already there, stop.
 3. Reply 200 at once, then continue the work.
-4. Match the sender’s number to a person. Unknown numbers get one polite reply and nothing is stored.
-5. A button tap updates the reminder. A voice note goes to the recap handler.
+4. Accept private chats only, so family news never reaches a group.
+5. Match the chat ID to a person. An unknown chat gets one polite reply, and nothing it said is stored.
+6. A button tap updates the reminder, and is answered with `answerCallbackQuery` so the button stops waiting.
+7. A voice note over 30 seconds gets a polite request for a shorter one. Others are fetched by file ID and go to the recap handler. The sound is never saved.
+8. If a person blocks the bot, their Telegram reminders are switched off. Home carries on, and Your settings offers to connect again.
+
+The address for fetching a voice note contains the bot token, so it is never logged.
 
 ### Sarvam module
 
@@ -316,7 +329,8 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 | `POST /api/invites`, `POST /api/invites/accept` | Create and use a private link | Admin; anyone with the link |
 | `PATCH /api/doctors/[id]` | Add a number, join two spellings | Member; joining is admin only |
 | `PATCH /api/settings` | Language, reminders, pause | Self |
-| `POST /api/whatsapp/webhook` | Messages from WhatsApp | Meta, by signature |
+| `POST /api/telegram/connect` | Make a one-time link that opens our bot | Self |
+| `POST /api/telegram/webhook` | Messages from Telegram | Telegram, by secret header |
 | `POST /api/cron/reminders` | Run the reminder job | Secret |
 | `POST /api/cron/unfinished` | Finish papers and messages left half done | Secret |
 | POST /api/people/\[id\]/disconnect | Sign out a lost phone | Admin |
@@ -440,7 +454,7 @@ Every field, access rule, function and index is in [Database design](4-database.
 | Papers | `records`, `doctors`, `medicines` |
 | Health | `readings`, `health_notes` |
 | Calls and visits | `nudges`, `calls`, `recaps`, `appointments` |
-| News and system | `updates`, `deliveries`, `answers`, `whatsapp_inbox`, `ai_runs` |
+| News and system | `updates`, `deliveries`, `answers`, `telegram_links`, `telegram_inbox`, `ai_runs` |
 
 One view, `current_medicines`, feeds the screens, Ask and the visit card, so they can never disagree. Steps that must happen fully or not at all, such as confirming a paper or accepting an invite, run as database functions.
 
@@ -464,14 +478,15 @@ Voice is processed and never stored. Only the text and the confirmed notes are k
 | --- | --- |
 | One family sees another’s records | Database rule on every table, tested with two families |
 | A key leaks through the public repository | Keys only in Vercel settings and a local file that Git ignores; a scan runs before each commit |
-| The all-powerful Supabase key is misused | Used only by the WhatsApp handler and reminder job, which filter by family themselves |
+| The all-powerful Supabase key is misused | Used only by the Telegram handler, timed jobs and sample-family copy, which filter by family themselves |
 | Someone forwards an invite link | Works once, expires in 7 days, stored as a hash; the admin sees who joined and can remove them |
 | A paper photo’s address is shared | Links stop working after 10 minutes |
-| A false WhatsApp message | Meta’s signature is checked before anything else |
+| A false Telegram message | The secret header is checked before anything else |
+| Someone else connects their Telegram as Appa | The link is made only for the signed-in person, works once and lasts 15 minutes |
 | Instructions hidden in a question or paper | Treated as data; the model has no tools and no records |
 | Our Sarvam credits are drained | Sign-in needed; daily limits per person, per family and for the whole app; 30-second audio; 10 MB files |
 | Health details in logs | Logs hold IDs, times and error codes, never names, medicines or speech |
-| Health details on a lock screen | WhatsApp messages never name medicines or results |
+| Health details on a lock screen | Telegram messages never name medicines or results |
 
 Voice, papers and question text are sent to Sarvam for processing. The join screen says so before anyone joins.
 
@@ -483,7 +498,7 @@ Voice, papers and question text are sent to Sarvam for processing. The join scre
 | Sarvam 105B | The ready questions | Every screen, ready questions, emergency numbers |
 | Document AI | “We kept your photo. Try again, or type the details” | Typing the details beside the photo |
 | Bulbul | The answer without sound | Reading |
-| WhatsApp | Nothing; the developer sees it in the log | Reminders on Home |
+| Telegram | Nothing; the developer sees it in the log | Reminders on Home |
 | Internet drops during an upload | “Try again”; the photo stays on screen | Pages already open |
 | A timed job does not run | The reminder appears the next time Home opens | Home works out what is due by itself; unfinished work waits for the next 5-minute check |
 | Supabase or Vercel | An error page with emergency numbers built in | Nothing else |
@@ -530,7 +545,9 @@ Time is short, so tests go where a mistake could hurt someone or break the demo:
 
 - [ ] Running the job twice sends once
 - [ ] Two people tapping “I’ll take her” gives one winner
-- [ ] The same WhatsApp message arriving twice is handled once
+- [ ] The same Telegram message arriving twice is handled once
+- [ ] Someone who never tapped Start still gets every reminder on Home
+- [ ] A used or expired Telegram link connects nobody
 
 ### Measuring the AI
 
@@ -579,7 +596,7 @@ Full prompts and replies are saved only for the sample family, where all data is
 | All AI fails at once | The error code | 402 means credits are used up; 429 means too many calls |
 | Reminder sent at the wrong hour | The schedule | It is written in UTC; 6 PM in India is 12:30 UTC |
 | Reminder sent twice | The unique key in `deliveries` | Key built from UTC date, not Indian date |
-| WhatsApp messages stop | The webhook reply time and signature | Work done before replying, or a changed secret |
+| Telegram messages stop | `getWebhookInfo`, then the webhook reply time and secret | Work done before replying, or a changed secret. For one person only: they blocked the bot |
 
 ## 12. Environments and release
 
@@ -588,10 +605,10 @@ Full prompts and replies are saved only for the sample family, where all data is
 | Runs on | Laptop | Vercel, one per branch | Vercel |
 | Database | Local Supabase | Shared test project | Live project |
 | Sarvam | Fake by default, real when asked | Real | Real |
-| WhatsApp | Saved sample messages | Test number | Test number |
+| Telegram | Saved sample messages | Test bot | Live bot |
 | Data | Sample family | Sample family | Sample family and real families |
 
-**Settings needed:** Sarvam key, Supabase address and two keys, Google sign-in, WhatsApp token, number ID, app secret and verify word, reminder secret, developer login, debug switch. The app checks them when it starts and names any that are missing.
+**Settings needed:** Sarvam key, Supabase address and two keys, Google sign-in, Telegram bot token, bot username and webhook secret, reminder secret, developer login, debug switch. The app checks them when it starts and names any that are missing.
 
 **To release:** tests pass, migrations run on live, deploy, then a 2-minute check of join, ask and add a paper. If it breaks, Vercel can switch back to the previous version. Migrations only add things during the hackathon, so the older version still works.
 
@@ -607,7 +624,7 @@ The day-by-day plan is in [Technical design](6-technical-design.md).
 | Fixed queries instead of RAG | Complete, exact answers; similar text can be an old dose | Ask covers only the types we build |
 | Sentences written by us | The AI cannot change a dose | Each sentence is needed in four languages |
 | Supabase Cron and our own tables, no queue | Exact times, and unfinished work is found again | A failed job can wait up to 5 minutes |
-| Reminders on WhatsApp first, with a copy on Home | WhatsApp reaches people when the app is closed; the copy on Home covers a failed message | Needs Meta’s approval; until then, reminders are on Home only |
+| Telegram for reminders, after Home | Our first messaging service needed business verification, which could take longer than the hackathon. Telegram needs none, and has buttons and voice notes | Fewer families use it, and each person must tap Start |
 
 ## 14. Open points
 
@@ -624,3 +641,6 @@ The day-by-day plan is in [Technical design](6-technical-design.md).
 - [Vercel scheduled jobs](https://vercel.com/docs/cron-jobs/quickstart): not used, because the free timer can run at any minute of its hour
 - [Supabase Cron](https://supabase.com/docs/guides/cron) and [Supabase Queues](https://supabase.com/docs/guides/queues)
 - [Vercel function limits](https://vercel.com/docs/functions/limitations): 300 seconds
+- [Telegram Bot API](https://core.telegram.org/bots/api): secret header, `update_id`, buttons, voice notes and files
+- [Telegram links that open a bot](https://core.telegram.org/bots/features#deep-linking): the `start` value, up to 64 characters
+- [Telegram bot limits](https://core.telegram.org/bots/faq): messages a second, 20 MB downloads
