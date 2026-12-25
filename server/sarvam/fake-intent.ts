@@ -14,6 +14,8 @@ export function createFakeIntent(question: string, knownNames: string[]) {
     type: chooseType(question),
     person,
     topic: question.match(TOPIC_WORDS)?.[1] ?? null,
+    period: null,
+    sure: true,
   });
 }
 

@@ -47,6 +47,7 @@ export const PAPER_FIELDS = {
           food: describeText("Before or after food, as written. Null if not written."),
           days: describeText("How long to take it, as written. Null if not written."),
           purpose: describeText("What it is for, only if written. Never worked out."),
+          where: describeText("Part of the body it is put on, as written. Null if not written."),
         },
       },
     },
@@ -91,6 +92,7 @@ export const paperReplySchema = z.object({
           food: textSchema,
           days: textSchema,
           purpose: textSchema,
+          where: textSchema,
         }),
       )
       .nullish(),
@@ -99,3 +101,5 @@ export const paperReplySchema = z.object({
   }),
   annotations: z.unknown(),
 });
+
+export type PaperReply = z.infer<typeof paperReplySchema>;

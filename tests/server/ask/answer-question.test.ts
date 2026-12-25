@@ -16,7 +16,8 @@ afterEach(() => {
 });
 
 function setSarvamReply(reply: object | string) {
-  const text = typeof reply === "string" ? reply : JSON.stringify(reply);
+  const text =
+    typeof reply === "string" ? reply : JSON.stringify({ period: null, sure: true, ...reply });
   vi.mocked(requestIntent).mockResolvedValue(text);
 }
 

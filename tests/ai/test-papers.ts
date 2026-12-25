@@ -1,4 +1,5 @@
 // Reads every test paper with Sarvam and scores it. Papers already saved are not paid for again.
+// Name papers to run only those: test-papers printed-1-paati-october --fresh
 
 import { readFile } from "node:fs/promises";
 import { readPaper } from "@/server/sarvam/read-paper";
@@ -17,10 +18,15 @@ export async function runTest() {
     .filter((paper) => paper.id === PDF_SAME_AS)
     .map((paper) => ({ ...paper, id: `${paper.id}-pdf`, file: PDF_REPORT }));
 
-  for (const paper of [...papers, ...pdfReport]) {
+  const chosenIds = process.argv.slice(3).filter((argument) => !argument.startsWith("--"));
+  const chosenPapers = [...papers, ...pdfReport].filter(
+    (paper) => chosenIds.length === 0 || chosenIds.includes(paper.id),
+  );
+
+  for (const paper of chosenPapers) {
     // A failure stops the run: with no credit left, sending the rest would be pointless.
     const { reply, tookMilliseconds } = await getReply(paper.id, () => sendPaper(paper.file));
-    const fields = scorePaper(paper.expected, reply);
+    const { fields, draft } = scorePaper(paper.expected, reply);
     const medicines = countRows(fields, "medicines", ["name", "strength"]);
     const results = countRows(fields, "results", ["value", "unit"]);
     const wrong = fields.filter((field) => !field.isRight);
@@ -31,6 +37,8 @@ export async function runTest() {
       results: `${results.right} of ${results.total}`,
       fields: `${fields.length - wrong.length} of ${fields.length}`,
       wrong: wrong.length,
+      asksForClearerPhoto: draft.shouldAskForClearerPhoto,
+      dateBlocksSaving: draft.dateNeedsCheck,
       seconds: Number((tookMilliseconds / 1000).toFixed(1)),
       lowestConfidenceWhenRight: Math.min(
         ...fields.filter((field) => field.isRight && field.read).map((field) => field.confidence),

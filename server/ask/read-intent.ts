@@ -1,32 +1,29 @@
 // Turns a question into a small checked form. A reply that fails twice becomes "unknown".
 
 import { z } from "zod";
+import { intentSchema, type Intent } from "@/server/sarvam/intent-form";
 import { requestIntent } from "@/server/sarvam/request-intent";
+import type { Person } from "@/server/db/sample-records";
 
-const intentSchema = z.object({
-  type: z.enum(["ask_medicines", "ask_advice", "ask_emergency", "unknown"]),
-  person: z.string().nullable(),
-  topic: z.string().nullable(),
-});
+const INDIAN_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
 
-type Intent = z.infer<typeof intentSchema>;
-
-export async function readIntent(question: string, knownNames: string[]): Promise<Intent> {
-  const firstReply = parseIntent(await requestIntent(question, knownNames));
+export async function readIntent(text: string, speaker: Person, people: Person[]): Promise<Intent> {
+  const question = { text, speaker, people, today: INDIAN_DATE.format(new Date()) };
+  const firstReply = parseIntent(await requestIntent(question));
 
   if (firstReply.success) {
     return firstReply.data;
   }
 
   const problem = z.prettifyError(firstReply.error);
-  const secondReply = parseIntent(await requestIntent(question, knownNames, problem));
+  const secondReply = parseIntent(await requestIntent(question, problem));
 
   if (secondReply.success) {
     return secondReply.data;
   }
 
   console.warn("intent reply was not valid twice, treated as unknown");
-  return { type: "unknown", person: null, topic: null };
+  return { type: "unknown", person: null, topic: null, period: null, sure: false };
 }
 
 function parseIntent(reply: string) {

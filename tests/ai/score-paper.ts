@@ -1,8 +1,7 @@
 // Compares what Sarvam read from one paper with the correct answer, field by field.
 
-import { countDays } from "@/server/papers/count-days";
+import { buildPaperDraft, readConfidence } from "@/server/papers/build-paper-draft";
 import { needsCheck } from "@/server/papers/needs-check";
-import { readWrittenDate } from "@/server/papers/read-written-date";
 import { paperReplySchema } from "@/server/sarvam/paper-fields";
 import papers from "@/tests/data/papers.json";
 
@@ -19,7 +18,9 @@ export type FieldScore = {
 };
 
 export function scorePaper(expected: Expected, reply: unknown) {
-  const { result, annotations } = paperReplySchema.parse(reply);
+  const paperReply = paperReplySchema.parse(reply);
+  const { result, annotations } = paperReply;
+  const draft = buildPaperDraft(paperReply);
   const fields: FieldScore[] = [];
 
   function compare(
@@ -28,7 +29,7 @@ export function scorePaper(expected: Expected, reply: unknown) {
     read: string | null | undefined,
     understood: Value,
   ) {
-    const confidence = Number(readPath(annotations, `${field}.confidence`) ?? 0);
+    const confidence = readConfidence(annotations, field);
     const isRight = tidy(correct) === tidy(understood);
 
     fields.push({
@@ -47,19 +48,14 @@ export function scorePaper(expected: Expected, reply: unknown) {
   if (expected.paperType !== "other") {
     const doctor = result.doctor;
     compare("patient_name", expected.patientName, result.patient_name, result.patient_name);
-    compare("date", expected.date, result.date, readWrittenDate(result.date));
+    compare("date", expected.date, result.date, draft.date);
     compare(
       "doctor.name",
       expected.doctor?.name ?? expected.askedForBy,
       doctor?.name,
       doctor?.name,
     );
-    compare(
-      "next_visit",
-      expected.nextVisit,
-      result.next_visit,
-      readWrittenDate(result.next_visit),
-    );
+    compare("next_visit", expected.nextVisit, result.next_visit, draft.nextVisit);
   }
 
   if (expected.doctor) {
@@ -78,10 +74,17 @@ export function scorePaper(expected: Expected, reply: unknown) {
     const food = correct?.food && `${correct.food} food`;
     compare(`medicines.${row}.name`, correct?.name, read?.name, read?.name);
     compare(`medicines.${row}.strength`, correct?.strength, read?.strength, read?.strength);
-    compare(`medicines.${row}.times`, correct?.timesWritten, read?.times, read?.times);
+    // The answer file keeps "both eyes" inside the times, so the two fields are joined to compare.
+    const timesAndPlace = [read?.times, read?.where].filter(Boolean).join(", ");
+    compare(`medicines.${row}.times`, correct?.timesWritten, read?.times, timesAndPlace);
     compare(`medicines.${row}.food`, food, read?.food, read?.food);
-    compare(`medicines.${row}.days`, correct?.days, read?.days, countDays(read?.days));
-    compare(`medicines.${row}.purpose`, correct?.purpose, read?.purpose, read?.purpose);
+    compare(`medicines.${row}.days`, correct?.days, read?.days, draft.medicines[row]?.days);
+    compare(
+      `medicines.${row}.purpose`,
+      correct?.purpose,
+      read?.purpose,
+      draft.medicines[row]?.purpose,
+    );
   }
 
   const results = result.results ?? [];
@@ -95,13 +98,7 @@ export function scorePaper(expected: Expected, reply: unknown) {
     compare(`results.${row}.unit`, correct?.unit, read?.unit, read?.unit);
   }
 
-  return fields;
-}
-
-function readPath(value: unknown, path: string) {
-  return path.split(".").reduce<unknown>((current, key) => {
-    return typeof current === "object" && current !== null ? Reflect.get(current, key) : undefined;
-  }, value);
+  return { fields, draft };
 }
 
 /** The README ignores capitals and spaces when comparing. */

@@ -9,6 +9,9 @@ if (!/^test-[a-z-]+$/.test(testName ?? "")) {
   throw new Error("Name a test, such as test-papers");
 }
 
+// These tests are only useful against the real Sarvam, never the fake one.
+process.env.SARVAM_MODE = "real";
+
 const { module } = await runnerImport(`./tests/ai/${testName}.ts`, {
   configFile: false,
   resolve: { tsconfigPaths: true },

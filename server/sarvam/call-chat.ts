@@ -8,9 +8,9 @@ import { getSarvamApiKey } from "@/server/config";
 const CHAT_URL = "https://api.sarvam.ai/v2/chat/completions";
 const TIMEOUT_MILLISECONDS = 8_000;
 const RETRY_WAIT_MILLISECONDS = 500;
-const BUSY_STATUSES = [429, 502, 503];
-const MAX_BUSY_RETRIES = 2;
-const MAX_TIMEOUT_RETRIES = 1;
+const RETRY_OUTCOMES = [429, 502, 503, "timeout"];
+// Reasoning counts towards this too, so a small limit could leave no room for the reply.
+const MAX_REPLY_TOKENS = 2_048;
 
 const chatReplySchema = z.object({
   choices: z
@@ -23,34 +23,30 @@ const chatReplySchema = z.object({
     .min(1),
 });
 
-export async function callChat(instructions: string, text: string) {
-  const apiKey = getSarvamApiKey();
-  let busyRetries = 0;
-  let timeoutRetries = 0;
+type ReplyForm = { name: string; schema: z.ZodType };
 
-  while (true) {
-    const startedAt = Date.now();
-    const result = await sendRequest(apiKey, instructions, text);
-    console.info(`sarvam chat ${Date.now() - startedAt}ms ${result.outcome}`);
+/** Sarvam must fill in the given form, but the caller still checks the reply. */
+export async function callChat(instructions: string, text: string, form: ReplyForm) {
+  let result = await sendTimedRequest(instructions, text, form);
 
-    if (result.outcome === 200) {
-      return readContent(result.body);
-    }
-
-    if (result.outcome === "timeout" && timeoutRetries < MAX_TIMEOUT_RETRIES) {
-      timeoutRetries += 1;
-      continue;
-    }
-
-    const isBusy = typeof result.outcome === "number" && BUSY_STATUSES.includes(result.outcome);
-
-    if (!isBusy || busyRetries >= MAX_BUSY_RETRIES) {
-      throw new ApiError("ai_unavailable");
-    }
-
-    busyRetries += 1;
-    await wait(RETRY_WAIT_MILLISECONDS * busyRetries);
+  if (RETRY_OUTCOMES.includes(result.outcome)) {
+    await wait(RETRY_WAIT_MILLISECONDS);
+    result = await sendTimedRequest(instructions, text, form);
   }
+
+  if (result.outcome !== 200) {
+    throw new ApiError("ai_unavailable");
+  }
+
+  return readContent(result.body);
+}
+
+async function sendTimedRequest(instructions: string, text: string, form: ReplyForm) {
+  const startedAt = Date.now();
+  const result = await sendRequest(getSarvamApiKey(), instructions, text, form);
+  console.info(`sarvam chat ${Date.now() - startedAt}ms ${result.outcome}`);
+
+  return result;
 }
 
 /** An unusable reply gives "", which the caller treats as a bad answer. */
@@ -65,7 +61,7 @@ function readContent(body: unknown) {
   return choice?.message.content ?? "";
 }
 
-async function sendRequest(apiKey: string, instructions: string, text: string) {
+async function sendRequest(apiKey: string, instructions: string, text: string, form: ReplyForm) {
   try {
     const response = await fetch(CHAT_URL, {
       method: "POST",
@@ -74,7 +70,11 @@ async function sendRequest(apiKey: string, instructions: string, text: string) {
         model: "sarvam-105b",
         temperature: 0,
         reasoning_effort: "low",
-        response_format: { type: "json_object" },
+        max_tokens: MAX_REPLY_TOKENS,
+        response_format: {
+          type: "json_schema",
+          json_schema: { name: form.name, strict: true, schema: z.toJSONSchema(form.schema) },
+        },
         messages: [
           { role: "system", content: instructions },
           { role: "user", content: text },
