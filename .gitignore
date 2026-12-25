@@ -1,1 +1,16 @@
 .DS_Store
+
+# packages and builds
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+
+# test output
+test-results/
+playwright-report/
+
+# settings and keys
+.env*
+!.env.example

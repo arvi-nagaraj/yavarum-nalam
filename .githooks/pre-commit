@@ -1,0 +1,13 @@
+#!/bin/sh
+# Stops a commit that holds a settings file or a secret.
+if git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)\.env' | grep -v '\.env\.example$'; then
+  echo "Only .env.example may be committed."
+  exit 1
+fi
+
+if ! command -v gitleaks >/dev/null; then
+  echo "Gitleaks is missing. Install it with: brew install gitleaks"
+  exit 1
+fi
+
+gitleaks git --staged --redact --no-banner

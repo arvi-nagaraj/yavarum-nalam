@@ -1,6 +1,6 @@
 # Screens
 
-These are the final designs, built from the [design system](../design/README.md). The app has 26 screens. Pictures 1–31 include Paati’s Medicines before and after a visit, and four laptop views. Pictures 32–34 show waiting and trouble. [Open the final screens](../design/screens/) to tap through them. If a picture and the screens differ, the screens are newer.
+These are the final designs, built from the [design system](design/README.md). The app has 26 screens. Pictures 1–31 include Paati’s Medicines before and after a visit, and four laptop views. Pictures 32–34 show waiting and trouble. [Open the final screens](design/screens/) to tap through them. If a picture and the screens differ, the screens are newer.
 
 ## Landing page
 

@@ -82,7 +82,7 @@ The interface hides buttons a person cannot use, but the database is what refuse
 
 ## 3. User interface
 
-One set of Next.js pages adapts to phone and laptop. Follow the [final screens](../design/screens/) for layout and the [design system](../design/README.md) for how everything looks; if they differ, the design system wins. Pictures of every screen are in [Screens](2-screens.md).
+One set of Next.js pages adapts to phone and laptop. Follow the [final screens](design/screens/) for layout and the [design system](design/README.md) for how everything looks; if they differ, the design system wins. Pictures of every screen are in [Screens](2-screens.md).
 
 ### Pages and what they call
 
@@ -289,7 +289,7 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 
 | Error from Sarvam | What we do |
 | --- | --- |
-| 429 or 503 | Wait and retry, twice at most |
+| 429, 502 or 503 | Wait and retry, twice at most |
 | 402, credits used up | No retry; show the typed or manual path, and alert the developer |
 | 400 | No retry; log it as our bug |
 | Our time limit passes | One retry for speech and understanding, then the fallback |

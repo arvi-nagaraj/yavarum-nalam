@@ -1,0 +1,33 @@
+import { Suspense } from "react";
+import { Menu } from "@/components/ui/menu";
+import { SideNav } from "@/components/ui/side-nav";
+import { TabBar } from "@/components/ui/tab-bar";
+import type { ReactNode } from "react";
+
+/**
+ * The menu sits at the bottom on a phone and on the left on a laptop.
+ * Until the open page is known, Suspense shows the same menu with nothing marked.
+ */
+export function AppLayout({ children, hasMenu }: { children: ReactNode; hasMenu: boolean }) {
+  return (
+    <div className="yn-app">
+      {hasMenu && (
+        <div className="hidden laptop:contents">
+          <Suspense fallback={<SideNav openSection={null} />}>
+            <Menu place="left" />
+          </Suspense>
+        </div>
+      )}
+      <div className="yn-content">
+        <main className="flex flex-1 flex-col">{children}</main>
+        {hasMenu && (
+          <div className="sticky bottom-0 bg-surface pt-6 laptop:hidden">
+            <Suspense fallback={<TabBar openSection={null} />}>
+              <Menu place="bottom" />
+            </Suspense>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

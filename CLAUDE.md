@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Yavarum Nalam
 
 "Everyone is well." A web app that helps a family call home more, and always know what a parent takes. One developer, 36 hours, December 25 to 30, 2026, for the Sarvam Year-End Hackathon, track Call Family More.
@@ -9,16 +11,16 @@ The developer is Aravindh. Explain things in plain words, keep questions few, an
 | For | Read |
 |---|---|
 | What the app does, priorities, rules | `docs/1-requirements.md` |
-| Every screen and its journey | `docs/2-screens.md`, then `design/screens/` |
+| Every screen and its journey | `docs/2-screens.md`, then `docs/design/screens/` |
 | Pages, API routes, AI pipelines, tests | `docs/3-architecture.md` |
 | Tables, access rules, functions | `docs/4-database.md` |
 | Sign-in, sessions, keys | `docs/5-sign-in.md` |
 | Stack and day-by-day plan | `docs/6-technical-design.md` |
-| How everything looks and speaks | `design/README.md` |
+| How everything looks and speaks | `docs/design/README.md` |
 
 Read only the parts a task needs. Each file is long.
 
-**If two files disagree:** for tables and access, `4-database.md` wins. For sign-in, `5-sign-in.md` wins. For everything else technical, `3-architecture.md` wins. For looks, `design/README.md` wins. Then tell Aravindh, so the losing file gets fixed.
+**If two files disagree:** for tables and access, `4-database.md` wins. For sign-in, `5-sign-in.md` wins. For everything else technical, `3-architecture.md` wins. For looks, `docs/design/README.md` wins. Then tell Aravindh, so the losing file gets fixed.
 
 ## Rules that must never break
 
@@ -46,7 +48,7 @@ Read only the parts a task needs. Each file is long.
 - Check Sarvam's current documentation before writing each call. Model names in the docs were right on December 24, 2026.
 - Ask is a fixed lookup, not RAG: the model picks a question type, our code runs the query, and our own sentence states the answer.
 - No sentence is written inside a screen. All words live in the language files: `ta`, `kn`, `hi`, `en`.
-- Every screen has four states: loading, empty, error, ready. See `Message` in `design/components/`.
+- Every screen has four states: loading, empty, error, ready. See `Message` in `docs/design/components/`.
 - Reminders are saved first, then sent on WhatsApp, and always shown on Home. Answering in one place clears both.
 - Times are stored in UTC and shown in Indian time. Supabase Cron schedules are written in UTC.
 
@@ -119,7 +121,7 @@ scripts/              build-tokens.mjs, check-colors.mjs
 supabase/migrations/  every database change
 tests/                same folders as the code
 tests/data/           made-up papers and questions, with correct answers
-docs/  design/        the plan. Read these; the app never imports them
+docs/                 the plan, with the designs in docs/design/. Read these; the app never imports them
 ```
 
 ### Keep it simple
@@ -133,13 +135,13 @@ More rules load by themselves when you work on matching files: `.claude/rules/ne
 
 ## How it looks
 
-- **No hard-coded colours anywhere.** Every colour is written once, in `design/tokens.json`. After changing it, run `npm run tokens`. Never edit `styles/tokens.css`, `styles/theme.css` or `shared/theme-colors.ts` by hand.
+- **No hard-coded colours anywhere.** Every colour is written once, in `docs/design/tokens.json`. After changing it, run `npm run tokens`. Never edit `styles/tokens.css`, `styles/theme.css` or `shared/theme-colors.ts` by hand.
 - In `app/globals.css`, load in this order: `tailwindcss`, `styles/tokens.css`, `styles/theme.css`, `styles/components.css`.
 - Use role names: `bg-action`, `text-ink`, `border-line`, or `var(--ink)` in CSS. Never a colour code, a colour name, or a shade such as `neem-600`. Icons use `currentColor`. If a token is missing, ask.
 - Tailwind's own colours, text sizes and shadows are switched off, so `bg-blue-500` does nothing. Spacing is `0` to `7` from our tokens. For text, use our classes: `title`, `body`, `small`.
 - `shared/theme-colors.ts` is only for places that can't read CSS, such as the browser bar and app manifest.
 - Wrap each `yn-` class in a small React component. Use Tailwind for layout only.
-- Match the layout in `design/screens/`. Each screen has a `.png` to look at and an `.html` with the exact markup. The HTML is a drawing: rebuild it as components, don't paste it.
+- Match the layout in `docs/design/screens/`. Each screen has a `.png` to look at and an `.html` with the exact markup. The HTML is a drawing: rebuild it as components, don't paste it.
 - Phone and laptop browsers are both primary. Test at 390px and 1280px wide.
 - Buttons are at least 48px high. Body text is 18px. This is for people of seventy too.
 - Themes follow the phone: dark with `prefers-color-scheme`, high contrast with `prefers-contrast: more`. Set `data-theme` on `<html>` before the page paints.

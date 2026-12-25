@@ -1,0 +1,13 @@
+# Plans, drawings, generated files and the earlier scripts keep their own layout.
+docs
+styles
+scripts/build-tokens.mjs
+scripts/check-colors.mjs
+shared/theme-colors.ts
+tests/data
+CLAUDE.md
+AGENTS.md
+package-lock.json
+.next
+next-env.d.ts
+test-results

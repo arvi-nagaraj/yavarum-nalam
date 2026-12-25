@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/theme.css";
+@import "../styles/components.css";
+
+/* laptop: the menu moves from the bottom to the left. page: the landing page's widest line. */
+@theme {
+  --breakpoint-laptop: 900px;
+  --container-page: 1160px;
+}
+
+/* Keeps the box someone is typing in above the phone menu and its microphone. */
+html {
+  scroll-padding-bottom: calc(var(--ask-tab) + var(--space-7));
+}

@@ -4,7 +4,7 @@ Dec 24, 2026 · @Aravindh
 
 Yavarum Nalam (“everyone is well”) lets a family ask, out loud and in their own language, what their parents take and how they have been. It can answer because the family keeps it up to date in small ways: a photo of each prescription or report, and a short voice recap after a call home. It also reminds people to make that call. It supports Tamil, Kannada, Hindi and English, and is a solo build for the Call Family More track of the Sarvam Year-End Hackathon, December 25–30, 2026.
 
-**Everything for this project is here:** requirements on this page, pictures of all the screens in [Screens](2-screens.md), how the parts connect in [System architecture](3-architecture.md), every table in [Database design](4-database.md), who gets in and how in [Sign-in and access](5-sign-in.md), the build plan in [Technical design](6-technical-design.md), and the [final screens](../design/screens/), and the [design system](../design/README.md).
+**Everything for this project is here:** requirements on this page, pictures of all the screens in [Screens](2-screens.md), how the parts connect in [System architecture](3-architecture.md), every table in [Database design](4-database.md), who gets in and how in [Sign-in and access](5-sign-in.md), the build plan in [Technical design](6-technical-design.md), and the [final screens](design/screens/), and the [design system](design/README.md).
 
 ## Why it matters
 
@@ -51,7 +51,7 @@ The person who creates the family group is its admin. Each person can belong to 
 
 ## User journeys
 
-Each journey says where it starts. [Screens](2-screens.md) shows every screen and which journey it serves. To tap through them, open the [final screens](../design/screens/).
+Each journey says where it starts. [Screens](2-screens.md) shows every screen and which journey it serves. To tap through them, open the [final screens](design/screens/).
 
 ### 1. Start a family
 
@@ -218,7 +218,7 @@ The app is a web app for phone and laptop browsers, designed for phones first, w
 
 ## Design
 
-The [final screens](../design/screens/) show 26 screens in order, with Paati’s Medicines both before and after the visit, plus laptop views, waiting and trouble screens, and two extra themes. Follow the screens for layout and the [design system](../design/README.md) for how everything looks. If they differ, the design system wins.
+The [final screens](design/screens/) show 26 screens in order, with Paati’s Medicines both before and after the visit, plus laptop views, waiting and trouble screens, and two extra themes. Follow the screens for layout and the [design system](design/README.md) for how everything looks. If they differ, the design system wins.
 
 - **Brand:** a kolam whose dots are small white tablets, joined by one line, as calls join a family. It is large on the landing page and small inside the app.
 - **Colour:** neem green `#3A6558` with near-white `#F8FAF8`. Turmeric yellow `#F2C86B` marks the Ask button.

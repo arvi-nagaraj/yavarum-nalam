@@ -1,0 +1,86 @@
+"use client";
+
+import { useState, type SubmitEvent } from "react";
+import { AnswerView } from "@/components/ask/answer-view";
+import { sendQuestion } from "@/components/ask/send-question";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Header } from "@/components/ui/header";
+import { Message } from "@/components/ui/message";
+import { phrases } from "@/shared/phrases/en";
+import type { AskAnswer } from "@/shared/schemas/ask";
+
+const { ask, states } = phrases;
+
+type AskState =
+  | { step: "empty" }
+  | { step: "waiting" }
+  | { step: "failed"; requestId: string | null }
+  | { step: "answered"; answer: AskAnswer };
+
+export function AskScreen() {
+  const [typedText, setTypedText] = useState("");
+  const [question, setQuestion] = useState("");
+  const [state, setState] = useState<AskState>({ step: "empty" });
+
+  async function askQuestion(nextQuestion: string) {
+    setQuestion(nextQuestion);
+    setState({ step: "waiting" });
+
+    const result = await sendQuestion(nextQuestion);
+
+    if ("answer" in result) {
+      // Keeps a next question that was typed while this one was being answered.
+      setTypedText((currentText) => (currentText.trim() === nextQuestion ? "" : currentText));
+      setState({ step: "answered", answer: result.answer });
+    } else {
+      setState({ step: "failed", requestId: result.requestId });
+    }
+  }
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (typedText.trim()) {
+      void askQuestion(typedText.trim());
+    }
+  }
+
+  return (
+    <>
+      {question ? (
+        <Header label={ask.youAsked} title={ask.quote(question)} />
+      ) : (
+        <Header title={ask.title} />
+      )}
+      <div className="flex flex-1 flex-col gap-6 px-5 pt-5 pb-7 laptop:px-7 laptop:pt-6">
+        <div aria-live="polite">
+          {state.step === "waiting" && <Message isWaiting title={ask.looking} />}
+          {state.step === "answered" && <AnswerView answer={state.answer} />}
+          {state.step === "failed" && (
+            <Message title={states.errorTitle} text={states.errorText}>
+              {state.requestId && (
+                <p className="small yn-muted">{states.requestId(state.requestId)}</p>
+              )}
+              <Button onClick={() => void askQuestion(question)}>{states.tryAgain}</Button>
+            </Message>
+          )}
+        </div>
+        <form onSubmit={handleSubmit} className="mt-auto flex items-end gap-3">
+          <div className="min-w-0 flex-1">
+            <Field
+              label={question ? ask.fieldLabelAgain : ask.fieldLabel}
+              value={typedText}
+              maxLength={500}
+              required
+              onChange={(event) => setTypedText(event.target.value)}
+            />
+          </div>
+          <Button type="submit" disabled={state.step === "waiting"}>
+            {ask.send}
+          </Button>
+        </form>
+      </div>
+    </>
+  );
+}

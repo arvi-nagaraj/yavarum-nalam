@@ -1,4 +1,4 @@
-// Stops hard-coded colours. Fails when a colour is written anywhere except design/tokens.json.
+// Stops hard-coded colours. Fails when a colour is written anywhere except docs/design/tokens.json.
 // Run it with: npm run check:colors
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -7,7 +7,7 @@ import { extname, join } from "node:path";
 const checkedFolders = ["app", "components", "hooks", "server", "shared", "styles"];
 const checkedEndings = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".svg", ".html"];
 
-// These are built from design/tokens.json, so they are the only files that may hold colours.
+// These are built from docs/design/tokens.json, so they are the only files that may hold colours.
 const generatedFiles = ["styles/tokens.css", "shared/theme-colors.ts"];
 
 const tailwindColors =
@@ -81,7 +81,7 @@ for (const filePath of checkedFolders.flatMap(listFiles)) {
 
 if (problems.length > 0) {
   console.error(problems.join("\n"));
-  console.error(`\n${problems.length} hard-coded colours. Use a token from design/tokens.json.`);
+  console.error(`\n${problems.length} hard-coded colours. Use a token from docs/design/tokens.json.`);
   process.exitCode = 1;
 } else {
   console.log("No hard-coded colours.");
