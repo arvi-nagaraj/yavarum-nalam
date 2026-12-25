@@ -98,24 +98,36 @@ An anonymous login cannot be recovered after signing out, clearing the browser o
 
 - Supabase issues a short-lived access token and a refresh token. The app renews them as people use it.
 - **Our server sets the cookies, not page scripts.** They are secure, unreadable by scripts, and limited to our site. Safari also shortens the life of cookies set by scripts to about 7 days, which would sign Appa out if he skipped a week.
-- Pages for signed-in people are never cached, so one person can never be served another’s page.
+- Pages for signed-in people are never cached, so one person can never be served another’s page. The same goes for the `/auth/callback` reply, because it sets the cookies.
+- **`proxy.ts` renews the session** before a protected page opens, and passes the new cookies to both the page and the browser.
+- **The browser’s own Supabase client doesn’t know who is signed in,** because scripts cannot read the cookies. Signed-in data therefore goes through our server.
+- Signing out ends the session on that device only.
+- The chosen language is kept in its own cookie for a year, so it is remembered before anyone signs in.
+
+## After Google
+
+- `/auth/callback` swaps the code from Google for a session, then opens the page the person first wanted, or `/setup`.
+- That page must be one of our own protected pages. Any other address, including another website, becomes `/setup`.
+- If they cancel, or the code fails, they return to `/welcome` with “We couldn’t sign you in. Please try again.”
 
 ## Checking every request
 
-1. **Verify the session.** The server uses `getClaims()`, which checks the token’s signature. It never trusts `getSession()`, which reads the cookie without checking it.
+1. **Verify the session.** `proxy.ts` does this before a protected page opens, and sends signed-out people to `/welcome`. Any page or route that reads someone’s data checks again itself. The server uses `getClaims()`, which checks the token’s signature. It never trusts `getSession()`, which reads the cookie without checking it.
 2. **Load the person** linked to that login. None means setup, or “ask for a new link”.
 3. **Check the role** for admin actions, to give a clear message early.
 4. **Run the query as that person.** The database checks the family and role again. This is the check that counts.
 
 | Address | Needs |
 | --- | --- |
-| `/`, `/welcome`, `/join/[token]`, `/emergency` | Nothing |
+| `/`, `/welcome`, `/auth/callback`, `/join/[token]`, `/emergency` | Nothing |
 | `/setup` | A login |
-| `/home`, `/ask`, `/people/...`, `/family`, `/settings` | A login linked to a person |
+| `/home`, `/ask`, `/people/...`, `/records/...`, `/calls/...`, `/family`, `/settings` | A login linked to a person. Until families are built, any login |
 | Inviting, adding or disconnecting people | The admin |
 | `/debug` | The developer’s login |
 
-Emergency numbers never need a sign-in.
+Emergency numbers never need a sign-in. Open pages don’t ask Supabase anything, so they still open when it is down.
+
+The list of protected pages is in `server/access/page-access.ts`. **Add every new private page there.**
 
 ## Callers that are not people
 
@@ -153,6 +165,8 @@ The publishable key is visible to anyone, and anyone can create an anonymous log
 | Appa’s unlocked phone picked up | His phone lock protects him; the admin can disconnect it. **Accepted risk** |
 | Bots creating anonymous logins | Supabase’s hourly limit, and a CAPTCHA if abused |
 | Link opened in another app’s built-in browser | Google may refuse to sign in there, so the page offers “Open in your browser” |
+| A sign-in link that sends people on to another website | Only our own protected pages can open after sign-in |
+| A made-up or changed session cookie | The token’s signature is checked every time, so it counts as signed out |
 | Fake Telegram message | The secret header check fails and nothing runs |
 | Telegram link opened by someone else | It works once, for 15 minutes; a new link replaces the wrong chat |
 
@@ -171,11 +185,12 @@ Used, expired and wrong links all give the same message, so nobody can learn whi
 
 ## Setup checklist
 
-- [ ] Google sign-in: client ID and secret, with return addresses for local, preview and live
+- [x] Google sign-in: client ID and secret, working on this computer
+- [ ] Google sign-in: working on preview and live
 - [ ] Google consent screen published, or judges’ accounts added as testers
-- [ ] Supabase: turn on Google and anonymous sign-ins
+- [x] Supabase: turn on Google and anonymous sign-ins
 - [ ] Supabase: raise the anonymous sign-in limit to 200 an hour. It is 30 an hour per address, and all joins come from our server’s address
-- [ ] Supabase: allowed return addresses
+- [ ] Supabase: allowed return addresses for preview and live, each ending in `/auth/callback`
 - [ ] Telegram: make two bots in BotFather, one for preview and one for live, because a bot has only one webhook address
 - [ ] Telegram: set each webhook with its secret, and add a privacy policy to the bot
 - [ ] Vercel: every key above, separate for preview and live
@@ -192,7 +207,17 @@ Used, expired and wrong links all give the same message, so nobody can learn whi
 - [x] After joining on a new phone, the old login sees nothing
 - [x] A signed-out visitor reads no medicines
 
+**Already pass in the browser tests,** with a stand-in for Supabase
+
+- [x] Signed-out people are sent to `/welcome`, and open pages stay open
+- [x] An outside “next” address is refused
+- [x] A cancelled or failed sign-in shows the message, and trying again works
+- [x] A changed session cookie is refused, and an old session is renewed
+- [x] Page scripts cannot read the session
+
 **To run on the real project**
+
+- [x] Google sign-in works on a laptop, on this computer
 
 - [ ] Opening a link three times without tapping Join leaves it unused
 - [ ] An expired link is refused

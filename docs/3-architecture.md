@@ -90,6 +90,7 @@ One set of Next.js pages adapts to phone and laptop. Follow the [final screens](
 | --- | --- | --- | --- |
 | `/` | 1 Landing | Nothing | None |
 | `/welcome`, `/join/[token]` | 2 Language, 6 Join | Invite summary | `invites/accept` |
+| `/auth/callback` | None; finishes Google sign-in | Nothing | None |
 | `/setup` | 3 Your family, 4 Current medicines | People | `people`, `invites`, `records` |
 | `/home` | 5 First day, 7 Home, 28 laptop | Due reminders, next visit, family news | `ask`, `calls`, `nudges/[id]/snooze` |
 | `/ask` | 8 to 11, 29 laptop | The answer | `voice`, `ask`, `speak` |
@@ -159,8 +160,10 @@ The backend is the server half of the same Next.js app. Route handlers stay thin
 ### Code layout
 
 ```
+proxy.ts              renews the session and guards protected pages
 app/
   (pages)/            screens
+  auth/callback/      where Google returns people after sign-in
   api/                route handlers, one folder per route
 components/
   ui/                 design system pieces: button, medicine row
@@ -608,7 +611,7 @@ Full prompts and replies are saved only for the sample family, where all data is
 | Telegram | Saved sample messages | Test bot | Live bot |
 | Data | Sample family | Sample family | Sample family and real families |
 
-**Settings needed:** Sarvam key, Supabase address and two keys, Google sign-in, Telegram bot token, bot username and webhook secret, reminder secret, developer login, debug switch. The app checks them when it starts and names any that are missing.
+**Settings needed:** Sarvam key, Supabase address and two keys, Google sign-in, Telegram bot token, bot username and webhook secret, reminder secret, developer login, debug switch. The app names a missing setting when a feature needs it, and never shows a value.
 
 **To release:** tests pass, migrations run on live, deploy, then a 2-minute check of join, ask and add a paper. If it breaks, Vercel can switch back to the previous version. Migrations only add things during the hackathon, so the older version still works.
 
@@ -628,8 +631,8 @@ The day-by-day plan is in [Technical design](6-technical-design.md).
 
 ## 14. Open points
 
-- [ ] How well Document AI reads handwriting, and the right confidence line
-- [ ] How reliably Sarvam 105B returns the form
+- [x] How well Document AI reads handwriting, and the right confidence line: 9 of 10 medicines, and 0.85. The handwriting was a font, so real writing is still untested. See [Sarvam test results](test-results.md)
+- [x] How reliably Sarvam 105B returns the form: well for questions, but recaps miss too much
 - [ ] How long Sarvam keeps the voice and papers it processes
 - [ ] Whether a doctor’s record should be shared across a family, as planned here, or kept per person
 

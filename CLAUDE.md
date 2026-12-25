@@ -10,6 +10,7 @@ The developer is Aravindh. Explain things in plain words, keep questions few, an
 
 | For | Read |
 |---|---|
+| What is done, what is next, what is waiting | `docs/progress.md`, first in every session |
 | What the app does, priorities, rules | `docs/1-requirements.md` |
 | Every screen and its journey | `docs/2-screens.md`, then `docs/design/screens/` |
 | Pages, API routes, AI pipelines, tests | `docs/3-architecture.md` |
@@ -176,5 +177,6 @@ Not planned: medical advice, drug interaction checks, daily medicine alarms, cha
 
 - Commit at least once a day during the hackathon, in small commits. Daily commits earn points.
 - Before saying something is done, run `check` and `test`, and look at the screen on phone and laptop width.
+- Update `docs/progress.md` in the same commit as the work: date, statuses, last check, and one line in the log.
 - Test database rules as two different families, not only as the admin.
 - Say plainly what you did not test.
