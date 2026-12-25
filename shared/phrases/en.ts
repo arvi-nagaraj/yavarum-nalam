@@ -51,6 +51,20 @@ export const phrases = {
     emergency: "Emergency numbers",
     settings: "Your settings",
   },
+  // Each greeting stays in its own language, whatever language the app is in.
+  languages: {
+    ta: { greeting: "நலமா?", name: "Tamil" },
+    kn: { greeting: "ಚೆನ್ನಾಗಿದ್ದೀರಾ?", name: "Kannada, beta" },
+    hi: { greeting: "आप कैसे हैं?", name: "Hindi, beta" },
+    en: { greeting: "Are you well?", name: "English" },
+  },
+  welcome: {
+    question: "How does your family ask after each other?",
+    continueWithGoogle: "Continue with Google",
+    changeLater: "You can change this any time.",
+    signInFailed: "We couldn’t sign you in. Please try again.",
+  },
+  setup: { signedIn: "You are signed in", signOut: "Sign out" },
   states: {
     comingSoonTitle: "Coming soon",
     comingSoonText: "We are still building this page.",

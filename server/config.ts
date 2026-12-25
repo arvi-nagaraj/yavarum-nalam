@@ -11,6 +11,14 @@ export function getSarvamConnection() {
     : { url: "http://127.0.0.1:3101", apiKey: "no-key" };
 }
 
+/** Both values are public. The secret key is never read here. */
+export function getSupabaseConnection() {
+  return {
+    url: readSetting("NEXT_PUBLIC_SUPABASE_URL"),
+    publishableKey: readSetting("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
+  };
+}
+
 function readSetting(name: string) {
   const value = process.env[name];
 

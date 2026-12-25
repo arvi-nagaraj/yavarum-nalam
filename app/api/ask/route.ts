@@ -5,7 +5,7 @@ import { isProduction } from "@/server/config";
 import { askRequestSchema } from "@/shared/schemas/ask";
 
 export const POST = createApiRoute({
-  // There is no sign-in yet, so a live version would be open to anyone.
+  // Until families are built, nothing here checks who is asking, so the live app must refuse.
   checkAccess: () => {
     if (isProduction()) {
       throw new ApiError("not_available");

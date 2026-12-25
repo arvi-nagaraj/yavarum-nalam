@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test";
 // Its own port, so the tests never use a server that runs the real Sarvam.
 // Next.js allows one dev server per project, so stop `npm run dev` before running these.
 const TEST_URL = "http://localhost:3100";
+const FAKE_SUPABASE_URL = "http://127.0.0.1:3102";
 
 export default defineConfig({
   testDir: "tests/pages",
@@ -14,10 +15,16 @@ export default defineConfig({
   ],
   webServer: [
     { command: "npm run fake:sarvam", url: "http://127.0.0.1:3101" },
+    { command: "node tests/fakes/run-fake-supabase.mjs", url: FAKE_SUPABASE_URL },
     {
       command: "npm run dev -- --port 3100",
       url: `${TEST_URL}/api/health`,
-      env: { SARVAM_MODE: "fake" },
+      // These win over .env.local, so tests never reach the real Sarvam or Supabase.
+      env: {
+        SARVAM_MODE: "fake",
+        NEXT_PUBLIC_SUPABASE_URL: FAKE_SUPABASE_URL,
+        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "no-key",
+      },
     },
   ],
 });
