@@ -3,36 +3,43 @@
 import { findEmergencyNumbers } from "@/shared/emergency";
 import { phrases } from "@/shared/phrases/en";
 import type { Medicine } from "@/server/db/types";
+import type { Intent } from "@/server/sarvam/intent-form";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
 const { answers } = phrases;
 
+// Sarvam sometimes puts "night" in the period, and "today" asks for the same list as "now".
+const TIME_OF_DAY = /morning|noon|evening|night/i;
+const NOW = /^(now|today|currently)$/i;
+
 export function buildMedicinesAnswer(
   personName: string,
   medicines: Medicine[],
-  topic: string | null,
+  { topic, period }: Pick<Intent, "topic" | "period">,
 ): AskAnswer {
   if (medicines.length === 0) {
     return buildMessage(answers.nothingTitle, answers.nothingText(personName));
   }
 
-  const matches = topic ? medicines.filter((medicine) => isAbout(medicine, topic)) : [];
-  // A topic we can't match is not proof that nothing is recorded, so everything is shown.
-  const shownMedicines = matches.length > 0 ? matches : medicines;
-  const sources = shownMedicines.map(({ doctor, prescriptionDate }) =>
-    phrases.ask.source(doctor, formatDate(prescriptionDate)),
-  );
+  const timeOfDay = period && TIME_OF_DAY.exec(period)?.[0];
 
-  return {
-    kind: "medicines",
-    title: chooseTitle(personName, topic, matches.length > 0),
-    medicines: shownMedicines.map((medicine) => ({
-      name: `${medicine.name} ${medicine.strength}`,
-      when: describeTimes(medicine),
-      caution: medicine.onLatestPrescription ? null : answers.notOnLatest(medicine.doctor),
-    })),
-    sources: [...new Set(sources)],
-  };
+  // Only the current list is known, so a question about another time gets that list, and is told so.
+  if (period && !timeOfDay && !NOW.test(period)) {
+    return listMedicines(answers.medicinesNowTitle(personName), medicines);
+  }
+
+  const wanted = topic ?? timeOfDay;
+
+  if (!wanted) {
+    return listMedicines(answers.medicinesTitle(personName), medicines);
+  }
+
+  const matches = findMatches(medicines, wanted);
+
+  // A topic we can't match is not proof that nothing is recorded, so everything is shown.
+  return matches.length > 0
+    ? listMedicines(answers.medicinesForTitle(personName, wanted), matches)
+    : listMedicines(answers.noMatchTitle(personName, wanted), medicines);
 }
 
 export function buildEmergencyAnswer(stateCode: string | undefined): AskAnswer {
@@ -65,23 +72,50 @@ function buildMessage(title: string, text: string): AskAnswer {
   return { kind: "message", title, text, phoneNumbers: [] };
 }
 
-function chooseTitle(personName: string, topic: string | null, hasMatches: boolean) {
-  if (!topic) {
-    return answers.medicinesTitle(personName);
-  }
+function listMedicines(title: string, medicines: Medicine[]): AskAnswer {
+  const sources = medicines.map(({ doctor, prescriptionDate }) =>
+    phrases.ask.source(doctor, formatDate(prescriptionDate)),
+  );
 
-  return hasMatches
-    ? answers.medicinesForTitle(personName, topic)
-    : answers.noMatchTitle(personName, topic);
+  return {
+    kind: "medicines",
+    title,
+    medicines: medicines.map((medicine) => ({
+      name: `${medicine.name} ${medicine.strength}`,
+      when: describeTimes(medicine),
+      caution: medicine.onLatestPrescription ? null : answers.notOnLatest(medicine.doctor),
+    })),
+    sources: [...new Set(sources)],
+  };
+}
+
+/** Empty unless every part of the topic is matched, so a title never claims too much. */
+function findMatches(medicines: Medicine[], topic: string) {
+  const matchesByPart = topic
+    .toLowerCase()
+    .split(/,|&|\/|\band\b|\bor\b|மற்றும்/)
+    .filter((part) => part.trim() !== "")
+    .map((part) => medicines.filter((medicine) => isAbout(medicine, part)));
+
+  return matchesByPart.every((matches) => matches.length > 0)
+    ? medicines.filter((medicine) => matchesByPart.some((matches) => matches.includes(medicine)))
+    : [];
 }
 
 function isAbout(medicine: Medicine, topic: string) {
-  const wanted = topic.toLowerCase();
+  const topicWords = splitWords(topic);
   // An unconfirmed purpose is only a suggestion, so it must never decide an answer.
   const purpose = medicine.purposeConfirmed ? medicine.purpose : null;
   const labels = [medicine.name, purpose, ...medicine.times];
 
-  return labels.some((label) => label && wanted.includes(label.toLowerCase()));
+  // Whole words only, so "BPH" doesn't match "BP".
+  return labels.some(
+    (label) => label && splitWords(label.toLowerCase()).every((word) => topicWords.includes(word)),
+  );
+}
+
+function splitWords(text: string): string[] {
+  return text.match(/[\p{L}\p{M}\d]+/gu) ?? [];
 }
 
 function describeTimes({ times, food }: Medicine) {
@@ -95,10 +129,14 @@ function describeTimes({ times, food }: Medicine) {
   return answers.when(words.charAt(0).toUpperCase() + words.slice(1), food, meal);
 }
 
+/** The year is shown only when it isn't this year, so an old prescription looks old. */
 function formatDate(date: string) {
+  const isThisYear = new Date(date).getFullYear() === new Date().getFullYear();
+
   return new Intl.DateTimeFormat("en-IN", {
     day: "numeric",
     month: "long",
+    year: isThisYear ? undefined : "numeric",
     timeZone: "Asia/Kolkata",
   }).format(new Date(date));
 }

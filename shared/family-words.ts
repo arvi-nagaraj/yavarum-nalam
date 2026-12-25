@@ -4,8 +4,8 @@
 export const FAMILY_WORDS = [
   { english: ["amma"], tamil: ["அம்மா"] },
   { english: ["appa"], tamil: ["அப்பா"] },
-  { english: ["paati", "patti"], tamil: ["பாட்டி"] },
-  { english: ["thatha", "thaatha"], tamil: ["தாத்தா"] },
+  { english: ["paati", "patti", "paatti"], tamil: ["பாட்டி"] },
+  { english: ["thatha", "thaatha", "thaththa"], tamil: ["தாத்தா"] },
   { english: ["ammamma"], tamil: ["அம்மம்மா"] },
   { english: ["athai", "atthai"], tamil: ["அத்தை"] },
   { english: ["maama", "mama"], tamil: ["மாமா"] },

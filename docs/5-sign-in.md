@@ -108,7 +108,8 @@ An anonymous login cannot be recovered after signing out, clearing the browser o
 
 - `/auth/callback` swaps the code from Google for a session, then opens the page the person first wanted, or `/setup`.
 - That page must be one of our own protected pages. Any other address, including another website, becomes `/setup`.
-- If they cancel, or the code fails, they return to `/welcome` with “We couldn’t sign you in. Please try again.”
+- If they cancel, or the code fails, they return to `/welcome` with “We couldn’t sign you in. Please try again.” Trying again still opens the page they first wanted.
+- If Supabase cannot be reached, a signed-in person is told so on `/welcome`. Their login is kept.
 
 ## Checking every request
 
@@ -190,7 +191,7 @@ Used, expired and wrong links all give the same message, so nobody can learn whi
 - [ ] Google consent screen published, or judges’ accounts added as testers
 - [x] Supabase: turn on Google and anonymous sign-ins
 - [ ] Supabase: raise the anonymous sign-in limit to 200 an hour. It is 30 an hour per address, and all joins come from our server’s address
-- [ ] Supabase: allowed return addresses for preview and live, each ending in `/auth/callback`
+- [ ] Supabase: allowed return addresses for local, preview and live. We add `?next=…`, so each must end in `/auth/callback**`, not just `/auth/callback`. Test it by starting from `/family`
 - [ ] Telegram: make two bots in BotFather, one for preview and one for live, because a bot has only one webhook address
 - [ ] Telegram: set each webhook with its secret, and add a privacy policy to the bot
 - [ ] Vercel: every key above, separate for preview and live

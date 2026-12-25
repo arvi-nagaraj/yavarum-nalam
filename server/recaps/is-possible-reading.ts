@@ -1,9 +1,7 @@
 // Spots a number that can't be a real measurement, so it was misheard or mistyped.
 // The limits are deliberately wide. They say nothing about whether a value is healthy.
 
-import type { RecapReply } from "@/server/sarvam/request-recap";
-
-type Reading = Pick<RecapReply["readings"][number], "kind" | "value" | "value2">;
+import type { Reading } from "@/server/sarvam/request-recap";
 
 const LIMITS = {
   bp: [40, 300],
@@ -16,7 +14,7 @@ const LIMITS = {
 };
 const SECOND_BP_LIMITS = [20, 200];
 
-export function isPossibleReading({ kind, value, value2 }: Reading) {
+export function isPossibleReading({ kind, value, value2 }: Omit<Reading, "exactWords" | "unit">) {
   if (kind === "bp") {
     return (
       value2 !== null &&

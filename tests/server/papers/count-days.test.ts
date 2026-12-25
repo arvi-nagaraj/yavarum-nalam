@@ -11,7 +11,7 @@ test.each([
   expect(countDays(written)).toBe(expected);
 });
 
-test.each(["5-7 days", "1 month", "30", "as needed", "", null])(
+test.each(["5-7 days", "every 3 days", "5 days a week", "1 month", "30", "as needed", "", null])(
   "leaves %s for a person",
   (written) => {
     expect(countDays(written)).toBeNull();

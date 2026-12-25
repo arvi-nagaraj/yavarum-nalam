@@ -13,7 +13,7 @@ const ANY_EMERGENCY: EmergencyNumber = {
   source: "https://india.gov.in/directory/helpline",
 };
 
-const emergencyStates: Record<string, { name: string; numbers: EmergencyNumber[] }> = {
+const EMERGENCY_STATES: Record<string, { name: string; numbers: EmergencyNumber[] }> = {
   TN: {
     name: "Tamil Nadu",
     numbers: [
@@ -57,7 +57,7 @@ const emergencyStates: Record<string, { name: string; numbers: EmergencyNumber[]
 
 /** An unknown state gets only 112, which works everywhere. */
 export function findEmergencyNumbers(stateCode: string | undefined) {
-  const state = stateCode ? emergencyStates[stateCode] : undefined;
+  const state = stateCode ? EMERGENCY_STATES[stateCode] : undefined;
 
   return {
     stateName: state?.name ?? null,

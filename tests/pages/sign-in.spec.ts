@@ -62,12 +62,12 @@ for (const [name, query] of Object.entries({
   "no code": "",
 })) {
   test(`a failed callback shows the message: ${name}`, async ({ page }) => {
-    await page.goto(`/auth/callback?${query}`);
+    await page.goto(`/auth/callback?next=/family&${query}`);
     await expect(page.getByText(welcome.signInFailed)).toBeVisible();
 
-    // They can try again from the same screen.
+    // They can try again from the same screen, and still reach the page they wanted.
     await page.getByRole("button", { name: welcome.continueWithGoogle }).click();
-    await expect(page).toHaveURL("/setup");
+    await expect(page).toHaveURL("/family");
   });
 }
 

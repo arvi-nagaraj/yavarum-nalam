@@ -1,20 +1,24 @@
 // Finds readings said in a plain way, such as "BP 140/90", in case Sarvam misses one.
 // It would rather miss an odd wording than invent a reading.
 
-import type { RecapReply } from "@/server/sarvam/request-recap";
-
-type Reading = RecapReply["readings"][number];
+import type { Reading } from "@/server/sarvam/request-recap";
 
 const BP =
   /(?:\bbp\b|blood pressure|பிபி|ரத்த அழுத்தம்)[^\d.!?]{0,25}(\d{2,4})\s*(?:\/|over)\s*(\d{2,4})(?!\d)/gi;
-// A number followed by one of these is a dose, a time or a count, not a reading.
-const NOT_A_READING = String.raw`(?![\d/:]|\s*(?:mg(?!\s*\/)|மணி|நாள|வாரம|மாச|o'?clock|am\b|pm\b|days?|weeks?|times|tablets?|மாத்திரை|வயசு|years?))`;
+// A number followed by one of these is a dose, a time, a date or a count, not a reading.
+const MONTHS = "jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec";
+const NOT_A_READING = String.raw`(?![\d/:]|\.\d|(?:st|nd|rd|th)\b|\s*(?:${MONTHS}|units?|min|hours?|months?|மாத|நிமிஷ|mg(?!\s*\/)|மணி|நாள|வாரம|மாச|o'?clock|am\b|pm\b|days?|weeks?|times|tablets?|மாத்திரை|வயசு|years?))`;
 const SUGAR = new RegExp(
   String.raw`(?:sugar|glucose|சுகர்|சர்க்கரை)(?:(?!tablet|மாத்திரை|medicine|hba1c)[^\d.!?]){0,25}?(\d{2,4})${NOT_A_READING}`,
   "gi",
 );
-const HBA1C = /hba1c[^\d.!?]{0,20}(\d{1,2}(?:\.\d+)?)(?![\d/])/gi;
-const WEIGHT = /(?:weight|weighs|எடை)[^\d.!?]{0,20}(\d{1,3}(?:\.\d+)?)\s*(?:kg|kilo|கிலோ)/gi;
+const HBA1C = new RegExp(String.raw`hba1c[^\d.!?]{0,20}(\d{1,2}(?:\.\d+)?)${NOT_A_READING}`, "gi");
+// "Lost weight, about 5 kg" is a change in weight, not the weight.
+const CHANGE = "los[ts]|losing|gain|down|up|by|drop|reduc|increas|குறை|கூடி|ஏறி";
+const WEIGHT = new RegExp(
+  String.raw`(?<!(?:lost|losing|gained|gaining)\s(?:some\s)?)(?:weight|weighs|எடை)(?:(?!${CHANGE})[^\d.!?]){0,20}(\d{1,3}(?:\.\d+)?)\s*(?:kg|kilo|கிலோ)(?!\S*\s*(?:${CHANGE}))`,
+  "gi",
+);
 
 const FASTING = /fasting|empty stomach|வெறும் வயி/i;
 const AFTER_FOOD =

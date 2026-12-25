@@ -3,7 +3,7 @@
 
 import { readFile } from "node:fs/promises";
 import { readPaper } from "@/server/sarvam/read-paper";
-import { getReply } from "@/tests/ai/saved-reply";
+import { getSavedOrNewReply } from "@/tests/ai/get-saved-or-new-reply";
 import { scorePaper } from "@/tests/ai/score-paper";
 import papers from "@/tests/data/papers.json";
 import type { FieldScore } from "@/tests/ai/score-paper";
@@ -25,7 +25,9 @@ export async function runTest() {
 
   for (const paper of chosenPapers) {
     // A failure stops the run: with no credit left, sending the rest would be pointless.
-    const { reply, tookMilliseconds } = await getReply(paper.id, () => sendPaper(paper.file));
+    const { reply, tookMilliseconds } = await getSavedOrNewReply(paper.id, () =>
+      sendPaper(paper.file),
+    );
     const { fields, draft } = scorePaper(paper.expected, reply);
     const medicines = countRows(fields, "medicines", ["name", "strength"]);
     const results = countRows(fields, "results", ["value", "unit"]);
@@ -59,7 +61,9 @@ async function sendPaper(file: string) {
   // The real file name would tell Sarvam what the paper is.
   const fileName = file.endsWith(".pdf") ? "paper.pdf" : "paper.jpg";
 
-  return readPaper(new Blob([new Uint8Array(contents)], { type }), fileName);
+  const { reply } = await readPaper(new Blob([new Uint8Array(contents)], { type }), fileName);
+
+  return reply;
 }
 
 function countRows(fields: FieldScore[], table: string, keys: string[]) {

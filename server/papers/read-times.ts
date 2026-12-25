@@ -1,7 +1,7 @@
 // Turns "1-0-1", "BD" or "OD, morning" into times of day.
 // A pattern it doesn't fully know gives no times, so a person checks the written words.
 
-type TimeOfDay = "morning" | "noon" | "evening" | "night" | "as_needed";
+import type { TimeOfDay } from "@/server/db/types";
 
 const TIMES_BY_WORD: Record<string, TimeOfDay[] | undefined> = {
   morning: ["morning"],

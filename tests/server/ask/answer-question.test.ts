@@ -1,21 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answerQuestion } from "@/server/ask/answer-question";
-import { getFamilyPeople } from "@/server/db/sample-records";
+import { getFamilyPeople } from "@/server/sample-family/sample-records";
 import { requestIntent } from "@/server/sarvam/request-intent";
 import { phrases } from "@/shared/phrases/en";
+import family from "@/server/sample-family/family.json";
 import { createFakeIntent } from "@/tests/fakes/fake-intent.mjs";
 import adviceQuestions from "@/tests/data/advice-questions.json";
 import questions from "@/tests/data/questions.json";
 
 // The fake Sarvam answers, unless a test gives its own reply.
 vi.mock("@/server/sarvam/request-intent", { spy: true });
-vi.mock("@/server/db/sample-records", { spy: true });
+vi.mock("@/server/sample-family/sample-records", { spy: true });
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: new Date(family.today), toFake: ["Date"] });
   vi.mocked(requestIntent).mockImplementation(async ({ text }) => createFakeIntent(text));
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.mocked(requestIntent).mockReset();
   vi.mocked(getFamilyPeople).mockReset();
 });
@@ -127,6 +130,13 @@ describe("emergency", () => {
     "Paati has chest pains",
     "Paati passed out",
     "She is not waking up",
+    "She won't wake up",
+    "He stopped breathing",
+    "She isn’t breathing",
+    "There is no pulse",
+    "Paati keezha vizhundhutaanga",
+    "दादी गिर गईं",
+    "ಅಜ್ಜಿ ಬಿದ್ದರು",
     "Paati had a fall",
     "He has trouble breathing",
     "பாட்டிக்கு மயக்கமா இருக்கு",

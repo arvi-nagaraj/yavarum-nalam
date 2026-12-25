@@ -6,7 +6,7 @@ const OUTPUT_FOLDER = "tests/ai/output";
 
 type SavedReply = { savedAt: string; tookMilliseconds: number; reply: unknown };
 
-export async function getReply(name: string, askSarvam: () => Promise<unknown>) {
+export async function getSavedOrNewReply(name: string, askSarvam: () => Promise<unknown>) {
   const path = `${OUTPUT_FOLDER}/${name}.json`;
   const saved = process.argv.includes("--fresh") ? null : await readSaved(path);
 

@@ -1,8 +1,10 @@
 // Compares what Sarvam read from one paper with the correct answer, field by field.
 
-import { buildPaperDraft, readConfidence } from "@/server/papers/build-paper-draft";
+import { buildPaperDraft } from "@/server/papers/build-paper-draft";
+import { readConfidence } from "@/server/papers/find-unclear-fields";
 import { needsCheck } from "@/server/papers/needs-check";
 import { paperReplySchema } from "@/server/sarvam/paper-fields";
+import { today } from "@/tests/ai/test-family";
 import papers from "@/tests/data/papers.json";
 
 type Expected = (typeof papers)[number]["expected"];
@@ -20,7 +22,9 @@ export type FieldScore = {
 export function scorePaper(expected: Expected, reply: unknown) {
   const paperReply = paperReplySchema.parse(reply);
   const { result, annotations } = paperReply;
-  const draft = buildPaperDraft(paperReply);
+  // Two papers come later in the story than its "today", so their own date counts as today.
+  const paperDay = expected.date && expected.date > today ? expected.date : today;
+  const draft = buildPaperDraft(paperReply, paperDay);
   const fields: FieldScore[] = [];
 
   function compare(

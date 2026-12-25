@@ -1,7 +1,7 @@
 // Works out who a sentence is about from its own words. Sarvam's guess is never used:
 // it once named the wrong person, and said it was sure.
 
-import { findPeople } from "@/server/ask/find-person";
+import { findPeople, getGivenName } from "@/server/ask/find-people";
 import { hasSound, readFamilyWord } from "@/server/ask/match-name";
 import type { Person } from "@/server/db/types";
 
@@ -54,7 +54,7 @@ export function resolvePerson(text: string, { speaker, people, previousPerson }:
 
 function findByName(word: string, speaker: Person, people: Person[]) {
   return people.filter((person) => {
-    const names = [speaker.callsThem?.[person.name], person.name, person.fullName.split(" ")[0]];
+    const names = [speaker.callsThem?.[person.name], person.name, getGivenName(person)];
     // Family words were compared exactly before this, so "பாதி" (half) isn't taken for "Paati".
     return names.some((name) => name && !readFamilyWord(name) && hasSound(word, name));
   });

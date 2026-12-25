@@ -62,6 +62,7 @@ export const phrases = {
     question: "How does your family ask after each other?",
     continueWithGoogle: "Continue with Google",
     changeLater: "You can change this any time.",
+    noConnection: "We couldn’t reach the sign-in service. Please try again in a few minutes.",
     signInFailed: "We couldn’t sign you in. Please try again.",
   },
   setup: { signedIn: "You are signed in", signOut: "Sign out" },
@@ -90,6 +91,7 @@ export const phrases = {
   },
   answers: {
     medicinesTitle: (person: string) => `${person}’s medicines`,
+    medicinesNowTitle: (person: string) => `I only know what ${person} takes now`,
     medicinesForTitle: (person: string, topic: string) => `${person}’s medicines for “${topic}”`,
     noMatchTitle: (person: string, topic: string) =>
       `I couldn’t match “${topic}”. Here are all of ${person}’s medicines.`,

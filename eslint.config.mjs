@@ -20,5 +20,12 @@ export default defineConfig([
       "@typescript-eslint/no-floating-promises": "error",
     },
   },
+  {
+    // Test data in the app could reach a real family.
+    files: ["{app,components,hooks,server,shared}/**/*.{ts,tsx}", "proxy.ts"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: ["@/tests/*", "**/tests/*"] }],
+    },
+  },
   globalIgnores([".next/**", "next-env.d.ts", "docs/**"]),
 ]);

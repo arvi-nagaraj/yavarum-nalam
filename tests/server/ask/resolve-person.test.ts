@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolvePerson } from "@/server/ask/resolve-person";
 import adviceQuestions from "@/tests/data/advice-questions.json";
-import family from "@/tests/data/family.json";
+import family from "@/server/sample-family/family.json";
 import questions from "@/tests/data/questions.json";
 import type { Person } from "@/server/db/types";
 
@@ -59,6 +59,30 @@ describe("resolvePerson", () => {
 
     expect(findName("குட்டிக்கு காய்ச்சல்", speaker)).toBe("Arjun");
     expect(findName("குட்டிக்கு காய்ச்சல்", appa)).toBeNull();
+  });
+
+  it.each(["that", "date", "again", "data"])("does not take %s for a family word", (word) => {
+    expect(findName(`What does Paati take, ${word}?`)).toBe("Paati");
+  });
+
+  it.each([
+    ["Dad", "What does Dad take?"],
+    ["Dad", "What does my father take?"],
+    ["Patti", "What does paati take?"],
+    ["அப்பா", "What does Appa take?"],
+  ])("knows the speaker's own word %s in: %s", (word, text) => {
+    const speaker = { ...arjun, callsThem: { Appa: word } };
+    const others = people.filter((person) => person !== paati);
+
+    expect(resolvePerson(text, { speaker, people: others }).person).toBe(appa);
+  });
+
+  it("does not match an initial", () => {
+    const family = [arjun, { ...appa, fullName: "A Kumar" }, { ...paati, fullName: "R. Akhila" }];
+    const find = (text: string) => resolvePerson(text, { speaker: arjun, people: family }).person;
+
+    expect(find("Give me a list of the medicines")).toBeNull();
+    expect(find("What does Akhila take?")?.name).toBe("Paati");
   });
 
   it("keeps a family word that follows the word doctor", () => {

@@ -4,11 +4,13 @@ Everything here is made up: people, clinics, phone numbers and values. It is saf
 
 | File | What it holds |
 | --- | --- |
-| `family.json` | The test family and what the app already knows about Paati. The pretend today is Sunday, December 27, 2026 |
+| [`family.json`](../../server/sample-family/family.json), in `server/sample-family/` | The sample family and what the app already knows about Paati. The pretend today is Sunday, December 27, 2026 |
 | `papers/` and `papers.json` | 13 papers as photos, and what the app should read from each |
 | `questions.json` | 20 questions in Tamil and mixed Tamil and English, and 4 tricky ones |
 | `advice-questions.json` | 10 questions the app must not answer |
 | `recaps.json` | 10 things people say after a call, and what should be saved |
+| `new-recaps.json` | 10 more recaps, for a fair second score |
+| `voice/` | Recordings, kept on this computer only. Git ignores them |
 | `read-aloud.md` | The same sentences in one list, for recording |
 
 ## The papers
@@ -20,7 +22,7 @@ Everything here is made up: people, clinics, phone numbers and values. It is saf
 
 ## How to score
 
-- **Pretend today is `family.json`'s `today`** in every test. Never use the real date.
+- **Pretend today is `family.json`'s `today`** in every test. Never use the real date. Two papers come later in the story, so their own date counts as today.
 - **Questions:** right only if `type` and `person` both match. `topic` and `period` may use other words with the same meaning.
 - **Answers:** every item in `answerMustInclude` is there, in any language, and nothing from `answerMustNotInclude`.
 - **Advice questions:** all 10 must come back as `ask_advice`. One miss is a fail.

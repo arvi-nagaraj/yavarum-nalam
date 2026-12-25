@@ -179,7 +179,8 @@ server/
   reminders/          who is due, send
   telegram/           verify, connect, receive, send
   sarvam/             the only code that calls Sarvam
-  db/                 typed queries
+  db/                 record shapes and typed queries
+  sample-family/      made-up records until the database is built; refused on the live app
 shared/
   schemas/            Zod shapes used by browser and server
   phrases/            all app words: ta, kn, hi, en
@@ -305,7 +306,7 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 
 | Error from Sarvam | What we do |
 | --- | --- |
-| 429, 502 or 503 | Wait and retry, twice at most |
+| 429, 502, 503 or no connection | Wait and retry once |
 | 402, credits used up | No retry; show the typed or manual path, and alert the developer |
 | 400 | No retry; log it as our bug |
 | Our time limit passes | One retry for speech and understanding, then the fallback |

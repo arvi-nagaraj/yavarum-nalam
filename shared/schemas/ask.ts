@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-export const askRequestSchema = z.object({ question: z.string().trim().min(1).max(500) });
+export const LONGEST_QUESTION_LETTERS = 500;
+
+export const askRequestSchema = z.object({
+  question: z.string().trim().min(1).max(LONGEST_QUESTION_LETTERS),
+});
 
 const medicinesAnswerSchema = z.object({
   kind: z.literal("medicines"),

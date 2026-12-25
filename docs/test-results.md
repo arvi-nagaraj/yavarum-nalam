@@ -96,9 +96,9 @@ Five real voice notes, sent through Telegram. Each was sent to Saaras once witho
 Saved replies are in `tests/ai/output/`, which Git ignores. They are reused, so running a test again is free unless you add `--fresh`.
 
 ```
-node --env-file=.env.local tests/ai/run.mjs test-papers
-node --env-file=.env.local tests/ai/run.mjs test-understanding
-node --env-file=.env.local tests/ai/run.mjs test-recaps simple
-node --env-file=.env.local tests/ai/run.mjs test-recaps final new-recaps
-node --env-file=.env.local tests/ai/run.mjs test-voice
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-papers
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-understanding
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps simple
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps final new-recaps
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-voice
 ```

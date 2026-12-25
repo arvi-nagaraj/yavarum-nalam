@@ -8,10 +8,12 @@ export type Person = {
   callsThem?: Record<string, string | undefined>;
 };
 
+export type TimeOfDay = "morning" | "noon" | "evening" | "night" | "as_needed";
+
 export type Medicine = {
   name: string;
   strength: string;
-  times: ("morning" | "noon" | "evening" | "night" | "as_needed")[];
+  times: TimeOfDay[];
   food: string | null;
   doctor: string;
   prescriptionDate: string;

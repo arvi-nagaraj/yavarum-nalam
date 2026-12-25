@@ -2,10 +2,13 @@
 
 const DAYS_PER_WEEK = 7;
 
+// "Every 3 days" and "5 days a week" say how often, not how long.
+const HOW_OFTEN = /\b(every|each|per|a week|after \d)/i;
+
 export function countDays(text: string | null | undefined) {
   const match = /^\D*(\d+)\s*(day|week)s?\D*$/i.exec(text ?? "");
 
-  if (!match) {
+  if (!match || HOW_OFTEN.test(match[0])) {
     return null;
   }
 

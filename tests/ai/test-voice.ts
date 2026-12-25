@@ -1,6 +1,7 @@
-// Step 4: sends recorded sentences to Saaras, with and without hints, then reads the heard text.
+// Sends recorded sentences to Saaras, with and without hints, then reads the heard text.
 
 import { readFile } from "node:fs/promises";
+import { getGivenName } from "@/server/ask/find-people";
 import { resolvePerson } from "@/server/ask/resolve-person";
 import { buildRecapDraft } from "@/server/recaps/build-recap-draft";
 import { findClearReadings } from "@/server/recaps/find-clear-readings";
@@ -8,17 +9,13 @@ import { parseIntent } from "@/server/sarvam/intent-form";
 import { requestIntent } from "@/server/sarvam/request-intent";
 import { parseRecap, requestRecap } from "@/server/sarvam/request-recap";
 import { requestTranscript } from "@/server/sarvam/request-transcript";
-import { getReply } from "@/tests/ai/saved-reply";
-import family from "@/tests/data/family.json";
+import { getSavedOrNewReply } from "@/tests/ai/get-saved-or-new-reply";
+import { findPerson, medicineNames, people, today } from "@/tests/ai/test-family";
 import questions from "@/tests/data/questions.json";
 import recaps from "@/tests/data/recaps.json";
-import type { Person } from "@/server/db/types";
 
 const RECORDED = ["question-01", "question-03", "question-13", "question-15", "recap-01"];
 const sentences: { id: string; text: string }[] = [...questions, ...recaps];
-const people: Person[] = family.people;
-const { today } = family;
-const medicineNames = family.records.currentMedicines.map((medicine) => medicine.name);
 
 export async function runTest() {
   const results = [];
@@ -42,7 +39,7 @@ function buildHints() {
   const familyNames = people.flatMap((person) => [
     person.name,
     ...Object.values(person.callsThem ?? {}),
-    person.fullName.split(" ")[0],
+    getGivenName(person),
   ]);
 
   return [...new Set([...familyNames, ...medicineNames])].filter((name) => name !== undefined);
@@ -50,7 +47,7 @@ function buildHints() {
 
 async function listenAndRead(id: string, sound: File, version: string, hints: string[]) {
   const name = `voice-${id}-${version}`;
-  const listened = await getReply(name, () => requestTranscript(sound, hints));
+  const listened = await getSavedOrNewReply(name, () => requestTranscript(sound, hints));
   const heard = listened.reply as Awaited<ReturnType<typeof requestTranscript>>;
   const read = id.startsWith("recap")
     ? await readRecap(`${name}-read`, id, heard.transcript)
@@ -71,7 +68,7 @@ async function listenAndRead(id: string, sound: File, version: string, hints: st
 async function readQuestion(name: string, id: string, text: string) {
   const { expected, speaker: speakerName, previousPerson } = findSentence(id, questions);
   const speaker = findPerson(speakerName);
-  const { reply, tookMilliseconds } = await getReply(name, () =>
+  const { reply, tookMilliseconds } = await getSavedOrNewReply(name, () =>
     requestIntent({ text, speaker, people, today }),
   );
   const intent = parseIntent(String(reply)).data ?? null;
@@ -84,8 +81,8 @@ async function readQuestion(name: string, id: string, text: string) {
 async function readRecap(name: string, id: string, text: string) {
   const { expected, speaker: speakerName, about } = findSentence(id, recaps);
   const speaker = findPerson(speakerName);
-  const { reply, tookMilliseconds } = await getReply(name, () =>
-    requestRecap({ text, about: findPerson(about), speaker, people, today }),
+  const { reply, tookMilliseconds } = await getSavedOrNewReply(name, () =>
+    requestRecap({ text, about: findPerson(about), speaker }),
   );
   const draft = buildRecapDraft(text, parseRecap(String(reply)));
   const person = resolvePerson(text, { speaker, people }).person?.name ?? null;
@@ -101,14 +98,4 @@ function findSentence<Sentence extends { id: string }>(id: string, sentences: Se
   }
 
   return sentence;
-}
-
-function findPerson(name: string) {
-  const person = people.find((candidate) => candidate.name === name);
-
-  if (!person) {
-    throw new Error(`Nobody in the test family is called ${name}`);
-  }
-
-  return person;
 }

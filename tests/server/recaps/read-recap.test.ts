@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { ApiError } from "@/server/api-error";
 import { readRecap } from "@/server/recaps/read-recap";
 import { requestRecap } from "@/server/sarvam/request-recap";
-import family from "@/tests/data/family.json";
+import family from "@/server/sample-family/family.json";
 
 vi.mock("@/server/sarvam/request-recap", { spy: true });
 
@@ -14,8 +14,6 @@ it("keeps the words and the clear readings when Sarvam is down", async () => {
     text: "BP 124/78 இருந்துச்சு",
     about: paati,
     speaker: priya,
-    people: family.people,
-    today: family.today,
   });
 
   expect(draft).toMatchObject({ heardText: "BP 124/78 இருந்துச்சு", readings: [{ value: 124 }] });

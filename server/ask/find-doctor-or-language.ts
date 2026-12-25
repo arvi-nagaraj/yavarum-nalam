@@ -5,7 +5,7 @@ import { hasSound } from "@/server/ask/match-name";
 const DOCTOR_IN_ENGLISH = /\b(?:[Dd][Rr]\b\.?|[Dd]octor)\s*(\p{Lu}\p{Ll}+)/u;
 const DOCTOR_IN_TAMIL = /டாக்டர்\.?\s+([\p{L}\p{M}]+)/u;
 
-const LANGUAGES = [
+const LANGUAGE_WORDS = [
   { code: "ta", words: /tamil|தமிழ்|தமிழ|ತಮಿಳು|तमिल/i },
   { code: "kn", words: /kannada|கன்னட|ಕನ್ನಡ|कन्नड/i },
   // "இந்தியா" is India, not Hindi.
@@ -31,7 +31,7 @@ export function findDoctorName(text: string, knownDoctors: string[]) {
 
 /** Null when no language or more than one is named, so the app asks which. */
 export function findLanguage(text: string) {
-  const found = LANGUAGES.filter(({ words }) => words.test(text));
+  const found = LANGUAGE_WORDS.filter(({ words }) => words.test(text));
 
   return found.length === 1 ? found[0].code : null;
 }

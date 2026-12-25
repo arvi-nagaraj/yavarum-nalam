@@ -4,18 +4,18 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join } from "node:path";
 
-const checkedFolders = ["app", "components", "hooks", "server", "shared", "styles"];
-const checkedEndings = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".svg", ".html"];
+const CHECKED_FOLDERS = ["app", "components", "hooks", "server", "shared", "styles"];
+const CHECKED_ENDINGS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".css", ".svg", ".html"];
 
 // These are built from docs/design/tokens.json, so they are the only files that may hold colours.
-const generatedFiles = ["styles/tokens.css", "shared/theme-colors.ts"];
+const GENERATED_FILES = ["styles/tokens.css", "shared/theme-colors.ts"];
 
-const tailwindColors =
+const TAILWIND_COLORS =
   "slate|gray|zinc|neutral|stone|mauve|olive|mist|taupe|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
-const colorNames =
+const COLOR_NAMES =
   "white|black|red|green|blue|gray|grey|yellow|orange|purple|pink|brown|silver|gold|navy|teal|maroon|olive|lime|aqua|cyan|magenta|beige|ivory|crimson|coral|salmon|tomato|khaki|indigo|violet|turquoise|whitesmoke|gainsboro|lightgray|lightgrey|darkgray|darkgrey|darkgreen|seagreen";
 
-const rules = [
+const RULES = [
   {
     message: "Raw colour code",
     // Skips page links such as href="#add".
@@ -28,13 +28,13 @@ const rules = [
   {
     message: "Colour name",
     pattern: new RegExp(
-      `(?:color|background|border|outline|fill|stroke|shadow)[\\w-]*["']?\\s*[:=]\\s*\\{?["'\`]?[^;,"'\`\\n]*\\b(?:${colorNames})\\b(?!-)`,
+      `(?:color|background|border|outline|fill|stroke|shadow)[\\w-]*["']?\\s*[:=]\\s*\\{?["'\`]?[^;,"'\`\\n]*\\b(?:${COLOR_NAMES})\\b(?!-)`,
       "gi",
     ),
   },
   {
     message: "Tailwind's own colour",
-    pattern: new RegExp(`-(?:(?:${tailwindColors})-\\d{2,3}|white|black)\\b`, "g"),
+    pattern: new RegExp(`-(?:(?:${TAILWIND_COLORS})-\\d{2,3}|white|black)\\b`, "g"),
   },
   {
     message: "A shade. Use a role, such as action or ink",
@@ -56,22 +56,24 @@ function listFiles(folder) {
 // Blanks out comments but keeps the line breaks, so line numbers stay right.
 function hideComments(text) {
   const keepLineBreaks = (comment) => comment.replace(/[^\n]/g, " ");
-  return text.replace(/\/\*[\s\S]*?\*\//g, keepLineBreaks).replace(/(?<=^|\s)\/\/.*$/gm, keepLineBreaks);
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, keepLineBreaks)
+    .replace(/(?<=^|\s)\/\/.*$/gm, keepLineBreaks);
 }
 
 const problems = [];
 
-for (const filePath of checkedFolders.flatMap(listFiles)) {
+for (const filePath of CHECKED_FOLDERS.flatMap(listFiles)) {
   const normalPath = filePath.replaceAll("\\", "/");
 
-  if (generatedFiles.includes(normalPath) || !checkedEndings.includes(extname(filePath))) {
+  if (GENERATED_FILES.includes(normalPath) || !CHECKED_ENDINGS.includes(extname(filePath))) {
     continue;
   }
 
   const lines = hideComments(readFileSync(filePath, "utf8")).split("\n");
 
   lines.forEach((line, lineIndex) => {
-    for (const rule of rules) {
+    for (const rule of RULES) {
       for (const match of line.matchAll(rule.pattern)) {
         problems.push(`${normalPath}:${lineIndex + 1}  ${rule.message}: ${match[0].trim()}`);
       }
@@ -81,7 +83,9 @@ for (const filePath of checkedFolders.flatMap(listFiles)) {
 
 if (problems.length > 0) {
   console.error(problems.join("\n"));
-  console.error(`\n${problems.length} hard-coded colours. Use a token from docs/design/tokens.json.`);
+  console.error(
+    `\n${problems.length} hard-coded colours. Use a token from docs/design/tokens.json.`,
+  );
   process.exitCode = 1;
 } else {
   console.log("No hard-coded colours.");

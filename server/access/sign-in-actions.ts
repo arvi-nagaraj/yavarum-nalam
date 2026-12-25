@@ -4,7 +4,8 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
-import { LANGUAGE_COOKIE, SIGN_IN_FAILED_PATH } from "@/server/access/sign-in-settings";
+import { getWelcomePath } from "@/server/access/get-welcome-path";
+import { LANGUAGE_COOKIE } from "@/server/access/language-cookie";
 import { isProduction } from "@/server/config";
 import { languageSchema } from "@/shared/languages";
 
@@ -27,7 +28,7 @@ export async function startGoogleSignIn(form: FormData) {
   const ourSite = (await headers()).get("origin");
 
   if (!ourSite) {
-    redirect(SIGN_IN_FAILED_PATH);
+    redirect(getWelcomePath({ problem: "sign-in" }));
   }
 
   const callback = new URL("/auth/callback", ourSite);
@@ -44,7 +45,7 @@ export async function startGoogleSignIn(form: FormData) {
     options: { redirectTo: callback.href },
   });
 
-  redirect(error ? SIGN_IN_FAILED_PATH : data.url);
+  redirect(error ? getWelcomePath({ problem: "sign-in" }) : data.url);
 }
 
 export async function signOut() {

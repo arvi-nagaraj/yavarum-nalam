@@ -1,7 +1,9 @@
 // Runs before every page: renews the session, and sends signed-out people to the welcome page.
 
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseWithCookies } from "@/server/access/create-server-supabase";
+import { getWelcomePath } from "@/server/access/get-welcome-path";
 import { needsLogin } from "@/server/access/page-access";
 
 export async function guardPage(request: NextRequest) {
@@ -26,14 +28,15 @@ export async function guardPage(request: NextRequest) {
 
   // This checks the token's signature, and renews it when it is old. Keep it straight after the
   // client is made: Supabase warns that code in between can sign people out at random.
-  const { data } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
 
   if (!data) {
-    const welcomeAddress = new URL("/welcome", request.url);
-    welcomeAddress.searchParams.set("next", `${pathname}${search}`);
+    // Their login may still be good when Supabase can't be reached, so say what went wrong.
+    const problem = isAuthRetryableFetchError(error) ? "connection" : undefined;
+    const welcomePath = getWelcomePath({ problem, next: `${pathname}${search}` });
 
     const renewedCookies = response.cookies.getAll();
-    response = NextResponse.redirect(welcomeAddress);
+    response = NextResponse.redirect(new URL(welcomePath, request.url));
     renewedCookies.forEach((cookie) => response.cookies.set(cookie));
   }
 

@@ -56,22 +56,26 @@ December 25's goal was for two people to join one family. That is not met: sign-
 
 ## Known gaps
 
+- Run the browser tests and `npm run build` again. The code review changed sign-in and Ask after their last run.
 - `/api/ask` doesn't check for a login yet. It refuses to run in production until it does.
-- Nothing has been tried on Vercel.
+- Nothing has been tried on Vercel. Google sign-in there must be tested from `/family`, not only from `/welcome`.
+- The Hindi and Kannada emergency words need checking by someone who speaks each language.
+- The live Ask screen says "Something went wrong" while Ask is refused. It should say "Coming soon".
+- When the database exists, delete `server/sample-family/sample-records.ts`, and give each medicine in an answer its row ID, so the same medicine from two doctors shows twice.
 - The secret check before a release, `check:secrets`, has never been run.
 - `CLAUDE.md` mentions three rules files in `.claude/rules/`, but they don't exist.
 
 ## Last full check
 
-December 25, after sign-in was built:
+December 25, after the code review:
 
 | Check | Result |
 | --- | --- |
 | `npm run check` | Passed |
-| `npm test` | 259 passed |
-| Browser tests, phone and laptop widths | 80 passed |
-| `npm run build` | Passed |
-| Real Google sign-in, on this computer | Works; tried by Aravindh |
+| `npm test` | 303 passed |
+| Browser tests, phone and laptop widths | Not run since the code review. 80 passed before it |
+| `npm run build` | Not run since the code review. Passed before it |
+| Real Google sign-in, on this computer | Worked before the code review; tried by Aravindh |
 
 ## Log
 
@@ -79,6 +83,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 25 | Code review by four reviewers, and fixes: sample data moved out of tests and refused on the live app, invented readings blocked, unclear paper fields marked, more emergency words, one function for all Sarvam calls |
 | Dec 25 | Google sign-in, language choice, protected pages, sign out |
 | Dec 25 | Script that prepares `.env.local` without showing values |
 | Dec 25 | First voice test: Telegram's format works, but Sarvam heard English, so Tamil is untested |

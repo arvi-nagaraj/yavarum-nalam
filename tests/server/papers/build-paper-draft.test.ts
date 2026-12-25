@@ -34,7 +34,7 @@ function buildDraft(changes: Partial<PaperReply["result"]>, unclear: string[] = 
     return Object.fromEntries(entries);
   }
 
-  return buildPaperDraft({ result, annotations: annotate(result, "") });
+  return buildPaperDraft({ result, annotations: annotate(result, "") }, "2026-12-27");
 }
 
 test("a clear paper can be saved as it is", () => {
@@ -48,6 +48,7 @@ test("a clear paper can be saved as it is", () => {
 test.each([
   ["empty", null, []],
   ["impossible", "31/02/2026", []],
+  ["in the future", "14/12/2062", []],
   ["hard to read", "12/12/2026", ["date"]],
 ])("a date that is %s blocks saving until a person confirms it", (_name, date, unclear) => {
   const draft = buildDraft({ date }, unclear);
@@ -83,4 +84,32 @@ test("asks for a clearer photo when three fields are unclear, not two", () => {
 
   expect(buildDraft({}, unclear).shouldAskForClearerPhoto).toBe(false);
   expect(buildDraft({}, [...unclear, "medicines.0.times"]).shouldAskForClearerPhoto).toBe(true);
+});
+
+test("names every field that was hard to read", () => {
+  const unclear = ["patient_name", "medicines.0.food", "results.0.value"];
+  const [medicine] = PAPER.medicines ?? [];
+  const draft = buildDraft(
+    {
+      medicines: [{ ...medicine, food: "after food" }],
+      results: [{ test: "HbA1c", value: "7.1", unit: "%" }],
+    },
+    unclear,
+  );
+
+  expect(draft.unclearFields).toEqual(unclear);
+});
+
+test.each([null, "", " "])("a strength read as %j needs a check at full confidence", (strength) => {
+  const draft = buildDraft({ medicines: [{ name: "Calcium", strength }] });
+
+  expect(draft.medicines[0].needsCheck).toBe(true);
+  expect(draft.unclearFields).toEqual(["medicines.0.strength"]);
+});
+
+test("keeps the words of a next visit that has no date", () => {
+  expect(buildDraft({ next_visit: "After 1 month" })).toMatchObject({
+    nextVisit: null,
+    nextVisitWritten: "After 1 month",
+  });
 });

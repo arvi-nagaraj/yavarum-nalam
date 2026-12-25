@@ -13,7 +13,7 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  // Only chat has a fake. Papers get a 404, which the app shows as an error.
+  // Only questions have a fake. Papers and voice get a 404, which the app shows as an error.
   if (request.url !== "/v2/chat/completions") {
     response.writeHead(404).end();
     return;

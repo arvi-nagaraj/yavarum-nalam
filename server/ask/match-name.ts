@@ -64,14 +64,23 @@ export function isTamil(word: string) {
 
 /** The English spelling of a family word such as "அம்மாவோட", or null if it isn't one. */
 export function readFamilyWord(word: string) {
-  // Tamil spelling must match exactly: "பாதி" (half) sounds close to "பாட்டி".
+  // Spelling must match, not only sound: "பாதி" (half) sounds like "பாட்டி", and "that" like "dad".
+  const spelling = word.trim().toLowerCase();
   const found = FAMILY_WORDS.find(({ english, tamil }) =>
     isTamil(word)
-      ? tamil.some((name) => word.startsWith(name) && TAMIL_ENDINGS.test(word.slice(name.length)))
-      : english.some((name) => hasSound(word, name)),
+      ? tamil.some((name) => hasTamilEnding(spelling, name))
+      : english.some((name) => hasEnglishEnding(spelling, name)),
   );
 
   return found?.english[0] ?? null;
+}
+
+function hasTamilEnding(word: string, name: string) {
+  return word.startsWith(name) && TAMIL_ENDINGS.test(word.slice(name.length));
+}
+
+function hasEnglishEnding(word: string, name: string) {
+  return word.startsWith(name) && SOUND_ENDINGS.test(getSound(word.slice(name.length)));
 }
 
 /** "அகிலாவுக்கு" and "Akhila" have the same sound once the ending is taken off. */

@@ -14,19 +14,20 @@ const SHORTEST_SECRET = 8;
 const secretNames = readFileSync(".env.example", "utf8")
   .split("\n")
   .map((line) => line.match(/^([A-Z_]+)=/)?.[1])
-  .filter((name) => name && !name.startsWith("NEXT_PUBLIC_"))
-  .filter((name) => (process.env[name] ?? "").length >= SHORTEST_SECRET);
+  .filter((name) => name && !name.startsWith("NEXT_PUBLIC_"));
+const checkedNames = secretNames.filter((name) => hasSecret(name));
+const skippedNames = secretNames.filter((name) => !hasSecret(name));
 
 const filePaths = [
   ...listFiles(SCRIPT_FOLDER),
   ...listFiles(PAGE_FOLDER).filter((filePath) => PAGE_ENDINGS.includes(extname(filePath))),
 ];
 
-const leakedNames = secretNames.filter((name) =>
+const leakedNames = checkedNames.filter((name) =>
   filePaths.some((filePath) => readFileSync(filePath, "utf8").includes(process.env[name])),
 );
 
-if (secretNames.length === 0) {
+if (checkedNames.length === 0) {
   console.error("No secrets are set, so nothing was checked. Add them to .env.local first.");
   process.exitCode = 1;
 } else if (leakedNames.length > 0) {
@@ -34,8 +35,16 @@ if (secretNames.length === 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `Checked ${secretNames.length} secrets in ${filePaths.length} browser files. None found.`,
+    `Checked ${checkedNames.length} secrets in ${filePaths.length} browser files. None found.`,
   );
+}
+
+if (skippedNames.length > 0) {
+  console.warn(`Not checked, because they are empty or short: ${skippedNames.join(", ")}`);
+}
+
+function hasSecret(name) {
+  return (process.env[name] ?? "").length >= SHORTEST_SECRET;
 }
 
 function listFiles(folder) {

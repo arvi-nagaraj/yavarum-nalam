@@ -30,6 +30,16 @@ test.each([
   "BP பாத்தாங்க. 12/12 அன்னைக்கு வர்றாங்க",
   "sugar normal",
   "weight 10 நாளா குறையுது",
+  "HbA1c done again in 3 months",
+  "Repeat HbA1c on 5 December",
+  "sugar test is on 12 December",
+  "sugar test on 12th",
+  "sugar for 15 minutes",
+  "sugar 20 units",
+  "sugar 12.5",
+  "lost weight, about 5 kg",
+  "her weight is down by 3 kg",
+  "எடை 5 கிலோ குறைஞ்சிருக்கு",
 ])("finds no reading in: %s", (text) => {
   expect(findClearReadings(text)).toEqual([]);
 });

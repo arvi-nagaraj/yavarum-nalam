@@ -8,17 +8,18 @@ import {
   buildWhoAnswer,
 } from "@/server/ask/build-answer";
 import { hasEmergencyWords } from "@/server/ask/emergency-words";
-import { getSpokenName } from "@/server/ask/find-person";
+import { getSpokenName } from "@/server/ask/find-people";
 import { readIntent } from "@/server/ask/read-intent";
 import { resolvePerson } from "@/server/ask/resolve-person";
-import { getCurrentMedicines, getCurrentPerson, getFamilyPeople } from "@/server/db/sample-records";
+import {
+  getCurrentMedicines,
+  getCurrentPerson,
+  getFamilyPeople,
+} from "@/server/sample-family/sample-records";
 import type { Person } from "@/server/db/types";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
-export async function answerQuestion(
-  question: string,
-  previousPerson: string | null = null,
-): Promise<AskAnswer> {
+export async function answerQuestion(question: string): Promise<AskAnswer> {
   const [speaker, people] = await Promise.all([getCurrentPerson(), getFamilyPeople()]);
 
   if (hasEmergencyWords(question)) {
@@ -33,14 +34,14 @@ export async function answerQuestion(
     case "ask_advice":
       return buildAdviceAnswer();
     case "ask_medicines": {
-      const { person, choices } = resolvePerson(question, { speaker, people, previousPerson });
+      const { person, choices } = resolvePerson(question, { speaker, people });
 
       if (!person) {
         return buildWhoAnswer(choices.map((choice) => getSpokenName(choice, speaker)));
       }
 
       const medicines = await getCurrentMedicines(person);
-      return buildMedicinesAnswer(getSpokenName(person, speaker), medicines, intent.topic);
+      return buildMedicinesAnswer(getSpokenName(person, speaker), medicines, intent);
     }
     // The other types are understood, but their answers aren't built yet.
     default:

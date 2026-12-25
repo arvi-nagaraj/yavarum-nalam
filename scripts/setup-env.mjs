@@ -30,7 +30,7 @@ if (newText !== savedText || !existsSync(LOCAL_FILE)) {
   writeFileSync(LOCAL_FILE, newText, { mode: OWNER_ONLY });
 }
 
-report(parseEnv(newText));
+printSettingNames(parseEnv(newText));
 
 function addMissingNames(text) {
   const savedNames = Object.keys(parseEnv(text));
@@ -62,7 +62,7 @@ function fillEmptyNames(text) {
   return filledText;
 }
 
-function report(settings) {
+function printSettingNames(settings) {
   for (const name of exampleNames) {
     console.log(`${name}: ${isEmpty(settings[name]) ? "empty" : "filled"}`);
   }

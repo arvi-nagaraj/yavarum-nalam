@@ -1,4 +1,4 @@
-// Runs one real Sarvam test: node --env-file=.env.local tests/ai/run.mjs test-papers [--fresh]
+// Runs one real Sarvam test: node --env-file=.env.local tests/ai/run-ai-test.mjs test-papers [--fresh]
 // Vite, which Vitest already installs, lets the test import the app's own TypeScript files.
 
 import { runnerImport } from "vite";

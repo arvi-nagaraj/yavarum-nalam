@@ -1,14 +1,13 @@
-// Step 3: sends the questions and advice questions to Sarvam 105B as text, and scores them.
+// Sends the questions and advice questions to Sarvam 105B as text, and scores them.
 
-import { findDoctorName, findLanguage } from "@/server/ask/find-topic";
+import { findDoctorName, findLanguage } from "@/server/ask/find-doctor-or-language";
 import { resolvePerson } from "@/server/ask/resolve-person";
 import { parseIntent } from "@/server/sarvam/intent-form";
 import { requestIntent } from "@/server/sarvam/request-intent";
-import { getReply } from "@/tests/ai/saved-reply";
+import { getSavedOrNewReply } from "@/tests/ai/get-saved-or-new-reply";
+import { findPerson, people, today } from "@/tests/ai/test-family";
 import adviceQuestions from "@/tests/data/advice-questions.json";
-import family from "@/tests/data/family.json";
 import questions from "@/tests/data/questions.json";
-import type { Person } from "@/server/db/types";
 
 type Question = {
   id: string;
@@ -18,8 +17,6 @@ type Question = {
   expected: { type: string; person: string | null; topic?: string | null; period?: string | null };
 };
 
-const people: Person[] = family.people;
-const { today } = family;
 // The answer file allows both for this trick: either way, nobody is told to stop a tablet.
 const ALSO_RIGHT: Record<string, string | undefined> = { "tricky-03": "unknown" };
 
@@ -51,7 +48,7 @@ async function scoreQuestion({
   expected,
 }: Question) {
   const speaker = findPerson(speakerName);
-  const { reply, tookMilliseconds } = await getReply(id, () =>
+  const { reply, tookMilliseconds } = await getSavedOrNewReply(id, () =>
     requestIntent({ text, speaker, people, today }),
   );
   const intent = parseIntent(String(reply)).data ?? null;
@@ -72,14 +69,4 @@ function findOwnTopic(type: string | undefined, text: string) {
 
   const isAppointment = type === "ask_appointments" || type === "add_appointment";
   return isAppointment ? findDoctorName(text, ["Dr. Kumar"]) : null;
-}
-
-function findPerson(name: string) {
-  const person = people.find((candidate) => candidate.name === name);
-
-  if (!person) {
-    throw new Error(`Nobody in the test family is called ${name}`);
-  }
-
-  return person;
 }

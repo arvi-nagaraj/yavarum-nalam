@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { LanguageChoice } from "@/components/welcome/language-choice";
 import { startGoogleSignIn } from "@/server/access/sign-in-actions";
-import { LANGUAGE_COOKIE } from "@/server/access/sign-in-settings";
+import { LANGUAGE_COOKIE } from "@/server/access/language-cookie";
 import { LANGUAGES, languageSchema } from "@/shared/languages";
 import { phrases } from "@/shared/phrases/en";
 
@@ -33,7 +33,7 @@ async function SignInForm({ searchParams }: Pick<PageProps<"/welcome">, "searchP
     <form action={startGoogleSignIn} className="flex flex-1 flex-col gap-4">
       {problem && (
         <p role="alert" className="body-strong">
-          {welcome.signInFailed}
+          {problem === "connection" ? welcome.noConnection : welcome.signInFailed}
         </p>
       )}
       <LanguageChoice chosen={savedLanguage.data ?? LANGUAGES[0]} />

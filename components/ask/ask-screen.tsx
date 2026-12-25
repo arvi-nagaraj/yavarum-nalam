@@ -8,7 +8,7 @@ import { Field } from "@/components/ui/field";
 import { Header } from "@/components/ui/header";
 import { Message } from "@/components/ui/message";
 import { phrases } from "@/shared/phrases/en";
-import type { AskAnswer } from "@/shared/schemas/ask";
+import { LONGEST_QUESTION_LETTERS, type AskAnswer } from "@/shared/schemas/ask";
 
 const { ask, states } = phrases;
 
@@ -41,7 +41,8 @@ export function AskScreen() {
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (typedText.trim()) {
+    // The button stays enabled while waiting, so a keyboard user keeps their place.
+    if (typedText.trim() && state.step !== "waiting") {
       void askQuestion(typedText.trim());
     }
   }
@@ -71,14 +72,12 @@ export function AskScreen() {
             <Field
               label={question ? ask.fieldLabelAgain : ask.fieldLabel}
               value={typedText}
-              maxLength={500}
+              maxLength={LONGEST_QUESTION_LETTERS}
               required
               onChange={(event) => setTypedText(event.target.value)}
             />
           </div>
-          <Button type="submit" disabled={state.step === "waiting"}>
-            {ask.send}
-          </Button>
+          <Button type="submit">{ask.send}</Button>
         </form>
       </div>
     </>

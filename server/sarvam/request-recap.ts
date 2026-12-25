@@ -26,23 +26,24 @@ const itemSchema = z.object({
 });
 const formSchema = z.object({ items: z.array(itemSchema) });
 
+export type Reading = {
+  kind: (typeof READING_KINDS)[number];
+  value: number;
+  /** The second number of a BP reading. */
+  value2: number | null;
+  unit: string;
+  exactWords: string;
+};
+
 export type RecapReply = {
   problems: { problem: string; exactWords: string }[];
-  readings: {
-    kind: (typeof READING_KINDS)[number];
-    value: number;
-    value2: number | null;
-    unit: string;
-    exactWords: string;
-  }[];
+  readings: Reading[];
 };
 
 export type SpokenRecap = {
   text: string;
   about: Person;
   speaker: Person;
-  people: Person[];
-  today: string;
 };
 
 const EXAMPLES = [

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { findDoctorName, findLanguage } from "@/server/ask/find-topic";
+import { findDoctorName, findLanguage } from "@/server/ask/find-doctor-or-language";
 
 test.each([
   ["Dr. Kumar-கிட்ட எப்போ போகணும்?", "Dr. Kumar"],

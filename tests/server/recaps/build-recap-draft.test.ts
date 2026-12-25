@@ -23,7 +23,7 @@ test.each(["BP 1350/85", "BP 78/124", "sugar 5000", "weight 900 kg"])(
     const draft = buildRecapDraft(text, EMPTY);
 
     expect(draft.readings).toMatchObject([{ isMisheard: true }]);
-    expect(draft.readings.some(canSaveReading)).toBe(false);
+    expect(draft.readings.some((reading) => canSaveReading(reading, true))).toBe(false);
     expect(draft.shouldOfferPlainNote).toBe(true);
   },
 );
@@ -48,7 +48,7 @@ test("drops anything the text does not say", () => {
   expect(draft).toMatchObject({ problems: [], readings: [] });
 });
 
-test("keeps numbers spoken as words", () => {
+test("keeps numbers spoken as words, but only a person can confirm them", () => {
   const exactWords = "நூத்தி இருபதுக்கு எண்பது";
   const reading = { ...BP, value: 120, value2: 80, exactWords };
   const draft = buildRecapDraft(`BP ${exactWords} இருந்துச்சு`, {
@@ -56,5 +56,28 @@ test("keeps numbers spoken as words", () => {
     readings: [reading],
   });
 
-  expect(draft.readings).toMatchObject([{ value: 120, isMisheard: false }]);
+  expect(draft.readings).toMatchObject([{ value: 120, isMisheard: false, needsCheck: true }]);
+  expect(canSaveReading(draft.readings[0], false)).toBe(false);
+  expect(canSaveReading(draft.readings[0], true)).toBe(true);
+});
+
+test("does not trust a number that nobody said", () => {
+  const exactWords = "sugar was a bit high";
+  const reading = { ...BP, kind: "sugar_random", value: 180, value2: null, exactWords } as const;
+  const draft = buildRecapDraft(`Her ${exactWords}`, {
+    problems: [],
+    readings: [reading],
+  });
+
+  expect(draft.readings).toMatchObject([{ needsCheck: true }]);
+});
+
+test("keeps two different tests with the same number", () => {
+  const sugar = { kind: "sugar_fasting", value: 84, value2: null, unit: "mg/dL" } as const;
+  const draft = buildRecapDraft("Sugar 84. Weight 84 kg.", {
+    problems: [],
+    readings: [{ ...sugar, exactWords: "Sugar 84" }],
+  });
+
+  expect(draft.readings).toMatchObject([{ kind: "sugar_fasting" }, { kind: "weight" }]);
 });

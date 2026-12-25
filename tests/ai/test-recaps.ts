@@ -3,10 +3,14 @@
 
 import { readFile } from "node:fs/promises";
 import { buildRecapDraft } from "@/server/recaps/build-recap-draft";
-import { parseRecap, requestRecap, type RecapReply } from "@/server/sarvam/request-recap";
-import { getReply } from "@/tests/ai/saved-reply";
-import family from "@/tests/data/family.json";
-import type { Person } from "@/server/db/types";
+import {
+  parseRecap,
+  requestRecap,
+  type Reading,
+  type RecapReply,
+} from "@/server/sarvam/request-recap";
+import { getSavedOrNewReply } from "@/tests/ai/get-saved-or-new-reply";
+import { findPerson } from "@/tests/ai/test-family";
 
 type Recap = {
   id: string;
@@ -15,11 +19,9 @@ type Recap = {
   text: string;
   expected: {
     problems: RecapReply["problems"];
-    readings: (RecapReply["readings"][number] & { mustBeFlagged?: boolean })[];
+    readings: (Reading & { mustBeFlagged?: boolean })[];
   };
 };
-
-const people: Person[] = family.people;
 
 export async function runTest() {
   const [version = "first", file = "recaps"] = process.argv.slice(3);
@@ -35,13 +37,11 @@ export async function runTest() {
 
 async function scoreRecap({ id, text, speaker, about, expected }: Recap, version: string) {
   const name = version === "first" ? id : `${id}-${version}`;
-  const { reply, tookMilliseconds } = await getReply(name, () =>
+  const { reply, tookMilliseconds } = await getSavedOrNewReply(name, () =>
     requestRecap({
       text,
       about: findPerson(about),
       speaker: findPerson(speaker),
-      people,
-      today: family.today,
     }),
   );
   const got = parseRecap(String(reply));
@@ -99,21 +99,11 @@ function isSameProblem(correct: { exactWords: string }, got: { exactWords: strin
   return got.exactWords.includes(correct.exactWords) || correct.exactWords.includes(got.exactWords);
 }
 
-function isSameReading(correct: RecapReply["readings"][number], got: typeof correct) {
+function isSameReading(correct: Reading, got: Reading) {
   return (
     correct.kind === got.kind &&
     correct.value === got.value &&
     (correct.value2 ?? null) === got.value2 &&
     correct.unit.toLowerCase() === got.unit.toLowerCase()
   );
-}
-
-function findPerson(name: string) {
-  const person = people.find((candidate) => candidate.name === name);
-
-  if (!person) {
-    throw new Error(`Nobody in the test family is called ${name}`);
-  }
-
-  return person;
 }
