@@ -14,6 +14,7 @@
     "check:colors": "node scripts/check-colors.mjs",
     "check:secrets": "next build && node --env-file-if-exists=.env.local scripts/check-secrets.mjs",
     "tokens": "node scripts/build-tokens.mjs",
+    "setup:env": "node scripts/setup-env.mjs",
     "fake:sarvam": "node tests/fakes/run-fake-sarvam.mjs",
     "test": "vitest run && playwright test",
     "test:db": "vitest run tests/supabase --passWithNoTests",
