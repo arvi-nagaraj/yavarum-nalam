@@ -6,7 +6,8 @@ import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { getSignInPath } from "@/server/access/get-sign-in-path";
 import { INVITE_COOKIE } from "@/server/access/invite-cookie";
-import { isProduction } from "@/server/config";
+import { signInWithoutAccount } from "@/server/access/sign-in-without-account";
+import { isDemoSignIn, isProduction } from "@/server/config";
 
 const TEN_MINUTES_SECONDS = 10 * 60;
 
@@ -15,6 +16,15 @@ export async function startGoogleSignIn(form: FormData) {
   (await cookies()).delete(INVITE_COOKIE);
 
   await openGoogle(form.get("next"));
+}
+
+/** For the demo: a new login at once, with nothing to fill in. */
+export async function startDemo() {
+  if (!isDemoSignIn() || !(await signInWithoutAccount())) {
+    redirect(getSignInPath({ problem: "sign-in" }));
+  }
+
+  redirect("/setup");
 }
 
 /** Leaves for Google. "next" is where to go afterwards, once the callback has checked it. */
@@ -33,7 +43,7 @@ async function openGoogle(next: FormDataEntryValue | null) {
   // Next.js has already checked that this matches our own address.
   const ourSite = (await headers()).get("origin");
 
-  if (!ourSite) {
+  if (!ourSite || isDemoSignIn()) {
     redirect(getSignInPath({ problem: "sign-in" }));
   }
 

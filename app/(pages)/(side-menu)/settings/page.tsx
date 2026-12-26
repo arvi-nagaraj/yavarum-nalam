@@ -33,12 +33,15 @@ async function SignedInPerson() {
     redirect("/");
   }
 
-  const name = (await getFamily())?.me.name ?? user.name ?? "";
+  const me = (await getFamily())?.me;
+  const name = me?.name ?? user.name ?? "";
+  // Nobody can send the admin a new link.
+  const warning = me?.isAdmin ? settings.adminSignOutWarning : settings.signOutWarning;
 
   return (
     <>
       <p className="body">{settings.signedInAs(name)}</p>
-      {user.isAnonymous && <p className="body yn-muted">{settings.signOutWarning}</p>}
+      {user.isAnonymous && <p className="body yn-muted">{warning}</p>}
       <form action={signOut}>
         <SubmitButton look="second">{settings.signOut}</SubmitButton>
       </form>

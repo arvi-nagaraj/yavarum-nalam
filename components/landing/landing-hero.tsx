@@ -1,6 +1,7 @@
 import { SIGN_IN_FORM_ID } from "@/components/landing/sign-in-form";
 import { Button } from "@/components/ui/button";
 import { Kolam } from "@/components/ui/kolam";
+import { isDemoSignIn } from "@/server/config";
 import { phrases } from "@/shared/phrases/en";
 import type { ReactNode } from "react";
 
@@ -16,11 +17,13 @@ export function LandingHero({ children }: { children: ReactNode }) {
             {app.nameInTamil}
           </span>
         </span>
-        <span className="flex-none">
-          <Button type="submit" form={SIGN_IN_FORM_ID} look="link">
-            {landing.signIn}
-          </Button>
-        </span>
+        {!isDemoSignIn() && (
+          <span className="flex-none">
+            <Button type="submit" form={SIGN_IN_FORM_ID} look="link">
+              {landing.signIn}
+            </Button>
+          </span>
+        )}
       </header>
       <section className="mx-auto flex max-w-page flex-wrap items-center gap-7 px-5 pt-7 pb-[calc(var(--space-7)*1.5)]">
         <div className="flex min-w-0 flex-[1_1_560px] flex-col items-start gap-5">

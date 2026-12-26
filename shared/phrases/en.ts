@@ -53,6 +53,8 @@ export const phrases = {
   // Each greeting stays in its own language, whatever language the app is in.
   signIn: {
     continueWithGoogle: "Continue with Google",
+    startDemo: "Start the demo",
+    demoNote: "This is a demo. Please use made-up names and papers.",
     noConnection: "We couldn’t reach the sign-in service. Please try again in a few minutes.",
     failed: "We couldn’t sign you in. Please try again.",
   },
@@ -349,6 +351,7 @@ export const phrases = {
   settings: {
     signedInAs: (name: string) => `Signed in as ${name}`,
     signOut: "Sign out",
+    adminSignOutWarning: "You can’t come back to this family after you sign out.",
     signOutWarning: "You will need a new link to come back.",
   },
   states: {

@@ -143,9 +143,8 @@ describe("creating a family", () => {
     await expect(callAs(database, null, "create_family", names)).rejects.toThrow(
       "permission denied",
     );
-    await expect(callAs(database, anonymous, "create_family", names)).rejects.toThrow(
-      "account_needed",
-    );
+    // The app itself asks for an account, except in the demo.
+    await expect(callAs(database, anonymous, "create_family", names)).resolves.toBeTruthy();
     await expect(callAs(database, admin, "create_family", names)).rejects.toThrow(
       "already_in_family",
     );

@@ -268,7 +268,7 @@ create policy people_update_self on people for update to authenticated
 | Function | Who | Does |
 | --- | --- | --- |
 | `my_person`, `my_family`, `is_admin` | Used by policies | Look up the signed-in person |
-| `create_family` | Signed in with an account, no family yet | Creates the family and its admin |
+| `create_family` | Signed in, no family yet. Outside the demo, the app also asks for an account | Creates the family and its admin |
 | `add_person` | Admin | Adds a member who has agreed, with a `nudges` row in each direction for everyone |
 | `add_people` | Admin | Adds everyone on a checked list, or nobody |
 | `start_ai_run`, `finish_ai_run` | Member | Checks today’s limits and notes a Sarvam call; then notes how it went |
@@ -441,8 +441,9 @@ The other two claim functions follow the same pattern.
 | 4. Questions on Home | `ready_questions`, and `home` added to `ai_runs` | Written in `supabase/migrations/20261226200000_ready_questions.sql` and tested. On the Supabase project since December 26, 2026 |
 | 5. Doctor’s number | `save_doctor_phone` | Written in `supabase/migrations/20261226220000_doctor_phone.sql` and tested. On the Supabase project since December 26, 2026 |
 | 6. Person details | Five fields on `people`, and `save_person_details` | Written in `supabase/migrations/20261226240000_person_details.sql` and tested. On the Supabase project since December 26, 2026 |
-| 7. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
-| 8. Visits | `appointments` | Later |
+| 7. Demo families | `create_family` accepts a login without an account | Written in `supabase/migrations/20261226260000_demo_families.sql` and tested. On the Supabase project since December 26, 2026. Undo it after the demo |
+| 8. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
+| 9. Visits | `appointments` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 

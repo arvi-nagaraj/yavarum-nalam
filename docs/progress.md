@@ -60,6 +60,7 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Known gaps
 
+- **After the demo:** clear `SIGN_IN_MODE`, and add a migration that makes `create_family` ask for an account again.
 - On the real Supabase project, the tables, access and permissions were checked by reading them. One real recording became a list there. Joining has not been tried.
 - Adding a family by voice has not been checked in Tamil. Kannada and Hindi names can't be compared with what was said yet, so they rely on the person checking.
 - The microphone has only been used in Chrome on a laptop, never on a phone or in Safari.
@@ -97,6 +98,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | `SIGN_IN_MODE=demo` lets anyone start a family without an account, and hides Google. Database file 7 is live |
 | Dec 26 | A Details page for each person: year of birth, sex, blood group, allergies and conditions. Only kept, never used for advice or sent to Sarvam. Database file 6 is live |
 | Dec 26 | Home and Ask answers have one box to talk or type in, and the microphone comes first. “Check with the doctor” on Home gives the reason for each medicine |
 | Dec 26 | Fewer, smaller text sizes after a UX review: 28, 20, 18 and 16 on a phone, and 26, 18, 16 and 14 on a laptop. Medicines are grouped by prescription, so the doctor, date and any caution show once. An emergency answer has one large call button. Settings has a way back, and laptop pages keep the side menu. The online design system and final screens still show the old sizes |

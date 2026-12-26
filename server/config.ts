@@ -4,6 +4,11 @@ export function isProduction() {
   return process.env.NODE_ENV === "production";
 }
 
+/** For the demo, people start without an account and Google is hidden. Otherwise they use Google. */
+export function isDemoSignIn() {
+  return process.env.SIGN_IN_MODE === "demo";
+}
+
 /** Unless real mode is on, the app talks to the stand-in started by `npm run fake:sarvam`. */
 export function getSarvamConnection() {
   const isReal = process.env.SARVAM_MODE === "real";

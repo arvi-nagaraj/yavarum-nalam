@@ -40,6 +40,19 @@ A login with no `people` row can do only two things: create a family, or accept 
 
 There are no passwords, so there is none to forget, reset or steal. The admin must use Google, because losing the admin’s access would leave the family without anyone to send links.
 
+## Demo sign-in, for now
+
+One setting, `SIGN_IN_MODE`, chooses how people sign in. Only `server/config.ts` reads it.
+
+| Value | What people see |
+| --- | --- |
+| `demo` | **Start the demo** makes an anonymous login at once. Google is hidden, on the landing page and on invites |
+| Empty, or anything else | Google, as in the rest of this page |
+
+- The admin of a demo family can’t come back after signing out, clearing the browser or changing phone. Settings warns about this.
+- Database file 7 lets an anonymous login call `create_family`. The app still refuses it outside the demo, but someone could call the function directly. **After the demo, add a migration that brings the check back.**
+- The landing page is built in advance, so on Vercel a changed value needs a new deploy.
+
 ## Flows
 
 ### Priya starts a family

@@ -6,6 +6,8 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
+import { getSignedInUser } from "@/server/access/get-signed-in-user";
+import { isDemoSignIn } from "@/server/config";
 import { callFunction } from "@/server/db/call-function";
 import { getJoinPath } from "@/server/family/accept-invite";
 import { tidyPhoneNumber } from "@/server/family/tidy-phone-number";
@@ -20,6 +22,11 @@ export async function startFamily(_previousProblem: string | null, form: FormDat
   const details = startFamilySchema.safeParse({ name: form.get("name") });
 
   if (!details.success) {
+    return "failed";
+  }
+
+  // Someone who loses a login without an account would leave the family without its admin.
+  if (!isDemoSignIn() && (await getSignedInUser())?.isAnonymous) {
     return "failed";
   }
 
