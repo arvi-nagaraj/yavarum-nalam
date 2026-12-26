@@ -6,11 +6,15 @@ import type { z } from "zod";
 type RouteSettings<Input, Output> = {
   /** Runs before the input is read, for rules such as "not in production". */
   checkAccess?: () => void;
+  /** Reads the request as JSON, unless a route takes something else, such as a recording. */
+  readInput?: (request: Request) => Promise<unknown>;
   schema: z.ZodType<Input>;
   work: (input: Input) => Promise<Output>;
 };
 
 export function createApiRoute<Input, Output>(settings: RouteSettings<Input, Output>) {
+  const readInput = settings.readInput ?? ((request: Request) => request.json());
+
   return async function handleRequest(request: Request) {
     const requestId = crypto.randomUUID();
     const startedAt = Date.now();
@@ -20,7 +24,7 @@ export function createApiRoute<Input, Output>(settings: RouteSettings<Input, Out
 
     try {
       settings.checkAccess?.();
-      const input = settings.schema.safeParse(await request.json().catch(() => null));
+      const input = settings.schema.safeParse(await readInput(request).catch(() => null));
 
       if (!input.success) {
         throw new ApiError("invalid_request");

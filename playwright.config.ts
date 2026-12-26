@@ -8,7 +8,18 @@ const FAKE_SUPABASE_URL = "http://127.0.0.1:3102";
 export default defineConfig({
   testDir: "tests/pages",
   fullyParallel: true,
-  use: { baseURL: TEST_URL, channel: "chrome" },
+  // The first visit to each page waits while the dev server builds it.
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  use: {
+    baseURL: TEST_URL,
+    channel: "chrome",
+    // Chrome's pretend microphone, already allowed.
+    permissions: ["microphone"],
+    launchOptions: {
+      args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+    },
+  },
   projects: [
     { name: "phone", use: { viewport: { width: 390, height: 844 } } },
     { name: "laptop", use: { viewport: { width: 1280, height: 800 } } },

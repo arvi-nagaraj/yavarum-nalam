@@ -1,39 +1,45 @@
-// A stand-in for Supabase sign-in, so tests never use Google or the real project.
-// It signs its tokens properly, so the app's own signature check really runs.
+// A stand-in for Supabase, so tests never use Google or the real project.
+// It signs its tokens properly, so the app's own signature check really runs. Behind it is a small
+// PostgreSQL with our real migrations, so the access rules and functions really run too.
 
 import { createServer } from "node:http";
-import { generateKeyPairSync, sign } from "node:crypto";
+import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
 import { json } from "node:stream/consumers";
+import { callAs, createLogin, createTestDatabase, runAs } from "../supabase/test-database.ts";
 
 const PORT = 3102;
 const ADDRESS = `http://127.0.0.1:${PORT}/auth/v1`;
 const KEY_ID = "test-key";
 const TOKEN_SECONDS = 3600;
-const USER = {
-  id: "00000000-0000-4000-8000-000000000001",
-  aud: "authenticated",
-  role: "authenticated",
-  user_metadata: { full_name: "Priya R" },
-};
 
 const { publicKey, privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
-let renewals = 0;
+const database = await createTestDatabase();
+/** Which login each sign-in code and refresh token belongs to. */
+const loginsByCode = new Map();
 
 const server = createServer(async (request, response) => {
   const { pathname, searchParams } = new URL(request.url, ADDRESS);
 
   if (pathname === "/auth/v1/authorize") {
-    // Google would ask here. This says yes at once.
+    // Google would ask here. This says yes at once, with a new person each time.
+    const code = randomUUID();
+    loginsByCode.set(code, await createLogin(database));
     const callback = new URL(searchParams.get("redirect_to"));
-    callback.searchParams.set("code", "good-code");
+    callback.searchParams.set("code", code);
     response.writeHead(302, { Location: callback.href }).end();
     return;
   }
 
+  if (pathname === "/auth/v1/signup") {
+    const login = await createLogin(database, { isAnonymous: true });
+    sendJson(response, 200, createSession(login));
+    return;
+  }
+
   if (pathname === "/auth/v1/token") {
-    const { auth_code: code } = await json(request);
-    const isAllowed = searchParams.get("grant_type") === "refresh_token" || code === "good-code";
-    sendJson(response, isAllowed ? 200 : 400, isAllowed ? createSession() : { code: "bad_code" });
+    const { auth_code: code, refresh_token: refreshToken } = await json(request);
+    const login = loginsByCode.get(code ?? refreshToken);
+    sendJson(response, login ? 200 : 400, login ? createSession(login) : { code: "bad_code" });
     return;
   }
 
@@ -43,24 +49,76 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (pathname.startsWith("/rest/v1/")) {
+    await answerFromDatabase(request, response, pathname.slice("/rest/v1/".length), searchParams);
+    return;
+  }
+
   // Signing out, and the check that this server is ready.
   response.writeHead(pathname === "/auth/v1/logout" ? 204 : 200).end();
 });
 
 server.listen(PORT, "127.0.0.1", () => console.info(`Fake Supabase is on port ${PORT}`));
 
-function createSession() {
+/** Covers only the calls our app makes: database functions, and simple reads. */
+async function answerFromDatabase(request, response, name, searchParams) {
+  const login = readLogin(request.headers.authorization);
+
+  try {
+    if (name.startsWith("rpc/")) {
+      const functionName = name.slice("rpc/".length);
+      const rows = await callAs(database, login, functionName, await json(request));
+      // Supabase gives a plain value for a function that returns one, and rows for a table.
+      const isPlainValue = rows.length === 1 && Object.keys(rows[0]).join() === functionName;
+      sendJson(response, 200, isPlainValue ? rows[0][functionName] : rows);
+      return;
+    }
+
+    const filters = [...searchParams]
+      .filter(([, value]) => value === "is.null")
+      .map(([column]) => `${column} is null`);
+    const where = filters.length > 0 ? ` where ${filters.join(" and ")}` : "";
+    const order = searchParams.get("order")?.replaceAll(".asc", "");
+    const sql = `select ${searchParams.get("select")} from ${name}${where}`;
+    const { rows } = await runAs(database, login, order ? `${sql} order by ${order}` : sql);
+    sendJson(response, 200, rows);
+  } catch (error) {
+    sendJson(response, 400, { code: error.code, message: error.message });
+  }
+}
+
+/** Real Supabase checks the signature here. These tokens only ever come from this file. */
+function readLogin(authorization) {
+  const claims = authorization?.split(".")[1];
+
+  if (!claims) {
+    return null;
+  }
+
+  const { sub, is_anonymous: isAnonymous } = JSON.parse(Buffer.from(claims, "base64url"));
+  return { id: sub, isAnonymous };
+}
+
+function createSession(login) {
   const now = Math.floor(Date.now() / 1000);
   const expiresAt = now + TOKEN_SECONDS;
-  renewals += 1;
+  const refreshToken = randomUUID();
+  loginsByCode.set(refreshToken, login);
+  const user = {
+    id: login.id,
+    aud: "authenticated",
+    role: "authenticated",
+    is_anonymous: login.isAnonymous,
+    user_metadata: login.isAnonymous ? {} : { full_name: "Priya R" },
+  };
 
   return {
-    access_token: createToken({ ...USER, sub: USER.id, iss: ADDRESS, iat: now, exp: expiresAt }),
-    refresh_token: `refresh-${renewals}`,
+    access_token: createToken({ ...user, sub: user.id, iss: ADDRESS, iat: now, exp: expiresAt }),
+    refresh_token: refreshToken,
     token_type: "bearer",
     expires_in: TOKEN_SECONDS,
     expires_at: expiresAt,
-    user: USER,
+    user,
   };
 }
 

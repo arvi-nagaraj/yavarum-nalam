@@ -61,9 +61,9 @@ There are no passwords, so there is none to forget, reset or steal. The admin mu
 2. He reads what the family can see, and taps **Join without an account**.
 3. The server checks the link is still good, then creates an anonymous Supabase login for that browser.
 4. `accept_invite` connects the login to Appa and uses up the link, in one step.
-5. The server sets the session cookies, and he lands on Home.
+5. The server sets the session cookies, and he lands on the family page.
 
-If step 4 fails, the new login is deleted, so failed tries leave nothing behind.
+If step 4 fails, the new login stays, but it has no person, so it can read nothing. This is rare, because step 3 checks the link first. Deleting it would need the secret key, which we keep out of joining.
 
 ### Appa connects Telegram, if he wants to
 
@@ -122,11 +122,11 @@ An anonymous login cannot be recovered after signing out, clearing the browser o
 | --- | --- |
 | `/`, `/welcome`, `/auth/callback`, `/join/[token]`, `/emergency` | Nothing |
 | `/setup` | A login |
-| `/home`, `/ask`, `/people/...`, `/records/...`, `/calls/...`, `/family`, `/settings` | A login linked to a person. Until families are built, any login |
+| `/home`, `/ask`, `/people/...`, `/records/...`, `/calls/...`, `/family`, `/settings` | A login linked to a person. Until Home and the others are built, only `/family` checks for the person |
 | Inviting, adding or disconnecting people | The admin |
 | `/debug` | The developer’s login |
 
-Emergency numbers never need a sign-in. Open pages don’t ask Supabase anything, so they still open when it is down.
+Emergency numbers never need a sign-in. Open pages don’t ask Supabase anything, so they still open when it is down. The one exception is `/join/[token]`, which has to look up the invite.
 
 The list of protected pages is in `server/access/page-access.ts`. **Add every new private page there.**
 

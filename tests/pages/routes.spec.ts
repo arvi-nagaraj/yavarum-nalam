@@ -5,10 +5,8 @@ import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
 const { titles } = phrases;
 
 const comingSoonPages = {
-  "/join/sample": titles.join,
   "/home": titles.home,
   "/calls/new": titles.afterCall,
-  "/family": titles.family,
   "/people/sample/medicines": titles.medicines,
   "/people/sample/health": titles.health,
   "/people/sample/visits": titles.visits,
@@ -16,7 +14,6 @@ const comingSoonPages = {
   "/people/sample/papers": titles.papers,
   "/records/sample/check": titles.checkPaper,
   "/emergency": titles.emergency,
-  "/settings": titles.settings,
 };
 
 for (const [address, title] of Object.entries(comingSoonPages)) {

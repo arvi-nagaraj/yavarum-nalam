@@ -1,0 +1,91 @@
+"use client";
+
+import { useState, useTransition, type SubmitEvent } from "react";
+import { createNewPerson, prepareToSave, type NewPerson } from "@/components/family/new-person";
+import { PersonFields } from "@/components/family/person-fields";
+import { Button } from "@/components/ui/button";
+import { Choice } from "@/components/ui/choice";
+import { addPeople } from "@/server/family/family-actions";
+import { phrases } from "@/shared/phrases/en";
+import { MOST_NEW_PEOPLE } from "@/shared/schemas/family";
+
+const { setup, states } = phrases;
+
+const PROBLEM_TEXTS = {
+  phone: setup.phoneProblem,
+  phone_taken: setup.phoneTaken,
+  failed: `${states.errorTitle}. ${states.errorText}`,
+};
+
+type ReviewPeopleProps = {
+  people: NewPerson[];
+  onChange: (people: NewPerson[]) => void;
+  onSayMore: () => void;
+};
+
+/** Everything here can be corrected, and nothing is saved until the button is tapped. */
+export function ReviewPeople({ people, onChange, onSayMore }: ReviewPeopleProps) {
+  const [hasAgreed, setHasAgreed] = useState(false);
+  const [problem, setProblem] = useState<keyof typeof PROBLEM_TEXTS | null>(null);
+  const [isSaving, startSaving] = useTransition();
+
+  function changePerson(id: string, change: Partial<NewPerson>) {
+    onChange(people.map((person) => (person.id === id ? { ...person, ...change } : person)));
+  }
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setProblem(null);
+    startSaving(async () => {
+      // The button is off until the box is ticked, so this is always true here.
+      const result = await addPeople({ hasAgreed: true, people: prepareToSave(people) });
+      setProblem(result);
+    });
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4">
+      {people.map((person, index) => (
+        <PersonFields
+          key={person.id}
+          person={person}
+          number={index + 1}
+          onChange={(change) => changePerson(person.id, change)}
+          onRemove={
+            people.length > 1
+              ? () => onChange(people.filter(({ id }) => id !== person.id))
+              : undefined
+          }
+        />
+      ))}
+      {people.length < MOST_NEW_PEOPLE && (
+        <div className="flex flex-wrap justify-between gap-x-4">
+          <Button look="link" onClick={() => onChange([...people, createNewPerson()])}>
+            {setup.addAnother}
+          </Button>
+          <Button look="link" onClick={onSayMore}>
+            {setup.sayMore}
+          </Button>
+        </div>
+      )}
+      <div className="yn-foot">
+        <Choice
+          type="checkbox"
+          required
+          checked={hasAgreed}
+          onChange={(event) => setHasAgreed(event.target.checked)}
+        >
+          {setup.agree}
+        </Choice>
+        {problem && (
+          <p role="alert" className="body-strong">
+            {PROBLEM_TEXTS[problem]}
+          </p>
+        )}
+        <Button type="submit" isWide disabled={!hasAgreed || isSaving}>
+          {isSaving ? setup.saving : setup.save(people.length)}
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -91,6 +91,21 @@ export function hasSound(word: string, name: string) {
   return wordSound.startsWith(nameSound) && SOUND_ENDINGS.test(wordSound.slice(nameSound.length));
 }
 
+/** Looser than hasSound: "லட்சுமி" is Lakshmi. Only for names that a person checks afterwards. */
+export function hasSameConsonants(word: string, name: string) {
+  const nameConsonants = getConsonants(name);
+
+  // With fewer than three, unrelated words match by chance.
+  return nameConsonants.length >= 3 && getConsonants(word).startsWith(nameConsonants);
+}
+
+function getConsonants(word: string) {
+  // Tamil writes the "ksh" in Lakshmi as "tch".
+  return getSound(word)
+    .replace(/[aeiouy]/g, "")
+    .replace(/ts/g, "ks");
+}
+
 /** Rough English letters for a word, so that both ways of writing a name come out the same. */
 function getSound(word: string) {
   const letters = isTamil(word) ? spellInEnglish(word.normalize("NFC")) : word.toLowerCase();

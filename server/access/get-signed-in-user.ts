@@ -19,5 +19,10 @@ export async function getSignedInUser() {
 
   const profile = googleProfileSchema.safeParse(data.claims.user_metadata);
 
-  return { id: data.claims.sub, name: profile.data?.full_name ?? null };
+  return {
+    id: data.claims.sub,
+    name: profile.data?.full_name ?? null,
+    // Someone who joined without Google can't get back in after signing out.
+    isAnonymous: data.claims.is_anonymous === true,
+  };
 }

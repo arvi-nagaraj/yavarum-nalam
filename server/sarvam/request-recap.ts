@@ -3,6 +3,7 @@
 
 import { z } from "zod";
 import { callChat } from "@/server/sarvam/call-chat";
+import { parseReply } from "@/server/sarvam/fill-form";
 import type { Person } from "@/server/db/types";
 
 const READING_KINDS = [
@@ -94,7 +95,7 @@ export async function requestRecap({ text, about, speaker }: SpokenRecap) {
 
 /** Sorts the one list into problems and readings. An item without its value is dropped. */
 export function parseRecap(reply: string): RecapReply | null {
-  const form = readForm(reply);
+  const form = parseReply(formSchema, reply).data;
 
   if (!form) {
     return null;
@@ -113,14 +114,6 @@ export function parseRecap(reply: string): RecapReply | null {
   }
 
   return recap;
-}
-
-function readForm(reply: string) {
-  try {
-    return formSchema.safeParse(JSON.parse(reply)).data ?? null;
-  } catch {
-    return null;
-  }
 }
 
 function buildExample(item: Partial<z.infer<typeof itemSchema>>) {

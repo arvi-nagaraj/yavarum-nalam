@@ -1,4 +1,5 @@
 const ICON_PATHS = {
+  stop: "M7 7h10v10H7z",
   home: "M4 11.500L12 4l8 7.500V20h-5.500v-5.500h-5V20H4z",
   ask: "M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5.500 11.500a6.500 6.500 0 0013 0M12 18v3",
   family:

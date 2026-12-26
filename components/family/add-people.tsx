@@ -1,0 +1,84 @@
+"use client";
+
+import { useState } from "react";
+import { addToList, createNewPerson, type NewPerson } from "@/components/family/new-person";
+import { ReviewPeople } from "@/components/family/review-people";
+import { Message } from "@/components/ui/message";
+import { VoiceRecorder } from "@/components/voice/voice-recorder";
+import { phrases } from "@/shared/phrases/en";
+import { familyDraftSchema } from "@/shared/schemas/family";
+import { sendToApi } from "@/shared/send-to-api";
+
+const { setup, voice } = phrases;
+
+type Step = "talking" | "making" | "reviewing";
+
+/** Talk about the family, or type. Both end at the same list to check. */
+export function AddPeople() {
+  const [step, setStep] = useState<Step>("talking");
+  const [people, setPeople] = useState<NewPerson[]>([]);
+  const [heardText, setHeardText] = useState("");
+  const [notice, setNotice] = useState("");
+
+  function review(nextPeople: NewPerson[]) {
+    setPeople(nextPeople.length > 0 ? nextPeople : [createNewPerson()]);
+    setStep("reviewing");
+  }
+
+  async function makeList(text: string) {
+    setHeardText(text);
+    setNotice("");
+    setStep("making");
+    const result = await sendToApi("/api/family/draft", { text }, familyDraftSchema);
+
+    // Their words stay on screen, so nobody has to remember what they said.
+    if (!("data" in result)) {
+      setNotice(setup.notRead);
+      review(people);
+      return;
+    }
+
+    if (result.data.people.length === 0) {
+      setNotice(setup.nobodyFound);
+    }
+
+    review(addToList(people, result.data.people));
+  }
+
+  function typeInstead() {
+    setHeardText("");
+    setNotice("");
+    review(people);
+  }
+
+  if (step === "talking") {
+    return (
+      <>
+        <h1 className="title">{setup.talkTitle}</h1>
+        <p className="voice yn-muted">{setup.talkExample}</p>
+        <div className="mt-auto">
+          <VoiceRecorder onHeard={(text) => void makeList(text)} onTypeInstead={typeInstead} />
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <h1 className="title">{heardText ? setup.reviewTitle : setup.typeTitle}</h1>
+      {heardText && <p className="voice yn-muted">{voice.quote(heardText)}</p>}
+      {step === "making" ? (
+        <Message isWaiting title={setup.making} />
+      ) : (
+        <>
+          {notice && (
+            <p role="alert" className="body-strong">
+              {notice}
+            </p>
+          )}
+          <ReviewPeople people={people} onChange={setPeople} onSayMore={() => setStep("talking")} />
+        </>
+      )}
+    </>
+  );
+}

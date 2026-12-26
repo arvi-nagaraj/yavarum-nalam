@@ -1,16 +1,27 @@
 const STATUS_BY_CODE = {
   invalid_request: 400,
+  not_signed_in: 401,
   not_available: 403,
+  not_allowed: 403,
+  no_family: 403,
+  nothing_heard: 422,
+  limit_reached: 429,
   server_error: 500,
   ai_unavailable: 503,
 };
+
+export type ApiErrorCode = keyof typeof STATUS_BY_CODE;
 
 /** An error the browser may know about. It carries a code, never details. */
 export class ApiError extends Error {
   readonly status: number;
 
-  constructor(readonly code: keyof typeof STATUS_BY_CODE) {
+  constructor(readonly code: ApiErrorCode) {
     super(code);
     this.status = STATUS_BY_CODE[code];
   }
+}
+
+export function isApiErrorCode(code: string): code is ApiErrorCode {
+  return Object.hasOwn(STATUS_BY_CODE, code);
 }

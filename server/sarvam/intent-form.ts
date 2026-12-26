@@ -1,6 +1,7 @@
 // The form Sarvam fills in for each question. It holds what was asked, never an answer.
 
 import { z } from "zod";
+import { emptyNullWord, parseReply } from "@/server/sarvam/fill-form";
 
 export const intentSchema = z.object({
   type: z.enum([
@@ -25,26 +26,18 @@ export const intentSchema = z.object({
 
 export type Intent = z.infer<typeof intentSchema>;
 
-/** Reads one reply. Sarvam sometimes writes the word "null" instead of leaving a field empty. */
+/** Reads one reply. */
 export function parseIntent(reply: string) {
-  try {
-    const intent = intentSchema.safeParse(JSON.parse(reply));
+  const intent = parseReply(intentSchema, reply);
 
-    if (intent.success) {
-      const { person, topic, period } = intent.data;
-      Object.assign(intent.data, {
-        person: emptyNullWord(person),
-        topic: emptyNullWord(topic),
-        period: emptyNullWord(period),
-      });
-    }
-
-    return intent;
-  } catch {
-    return intentSchema.safeParse(null);
+  if (intent.success) {
+    const { person, topic, period } = intent.data;
+    Object.assign(intent.data, {
+      person: emptyNullWord(person),
+      topic: emptyNullWord(topic),
+      period: emptyNullWord(period),
+    });
   }
-}
 
-function emptyNullWord(value: string | null) {
-  return value?.trim().toLowerCase() === "null" ? null : value;
+  return intent;
 }

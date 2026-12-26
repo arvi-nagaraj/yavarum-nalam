@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext } from "@playwright/test";
 import { phrases } from "@/shared/phrases/en";
 import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
 
-const { languages, setup, titles, welcome } = phrases;
+const { languages, settings, setup, titles, welcome } = phrases;
 const SESSION_COOKIE = /^sb-.*-auth-token$/;
 
 const pagesThatNeedLogin = [
@@ -35,18 +35,18 @@ for (const address of ["/", "/welcome", "/join/sample", "/emergency"]) {
 test("signing in shows the person's name, and signing out ends it", async ({ page }) => {
   await signInAsPriya(page);
   await expect(page).toHaveURL("/setup");
-  await expect(page.getByText(setup.signedIn)).toBeVisible();
-  await expect(page.getByText("Priya R")).toBeVisible();
+  await page.goto("/settings");
+  await expect(page.getByText(settings.signedInAs("Priya R"))).toBeVisible();
 
-  await page.getByRole("button", { name: setup.signOut }).click();
+  await page.getByRole("button", { name: settings.signOut }).click();
   await expect(page).toHaveURL("/");
   await page.goto("/setup");
   await expect(page).toHaveURL(/\/welcome/);
 });
 
 test("signing in returns to the page they wanted", async ({ page }) => {
-  await signInAsPriya(page, "/family");
-  await expect(page).toHaveURL("/family");
+  await signInAsPriya(page, "/settings");
+  await expect(page).toHaveURL("/settings");
 });
 
 for (const next of ["https://example.com", "//example.com/home", "/\\example.com/home"]) {
@@ -62,12 +62,12 @@ for (const [name, query] of Object.entries({
   "no code": "",
 })) {
   test(`a failed callback shows the message: ${name}`, async ({ page }) => {
-    await page.goto(`/auth/callback?next=/family&${query}`);
+    await page.goto(`/auth/callback?next=/settings&${query}`);
     await expect(page.getByText(welcome.signInFailed)).toBeVisible();
 
     // They can try again from the same screen, and still reach the page they wanted.
     await page.getByRole("button", { name: welcome.continueWithGoogle }).click();
-    await expect(page).toHaveURL("/family");
+    await expect(page).toHaveURL("/settings");
   });
 }
 
@@ -112,7 +112,7 @@ test("an old session is renewed without signing in again", async ({ page }) => {
   await saveSession(page.context(), { ...session, expires_at: 1 });
 
   await page.goto("/setup");
-  await expect(page.getByText(setup.signedIn)).toBeVisible();
+  await expect(page.getByLabel(setup.nameLabel)).toBeVisible();
   const renewed = await findSession(page.context());
   expect(renewed.session.refresh_token).not.toBe(session.refresh_token);
   expect(renewed.cookie.httpOnly).toBe(true);

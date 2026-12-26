@@ -50,6 +50,8 @@ We plan for 10 active families, about 40 people. We assume a busy day for one fa
 | One sample family | 3 | 20 |
 | The whole app | 150 | 1,500 |
 
+The database counts each kind of use separately, in `start_ai_run`: `voice` (a recording) and `family` (finding people in words) each have the questions-a-day limits. A day starts at midnight in India.
+
 When a limit is reached, ready questions, saved medicines and emergency numbers still work, because they need no AI. The developer gets an alert at half of the whole-app limit.
 
 **Before the judges come:** run a script that acts as 10 families at once, using a fake Sarvam, and check that nobody sees another family’s data and nothing is lost.
@@ -168,10 +170,13 @@ app/
 components/
   ui/                 design system pieces: button, medicine row
   ask/ papers/ ...    parts used by one feature
-hooks/                use-recorder, use-paper-status
+hooks/                use-recorder, use-is-ready, use-paper-status
 server/
   config.ts           the only file that reads settings and keys
-  access/             session, person, family, role
+  access/             session, sign-in, page guard
+  family/             the family, adding people, invites, joining
+  voice/              a recording becomes text
+  ai-runs/            daily limits, and a note of each Sarvam call
   ask/                intents, queries, answers
   papers/             upload, extract, confirm
   medicines/          comparer, current list
@@ -315,7 +320,8 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 
 | Route | Does | Who |
 | --- | --- | --- |
-| `POST /api/voice` | Audio in; text and language out | Member |
+| `POST /api/voice` | Audio in; text out | Member |
+| `POST /api/family/draft` | Words about a family in; people to check out. Saves nothing | Member |
 | `POST /api/ask` | Text or a ready question in; answer, sources or draft out | Member |
 | `POST /api/speak` | An answer ID in; audio out | Member |
 | `POST /api/records` | Start reading an uploaded paper | Member |
@@ -329,8 +335,6 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 | `POST /api/appointments` | Add a visit | Member |
 | `PATCH /api/appointments/[id]` | Change or cancel | Admin or who added it |
 | `POST /api/appointments/[id]/take` | “I’ll take her” | Member |
-| `POST /api/people` | Add a family member | Admin |
-| `POST /api/invites`, `POST /api/invites/accept` | Create and use a private link | Admin; anyone with the link |
 | `PATCH /api/doctors/[id]` | Add a number, join two spellings | Member; joining is admin only |
 | `PATCH /api/settings` | Language, reminders, pause | Self |
 | `POST /api/telegram/connect` | Make a one-time link that opens our bot | Self |
@@ -354,6 +358,22 @@ There are five pipelines. Each has the same shape: a model produces a draft, cod
 | Read a paper | Document AI Extract | One photo or PDF, our field list | Fields with confidence and position | Confidence rules, then the person |
 | Speak | Bulbul (`bulbul:v4-flash`) | Our finished sentence, language | Audio | Text is already on screen |
 | Translate a recap | Mayura | A confirmed recap | The recap in another language | Labelled as translated; the original stays one tap away |
+
+### The voice kit
+
+Every voice feature uses the same steps, so a new one brings only its own form and its own review screen.
+
+| Step | Shared piece | What it does |
+| --- | --- | --- |
+| Record | `hooks/use-recorder.ts`, `components/voice/voice-recorder.tsx` | Up to 29 seconds, sound bars, cancel, “Type instead” |
+| Hear | `POST /api/voice`, `server/voice/` | Checks login, limit, size and type. Adds the family’s names as hints. Returns text; the sound is never stored |
+| Understand | `server/sarvam/fill-form.ts` | Gets a valid form from Sarvam 105B, asking again once if it is wrong. Typed words join here |
+| Check | Each feature’s own code | Keeps only what was really said |
+| Review | Each feature’s own screen | The person corrects it, then saves |
+
+The first feature to use it is **adding a family**: “My father, we call him Appa” becomes a row with a name and a relation. A name nobody said is left empty. Phone numbers and prescription names are only typed.
+
+Starting a family, adding people, inviting and joining are Server Actions in `server/family/` and `server/access/`, not API routes.
 
 ### Pipeline 1: a spoken question
 

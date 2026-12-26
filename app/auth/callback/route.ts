@@ -1,7 +1,10 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
+import { INVITE_COOKIE } from "@/server/access/invite-cookie";
 import { getWelcomePath } from "@/server/access/get-welcome-path";
 import { findSafePath } from "@/server/access/page-access";
+import { acceptInvite, getJoinPath } from "@/server/family/accept-invite";
 import type { NextRequest } from "next/server";
 
 /** Google sends people back here, with a code that works once. */
@@ -9,7 +12,11 @@ export async function GET({ nextUrl }: NextRequest) {
   const code = nextUrl.searchParams.get("code");
   const next = nextUrl.searchParams.get("next");
   // Keeps where they were going, for when they try again.
-  const failedPath = getWelcomePath({ problem: "sign-in", next });
+  const cookieStore = await cookies();
+  const inviteToken = cookieStore.get(INVITE_COOKIE)?.value;
+  const failedPath = inviteToken
+    ? getJoinPath(inviteToken, "sign-in")
+    : getWelcomePath({ problem: "sign-in", next });
 
   // Cancelling at Google comes back without a code.
   if (!code) {
@@ -19,5 +26,14 @@ export async function GET({ nextUrl }: NextRequest) {
   const supabase = await createServerSupabase();
   const { error } = await supabase.auth.exchangeCodeForSession(code);
 
-  redirect(error ? failedPath : findSafePath(next));
+  if (error) {
+    redirect(failedPath);
+  }
+
+  if (inviteToken) {
+    cookieStore.delete(INVITE_COOKIE);
+    redirect(await acceptInvite(inviteToken));
+  }
+
+  redirect(findSafePath(next));
 }

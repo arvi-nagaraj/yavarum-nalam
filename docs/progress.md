@@ -6,15 +6,15 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 ## Where we are
 
-**The app has all its page addresses, a landing page and real Google sign-in. The family tables are on Supabase, but no screen uses them yet.** Most pages say "Coming soon".
+**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** Home, papers, visits and the rest still say "Coming soon".
 
-December 25's goal was for two people to join one family. That is not met: sign-in works, but families are not built. **Next: the screens to create a family and invite a second person.**
+December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: Aravindh tries it, then Vercel and a real phone, then a photo becomes a medicine card.**
 
 ## Day by day
 
 | Day | Goal | Status |
 | --- | --- | --- |
-| Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Partly done: family group is left |
+| Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Not started; reading papers with Sarvam is ready |
 | Dec 27 | A Tamil question gets a correct spoken answer | Not started; typed Ask works with sample data |
 | Dec 28 | Reminders and recaps, then Telegram | Not started |
@@ -27,14 +27,14 @@ December 25's goal was for two people to join one family. That is not met: sign-
 
 | # | Feature | Priority | Status | What exists |
 | --- | --- | --- | --- | --- |
-| 1 | Family group and language | P0 | Partly | Google sign-in, the language choice, and tested database functions to create a family, add people and invite them. No screens. Words exist in English only |
+| 1 | Family group and language | P0 | Partly | Start a family, add people by voice or typing, invite links, joining with or without Google, and the family page. Words exist in English only. No screen to remove someone or disconnect a phone |
 | 2 | Prescriptions and medicine card | P0 | Partly | Server code reads a paper into a checked draft. No upload, screen or saving |
-| 3 | Ask by voice | P0 | Partly | Typed questions, answered from sample data on this computer only. No voice |
+| 3 | Ask by voice | P0 | Partly | Typed questions, answered from sample data on this computer only. The shared voice recorder is built, but Ask doesn't use it yet |
 | 4 | Call reminders | P0 | Not started | A test script has sent one Telegram reminder and received the tap |
 | 5 | Voice recap after a call | P0 | Partly | Server code picks out drafts, but misses too many problems |
 | 6 | Emergency numbers | P0 | Partly | The numbers are in the code. The page is not built |
 | 7 | Doctors | P1 | Not started | |
-| 8 | Your settings | P1 | Not started | |
+| 8 | Your settings | P1 | Partly | Shows who is signed in, and signs out |
 | 9 | Appointments and "I'll take her" | P1 | Not started | |
 | 10 | Visit card | P1 | Not started | |
 | 11 | After-visit update | P1 | Not started | |
@@ -60,7 +60,9 @@ December 25's goal was for two people to join one family. That is not met: sign-
 
 ## Known gaps
 
-- On the real Supabase project, the tables, access and permissions were checked by reading them. Nobody has created a family or joined one there yet.
+- On the real Supabase project, the tables, access and permissions were checked by reading them. One real recording became a list there. Joining has not been tried.
+- Adding a family by voice has not been checked in Tamil. Kannada and Hindi names can't be compared with what was said yet, so they rely on the person checking.
+- The microphone has only been used in Chrome on a laptop, never on a phone or in Safari.
 - `/api/ask` doesn't check for a login yet. It refuses to run in production until it does.
 - Nothing has been tried on Vercel. Google sign-in there must be tested from `/family`, not only from `/welcome`.
 - The Hindi and Kannada emergency words need checking by someone who speaks each language.
@@ -74,13 +76,13 @@ December 25's goal was for two people to join one family. That is not met: sign-
 
 ## Last full check
 
-December 26, after the family tables. The build and browser tests ran on a copy without `.env.local`:
+December 26, after the family screens and voice. The build and browser tests ran on a copy without `.env.local`:
 
 | Check | Result |
 | --- | --- |
 | `npm run check` | Passed |
-| `npm test` | 358 passed, 43 of them for the database |
-| Browser tests, phone and laptop widths | 82 passed |
+| `npm test` | 386 passed, 52 of them for the database |
+| Browser tests, phone and laptop widths | 104 passed, with pretend Sarvam, Supabase and microphone |
 | `npm run build` | Passed |
 | Real Google sign-in, on this computer | Worked before the code review; tried by Aravindh |
 
@@ -90,6 +92,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Family screens, invite links and joining, and a voice kit every feature can share. The second database file, with daily AI limits, is on Supabase |
 | Dec 26 | Family tables, access rules and seven functions, tested as two families with PGlite, then put on Supabase |
 | Dec 26 | Added four skills in `.claude/skills/`: plain screens, security, accessibility and debugging |
 | Dec 26 | All 38 screen designs checked for clutter and vague words. Seven were fixed online |

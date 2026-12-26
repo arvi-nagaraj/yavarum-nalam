@@ -5,11 +5,13 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { getWelcomePath } from "@/server/access/get-welcome-path";
+import { INVITE_COOKIE } from "@/server/access/invite-cookie";
 import { LANGUAGE_COOKIE } from "@/server/access/language-cookie";
 import { isProduction } from "@/server/config";
 import { languageSchema } from "@/shared/languages";
 
 const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
+const TEN_MINUTES_SECONDS = 10 * 60;
 
 export async function startGoogleSignIn(form: FormData) {
   const language = languageSchema.safeParse(form.get("language"));
@@ -24,6 +26,25 @@ export async function startGoogleSignIn(form: FormData) {
     });
   }
 
+  // Someone who starts here is not answering an older invite.
+  (await cookies()).delete(INVITE_COOKIE);
+
+  await openGoogle(form.get("next"));
+}
+
+/** Leaves for Google. "next" is where to go afterwards, once the callback has checked it. */
+export async function joinWithGoogle(inviteToken: string) {
+  (await cookies()).set(INVITE_COOKIE, inviteToken, {
+    httpOnly: true,
+    secure: isProduction(),
+    sameSite: "lax",
+    maxAge: TEN_MINUTES_SECONDS,
+  });
+
+  await openGoogle(null);
+}
+
+async function openGoogle(next: FormDataEntryValue | null) {
   // Next.js has already checked that this matches our own address.
   const ourSite = (await headers()).get("origin");
 
@@ -32,8 +53,6 @@ export async function startGoogleSignIn(form: FormData) {
   }
 
   const callback = new URL("/auth/callback", ourSite);
-  const next = form.get("next");
-
   // The callback decides whether this address is safe.
   if (typeof next === "string" && next !== "") {
     callback.searchParams.set("next", next);
