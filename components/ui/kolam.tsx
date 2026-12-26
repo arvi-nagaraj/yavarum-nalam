@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 const DOT_SPACING = 84;
 const DOT_ROWS = [-3, -2, -1, 0, 1, 2, 3];
 const LOOP_TURNS = [0, 90, 180, 270];
@@ -13,6 +15,7 @@ const tablets = DOT_ROWS.flatMap((row) =>
     vertical: row * DOT_SPACING,
     // Turns each tablet a little differently, as in the drawing.
     turn: column * 37 + row * 61,
+    stepsFromCentre: Math.abs(row) + Math.abs(column),
   })),
 );
 
@@ -21,15 +24,18 @@ export function Kolam({ className }: { className?: string }) {
   return (
     <svg aria-hidden="true" viewBox="-297 -297 594 594" className={className}>
       <g fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinejoin="round">
-        <path d={OUTER_LINE} />
+        {/* A length of 100 lets the CSS draw each line in per cent. */}
+        <path d={OUTER_LINE} pathLength={100} />
         {LOOP_TURNS.map((turn) => (
-          <path key={turn} d={LOOP_LINE} transform={`rotate(${turn})`} />
+          <path key={turn} d={LOOP_LINE} pathLength={100} transform={`rotate(${turn})`} />
         ))}
       </g>
-      {tablets.map(({ horizontal, vertical, turn }) => (
+      {tablets.map(({ horizontal, vertical, turn, stepsFromCentre }) => (
         <g
           key={`${horizontal} ${vertical}`}
           transform={`translate(${horizontal} ${vertical}) rotate(${turn})`}
+          // The large kolam on the landing page starts from its centre.
+          style={{ "--steps": stepsFromCentre } as CSSProperties}
         >
           <circle r="8.4" fill="currentColor" />
           <path d="M0 -5.2V5.2" stroke="var(--header)" strokeWidth="1.1" strokeLinecap="round" />

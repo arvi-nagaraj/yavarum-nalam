@@ -18,6 +18,8 @@
 .yn-header{background:var(--header);color:var(--on-header);padding:var(--space-6) var(--space-5) var(--space-5);display:flex;flex-direction:column;gap:var(--space-2);position:relative;overflow:hidden}
 .yn-header .yn-sub{color:var(--on-header-muted)}
 .yn-header .yn-kolam{position:absolute;right:var(--space-5);top:var(--space-5);color:var(--on-header)}
+/* Drawn once when the page opens, as by hand: the dots first, then the lines around them. */
+@media (prefers-reduced-motion:no-preference){.yn-kolam>g{animation:yn-appear .4s backwards}.yn-kolam path[pathLength]{animation:yn-draw-once 1.6s .3s ease-in-out backwards}.yn-kolam path[pathLength]:first-child{animation-duration:2s}.yn-kolam--slow>g{animation-delay:calc(var(--steps,0)*.22s)}.yn-kolam--slow path[pathLength]{animation-duration:2.6s;animation-delay:.8s}.yn-kolam--slow path[pathLength]:first-child{animation-duration:3.2s}@keyframes yn-draw-once{from{stroke-dasharray:100;stroke-dashoffset:100}to{stroke-dasharray:100;stroke-dashoffset:0}}}
 .yn-ready{min-height:var(--tap-main);padding:var(--space-3) 0;display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);color:var(--on-header);text-decoration:none;border-bottom:1px solid var(--header-line)}
 .yn-ready:last-child{border-bottom:0}
 .yn-ready svg{color:var(--on-header-muted);flex:none}
@@ -37,11 +39,11 @@
 .yn-row svg.yn-go{color:var(--action);flex:none}
 .yn-row span{display:block}
 .yn-row span.yn-split{display:flex}
-.yn-caution{background:var(--caution);color:var(--on-caution);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
-.yn-caution .yn-btn{background:transparent;border-color:var(--caution-line);color:var(--on-caution);flex:none}
 .yn-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
 .yn-person{flex:1;min-width:0;min-height:76px;padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-raised);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);color:var(--ink);text-decoration:none}
 .yn-person:hover{border-color:var(--control-line)}
+.yn-caution{background:var(--caution);color:var(--on-caution);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
+.yn-caution .yn-btn{background:transparent;border-color:var(--caution-line);color:var(--on-caution);flex:none}
 .yn-field{display:grid;gap:var(--space-1)}
 .yn-field :is(input,select){width:100%;min-height:var(--tap-main);border:1px solid var(--control-line);border-radius:var(--radius-md);background:var(--surface-raised);color:var(--ink);padding:0 var(--space-4)}
 .yn-field[data-check] input{border:2px solid var(--caution-line);background:var(--caution);color:var(--on-caution)}
@@ -102,6 +104,12 @@
 .yn-drawing path:first-child{opacity:.2}
 /* The line draws itself, then lifts away from where it began. A page that opens quickly shows nothing. */
 @media (prefers-reduced-motion:no-preference){.yn-loading{animation:yn-appear .3s .25s both}.yn-drawing path:last-child{stroke-dasharray:100;animation:yn-draw 2.8s ease-in-out infinite}@keyframes yn-appear{from{opacity:0}}@keyframes yn-draw{0%{stroke-dashoffset:100}50%,60%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}}
+/* The question and answer on the landing page. Hidden parts keep their place, so nothing jumps. */
+.yn-demo-bars{display:flex;align-items:center;gap:var(--space-1);color:var(--action)}
+.yn-demo-bars i{width:4px;border-radius:var(--radius-pill);background:currentColor}
+.yn-demo :is(.yn-demo-bars,.yn-demo-question,.yn-demo-answer,.yn-demo-looking){transition:opacity .4s}
+.yn-demo:is([data-scene=ready],[data-scene=listening]) .yn-demo-question,.yn-demo:not([data-scene=answered]) .yn-demo-answer,.yn-demo:not([data-scene=looking]) .yn-demo-looking,.yn-demo:not([data-scene=listening]) .yn-demo-bars{opacity:0}
+@media (prefers-reduced-motion:no-preference){.yn-demo[data-scene=listening] .yn-demo-bars i{animation:yn-speak .7s ease-in-out infinite alternate}@keyframes yn-speak{from{transform:scaleY(.25)}}}
 /* laptop */
 .yn-app{min-height:100vh;display:flex;flex-wrap:wrap}
 .yn-side{flex:1 1 236px;background:var(--surface-raised);border-right:1px solid var(--line);padding:var(--space-5) var(--space-4);display:flex;flex-direction:column;gap:var(--space-2)}
@@ -123,5 +131,5 @@
 .yn .small{font-size:14px}
 .yn-row{min-height:60px;padding:var(--space-2) 0}
 .yn-side{position:sticky;top:0;height:100vh}
-}
 .yn-people{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-auto-rows:1fr}
+}

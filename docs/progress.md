@@ -45,7 +45,6 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Decisions waiting for Aravindh
 
-- [ ] Whether the next questions in Ask move from Sarvam into our own language files. Sarvam only translates about six fixed ones, and sometimes gets them wrong
 - [ ] The five plan changes in [Sarvam test results](test-results.md#proposed-plan-changes-not-decided-yet). The one about recaps matters most, because it changes how feature 5 is built
 - [ ] The landing page opening. The design starts with “The small white one, after breakfast.” The suggestion is to keep it, and add a plain line under it saying what the app does
 - [ ] Whether to update the landing page to match the new design. It still uses older words
@@ -62,8 +61,9 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Known gaps
 
+- Sarvam sometimes words a next question in Ask badly. Aravindh chose to leave this as it is on December 26.
 - `test-wording` with the real Sarvam: 10 of 12 sentences passed our check, and the other 2 showed our own. Changes made after that run, for “what is it for” and for Tamil and Hindi verbs, are not tested with the real Sarvam yet.
-- The Tamil, Kannada and Hindi words in `shared/phrases/answer-words.ts` need checking by someone who speaks them.
+- The Tamil question and answer on the landing page, and the Tamil, Kannada and Hindi words in `shared/phrases/answer-words.ts`, need checking by someone who speaks them.
 - Messages such as “I don’t have that yet” and the closest match are still in English.
 - **After the demo:** clear `SIGN_IN_MODE`, and add a migration that makes `create_family` ask for an account again.
 - On the real Supabase project, the tables, access and permissions were checked by reading them. One real recording became a list there. Joining has not been tried.
@@ -103,7 +103,9 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Landing page: the kolam draws itself, a Tamil question is asked and answered as an animation, clearer words about photos, and a footer about the author |
 | Dec 26 | Family is a grid of cards with each person’s relation and latest paper. Invites are made in one place, and Ask is at the top of the side menu on a laptop, with Emergency numbers at the bottom |
+| Dec 26 | On a laptop, the kolam in the corner of Home draws itself once when the page opens |
 | Dec 26 | While something loads, our kolam draws itself |
 | Dec 26 | Shorter privacy lines. “Start a family” now says that we use Sarvam |
 | Dec 26 | Ask no longer says “closest” when the question names the medicine |

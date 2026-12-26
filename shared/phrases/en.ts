@@ -22,20 +22,29 @@ export const phrases = {
     askTitle: "Just ask",
     askText:
       "Say it in the language you speak at home. The answer comes from her own prescriptions and reports, never a guess.",
-    exampleQuestion: "“What is Paati taking for her knee?”",
+    youAsk: "You ask",
+    exampleQuestion: "“பாட்டி முட்டி வலிக்கு என்ன சாப்பிடுறாங்க?”",
+    exampleQuestionInEnglish: "What does Paati take for her knee pain?",
+    prescriptionAnswers: "Her prescription answers",
+    exampleAnswer: "பாட்டி முட்டி வலிக்கு Paracetamol சாப்பிடுறாங்க.",
     exampleMedicine: "Paracetamol 650 mg",
-    exampleDetails: "Twice a day, after food. Dr. Kumar, 12 December.",
+    exampleDetails: "Morning and night, after food. Dr. Kumar, 12 December.",
+    skipToAnswer: "Skip to the answer",
+    playAgain: "Play again",
     habitsTitle: "Two things keep it ready",
     habits: [
       {
         title: "Photograph prescriptions and reports",
-        text: "Every tablet gets its real name. BP and sugar stay in one place.",
+        text: "We list the medicines and test results. You check them before they’re saved.",
       },
       {
         title: "Call home",
         text: "We remind you to call. You note how she is.",
       },
     ],
+    authorTitle: "About the author",
+    authorText:
+      "I’m Aravindh. I built Yavarum Nalam to help families call home more, for the Sarvam Year-End Hackathon.",
     footer:
       "The people and medicines shown here are examples. Yavarum Nalam keeps records and does not give medical advice.",
   },

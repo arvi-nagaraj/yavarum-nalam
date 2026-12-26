@@ -32,7 +32,7 @@ export function LandingHero({ children }: { children: ReactNode }) {
           {children}
         </div>
         <div className="min-w-0 flex-[0_1_300px]">
-          <Kolam className="block h-auto w-full" />
+          <Kolam className="yn-kolam yn-kolam--slow block h-auto w-full" />
         </div>
       </section>
     </div>
