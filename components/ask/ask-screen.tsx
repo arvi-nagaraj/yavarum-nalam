@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Header } from "@/components/ui/header";
 import { Message } from "@/components/ui/message";
+import { buildEmergencyAnswer } from "@/shared/emergency-answer";
+import { hasEmergencyWords } from "@/shared/emergency-words";
 import { phrases } from "@/shared/phrases/en";
 import { LONGEST_QUESTION_LETTERS, type AskAnswer } from "@/shared/schemas/ask";
 
@@ -22,6 +24,13 @@ export function AskScreen() {
   const [typedText, setTypedText] = useState("");
   const [question, setQuestion] = useState("");
   const [state, setState] = useState<AskState>({ step: "empty" });
+
+  // The numbers show at once and stay above the answer, unless the answer is the numbers.
+  const isAnsweredWithNumbers =
+    state.step === "answered" &&
+    state.answer.kind === "message" &&
+    state.answer.phoneNumbers.length > 0;
+  const showsEmergencyFirst = hasEmergencyWords(question) && !isAnsweredWithNumbers;
 
   async function askQuestion(nextQuestion: string) {
     setQuestion(nextQuestion);
@@ -55,7 +64,8 @@ export function AskScreen() {
         <Header title={ask.title} />
       )}
       <div className="flex flex-1 flex-col gap-6 px-5 pt-5 pb-7 laptop:px-7 laptop:pt-6">
-        <div aria-live="polite">
+        <div aria-live="polite" className="grid gap-6">
+          {showsEmergencyFirst && <AnswerView answer={buildEmergencyAnswer()} />}
           {state.step === "waiting" && <Message isWaiting title={ask.looking} />}
           {state.step === "answered" && <AnswerView answer={state.answer} />}
           {state.step === "failed" && (

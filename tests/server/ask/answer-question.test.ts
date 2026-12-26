@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/server/api-error";
 import { answerQuestion } from "@/server/ask/answer-question";
 import { getFamilyPeople } from "@/server/sample-family/sample-records";
 import { requestIntent } from "@/server/sarvam/request-intent";
@@ -142,11 +143,26 @@ describe("emergency", () => {
     "பாட்டிக்கு மயக்கமா இருக்கு",
     "பாட்டி விழுந்தாங்க",
     "அப்பாவுக்கு மாரடைப்பு",
-  ])("shows the numbers without calling Sarvam: %s", async (question) => {
+  ])("shows the numbers even when Sarvam misses it: %s", async (question) => {
+    setSarvamReply({ type: "unknown", person: null, topic: null });
     expect(await answerQuestion(question)).toMatchObject({
       phoneNumbers: [{ phoneNumber: "112" }, { phoneNumber: "108" }],
     });
-    expect(requestIntent).not.toHaveBeenCalled();
+    expect(requestIntent).toHaveBeenCalled();
+  });
+
+  it("shows the numbers when Sarvam is down, but only for emergency words", async () => {
+    vi.mocked(requestIntent).mockRejectedValue(new ApiError("ai_unavailable"));
+    const answer = await answerQuestion("Paati fell down");
+
+    expect(answer.title).toBe(phrases.answers.emergencyTitle);
+    await expect(answerQuestion("What does Paati take?")).rejects.toThrow(ApiError);
+  });
+
+  it("still answers an ordinary question that mentions a fall", async () => {
+    setSarvamReply({ type: "ask_medicines", person: "Paati", topic: null });
+    const answer = await answerQuestion("Paati fell last month, which tablets does she take?");
+    expect(answer.kind).toBe("medicines");
   });
 
   it("does not take blood pressure for bleeding", async () => {

@@ -1,6 +1,5 @@
 // Fills our own sentences with facts from the records. No model writes anything here.
 
-import { findEmergencyNumbers } from "@/shared/emergency";
 import { phrases } from "@/shared/phrases/en";
 import type { Medicine } from "@/server/db/types";
 import type { Intent } from "@/server/sarvam/intent-form";
@@ -40,20 +39,6 @@ export function buildMedicinesAnswer(
   return matches.length > 0
     ? listMedicines(answers.medicinesForTitle(personName, wanted), matches)
     : listMedicines(answers.noMatchTitle(personName, wanted), medicines);
-}
-
-export function buildEmergencyAnswer(stateCode: string | undefined): AskAnswer {
-  const { stateName, numbers } = findEmergencyNumbers(stateCode);
-
-  return {
-    kind: "message",
-    title: answers.emergencyTitle,
-    text: stateName ? answers.emergencyText(stateName) : answers.emergencyTextNoState,
-    phoneNumbers: numbers.map(({ service, phoneNumber }) => ({
-      label: phrases.emergency[service],
-      phoneNumber,
-    })),
-  };
 }
 
 export function buildWhoAnswer(names: string[]): AskAnswer {

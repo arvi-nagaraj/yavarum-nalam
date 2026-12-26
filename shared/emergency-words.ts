@@ -1,4 +1,5 @@
-// Finds an emergency in plain code, so the numbers still appear when the AI is down.
+// Finds an emergency in plain code, so the numbers appear at once, even when the AI is down.
+// Sarvam still reads every question, to catch what these words miss.
 // A false alarm only shows phone numbers. A miss could cost a life, so the list is broad.
 
 const ENGLISH_WORDS =
