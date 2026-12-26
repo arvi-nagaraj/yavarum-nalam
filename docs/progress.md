@@ -8,7 +8,7 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 **Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask answers from the saved medicines, and emergency numbers work. Visits, doctors and calls still say "Coming soon".
 
-December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: Ask by voice, then Vercel and a real phone.**
+December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: try Ask in Tamil, then read answers aloud, then Vercel and a real phone.**
 
 ## Day by day
 
@@ -16,7 +16,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- |
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
-| Dec 27 | A Tamil question gets a correct spoken answer | Not started; typed Ask works with saved medicines |
+| Dec 27 | A Tamil question gets a correct spoken answer | Spoken questions are built, not tried in Tamil with the real Sarvam. Reading aloud is next |
 | Dec 28 | Reminders and recaps, then Telegram | Not started |
 | Dec 29 | Health, visits, sample family | Not started |
 | Dec 30 | Fixes, README, demo video, submission | Not started |
@@ -29,7 +29,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- | --- | --- |
 | 1 | Family group and language | P0 | Partly | Start a family, add people by voice or typing, invite links, joining with or without Google, and the family page. Words exist in English only. No screen to remove someone or disconnect a phone |
 | 2 | Prescriptions and medicine card | P0 | Partly | Photo or PDF, check screen, saving, medicine list and all papers. No nicknames, and no correcting a saved medicine: the admin removes the paper and adds it again |
-| 3 | Ask by voice | P0 | Partly | Typed questions, answered from the family's saved medicines. The shared voice recorder is built, but Ask doesn't use it yet |
+| 3 | Ask by voice | P0 | Partly | Spoken or typed questions, answered from the family's saved medicines, with a way to correct misheard words. It also answers about saved test results, says which doctor prescribed a medicine, and understands "that tablet" and "she" after an answer. Sarvam picks which saved medicines, tests and dates a question means, and writes the questions on Home. In the last real check 12 of 17 matching questions were right; the fixes made after it have not been tried with the real Sarvam. Answers are not read aloud yet |
 | 4 | Call reminders | P0 | Not started | A test script has sent one Telegram reminder and received the tap |
 | 5 | Voice recap after a call | P0 | Partly | Server code picks out drafts, but misses too many problems |
 | 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and a state to choose. The 104 numbers wait for a check |
@@ -97,6 +97,12 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Sarvam writes the questions on Home and picks what Ask should look up; the fixed word lists are gone |
+| Dec 26 | On a laptop, Ask is a yellow button on every page instead of a menu item |
+| Dec 26 | Home has ready questions, a question box, medicines to ask the doctor about, latest papers, and adding a paper |
+| Dec 26 | Ask answers about test results |
+| Dec 26 | Ask says who prescribed a medicine, and remembers the last answer |
+| Dec 26 | Ask by voice, with the same recorder as adding family |
 | Dec 26 | `npm run db:fill` and `npm run db:clear`, to fill your own family with made-up papers and empty it again |
 | Dec 26 | Removed the language screen. People sign in from the landing page |
 | Dec 26 | Three safety fixes from the design audit: Ask uses the family's own medicines, real emergency numbers, and no medicine is hidden when its days are over |

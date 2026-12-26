@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { KolamMark } from "@/components/ui/kolam-mark";
-import { askLink, familyLink, homeLink, markCurrent } from "@/components/ui/menu-links";
+import { familyLink, homeLink, markCurrent } from "@/components/ui/menu-links";
 import { phrases } from "@/shared/phrases/en";
 
 export function SideNav({ openSection }: { openSection: string | null }) {
@@ -11,11 +11,11 @@ export function SideNav({ openSection }: { openSection: string | null }) {
         <KolamMark />
         <span className="lead font-serif! font-normal!">{phrases.app.name}</span>
       </div>
-      {[homeLink, askLink, familyLink].map((link) => (
+      {[homeLink, familyLink].map((link) => (
         <Link
           key={link.href}
           href={link.href}
-          className={link === askLink ? "yn-side-ask lead" : "body-strong"}
+          className="body-strong"
           aria-current={markCurrent(link, openSection)}
         >
           <Icon name={link.icon} />
