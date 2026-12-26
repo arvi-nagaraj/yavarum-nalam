@@ -23,6 +23,22 @@ Tested December 25, 2026, with the made-up papers and sentences in `tests/data/`
 
 The new recaps are the fairest score for recaps, because nothing was changed after seeing them. One item in that run had the wrong kind: a before-food sugar came back as "type not known". It counts as both missed and invented, and the goal is 0 invented.
 
+## Ask, December 26
+
+Sarvam now decides more, with no word lists in our code: 75 sentences, scored with `test-ask`.
+
+| Set | Right |
+| --- | --- |
+| Emergencies in English, Tamil, Hindi and Kannada | 16 of 16 |
+| Who it is about, new sentences with traps | 7 of 8; the miss was refused as advice |
+| Which saved medicines, tests and dates | 14 of 17 |
+| **All** | **68 of 75** |
+
+- No miss showed another person’s records. They showed everything, said “the closest I found”, or were declined. “Is 132 high?” showed the saved results, without judging them.
+- Asked to pick the person itself, Sarvam was sometimes wrong and sure. What it says a word means, such as “mother”, was right each time, so our code looks up the person from that.
+- One long form gave worse answers than two short ones.
+- The instructions were improved while looking at these sentences, so expect a lower score on new ones. Some replies change from run to run.
+
 ## Models and time
 
 | Job | Model | Usual time | Slowest |
@@ -97,7 +113,7 @@ Saved replies are in `tests/ai/output/`, which Git ignores. They are reused, so 
 
 ```
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-papers
-node --env-file=.env.local tests/ai/run-ai-test.mjs test-understanding
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-ask
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps simple
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps final new-recaps
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-voice

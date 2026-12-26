@@ -8,20 +8,20 @@ import {
 import { formatDate, getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 import type { PersonMedicine } from "@/server/medicines/get-medicines";
-import type { Intent } from "@/server/sarvam/intent-form";
+import type { AskedItems } from "@/server/sarvam/request-items";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
 const { answers, medicines: words } = phrases;
 
 export type About = { id: string; name: string };
-/** The rows a question means. "Missing" is something asked for by name that isn't saved. */
-export type Wanted = { scope: Intent["scope"]; rowIds: string[] };
+/** The rows a question means. "missing" is something asked for by name that isn't saved. */
+export type Wanted = { scope: "all" | "some" | "missing"; rowIds: string[] };
 
 export function buildMedicinesAnswer(
   person: About,
   medicines: PersonMedicine[],
   { scope, rowIds }: Wanted,
-  { topic, time_of_day: timeOfDay, to_date: toDate }: Intent,
+  { topic, time_of_day: timeOfDay, to_date: toDate }: AskedItems,
 ): AskAnswer {
   if (medicines.length === 0) {
     return buildMessage(answers.nothingTitle, answers.nothingText(person.name));
@@ -73,7 +73,7 @@ export function buildPrescriberAnswer(
   person: About,
   medicines: PersonMedicine[],
   { scope, rowIds }: Wanted,
-  { topic }: Intent,
+  { topic }: AskedItems,
 ): AskAnswer {
   if (medicines.length === 0) {
     return buildMessage(answers.nothingTitle, answers.nothingText(person.name));

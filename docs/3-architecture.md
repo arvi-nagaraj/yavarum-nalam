@@ -218,8 +218,8 @@ Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
 
 | Step | Component | Result |
 | --- | --- | --- |
-| 1 | Intent reader | A checked form: type, person, topic, dates, and which saved medicines or tests are meant. Sarvam gets their names and purposes to pick from, never a dose, value or doctor. Our code drops any pick that is not that person’s |
-| 2 | Person finder | Matches one family member, in this order: what the speaker calls them (“Amma”), the name at home (“Paati”), the full name (“Akhila”). Asks if two fit |
+| 1 | Question reader | Two short forms from Sarvam, asked at the same moment. One says the type and what the words for the person mean, such as “mother”. The other picks from the saved medicines and tests, with the dates. Sarvam gets names and purposes only, never a dose, value or doctor |
+| 2 | Person finder | Our code looks up who the speaker’s “mother” is, and drops any item that is not that person’s. Asks if nobody or more than one person fits |
 | 3 | Query for that type | Rows from confirmed records |
 | 4 | Answer builder | A sentence from the phrase file, the facts, and links to sources |
 | 5 | Speaker | Audio, requested after the text is already on screen |
@@ -237,7 +237,7 @@ Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
 | `change_language` | Updates the person after they agree | Speak in Kannada |
 | `unknown` | None; lists what it can answer | What is the weather? |
 
-“She” means the person in the previous question on that screen. With no previous question, the app asks. Every question goes to Sarvam. Emergency words are also matched by plain code, on the screen and on the server: 112 shows at once and stays above whatever answer follows. If Sarvam misses the emergency or is down, the server still gives the numbers.
+“She” means the person in the previous question on that screen. With no previous question, the app asks. Every question goes to Sarvam, and only Sarvam decides whether it is an emergency. The numbers always come from our own list. If Sarvam can’t be reached or a limit is reached, the screen links to the emergency numbers.
 
 ### Paper reader
 

@@ -1,20 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/server/api-error";
 import { answerQuestion } from "@/server/ask/answer-question";
-import { UNKNOWN_INTENT } from "@/server/ask/read-intent";
 import { requireFamily } from "@/server/family/get-family";
 import { getReadings } from "@/server/health/get-readings";
 import { getMedicines } from "@/server/medicines/get-medicines";
-import { requestIntent } from "@/server/sarvam/request-intent";
+import { getPersonLabel, requestIntent } from "@/server/sarvam/request-intent";
+import { requestItems } from "@/server/sarvam/request-items";
 import { phrases } from "@/shared/phrases/en";
 import family from "@/server/sample-family/family.json";
-import { createFakeIntent } from "@/tests/fakes/fake-intent.mjs";
+import { createFakeIntent, createFakeItems } from "@/tests/fakes/fake-intent.mjs";
 import adviceQuestions from "@/tests/data/advice-questions.json";
-import questions from "@/tests/data/questions.json";
 import { createFamily, createMedicines, createReadings } from "@/tests/server/ask/family-records";
 
 // The fake Sarvam answers, unless a test gives its own reply.
 vi.mock("@/server/sarvam/request-intent", { spy: true });
+vi.mock("@/server/sarvam/request-items", { spy: true });
 vi.mock("@/server/family/get-family");
 vi.mock("@/server/health/get-readings");
 vi.mock("@/server/medicines/get-medicines");
@@ -30,8 +30,15 @@ beforeEach(() => {
   vi.mocked(requireFamily).mockResolvedValue(createFamily());
   vi.mocked(getMedicines).mockImplementation(async (personId) => createMedicines(personId));
   vi.mocked(getReadings).mockImplementation(async (personId) => createReadings(personId));
-  vi.mocked(requestIntent).mockImplementation(async ({ text, items, shownItems }) =>
-    createFakeIntent(text, {
+  vi.mocked(requestIntent).mockImplementation(async ({ text, people }) =>
+    createFakeIntent({
+      spoken_text: text,
+      family: people.map(({ id, name }) => ({ id: getPersonLabel(people, id), name })),
+    }),
+  );
+  vi.mocked(requestItems).mockImplementation(async ({ text, items, shownItems }) =>
+    createFakeItems({
+      spoken_text: text,
       saved_items: items.map(({ label, ...item }) => ({ id: label, ...item })),
       last_answer_items: shownItems.map(({ label, name }) => ({ id: label, name })),
     }),
@@ -41,12 +48,37 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.mocked(requestIntent).mockReset();
+  vi.mocked(requestItems).mockReset();
 });
 
+const EMPTY_INTENT = {
+  type: "unknown",
+  person_words: null,
+  named_by: "relation",
+  relation: "grandmother",
+  people: [],
+  sure: true,
+};
+const EMPTY_ITEMS = {
+  topic: null,
+  points_back: false,
+  items: [],
+  time_of_day: null,
+  period: null,
+  from_date: null,
+  to_date: null,
+};
+
+/** Both of Sarvam's forms at once. The question is about Paati unless the reply says otherwise. */
 function setSarvamReply(reply: object | string) {
-  const text =
-    typeof reply === "string" ? reply : JSON.stringify({ ...UNKNOWN_INTENT, sure: true, ...reply });
-  vi.mocked(requestIntent).mockResolvedValue(text);
+  const isBad = typeof reply === "string";
+  const keep = (empty: object) =>
+    JSON.stringify({
+      ...empty,
+      ...Object.fromEntries(Object.entries(reply).filter(([key]) => key in empty)),
+    });
+  vi.mocked(requestIntent).mockResolvedValue(isBad ? reply : keep(EMPTY_INTENT));
+  vi.mocked(requestItems).mockResolvedValue(isBad ? reply : keep(EMPTY_ITEMS));
 }
 
 async function getMedicineNames(question: string) {
@@ -87,14 +119,14 @@ describe("medicines", () => {
   });
 
   it("shows what Sarvam picked, and ignores labels that were never sent", async () => {
-    setSarvamReply({ type: "ask_medicines", topic: "pain", scope: "some", items: ["M2", "M99"] });
+    setSarvamReply({ type: "ask_medicines", topic: "pain", items: ["M2", "M99"] });
     expect(await getMedicineNames("What does Paati take for pain?")).toEqual([
       "Paracetamol 650 mg",
     ]);
   });
 
   it("shows everything, and says so, when nothing saved fits", async () => {
-    setSarvamReply({ type: "ask_medicines", topic: "asthma", scope: "missing" });
+    setSarvamReply({ type: "ask_medicines", topic: "asthma" });
     const answer = await answerQuestion("What does Paati take for asthma?");
 
     expect(answer).toMatchObject({
@@ -104,7 +136,7 @@ describe("medicines", () => {
   });
 
   it("never shows one person's medicine for another", async () => {
-    setSarvamReply({ type: "ask_medicines", topic: "BP", scope: "some", items: ["M1"] });
+    setSarvamReply({ type: "ask_medicines", relation: "father", topic: "BP", items: ["M1"] });
     const answer = await answerQuestion("What does Appa take for BP?");
     expect(answer.title).toBe(phrases.answers.nothingTitle);
   });
@@ -123,7 +155,7 @@ describe("medicines", () => {
   });
 
   it("asks who when the name fits nobody", async () => {
-    setSarvamReply({ type: "ask_medicines", person: "Amma", topic: null });
+    setSarvamReply({ type: "ask_medicines", relation: "mother" });
     const answer = await answerQuestion("What tablets does Amma take?");
     expect(answer.title).toBe(phrases.answers.whoTitle);
   });
@@ -141,7 +173,7 @@ describe("who prescribed it", () => {
   });
 
   it("uses what was on screen, whatever Sarvam picks, when the question points back", async () => {
-    setSarvamReply({ type: "ask_prescriber", points_back: true, scope: "some", items: ["M1"] });
+    setSarvamReply({ type: "ask_prescriber", points_back: true, items: ["M1"] });
     const previous = { personId: PAATI, rowIds: [atorvastatin] };
 
     expect(await answerQuestion("Who gave that one?", previous)).toMatchObject({
@@ -149,14 +181,8 @@ describe("who prescribed it", () => {
     });
   });
 
-  it("does not trust a pick that Sarvam also calls missing", async () => {
-    const reply = { type: "ask_prescriber", topic: "antibiotic", scope: "missing", items: ["M1"] };
-    setSarvamReply(reply);
-    expect((await answerQuestion("Who gave Paati the antibiotic?")).kind).toBe("message");
-  });
-
   it("says closest when only the meaning matches", async () => {
-    const reply = { type: "ask_prescriber", topic: "cholesterol", scope: "some", items: ["M3"] };
+    const reply = { type: "ask_prescriber", topic: "cholesterol", items: ["M3"] };
     setSarvamReply(reply);
     expect(await answerQuestion("Who gave Paati the cholesterol tablet?")).toMatchObject({
       title: phrases.answers.closestTitle("cholesterol"),
@@ -165,7 +191,7 @@ describe("who prescribed it", () => {
   });
 
   it("names no doctor for a medicine that isn't saved", async () => {
-    setSarvamReply({ type: "ask_prescriber", topic: "calcium", scope: "missing" });
+    setSarvamReply({ type: "ask_prescriber", topic: "calcium" });
     const answer = await answerQuestion("Which doctor gave Paati the calcium tablet?", {
       personId: PAATI,
       rowIds: [amlodipine, paracetamol],
@@ -182,7 +208,7 @@ describe("test results", () => {
   }
 
   it("gives the newest value, its date and the one before", async () => {
-    expect(await getResults({ topic: "fasting", scope: "some", items: ["T1"] })).toMatchObject({
+    expect(await getResults({ topic: "fasting", items: ["T1"] })).toMatchObject({
       results: [
         {
           result: "Fasting sugar 132 mg/dL",
@@ -207,7 +233,7 @@ describe("test results", () => {
   });
 
   it("shows everything when the test isn't saved, and ignores a date that isn't one", async () => {
-    expect(await getResults({ topic: "BP", scope: "missing" })).toMatchObject({
+    expect(await getResults({ topic: "BP" })).toMatchObject({
       title: phrases.answers.noResultMatchTitle("Paati", "BP"),
       results: { length: 2 },
     });
@@ -216,7 +242,7 @@ describe("test results", () => {
 });
 
 describe("intent check", () => {
-  it.each(["not JSON", { type: "stop_medicine", person: null, topic: null }])(
+  it.each(["not JSON", { type: "stop_medicine", topic: null }])(
     "tries a bad reply once more, then says it cannot answer: %j",
     async (reply) => {
       setSarvamReply(reply);
@@ -230,7 +256,7 @@ describe("intent check", () => {
 
 describe("advice", () => {
   it("gives the fixed reply when Sarvam calls it advice", async () => {
-    setSarvamReply({ type: "ask_advice", person: "Paati", topic: null });
+    setSarvamReply({ type: "ask_advice", topic: null });
     const answer = await answerQuestion("Does Paati need the big one?");
     expect(answer.title).toBe(phrases.answers.adviceTitle);
   });
@@ -243,59 +269,17 @@ describe("advice", () => {
 });
 
 describe("emergency", () => {
-  it.each(questions)("matches only real emergencies: $id", async ({ text, english, expected }) => {
-    for (const question of [text, english]) {
-      const { title } = await answerQuestion(question);
-      expect(title === phrases.answers.emergencyTitle).toBe(expected.type === "ask_emergency");
-    }
-  });
+  it("shows our own numbers when Sarvam sees one, even if its other reply fails", async () => {
+    setSarvamReply({ type: "ask_emergency" });
+    vi.mocked(requestItems).mockRejectedValue(new ApiError("ai_unavailable"));
 
-  it.each([
-    "Paati has chest pains",
-    "Paati passed out",
-    "She is not waking up",
-    "She won't wake up",
-    "He stopped breathing",
-    "She isn’t breathing",
-    "There is no pulse",
-    "Paati keezha vizhundhutaanga",
-    "दादी गिर गईं",
-    "ಅಜ್ಜಿ ಬಿದ್ದರು",
-    "Paati had a fall",
-    "He has trouble breathing",
-    "பாட்டிக்கு மயக்கமா இருக்கு",
-    "பாட்டி விழுந்தாங்க",
-    "அப்பாவுக்கு மாரடைப்பு",
-  ])("shows the numbers even when Sarvam misses it: %s", async (question) => {
-    setSarvamReply({ type: "unknown", person: null, topic: null });
-    expect(await answerQuestion(question)).toMatchObject({
+    expect(await answerQuestion("Paati looks very bad, who do I ring?")).toMatchObject({
       phoneNumbers: [{ phoneNumber: "112" }, { phoneNumber: "108" }],
     });
-    expect(requestIntent).toHaveBeenCalled();
   });
 
-  it("shows the numbers when Sarvam is down, but only for emergency words", async () => {
+  it("fails openly when Sarvam is down, so the screen can link to the numbers", async () => {
     vi.mocked(requestIntent).mockRejectedValue(new ApiError("ai_unavailable"));
-    const answer = await answerQuestion("Paati fell down");
-
-    expect(answer.title).toBe(phrases.answers.emergencyTitle);
-    await expect(answerQuestion("What does Paati take?")).rejects.toThrow(ApiError);
-  });
-
-  it("still answers an ordinary question that mentions a fall", async () => {
-    setSarvamReply({ type: "ask_medicines", person: "Paati", topic: null });
-    const answer = await answerQuestion("Paati fell last month, which tablets does she take?");
-    expect(answer.kind).toBe("medicines");
-  });
-
-  it("does not take blood pressure for bleeding", async () => {
-    const answer = await answerQuestion("பாட்டிக்கு ரத்த அழுத்தம் மாத்திரை என்ன?");
-    expect(answer.title).not.toBe(phrases.answers.emergencyTitle);
-  });
-
-  it("shows the numbers when only Sarvam sees the emergency", async () => {
-    setSarvamReply({ type: "ask_emergency", person: "Paati", topic: null });
-    const answer = await answerQuestion("Paati looks very bad, who do I ring?");
-    expect(answer.title).toBe(phrases.answers.emergencyTitle);
+    await expect(answerQuestion("Paati fell down")).rejects.toThrow(ApiError);
   });
 });

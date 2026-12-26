@@ -5,14 +5,15 @@ import { trackAiRun } from "@/server/ai-runs/track-ai-run";
 import { ApiError } from "@/server/api-error";
 import { requireFamily } from "@/server/family/get-family";
 import { requestTranscript } from "@/server/sarvam/request-transcript";
-import { FAMILY_WORDS } from "@/shared/family-words";
+
+// Sarvam often misheard these, such as "Patty" for "Paati".
+const COMMON_NAMES = ["Amma", "Appa", "Paati", "Thatha", "Akka", "Anna"];
 
 export async function hearRecording(recording: File) {
   const { people } = await requireFamily();
   // Sarvam listens for these. The family's own names matter most, so they come first.
-  const names = people.map((person) => person.name);
-  const familyWords = FAMILY_WORDS.map(({ english }) => english[0]);
-  const hints = [...new Set([...names, ...familyWords])];
+  const names = people.flatMap((person) => [person.name, person.familyName]);
+  const hints = [...new Set([...names, ...COMMON_NAMES])];
 
   const { transcript } = await trackAiRun({ pipeline: "voice", model: "saaras:v4" }, () =>
     requestTranscript(recording, hints),

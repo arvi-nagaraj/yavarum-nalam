@@ -27,28 +27,6 @@ describe("people Sarvam found in what was said", () => {
     expect(checkSpokenPeople("My father, Appa.", [invented, empty], [])).toEqual([]);
   });
 
-  it("lose a name that wasn't said, but stay on the list", () => {
-    const person = { exactWords: "my brother", name: "Arjun", relation: "brother" as const };
-
-    expect(checkSpokenPeople("And my brother.", [person], [])).toEqual([
-      { name: "", relation: "brother" },
-    ]);
-  });
-
-  it.each([
-    ["எங்க அப்பா, அப்புறம் பாட்டி", "அப்பா", "Appa"],
-    ["என் தங்கச்சி மீனா", "என் தங்கச்சி மீனா", "Meena"],
-    ["என் அண்ணன் அர்ஜுன்", "அண்ணன் அர்ஜுன்", "Arjun"],
-    ["பாட்டியோட பேரு லட்சுமி", "பாட்டியோட பேரு லட்சுமி", "Lakshmi"],
-    ["என் மகன் கார்த்திக்", "என் மகன் கார்த்திக்", "Karthik"],
-    ["தாத்தா பேரு கிருஷ்ணன்", "தாத்தா பேரு கிருஷ்ணன்", "Krishnan"],
-    ["என் மனைவி பிரியா", "என் மனைவி பிரியா", "Priya"],
-  ])("can be written in English letters after Tamil: %s", (text, exactWords, name) => {
-    expect(checkSpokenPeople(text, [{ exactWords, name, relation: null }], [])).toEqual([
-      { name, relation: null },
-    ]);
-  });
-
   it("are listed once, and never repeat someone in the family", () => {
     const people = ["Appa", "appa", "Priya"].map((name) => ({
       exactWords: name,

@@ -9,16 +9,15 @@ import {
   type Wanted,
 } from "@/server/ask/build-answer";
 import { buildResultsAnswer } from "@/server/ask/build-results-answer";
-import { getSpokenName } from "@/server/ask/find-people";
+import { findPerson } from "@/server/ask/find-person";
 import { getRecords, listSavedItems, type SavedItem } from "@/server/ask/get-saved-items";
 import { getSpeakerAndPeople } from "@/server/ask/get-speaker-and-people";
-import { readIntent, UNKNOWN_INTENT } from "@/server/ask/read-intent";
-import { resolvePerson } from "@/server/ask/resolve-person";
+import { readQuestion } from "@/server/ask/read-question";
 import { requireFamily } from "@/server/family/get-family";
 import { buildEmergencyAnswer } from "@/shared/emergency-answer";
-import { hasEmergencyWords } from "@/shared/emergency-words";
 import type { Person } from "@/server/db/types";
 import type { Intent } from "@/server/sarvam/intent-form";
+import type { AskedItems } from "@/server/sarvam/request-items";
 import type { AskAnswer, PreviousAnswer } from "@/shared/schemas/ask";
 
 const RECORD_QUESTIONS: Intent["type"][] = ["ask_medicines", "ask_prescriber", "ask_readings"];
@@ -31,70 +30,74 @@ export async function answerQuestion(text: string, previous?: PreviousAnswer): P
     rowIds.some((id) => previous?.rowIds.includes(id)),
   );
 
-  const hasWords = hasEmergencyWords(text);
-  const intent = await readIntent({ text, speaker, people, items, shownItems }).catch(
-    (error: unknown): Intent => {
-      // When Sarvam is down or today's limit is reached, the words alone are enough for the numbers.
-      if (hasWords) {
-        return { ...UNKNOWN_INTENT, type: "ask_emergency" };
-      }
+  const { intent, items: asked } = await readQuestion({
+    text,
+    speaker,
+    people,
+    previousPersonId: previous?.personId,
+    items,
+    shownItems,
+  });
 
-      throw error;
-    },
-  );
-  const isAboutRecords = RECORD_QUESTIONS.includes(intent.type);
-
-  // Only a clear question about records outranks the words: "She fell last month, what does she take?"
-  if (intent.type === "ask_emergency" || (hasWords && !isAboutRecords)) {
+  if (intent?.type === "ask_emergency") {
     return buildEmergencyAnswer(findOnlyState(people));
   }
 
-  if (intent.type === "ask_advice") {
+  if (intent?.type === "ask_advice") {
     return buildAdviceAnswer();
   }
 
   // The other types are understood, but their answers aren't built yet.
-  if (!isAboutRecords) {
+  if (!intent || !asked || !RECORD_QUESTIONS.includes(intent.type)) {
     return buildUnknownAnswer();
   }
 
-  const isAboutShown = intent.points_back && shownItems.length > 0;
-  const picked = isAboutShown ? shownItems : findPicked(items, intent);
-  const previousPerson = people.find(({ id }) => id === previous?.personId);
-  const found = resolvePerson(text, { speaker, people, previousPerson: previousPerson?.name });
-  const isStillAboutPrevious = found.isNobodyNamed && belongsTo(picked, previousPerson);
-  const person = found.person ?? (isStillAboutPrevious ? previousPerson : null);
+  const isAboutShown = asked.points_back && shownItems.length > 0;
+  const picked = isAboutShown
+    ? shownItems
+    : items.filter(({ label }) => asked.items.includes(label));
+  const { person, choices } = findPerson(intent, {
+    speaker,
+    people,
+    previousPersonId: previous?.personId,
+    isAboutLastAnswer: isAboutShown || belongsTo(picked, previous?.personId),
+  });
   const own = records.find((entry) => entry.person === person);
 
   if (!person || !own) {
-    return buildWhoAnswer(found.choices.map((choice) => getSpokenName(choice, speaker)));
+    return buildWhoAnswer(choices.map((choice) => getSpokenName(choice, speaker)));
   }
 
   const about = { id: person.id, name: getSpokenName(person, speaker) };
-  const wanted: Wanted = {
-    scope: isAboutShown ? "some" : intent.scope,
-    rowIds: picked.filter((item) => item.personId === person.id).flatMap(({ rowIds }) => rowIds),
-  };
+  const wanted = chooseRows(picked, asked, person.id);
 
   if (intent.type === "ask_readings") {
-    return buildResultsAnswer(about, own.tests, wanted, intent);
+    return buildResultsAnswer(about, own.tests, wanted, asked);
   }
 
   return intent.type === "ask_prescriber"
-    ? buildPrescriberAnswer(about, own.medicines, wanted, intent)
-    : buildMedicinesAnswer(about, own.medicines, wanted, intent);
+    ? buildPrescriberAnswer(about, own.medicines, wanted, asked)
+    : buildMedicinesAnswer(about, own.medicines, wanted, asked);
 }
 
-/** Sarvam sometimes says "missing" and still picks something. Then the pick is not trusted. */
-function findPicked(items: SavedItem[], intent: Intent) {
-  return intent.scope === "missing"
-    ? []
-    : items.filter(({ label }) => intent.items.includes(label));
+/** Drops anything that isn't this person's. What was asked for by name is then "missing". */
+export function chooseRows(picked: SavedItem[], { topic }: AskedItems, personId: string): Wanted {
+  const rowIds = picked.filter((item) => item.personId === personId).flatMap((item) => item.rowIds);
+
+  if (picked.length === 0 && !topic) {
+    return { scope: "all", rowIds: [] };
+  }
+
+  return { scope: rowIds.length > 0 ? "some" : "missing", rowIds };
+}
+
+function getSpokenName(person: Person, speaker: Person) {
+  return speaker.callsThem?.[person.name] ?? person.name;
 }
 
 /** "Who prescribed that tablet?" names nobody, but the tablet was on the last answer. */
-function belongsTo(picked: SavedItem[], person: { id: string } | undefined) {
-  return picked.length > 0 && picked.every(({ personId }) => personId === person?.id);
+function belongsTo(picked: SavedItem[], previousPersonId: string | undefined) {
+  return picked.length > 0 && picked.every(({ personId }) => personId === previousPersonId);
 }
 
 /** The question may not name anyone, so a state is used only when the whole family shares it. */

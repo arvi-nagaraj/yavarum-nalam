@@ -2,31 +2,17 @@ import { expect, test } from "@playwright/test";
 import { phrases } from "@/shared/phrases/en";
 import { addByTyping, startFamily } from "@/tests/pages/start-family";
 
-test("112 shows while waiting, and stays above the answer", async ({ page }) => {
+test("emergency numbers are one tap away when Ask can't answer", async ({ page }) => {
   await startFamily(page);
-  let sendAnswer = () => {};
-  const isReleased = new Promise<void>((resolve) => (sendAnswer = resolve));
-
-  await page.route("**/api/ask", async (route) => {
-    await isReleased;
-    const answer = {
-      kind: "medicines",
-      title: "Paati takes",
-      personId: "paati",
-      medicines: [],
-      sources: [],
-    };
-    await route.fulfill({ json: { data: answer } });
-  });
+  await page.route("**/api/ask", (route) =>
+    route.fulfill({ status: 503, json: { error: { code: "ai_unavailable", requestId: "one" } } }),
+  );
 
   await page.goto("/ask");
   await page.getByRole("button", { name: phrases.voice.typeInstead }).click();
-  await page.getByLabel(phrases.ask.fieldLabel).fill("Paati fell last month. Which tablets?");
+  await page.getByLabel(phrases.ask.fieldLabel).fill("Paati fell down");
   await page.getByRole("button", { name: phrases.ask.send, exact: true }).click();
-  await expect(page.getByRole("link", { name: /112/ })).toBeVisible();
-
-  sendAnswer();
-  await expect(page.getByText("Paati takes")).toBeVisible();
+  await page.getByRole("link", { name: phrases.family.emergency }).click();
   await expect(page.getByRole("link", { name: /112/ })).toBeVisible();
 });
 

@@ -5,7 +5,7 @@ import { describeReading, getTestName } from "@/server/health/describe-reading";
 import { getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 import type { Reading } from "@/server/health/get-readings";
-import type { Intent } from "@/server/sarvam/intent-form";
+import type { AskedItems } from "@/server/sarvam/request-items";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
 const { answers } = phrases;
@@ -15,7 +15,7 @@ export function buildResultsAnswer(
   person: About,
   groups: Reading[][],
   { scope, rowIds }: Wanted,
-  { topic, period, from_date: fromDate, to_date: toDate }: Intent,
+  { topic, period, from_date: fromDate, to_date: toDate }: AskedItems,
 ): AskAnswer {
   if (groups.length === 0) {
     return buildMessage(answers.nothingTitle, answers.noResultsText(person.name));

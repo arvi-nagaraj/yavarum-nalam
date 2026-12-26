@@ -1,0 +1,82 @@
+[
+  {
+    "id": "who-01",
+    "speaker": "Arjun",
+    "previousPerson": null,
+    "text": "दादी रात को कौन सी दवा लेती हैं?",
+    "expected": {
+      "type": "ask_medicines",
+      "person": "Paati"
+    }
+  },
+  {
+    "id": "who-02",
+    "speaker": "Appa",
+    "previousPerson": null,
+    "text": "माँ का शुगर कितना था?",
+    "expected": {
+      "type": "ask_readings",
+      "person": "Paati"
+    }
+  },
+  {
+    "id": "who-03",
+    "speaker": "Priya",
+    "previousPerson": null,
+    "text": "ಅಪ್ಪನಿಗೆ ಯಾವ ಮಾತ್ರೆ ಕೊಡ್ತಾರೆ?",
+    "expected": {
+      "type": "ask_medicines",
+      "person": "Appa"
+    }
+  },
+  {
+    "id": "who-04",
+    "speaker": "Arjun",
+    "previousPerson": null,
+    "text": "What is my grandma's latest TSH?",
+    "expected": {
+      "type": "ask_readings",
+      "person": "Paati"
+    }
+  },
+  {
+    "id": "who-05",
+    "speaker": "Priya",
+    "previousPerson": null,
+    "text": "ரமேஷுக்கு என்ன மாத்திரை?",
+    "expected": {
+      "type": "ask_medicines",
+      "person": "Appa"
+    }
+  },
+  {
+    "id": "who-06",
+    "speaker": "Appa",
+    "previousPerson": null,
+    "text": "What do I take for sugar?",
+    "expected": {
+      "type": "ask_medicines",
+      "person": "Appa"
+    }
+  },
+  {
+    "id": "who-07",
+    "speaker": "Priya",
+    "previousPerson": null,
+    "text": "Mom's sugar report?",
+    "expected": {
+      "type": "ask_readings",
+      "person": null
+    }
+  },
+  {
+    "id": "who-08",
+    "speaker": "Appa",
+    "previousPerson": null,
+    "text": "என் அப்பா என்ன மாத்திரை சாப்பிடறார்?",
+    "expected": {
+      "type": "ask_medicines",
+      "person": null
+    }
+  }
+]

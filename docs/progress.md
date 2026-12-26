@@ -29,7 +29,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- | --- | --- |
 | 1 | Family group and language | P0 | Partly | Start a family, add people by voice or typing, invite links, joining with or without Google, and the family page. Words exist in English only. No screen to remove someone or disconnect a phone |
 | 2 | Prescriptions and medicine card | P0 | Partly | Photo or PDF, check screen, saving, medicine list and all papers. No nicknames, and no correcting a saved medicine: the admin removes the paper and adds it again |
-| 3 | Ask by voice | P0 | Partly | Spoken or typed questions, answered from the family's saved medicines, with a way to correct misheard words. It also answers about saved test results, says which doctor prescribed a medicine, and understands "that tablet" and "she" after an answer. Sarvam picks which saved medicines, tests and dates a question means, and writes the questions on Home. In the last real check 12 of 17 matching questions were right; the fixes made after it have not been tried with the real Sarvam. Answers are not read aloud yet |
+| 3 | Ask by voice | P0 | Partly | Spoken or typed questions, answered from the family's saved medicines, with a way to correct misheard words. It also answers about saved test results, says which doctor prescribed a medicine, and understands "that tablet" and "she" after an answer. Sarvam picks which saved medicines, tests and dates a question means, and writes the questions on Home. It also decides who is meant and whether it is an emergency: 68 of 75 test sentences right with the real Sarvam, 16 of 16 emergencies. Answers are not read aloud yet |
 | 4 | Call reminders | P0 | Not started | A test script has sent one Telegram reminder and received the tap |
 | 5 | Voice recap after a call | P0 | Partly | Server code picks out drafts, but misses too many problems |
 | 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and a state to choose. The 104 numbers wait for a check |
@@ -97,6 +97,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Sarvam decides who a question is about and what is an emergency. Our lists of family words, Tamil endings and emergency words are gone |
 | Dec 26 | Doctors tab: who prescribed, where they are, and a call button |
 | Dec 26 | Sarvam writes the questions on Home and picks what Ask should look up; the fixed word lists are gone |
 | Dec 26 | On a laptop, Ask is a yellow button on every page instead of a menu item |

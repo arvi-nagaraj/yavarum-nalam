@@ -4,12 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { AnswerView } from "@/components/ask/answer-view";
 import { sendQuestion } from "@/components/ask/send-question";
 import { TypeQuestion } from "@/components/ask/type-question";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Header } from "@/components/ui/header";
 import { Message } from "@/components/ui/message";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
-import { buildEmergencyAnswer } from "@/shared/emergency-answer";
-import { hasEmergencyWords } from "@/shared/emergency-words";
 import { phrases } from "@/shared/phrases/en";
 import type { AskAnswer, PreviousAnswer } from "@/shared/schemas/ask";
 
@@ -42,13 +40,6 @@ export function AskScreen({ firstQuestion, exampleName }: AskScreenProps) {
       void askQuestion(firstQuestion);
     }
   });
-
-  // The numbers show at once and stay above the answer, unless the answer is the numbers.
-  const isAnsweredWithNumbers =
-    state.step === "answered" &&
-    state.answer.kind === "message" &&
-    state.answer.phoneNumbers.length > 0;
-  const showsEmergencyFirst = hasEmergencyWords(question) && !isAnsweredWithNumbers;
 
   async function askQuestion(nextQuestion: string) {
     setQuestion(nextQuestion);
@@ -109,7 +100,6 @@ export function AskScreen({ firstQuestion, exampleName }: AskScreenProps) {
           </div>
         )}
         <div aria-live="polite" className="grid gap-6">
-          {showsEmergencyFirst && <AnswerView answer={buildEmergencyAnswer()} />}
           {state.step === "waiting" && <Message isWaiting title={ask.looking} />}
           {state.step === "answered" && <AnswerView answer={state.answer} />}
           {state.step === "failed" && state.code === "limit_reached" && (
@@ -122,6 +112,12 @@ export function AskScreen({ firstQuestion, exampleName }: AskScreenProps) {
               )}
               <Button onClick={() => void askQuestion(question)}>{states.tryAgain}</Button>
             </Message>
+          )}
+          {state.step === "failed" && (
+            // Without an answer, this is the way to an ambulance.
+            <ButtonLink look="second" href="/emergency">
+              {phrases.family.emergency}
+            </ButtonLink>
           )}
         </div>
         <div className="mt-auto">

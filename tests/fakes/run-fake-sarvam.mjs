@@ -4,7 +4,7 @@
 import { createServer } from "node:http";
 import { json } from "node:stream/consumers";
 import { createFakeFamily } from "./fake-family.mjs";
-import { createFakeIntent } from "./fake-intent.mjs";
+import { createFakeIntent, createFakeItems } from "./fake-intent.mjs";
 import { createFakeQuestions } from "./fake-questions.mjs";
 import { answerPaperRequest } from "./fake-papers.mjs";
 
@@ -38,7 +38,8 @@ const server = createServer(async (request, response) => {
   const input = JSON.parse(messages.at(-1).content);
   const replies = {
     family: () => createFakeFamily(input.spoken_text),
-    question: () => createFakeIntent(input.spoken_text, input),
+    question: () => createFakeIntent(input),
+    asked_items: () => createFakeItems(input),
     ready_questions: () => createFakeQuestions(input.people),
   };
 

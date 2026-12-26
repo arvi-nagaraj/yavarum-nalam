@@ -1,8 +1,7 @@
 // Sends recorded sentences to Saaras, with and without hints, then reads the heard text.
 
 import { readFile } from "node:fs/promises";
-import { getGivenName } from "@/server/ask/find-people";
-import { resolvePerson } from "@/server/ask/resolve-person";
+import { findPerson as findAskedPerson } from "@/server/ask/find-person";
 import { buildRecapDraft } from "@/server/recaps/build-recap-draft";
 import { findClearReadings } from "@/server/recaps/find-clear-readings";
 import { parseIntent } from "@/server/sarvam/intent-form";
@@ -10,7 +9,7 @@ import { requestIntent } from "@/server/sarvam/request-intent";
 import { parseRecap, requestRecap } from "@/server/sarvam/request-recap";
 import { requestTranscript } from "@/server/sarvam/request-transcript";
 import { getSavedOrNewReply } from "@/tests/ai/get-saved-or-new-reply";
-import { findPerson, medicineNames, people, savedItems, today } from "@/tests/ai/test-family";
+import { findPerson, medicineNames, people } from "@/tests/ai/test-family";
 import questions from "@/tests/data/questions.json";
 import recaps from "@/tests/data/recaps.json";
 
@@ -39,7 +38,6 @@ function buildHints() {
   const familyNames = people.flatMap((person) => [
     person.name,
     ...Object.values(person.callsThem ?? {}),
-    getGivenName(person),
   ]);
 
   return [...new Set([...familyNames, ...medicineNames])].filter((name) => name !== undefined);
@@ -69,10 +67,16 @@ async function readQuestion(name: string, id: string, text: string) {
   const { expected, speaker: speakerName, previousPerson } = findSentence(id, questions);
   const speaker = findPerson(speakerName);
   const { reply, tookMilliseconds } = await getSavedOrNewReply(name, () =>
-    requestIntent({ text, speaker, people, items: savedItems, shownItems: [], today }),
+    requestIntent({ text, speaker, people }),
   );
   const intent = parseIntent(String(reply)).data ?? null;
-  const person = resolvePerson(text, { speaker, people, previousPerson }).person?.name ?? null;
+  const family = {
+    speaker,
+    people,
+    previousPersonId: previousPerson ?? undefined,
+    isAboutLastAnswer: false,
+  };
+  const person = intent ? (findAskedPerson(intent, family).person?.name ?? null) : null;
   const isRight = intent?.type === expected.type && person === expected.person;
 
   return { type: intent?.type, person, isRight, expected, readMilliseconds: tookMilliseconds };
@@ -85,9 +89,8 @@ async function readRecap(name: string, id: string, text: string) {
     requestRecap({ text, about: findPerson(about), speaker }),
   );
   const draft = buildRecapDraft(text, parseRecap(String(reply)));
-  const person = resolvePerson(text, { speaker, people }).person?.name ?? null;
 
-  return { person, draft, expected, readMilliseconds: tookMilliseconds };
+  return { draft, expected, readMilliseconds: tookMilliseconds };
 }
 
 function findSentence<Sentence extends { id: string }>(id: string, sentences: Sentence[]) {
