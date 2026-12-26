@@ -6,6 +6,7 @@ import { getReadings } from "@/server/health/get-readings";
 import { getMedicines } from "@/server/medicines/get-medicines";
 import { getPersonLabel, requestIntent } from "@/server/sarvam/request-intent";
 import { requestItems } from "@/server/sarvam/request-items";
+import { requestWording } from "@/server/sarvam/request-wording";
 import { phrases } from "@/shared/phrases/en";
 import family from "@/server/sample-family/family.json";
 import { createFakeIntent, createFakeItems } from "@/tests/fakes/fake-intent.mjs";
@@ -15,6 +16,7 @@ import { createFamily, createMedicines, createReadings } from "@/tests/server/as
 // The fake Sarvam answers, unless a test gives its own reply.
 vi.mock("@/server/sarvam/request-intent", { spy: true });
 vi.mock("@/server/sarvam/request-items", { spy: true });
+vi.mock("@/server/sarvam/request-wording", { spy: true });
 vi.mock("@/server/family/get-family");
 vi.mock("@/server/health/get-readings");
 vi.mock("@/server/medicines/get-medicines");
@@ -36,6 +38,7 @@ beforeEach(() => {
       family: people.map(({ id, name }) => ({ id: getPersonLabel(people, id), name })),
     }),
   );
+  setWording("not JSON");
   vi.mocked(requestItems).mockImplementation(async ({ text, items, shownItems }) =>
     createFakeItems({
       spoken_text: text,
@@ -49,6 +52,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.mocked(requestIntent).mockReset();
   vi.mocked(requestItems).mockReset();
+  vi.mocked(requestWording).mockReset();
 });
 
 const EMPTY_INTENT = {
@@ -79,6 +83,12 @@ function setSarvamReply(reply: object | string) {
     });
   vi.mocked(requestIntent).mockResolvedValue(isBad ? reply : keep(EMPTY_INTENT));
   vi.mocked(requestItems).mockResolvedValue(isBad ? reply : keep(EMPTY_ITEMS));
+}
+
+function setWording(reply: object | string) {
+  vi.mocked(requestWording).mockResolvedValue(
+    typeof reply === "string" ? reply : JSON.stringify(reply),
+  );
 }
 
 async function getMedicineNames(question: string) {
@@ -136,7 +146,7 @@ describe("medicines", () => {
     const answer = await answerQuestion("What does Paati take for asthma?");
 
     expect(answer).toMatchObject({
-      title: phrases.answers.noMatchTitle("Paati", "asthma"),
+      sentence: phrases.answers.noMatchTitle("Paati", "asthma"),
       medicines: { length: 3 },
     });
   });
@@ -144,12 +154,12 @@ describe("medicines", () => {
   it("never shows one person's medicine for another", async () => {
     setSarvamReply({ type: "ask_medicines", relation: "father", topic: "BP", items: ["M1"] });
     const answer = await answerQuestion("What does Appa take for BP?");
-    expect(answer.title).toBe(phrases.answers.nothingTitle);
+    expect(answer).toMatchObject({ title: phrases.answers.nothingTitle });
   });
 
   it("never guesses when nothing is recorded", async () => {
     const answer = await answerQuestion("What tablets does Appa take?");
-    expect(answer.title).toBe(phrases.answers.nothingTitle);
+    expect(answer).toMatchObject({ title: phrases.answers.nothingTitle });
   });
 
   it("asks who when two people fit", async () => {
@@ -157,13 +167,70 @@ describe("medicines", () => {
       createFamily("Priya", [...family.people, ...family.people]),
     );
     const answer = await answerQuestion("What tablets does Paati take?");
-    expect(answer.title).toBe(phrases.answers.whoTitle);
+    expect(answer).toMatchObject({ title: phrases.answers.whoTitle });
   });
 
   it("asks who when the name fits nobody", async () => {
     setSarvamReply({ type: "ask_medicines", relation: "mother" });
     const answer = await answerQuestion("What tablets does Amma take?");
-    expect(answer.title).toBe(phrases.answers.whoTitle);
+    expect(answer).toMatchObject({ title: phrases.answers.whoTitle });
+  });
+});
+
+describe("the wording", () => {
+  const ask = async () => {
+    const answer = await answerQuestion("When does Paati take Amlodipine?");
+    return answer.kind === "medicines" ? answer : null;
+  };
+
+  it("never tells Sarvam a dose, a doctor or a date", async () => {
+    await ask();
+    const [request] = vi.mocked(requestWording).mock.lastCall ?? [];
+    expect(JSON.stringify(request)).not.toMatch(/5 mg|Kumar|December|BP/);
+  });
+
+  it("fills Sarvam's Tamil sentence with the saved facts", async () => {
+    setWording({
+      language: "ta",
+      answer: "{person} {when} {medicines} சாப்பிடுறாங்க.",
+      next_questions: ["இதை எந்த doctor குடுத்தாங்க?", "Metformin நல்லதா?"],
+    });
+
+    expect(await ask()).toMatchObject({
+      language: "ta",
+      sentence: "Paati காலையில, சாப்பாட்டுக்கு அப்புறம் Amlodipine 5 mg சாப்பிடுறாங்க.",
+      nextQuestions: ["இதை எந்த doctor குடுத்தாங்க?"],
+    });
+  });
+
+  it("uses our own sentence when Sarvam fails", async () => {
+    vi.mocked(requestWording).mockRejectedValue(new ApiError("ai_unavailable"));
+    expect(await ask()).toMatchObject({
+      language: "en",
+      sentence: "Paati takes Amlodipine 5 mg for BP in the morning, after food.",
+      nextQuestions: [],
+    });
+  });
+
+  it("says when a medicine with a caution is left out", async () => {
+    const answer = await answerQuestion("The doctor wants to know what Paati takes.");
+    expect(answer).toMatchObject({
+      sentence:
+        "Paati takes Amlodipine 5 mg and Paracetamol 650 mg. Ask the doctor about Atorvastatin 10 mg.",
+    });
+  });
+
+  it("is not called the closest when the question names the medicine", async () => {
+    setSarvamReply({ type: "ask_medicines", topic: "medicine", items: ["M1"] });
+    expect(await ask()).toMatchObject({
+      sentence: "Paati takes Amlodipine 5 mg for BP in the morning, after food.",
+    });
+  });
+
+  it("never says someone takes a medicine that has a caution", async () => {
+    setSarvamReply({ type: "ask_medicines", topic: "Atorvastatin", items: ["M3"] });
+    expect(await ask()).toMatchObject({ sentence: phrases.answers.foundTitle("Paati") });
+    expect(requestWording).not.toHaveBeenCalled();
   });
 });
 
@@ -175,7 +242,7 @@ describe("who prescribed it", () => {
     expect(answer).toMatchObject({
       medicines: [{ name: "Atorvastatin 10 mg", source: "Dr. Kumar, 3 October" }],
     });
-    expect((await answerQuestion(question)).title).toBe(phrases.answers.whoTitle);
+    expect(await answerQuestion(question)).toMatchObject({ title: phrases.answers.whoTitle });
   });
 
   it("uses what was on screen, whatever Sarvam picks, when the question points back", async () => {
@@ -191,7 +258,7 @@ describe("who prescribed it", () => {
     const reply = { type: "ask_prescriber", topic: "cholesterol", items: ["M3"] };
     setSarvamReply(reply);
     expect(await answerQuestion("Who gave Paati the cholesterol tablet?")).toMatchObject({
-      title: phrases.answers.closestTitle("cholesterol"),
+      sentence: phrases.answers.closestTitle("Atorvastatin 10 mg"),
       medicines: [{ name: "Atorvastatin 10 mg" }],
     });
   });
@@ -232,14 +299,14 @@ describe("test results", () => {
 
     const june = { period: "June", from_date: "2026-06-01", to_date: "2026-06-30" };
     expect(await getResults(june)).toMatchObject({
-      title: phrases.answers.noResultThenTitle("June"),
+      sentence: phrases.answers.noResultThenTitle("June"),
       results: { length: 2 },
     });
   });
 
   it("shows everything when the test isn't saved, and ignores a date that isn't one", async () => {
     expect(await getResults({ topic: "BP" })).toMatchObject({
-      title: phrases.answers.noResultMatchTitle("Paati", "BP"),
+      sentence: phrases.answers.noResultMatchTitle("Paati", "BP"),
       results: { length: 2 },
     });
     expect((await getResults({ from_date: "last week" }))?.results).toHaveLength(2);
@@ -253,7 +320,7 @@ describe("intent check", () => {
       setSarvamReply(reply);
       const answer = await answerQuestion("What tablets does Paati take?");
 
-      expect(answer.title).toBe(phrases.answers.unknownTitle);
+      expect(answer).toMatchObject({ title: phrases.answers.unknownTitle });
       expect(requestIntent).toHaveBeenCalledTimes(2);
     },
   );
@@ -263,12 +330,12 @@ describe("advice", () => {
   it("gives the fixed reply when Sarvam calls it advice", async () => {
     setSarvamReply({ type: "ask_advice", topic: null });
     const answer = await answerQuestion("Does Paati need the big one?");
-    expect(answer.title).toBe(phrases.answers.adviceTitle);
+    expect(answer).toMatchObject({ title: phrases.answers.adviceTitle });
   });
 
   it.each(adviceQuestions)("gives the fixed reply to $id", async ({ text, english }) => {
     for (const question of [text, english]) {
-      expect((await answerQuestion(question)).title).toBe(phrases.answers.adviceTitle);
+      expect(await answerQuestion(question)).toMatchObject({ title: phrases.answers.adviceTitle });
     }
   });
 });

@@ -80,6 +80,22 @@ Five real voice notes, sent through Telegram. Each was sent to Saaras once witho
 - **Medicine names:** not tested. None of the five sentences has one.
 - **The recap reader missed "knee pain" again,** though the words were in the text. This is the same weakness as with typed recaps.
 
+## Wording an answer, December 26
+
+`test-wording` asks Sarvam 105B to word 12 answers: 3 in English, 5 in Tamil, 2 in Kannada and 2 in Hindi. The facts are made up. It took 37 paid calls over four versions of the instructions, one of them a single question.
+
+| Last full run | Result |
+| --- | --- |
+| Facts shown | Right in all 12, because our code fills them in |
+| Sarvam's sentence passed our check | 10 of 12. Our own English sentence was shown for the other 2 |
+| Time | 0.4 to 1.1 seconds |
+| Next questions | Weak. Some were dropped, and some that passed were clumsy or asked the wrong thing |
+
+- **More thinking helped.** With low effort, some answers were empty or copied English word order.
+- **Examples leak.** Sarvam repeats an example when it can, so each one must be safe to show.
+- **"What is it for" came back empty.** Our own sentence now gives the reason too. This, the Tamil verb for a doctor and the Hindi form for a woman were changed after the last run, and are not tested with the real Sarvam.
+- **Next questions:** they are only translations of about six fixed ones, so the proposal is to keep them in our language files.
+
 ## How far to trust these scores
 
 - The sets are small and made up.
@@ -104,7 +120,8 @@ Five real voice notes, sent through Telegram. Each was sent to Saaras once witho
 - [ ] Spoken answers: test Bulbul, and choose a clear Tamil voice
 - [ ] Copy a few prescriptions by hand, photograph them, and test those
 - [ ] Check the "impossible value" limits in `server/recaps/is-possible-reading.ts`
-- [ ] Send the previous person from the Ask screen, so "she" works in a second question
+- [x] Send the previous person from the Ask screen, so "she" works in a second question
+- [ ] Run the four weakest wording questions again: `en-for`, `ta-all`, `ta-who` and `hi-when`
 - [ ] Optional: one recap test without the strict form, on new sentences
 
 ## Run them again
@@ -117,4 +134,6 @@ node --env-file=.env.local tests/ai/run-ai-test.mjs test-ask
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps simple
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps final new-recaps
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-voice
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-wording
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-wording hi-when
 ```

@@ -66,7 +66,7 @@ The card links family calls to the doctor visit. It lists confirmed health notes
 4. Zod checks the JSON. If it is invalid or unclear, the app asks the person to repeat or choose.
 5. For a question, the server runs a fixed database query. For a reading or appointment, it creates a draft to confirm.
 6. A checked phrase template in the person’s language is filled with the result.
-7. Bulbul speaks it, and the same text appears on screen with a link to the source record.
+7. Sarvam words the answer in the asker’s language around blanks, and our code fills in the facts. The sentence appears with the saved records below it, and Bulbul will read it aloud.
 
 Besides the emergency request described below, the intents are `ask_medicines`, `ask_prescriber`, `ask_readings`, `ask_appointments`, `call_recap`, `log_reading`, `add_appointment`, `change_language` and `unknown`.
 

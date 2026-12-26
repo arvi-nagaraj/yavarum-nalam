@@ -77,9 +77,10 @@ Each journey says where it starts. [Screens](2-screens.md) shows every screen an
 
 1. Priya presses Ask and says, “The doctor wants to know what Paati takes.”
 2. Sound bars move while she speaks. She taps when she is done, and her question appears above the answer.
-3. It reads out each medicine in her language, and shows the names on screen.
-4. It says where the answer came from: which prescriptions, and who checked them.
-5. She can open the original prescription, or ask something else.
+3. It answers in one or two sentences in the language she asked in, and will read them aloud. Medicine names stay in English.
+4. Below the sentence, it lists each medicine with its time, its doctor and the date of the prescription.
+5. She can tap a suggested next question, or ask her own. Earlier questions stay on screen, and “it” and “she” mean what the last answer showed.
+6. If a medicine has a caution, the answer says to ask the doctor about it, so a short answer never passes for the whole list.
 
 If it is not clear who the question is about, the app asks. If nothing is recorded, it says “I don’t have that yet” and never guesses. She can add the answer herself or ask someone who may know.
 

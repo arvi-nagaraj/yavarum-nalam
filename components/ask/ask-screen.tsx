@@ -1,23 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnswerView } from "@/components/ask/answer-view";
 import { AskBox } from "@/components/ask/ask-box";
+import { AskTurn, type Turn, type TurnState } from "@/components/ask/ask-turn";
 import { sendQuestion } from "@/components/ask/send-question";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Header } from "@/components/ui/header";
-import { Message } from "@/components/ui/message";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
 import { phrases } from "@/shared/phrases/en";
-import type { AskAnswer, PreviousAnswer } from "@/shared/schemas/ask";
+import type { PreviousAnswer } from "@/shared/schemas/ask";
 
-const { ask, states } = phrases;
-
-type AskState =
-  | { step: "empty" }
-  | { step: "waiting" }
-  | { step: "failed"; code: string; requestId: string | null }
-  | { step: "answered"; answer: AskAnswer };
+const { ask } = phrases;
 
 type AskScreenProps = {
   firstQuestion: string;
@@ -27,102 +20,92 @@ type AskScreenProps = {
 
 /** "exampleName" is someone in this family, so the example is a question they could really ask. */
 export function AskScreen({ firstQuestion, isFirstSpoken, exampleName }: AskScreenProps) {
+  const [turns, setTurns] = useState<Turn[]>(() =>
+    firstQuestion ? [createTurn(firstQuestion, isFirstSpoken)] : [],
+  );
   const [isTyping, setIsTyping] = useState(false);
-  const [wasSpoken, setWasSpoken] = useState(isFirstSpoken);
   const [wordsToChange, setWordsToChange] = useState("");
-  const [question, setQuestion] = useState(firstQuestion);
-  const [previous, setPrevious] = useState<PreviousAnswer>();
-  const [state, setState] = useState<AskState>({
-    step: firstQuestion ? "waiting" : "empty",
-  });
   const [isAskingAgain, setIsAskingAgain] = useState(false);
   const hasAskedFirst = useRef(false);
+  const lastTurnElement = useRef<HTMLElement>(null);
+
+  const lastTurn = turns.at(-1);
+  const lastState = lastTurn?.state;
+  const isWaiting = lastState?.step === "waiting";
+  const hasEarlierTurns = turns.length > 1;
 
   useEffect(() => {
     // React may run this twice, and each question uses some of the day's limit.
     if (firstQuestion && !hasAskedFirst.current) {
       hasAskedFirst.current = true;
-      void askQuestion(firstQuestion);
+      void askQuestion(firstQuestion, isFirstSpoken, []);
     }
   });
 
-  async function askQuestion(nextQuestion: string) {
-    setQuestion(nextQuestion);
-    setState({ step: "waiting" });
-    setIsAskingAgain(false);
-
-    const result = await sendQuestion(nextQuestion, previous);
-
-    if ("answer" in result) {
-      setState({ step: "answered", answer: result.answer });
-
-      // A message shows nothing saved, so "that tablet" still means the ones before it.
-      if (result.answer.kind !== "message") {
-        const { answer } = result;
-        const rows = answer.kind === "medicines" ? answer.medicines : answer.results;
-        setPrevious({ personId: answer.personId, rowIds: rows.map(({ id }) => id) });
-      }
-    } else {
-      setState({ step: "failed", ...result });
+  // Runs again when the answer arrives, because only then is there enough below to scroll to.
+  useEffect(() => {
+    if (hasEarlierTurns) {
+      lastTurnElement.current?.scrollIntoView({ block: "start" });
     }
-  }
+  }, [hasEarlierTurns, lastState]);
 
-  // In an emergency the call button must be the only big thing on the screen.
-  const isEmergency =
-    state.step === "answered" &&
-    state.answer.kind === "message" &&
-    state.answer.phoneNumbers.length > 0;
-  const isOnlyCalling = isEmergency && !isAskingAgain && !isTyping;
-
-  function askNext(nextQuestion: string, isSpoken: boolean) {
-    setWasSpoken(isSpoken);
+  async function askQuestion(question: string, wasSpoken: boolean, earlierTurns: Turn[]) {
+    const turn = createTurn(question, wasSpoken);
+    setTurns([...earlierTurns, turn]);
     setIsTyping(false);
     setWordsToChange("");
-    void askQuestion(nextQuestion);
+    setIsAskingAgain(false);
+
+    const result = await sendQuestion(question, findPreviousAnswer(earlierTurns));
+    const state: TurnState =
+      "answer" in result
+        ? { step: "answered", answer: result.answer }
+        : { step: "failed", ...result };
+
+    setTurns([...earlierTurns, { ...turn, state }]);
+  }
+
+  function askNext(question: string, wasSpoken = false) {
+    // Corrected words take the place of the misheard ones.
+    void askQuestion(question, wasSpoken, wordsToChange ? turns.slice(0, -1) : turns);
   }
 
   function changeWords() {
-    setWordsToChange(question);
+    setWordsToChange(lastTurn?.question ?? "");
     setIsTyping(true);
   }
 
+  // In an emergency the call button must be the only big thing to tap.
+  const isEmergency =
+    lastState?.step === "answered" &&
+    lastState.answer.kind === "message" &&
+    lastState.answer.phoneNumbers.length > 0;
+  const isOnlyCalling = isEmergency && !isAskingAgain && !isTyping;
+
   return (
     <>
-      {question ? <Header title={ask.quote(question)} /> : <Header title={ask.title} />}
+      <Header title={ask.title} />
       <div className="flex flex-1 flex-col gap-6 px-5 pt-5 pb-7 laptop:px-7 laptop:pt-6">
-        {wasSpoken && !isTyping && state.step !== "waiting" && (
-          <div>
-            <Button look="link" onClick={changeWords}>
-              {ask.changeWords}
-            </Button>
-          </div>
-        )}
-        {!question && exampleName && (
+        {!lastTurn && exampleName && (
           <div className="flex flex-col gap-1">
             <p className="body-strong yn-muted">{ask.youCouldSay}</p>
             <p className="body">{ask.example(exampleName)}</p>
           </div>
         )}
-        <div aria-live="polite" className="grid gap-6">
-          {state.step === "waiting" && <Message isWaiting title={ask.looking} />}
-          {state.step === "answered" && <AnswerView answer={state.answer} />}
-          {state.step === "failed" && state.code === "limit_reached" && (
-            <Message title={ask.limitTitle} text={ask.limitText} />
-          )}
-          {state.step === "failed" && state.code !== "limit_reached" && (
-            <Message title={states.errorTitle} text={states.errorText}>
-              {state.requestId && (
-                <p className="small yn-muted">{states.requestId(state.requestId)}</p>
-              )}
-              <Button onClick={() => void askQuestion(question)}>{states.tryAgain}</Button>
-            </Message>
-          )}
-          {state.step === "failed" && (
-            // Without an answer, this is the way to an ambulance.
-            <ButtonLink look="second" href="/emergency">
-              {phrases.family.emergency}
-            </ButtonLink>
-          )}
+        <div aria-live="polite" className="flex max-w-read-width flex-col gap-7">
+          {turns.map((turn, index) => (
+            <AskTurn
+              key={index}
+              turn={turn}
+              isLast={turn === lastTurn}
+              element={turn === lastTurn ? lastTurnElement : undefined}
+              onAsk={askNext}
+              onTryAgain={() =>
+                void askQuestion(turn.question, turn.wasSpoken, turns.slice(0, index))
+              }
+              onChangeWords={isTyping ? undefined : changeWords}
+            />
+          ))}
         </div>
         <div className="mt-auto w-full max-w-read-width">
           {isOnlyCalling && (
@@ -130,17 +113,17 @@ export function AskScreen({ firstQuestion, isFirstSpoken, exampleName }: AskScre
               {ask.askAgain}
             </Button>
           )}
-          {!isOnlyCalling && (question || isTyping) && (
+          {!isOnlyCalling && (lastTurn || isTyping) && (
             <AskBox
               key={wordsToChange}
               onAsk={askNext}
-              placeholder={question ? ask.askAgain : ask.talkOrType}
-              isWaiting={state.step === "waiting"}
+              placeholder={lastTurn ? ask.askAgain : ask.talkOrType}
+              isWaiting={isWaiting}
               startText={wordsToChange}
               hasFocus={isTyping}
             />
           )}
-          {!question && !isTyping && (
+          {!lastTurn && !isTyping && (
             <VoiceRecorder
               onHeard={(heardText) => askNext(heardText, true)}
               onTypeInstead={() => setIsTyping(true)}
@@ -150,4 +133,23 @@ export function AskScreen({ firstQuestion, isFirstSpoken, exampleName }: AskScre
       </div>
     </>
   );
+}
+
+function createTurn(question: string, wasSpoken: boolean): Turn {
+  return { question, wasSpoken, state: { step: "waiting" } };
+}
+
+/** A message shows nothing saved, so after one, "that tablet" still means the ones before it. */
+function findPreviousAnswer(turns: Turn[]): PreviousAnswer | undefined {
+  const answers = turns.flatMap(({ state }) =>
+    state.step === "answered" && state.answer.kind !== "message" ? state.answer : [],
+  );
+  const answer = answers.at(-1);
+
+  if (!answer) {
+    return undefined;
+  }
+
+  const rows = answer.kind === "medicines" ? answer.medicines : answer.results;
+  return { personId: answer.personId, rowIds: rows.map(({ id }) => id) };
 }

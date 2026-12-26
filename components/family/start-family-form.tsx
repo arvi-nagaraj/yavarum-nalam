@@ -34,7 +34,10 @@ export function StartFamilyForm({ suggestedName }: { suggestedName: string }) {
         <Button type="submit" isWide disabled={isStarting}>
           {setup.start}
         </Button>
-        <p className="small yn-muted yn-center">{setup.everyoneSees}</p>
+        <div className="small yn-muted yn-center">
+          <p>{setup.everyoneSees}</p>
+          <p>{setup.usesSarvam}</p>
+        </div>
       </div>
     </form>
   );

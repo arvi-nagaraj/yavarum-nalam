@@ -28,6 +28,6 @@ export function getTestName({ kind, label }: Reading) {
   return kind === "lab" ? label : health.kinds[kind];
 }
 
-function formatValue({ value_written: value, unit }: Reading) {
+export function formatValue({ value_written: value, unit }: Reading) {
   return [value, unit].filter(Boolean).join(" ");
 }

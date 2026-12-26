@@ -111,7 +111,7 @@ async function readItems({ id, text, shown }: Sentence) {
 function describeQuestion(
   intent: Intent,
   asked: AskedItems | null,
-  { speaker, previousPerson, shown }: Sentence,
+  { text, speaker, previousPerson, shown }: Sentence,
 ) {
   const isAboutShown = asked?.points_back === true && shown.length > 0;
   const { person } = findAskedPerson(intent, {
@@ -127,7 +127,7 @@ function describeQuestion(
 
   const labels = isAboutShown ? shown : asked.items;
   const picked = savedItems.filter(({ label }) => labels.includes(label));
-  const { scope, rowIds } = chooseRows(picked, asked, person.id);
+  const { scope, rowIds } = chooseRows(text, picked, asked, person.id);
   const kind = intent.type === "ask_readings" ? "test" : "medicine";
   const items = savedItems
     .filter((item) => item.personId === person.id && item.kind === kind)

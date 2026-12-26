@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ANSWER_LANGUAGES } from "@/shared/phrases/answer-words";
 
 export const LONGEST_QUESTION_LETTERS = 500;
 
@@ -33,10 +34,17 @@ const listedMedicineSchema = z.object({
 
 export type ListedMedicine = z.infer<typeof listedMedicineSchema>;
 
-const medicinesAnswerSchema = z.object({
-  kind: z.literal("medicines"),
-  title: z.string(),
+const listAnswerSchema = z.object({
+  /** The answer itself. The saved facts it comes from are listed below it. */
+  sentence: z.string(),
+  language: z.enum(ANSWER_LANGUAGES),
+  /** Written by Sarvam, and answerable from what is saved. */
+  nextQuestions: z.array(z.string()),
   personId: z.string(),
+});
+
+const medicinesAnswerSchema = listAnswerSchema.extend({
+  kind: z.literal("medicines"),
   medicines: z.array(listedMedicineSchema),
 });
 
@@ -51,10 +59,8 @@ const testResultSchema = z.object({
 
 export type TestResult = z.infer<typeof testResultSchema>;
 
-const resultsAnswerSchema = z.object({
+const resultsAnswerSchema = listAnswerSchema.extend({
   kind: z.literal("results"),
-  title: z.string(),
-  personId: z.string(),
   results: z.array(testResultSchema),
 });
 
@@ -72,5 +78,6 @@ export const askAnswerSchema = z.discriminatedUnion("kind", [
 ]);
 
 export type AskAnswer = z.infer<typeof askAnswerSchema>;
+export type ListAnswer = Exclude<AskAnswer, { kind: "message" }>;
 
 export const readyQuestionsSchema = z.object({ questions: z.array(z.string()) });

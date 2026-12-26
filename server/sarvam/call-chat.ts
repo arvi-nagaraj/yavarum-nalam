@@ -8,6 +8,7 @@ const DEFAULTS = {
   timeoutMilliseconds: 8_000,
   // Reasoning counts towards this too, so a small limit could leave no room for the reply.
   maxTokens: 2_048,
+  canRetry: true,
 };
 
 const chatReplySchema = z.object({
@@ -26,7 +27,7 @@ type ReplyForm = { name: string; schema: z.ZodType } & Partial<typeof DEFAULTS>;
 
 /** Sarvam must fill in the given form, but the caller still checks the reply. */
 export async function callChat(instructions: string, text: string, form: ReplyForm) {
-  const { effort, timeoutMilliseconds, maxTokens } = { ...DEFAULTS, ...form };
+  const { effort, timeoutMilliseconds, maxTokens, canRetry } = { ...DEFAULTS, ...form };
   const request = {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -51,6 +52,7 @@ export async function callChat(instructions: string, text: string, form: ReplyFo
       service: "chat",
       timeoutMilliseconds,
       retryWaitMilliseconds: 500,
+      canRetry,
     }),
   );
 }

@@ -63,6 +63,7 @@ export const phrases = {
     familyName: (name: string) => `${name}’s family`,
     start: "Start a family",
     everyoneSees: "Everyone you add can see the family’s records.",
+    usesSarvam: "We use Sarvam, an Indian AI service, to read papers and understand speech.",
     invitedTitle: "Were you invited?",
     invitedText: "Open the link you were sent instead.",
     talkTitle: "Who is in your family?",
@@ -123,7 +124,7 @@ export const phrases = {
     hearing: "Writing down what you said",
     cancel: "Cancel",
     typeInstead: "Type instead",
-    privacy: "Sarvam’s AI turns your voice into text. We don’t keep the recording.",
+    privacy: "Your recording isn’t saved.",
     tooQuiet: "We can’t hear you. Come closer to the phone.",
     quote: (text: string) => `“${text}”`,
     problems: {
@@ -266,7 +267,7 @@ export const phrases = {
     readingStopped: "We couldn’t read it just now. The photo is safe.",
     readingSlow: "This is taking longer than usual. The photo is safe, so you can come back later.",
     typeInstead: "Type it in",
-    privacy: "Sarvam’s AI reads it. You check it.",
+    privacy: "You can check everything before it’s saved.",
     openPhoto: "Open the photo",
     openPdf: "Open the PDF",
     photo: "The paper",
@@ -378,20 +379,28 @@ export const phrases = {
     youCouldSay: "Try",
     example: (person: string) => `“What does ${person} take at night?”`,
     changeWords: "Change the words",
-    quote: (question: string) => `“${question}”`,
     looking: "Looking in the family’s records",
     limitTitle: "That is all the questions for today",
     limitText: "Saved medicines are still on each person’s page, under Family.",
     source: (doctor: string, date: string) => `${doctor}, ${date}`,
   },
   answers: {
-    medicinesTitle: (person: string) => `${person}’s medicines`,
-    medicinesNowTitle: (person: string) => `I only know what ${person} takes now`,
-    medicinesForTitle: (person: string, topic: string) => `${person}’s medicines for “${topic}”`,
+    // Our code fills the blanks. Sarvam says the same thing in the asker's own language.
+    plain: {
+      takes: (list: string, hasPurpose: boolean, hasTimes: boolean) =>
+        `{person} takes ${list === "count" ? "{count} medicines" : "{medicines}"}${hasPurpose ? " for {purpose}" : ""}${hasTimes ? " {when}" : ""}.`,
+      prescribed: (list: string, hasDate: boolean) =>
+        `{doctor} prescribed ${list === "count" ? "{count} medicines" : "{medicines}"} for {person}${hasDate ? " on {date}" : ""}.`,
+      result: "{person}’s {test} was {value} on {date}.",
+      results: (list: string) =>
+        list === "count"
+          ? "I found {count} test results for {person}."
+          : "I found {person}’s results for {tests}.",
+    },
+    foundTitle: (person: string) => `This is what I found for ${person}.`,
+    medicinesNowTitle: (person: string) => `I only know what ${person} takes now.`,
     noMatchTitle: (person: string, topic: string) =>
       `I couldn’t match “${topic}”. Here are all of ${person}’s medicines.`,
-    resultsTitle: (person: string) => `${person}’s test results`,
-    resultsForTitle: (person: string, topic: string) => `${person}’s results for “${topic}”`,
     noResultMatchTitle: (person: string, topic: string) =>
       `I couldn’t match “${topic}”. Here are all of ${person}’s test results.`,
     thatMedicine: "that medicine",
@@ -399,7 +408,7 @@ export const phrases = {
     thatTime: "that time",
     noResultThenTitle: (period: string) => `I have nothing from “${period}”. These are the latest.`,
     noResultsText: (person: string) => `Nobody has saved a test result for ${person} yet.`,
-    closestTitle: (topic: string) => `The closest I found for “${topic}”`,
+    closestTitle: (names: string) => `The closest I found is ${names}.`,
     notFoundTitle: (topic: string) => `I couldn’t find “${topic}”`,
     notFoundText: (person: string) =>
       `I don’t see it in ${person}’s saved medicines, so I won’t guess the doctor.`,

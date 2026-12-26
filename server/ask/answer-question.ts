@@ -6,13 +6,20 @@ import {
   buildPrescriberAnswer,
   buildUnknownAnswer,
   buildWhoAnswer,
+  type About,
   type Wanted,
 } from "@/server/ask/build-answer";
 import { buildResultsAnswer } from "@/server/ask/build-results-answer";
 import { findPerson } from "@/server/ask/find-person";
-import { getRecords, listSavedItems, type SavedItem } from "@/server/ask/get-saved-items";
+import {
+  getRecords,
+  listSavedItems,
+  type PersonRecords,
+  type SavedItem,
+} from "@/server/ask/get-saved-items";
 import { getSpeakerAndPeople } from "@/server/ask/get-speaker-and-people";
 import { readQuestion } from "@/server/ask/read-question";
+import { wordAnswer } from "@/server/ask/word-answer";
 import { requireFamily } from "@/server/family/get-family";
 import { buildEmergencyAnswer } from "@/shared/emergency-answer";
 import type { Person } from "@/server/db/types";
@@ -69,26 +76,73 @@ export async function answerQuestion(text: string, previous?: PreviousAnswer): P
   }
 
   const about = { id: person.id, name: getSpokenName(person, speaker) };
-  const wanted = chooseRows(picked, asked, person.id);
+  const wanted = chooseRows(text, picked, asked, person.id);
+  const answer = findInRecords(intent.type, own, about, wanted, asked);
 
-  if (intent.type === "ask_readings") {
-    return buildResultsAnswer(about, own.tests, wanted, asked);
+  if (answer.kind === "message" || !answer.facts) {
+    return answer;
   }
 
-  return intent.type === "ask_prescriber"
-    ? buildPrescriberAnswer(about, own.medicines, wanted, asked)
-    : buildMedicinesAnswer(about, own.medicines, wanted, asked);
+  const { facts, ...plainAnswer } = answer;
+
+  return wordAnswer(plainAnswer, {
+    question: text,
+    facts,
+    medicineNames: items.filter(({ kind }) => kind === "medicine").map(({ name }) => name),
+    hasMedicines: own.medicines.length > 0,
+    hasResults: own.tests.length > 0,
+  });
+}
+
+function findInRecords(
+  type: Intent["type"],
+  { medicines, tests }: PersonRecords<Person>,
+  about: About,
+  wanted: Wanted,
+  asked: AskedItems,
+) {
+  if (type === "ask_readings") {
+    return buildResultsAnswer(about, tests, wanted, asked);
+  }
+
+  return type === "ask_prescriber"
+    ? buildPrescriberAnswer(about, medicines, wanted, asked)
+    : buildMedicinesAnswer(about, medicines, wanted, asked);
 }
 
 /** Drops anything that isn't this person's. What was asked for by name is then "missing". */
-export function chooseRows(picked: SavedItem[], { topic }: AskedItems, personId: string): Wanted {
-  const rowIds = picked.filter((item) => item.personId === personId).flatMap((item) => item.rowIds);
+export function chooseRows(
+  question: string,
+  picked: SavedItem[],
+  { topic }: AskedItems,
+  personId: string,
+): Wanted {
+  const own = picked.filter((item) => item.personId === personId);
+  const rowIds = own.flatMap((item) => item.rowIds);
 
   if (picked.length === 0 && !topic) {
-    return { scope: "all", rowIds: [] };
+    return { scope: "all", rowIds: [], isClosest: false };
   }
 
-  return { scope: rowIds.length > 0 ? "some" : "missing", rowIds };
+  return {
+    scope: rowIds.length > 0 ? "some" : "missing",
+    rowIds,
+    isClosest: topic !== null && !own.every((item) => isNamed(item, question, topic)),
+  };
+}
+
+/**
+ * Sarvam matches by meaning, so "thyroid" can find "TSH". The question is checked as well as the
+ * topic, because Sarvam sometimes gives only "medicine" as the topic of a question that names one.
+ */
+function isNamed({ name, purpose }: SavedItem, question: string, topic: string) {
+  const label = `${name} ${purpose ?? ""}`.toLowerCase();
+  const topicWords = topic.toLowerCase().match(/[\p{L}\p{M}\d]+/gu) ?? [];
+
+  return (
+    question.toLowerCase().includes(name.toLowerCase()) ||
+    topicWords.some((word) => label.includes(word))
+  );
 }
 
 function getSpokenName(person: Person, speaker: Person) {

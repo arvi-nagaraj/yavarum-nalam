@@ -83,7 +83,6 @@ export function AskBox(props: AskBoxProps) {
         {speech.isTooQuiet && <p className="body">{voice.tooQuiet}</p>}
         {speech.problem && <p className="body-strong">{speech.problem}</p>}
       </div>
-      <p className="yn-sub yn-muted small">{voice.privacy}</p>
     </form>
   );
 }

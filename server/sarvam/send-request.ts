@@ -12,12 +12,14 @@ type SendSettings = {
   service: string;
   timeoutMilliseconds: number;
   retryWaitMilliseconds: number;
+  /** False when we have something else to show, and waiting longer would be worse. */
+  canRetry?: boolean;
 };
 
 export async function sendToSarvam(path: string, request: RequestInit, settings: SendSettings) {
   let result = await sendOnce(path, request, settings);
 
-  if (RETRY_OUTCOMES.includes(result.outcome)) {
+  if (settings.canRetry !== false && RETRY_OUTCOMES.includes(result.outcome)) {
     await wait(settings.retryWaitMilliseconds);
     result = await sendOnce(path, request, settings);
   }

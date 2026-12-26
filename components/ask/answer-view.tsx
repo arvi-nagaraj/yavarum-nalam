@@ -23,8 +23,10 @@ export function AnswerView({ answer }: { answer: AskAnswer }) {
   }
 
   return (
-    <section className="flex max-w-read-width flex-col gap-4">
-      <h2 className="fact">{answer.title}</h2>
+    <section className="flex flex-col gap-5">
+      <p className="title wrap-anywhere" lang={answer.language}>
+        {answer.sentence}
+      </p>
       {answer.kind === "medicines" ? (
         <MedicineList medicines={answer.medicines} headingLevel={3} />
       ) : (

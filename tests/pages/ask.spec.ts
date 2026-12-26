@@ -33,7 +33,7 @@ test("a spoken question is answered, and misheard words can be changed", async (
   await page.goto("/ask");
   await expect(page.getByText(ask.example("Paati"))).toBeVisible();
   await speak();
-  await expect(page.getByRole("heading", { name: ask.quote(heardText) })).toBeVisible();
+  await expect(page.getByRole("heading", { name: heardText })).toBeVisible();
 
   await page.getByRole("button", { name: ask.changeWords }).click();
   await expect(page.getByRole("textbox")).toBeFocused();

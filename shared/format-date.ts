@@ -1,8 +1,8 @@
 /** "12 December", or "12 December 2025" when it isn't this year. Both dates look like 2026-12-12. */
-export function formatDate(date: string, today: string) {
+export function formatDate(date: string, today: string, language = "en") {
   const isThisYear = date.slice(0, 4) === today.slice(0, 4);
 
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat(`${language}-IN`, {
     day: "numeric",
     month: "long",
     year: isThisYear ? undefined : "numeric",

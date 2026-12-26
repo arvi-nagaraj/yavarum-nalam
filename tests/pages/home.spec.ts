@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { phrases } from "@/shared/phrases/en";
 import { addByTyping, startFamily } from "@/tests/pages/start-family";
 
-const { answers, ask, check, home, papers, voice } = phrases;
+const { ask, check, home, papers, voice } = phrases;
 
 test("Home asks ready and typed questions, and adds a paper", async ({ page }) => {
   await startFamily(page);
@@ -36,7 +36,7 @@ test("Home asks ready and typed questions, and adds a paper", async ({ page }) =
     .getByRole("textbox", { name: ask.fieldLabel })
     .fill("Which tablets does Paati take at night?");
   await page.getByRole("button", { name: ask.send, exact: true }).click();
-  await expect(page.getByText(answers.medicinesForTitle("Paati", "night"))).toBeVisible();
+  await expect(page.getByText("at night, after food.")).toBeVisible();
 
   await page.route("**/api/voice", (route) =>
     route.fulfill({ json: { data: { text: "What does Paati take?" } } }),
@@ -44,6 +44,6 @@ test("Home asks ready and typed questions, and adds a paper", async ({ page }) =
   await page.goto("/home");
   await page.getByRole("button", { name: voice.start }).click();
   await page.getByRole("button", { name: voice.stop }).click();
-  await expect(page.getByText(answers.medicinesTitle("Paati"))).toBeVisible();
+  await expect(page.getByText("Ask the doctor about Amlodipine 2.5 mg.")).toBeVisible();
   await expect(page.getByRole("button", { name: ask.changeWords })).toBeVisible();
 });

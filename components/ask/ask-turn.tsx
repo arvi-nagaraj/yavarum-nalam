@@ -1,0 +1,87 @@
+import { AnswerView } from "@/components/ask/answer-view";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
+import { phrases } from "@/shared/phrases/en";
+import type { AskAnswer } from "@/shared/schemas/ask";
+import type { Ref } from "react";
+
+const { ask, states } = phrases;
+
+export type TurnState =
+  | { step: "waiting" }
+  | { step: "failed"; code: string; requestId: string | null }
+  | { step: "answered"; answer: AskAnswer };
+
+export type Turn = { question: string; wasSpoken: boolean; state: TurnState };
+
+type AskTurnProps = {
+  turn: Turn;
+  isLast: boolean;
+  element?: Ref<HTMLElement>;
+  onAsk: (question: string) => void;
+  onTryAgain: () => void;
+  /** Missing while the words are already being changed. */
+  onChangeWords?: () => void;
+};
+
+/** One question and its answer. Only the last one offers something to tap. */
+export function AskTurn(props: AskTurnProps) {
+  const { turn, isLast, element, onAsk, onTryAgain, onChangeWords } = props;
+  const { question, wasSpoken, state } = turn;
+  const canChange = isLast && wasSpoken && state.step !== "waiting" && onChangeWords;
+  const nextQuestions =
+    isLast && state.step === "answered" && state.answer.kind !== "message"
+      ? state.answer.nextQuestions
+      : [];
+
+  return (
+    <article ref={element} className="flex scroll-mt-5 flex-col gap-5">
+      <div className="flex flex-col items-end gap-1">
+        <div className="yn-bubble yn-bubble--me">
+          <h2 className="body wrap-anywhere">{question}</h2>
+        </div>
+        {canChange && (
+          <Button look="link" onClick={onChangeWords}>
+            {ask.changeWords}
+          </Button>
+        )}
+      </div>
+      {state.step === "waiting" && <Message isWaiting title={ask.looking} />}
+      {state.step === "answered" && <AnswerView answer={state.answer} />}
+      {state.step === "failed" && <FailedAnswer state={state} onTryAgain={onTryAgain} />}
+      {nextQuestions.length > 0 && (
+        <div className="flex flex-wrap gap-3">
+          {nextQuestions.map((nextQuestion) => (
+            <Button key={nextQuestion} look="second" onClick={() => onAsk(nextQuestion)}>
+              {nextQuestion}
+            </Button>
+          ))}
+        </div>
+      )}
+    </article>
+  );
+}
+
+type FailedAnswerProps = {
+  state: Extract<TurnState, { step: "failed" }>;
+  onTryAgain: () => void;
+};
+
+function FailedAnswer({ state, onTryAgain }: FailedAnswerProps) {
+  return (
+    <>
+      {state.code === "limit_reached" ? (
+        <Message title={ask.limitTitle} text={ask.limitText} />
+      ) : (
+        <Message title={states.errorTitle} text={states.errorText}>
+          {state.requestId && <p className="small yn-muted">{states.requestId(state.requestId)}</p>}
+          <Button onClick={onTryAgain}>{states.tryAgain}</Button>
+        </Message>
+      )}
+      {/* Without an answer, this is the way to an ambulance. */}
+      <ButtonLink look="second" href="/emergency">
+        {phrases.family.emergency}
+      </ButtonLink>
+    </>
+  );
+}

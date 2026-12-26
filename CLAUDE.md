@@ -47,9 +47,9 @@ Read only the parts a task needs. Each file is long.
 - Follow the folder layout in section 5 of `docs/3-architecture.md`. Services in `server/` never import from `app/`.
 - **Only `server/sarvam/` calls Sarvam.** It adds the key, a time limit, retries and logging.
 - Check Sarvam's current documentation before writing each call. Model names in the docs were right on December 24, 2026.
-- Ask is a fixed lookup, not RAG: the model picks a question type, our code runs the query, and our own sentence states the answer.
+- Ask is a fixed lookup, not RAG: the model picks a question type, our code runs the query, and Sarvam words the answer in the asker's language. Sarvam sees blanks such as `{medicines}`, never the facts. Our code fills them in, refuses a sentence with any fact of its own, and then uses our own plain sentence. The saved facts always show below. Advice, emergencies and "I don't have that" stay in our own words.
 - No sentence is written inside a screen. All words live in the language files: `ta`, `kn`, `hi`, `en`.
-- Every screen has four states: loading, empty, error, ready. See `Message` in the design system.
+- Every screen has four states: loading, empty, error, ready. Use `Loading` for a page that is opening, and `Message` for the rest.
 - Reminders are saved first and always shown on Home. They are then sent on Telegram to anyone who has connected it by tapping Start. Answering in one place clears both.
 - Times are stored in UTC and shown in Indian time. Supabase Cron schedules are written in UTC.
 

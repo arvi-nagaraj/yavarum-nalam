@@ -1,12 +1,18 @@
 // Answers questions about saved test results. No model writes a value here.
 
-import { buildMessage, getMatchTitle, type About, type Wanted } from "@/server/ask/build-answer";
-import { describeReading, getTestName } from "@/server/health/describe-reading";
+import { createResultFacts } from "@/server/ask/answer-facts";
+import {
+  buildMessage,
+  describeClosest,
+  type About,
+  type BuiltAnswer,
+  type Wanted,
+} from "@/server/ask/build-answer";
+import { describeReading, formatValue, getTestName } from "@/server/health/describe-reading";
 import { getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 import type { Reading } from "@/server/health/get-readings";
 import type { AskedItems } from "@/server/sarvam/request-items";
-import type { AskAnswer } from "@/shared/schemas/ask";
 
 const { answers } = phrases;
 
@@ -14,9 +20,9 @@ const { answers } = phrases;
 export function buildResultsAnswer(
   person: About,
   groups: Reading[][],
-  { scope, rowIds }: Wanted,
+  { scope, rowIds, isClosest }: Wanted,
   { topic, period, from_date: fromDate, to_date: toDate }: AskedItems,
-): AskAnswer {
+): BuiltAnswer {
   if (groups.length === 0) {
     return buildMessage(answers.nothingTitle, answers.noResultsText(person.name));
   }
@@ -29,14 +35,8 @@ export function buildResultsAnswer(
     return listResults(answers.noResultMatchTitle(person.name, topic ?? answers.thatTest), groups);
   }
 
-  const names = matches.map(([newest]) => getTestName(newest));
-  const title =
-    topic && scope === "some"
-      ? getMatchTitle(topic, names, answers.resultsForTitle(person.name, topic))
-      : answers.resultsTitle(person.name);
-
   if (!fromDate && !toDate) {
-    return listResults(title, matches);
+    return listFound(matches);
   }
 
   // Starts each test at its newest result inside the dates, so "before that" is still right.
@@ -45,19 +45,36 @@ export function buildResultsAnswer(
     .filter(([newest]) => isInPeriod(newest));
 
   return inPeriod.length > 0
-    ? listResults(title, inPeriod)
+    ? listFound(inPeriod)
     : listResults(answers.noResultThenTitle(period ?? answers.thatTime), matches);
 
   function isInPeriod({ measured_on: date }: Reading) {
     return (!fromDate || date >= fromDate) && (!toDate || date <= toDate);
   }
 
-  function listResults(listTitle: string, list: Reading[][]): AskAnswer {
+  function listFound(list: Reading[][]): BuiltAnswer {
+    const results = list.map(([reading]) => ({
+      name: getTestName(reading),
+      value: formatValue(reading),
+      reading,
+    }));
+
+    if (isClosest) {
+      return listResults(describeClosest(results), list);
+    }
+
+    const facts = createResultFacts(person.name, results);
+    return { ...listResults(answers.foundTitle(person.name), list), facts };
+  }
+
+  function listResults(sentence: string, list: Reading[][]): BuiltAnswer & { kind: "results" } {
     const today = getToday();
 
     return {
       kind: "results",
-      title: listTitle,
+      sentence,
+      language: "en",
+      nextQuestions: [],
       personId: person.id,
       results: list.map(([reading, before]) => describeReading(reading, before, today)),
     };

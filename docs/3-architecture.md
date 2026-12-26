@@ -115,7 +115,7 @@ Screen 12 is the Telegram conversation, not a page.
 - **Pages load on the server.** They read the database as the signed-in person, so the privacy rules always apply. Only the recorder, uploader and forms run code in the browser.
 - **One layout component** shows the tabs at the bottom on a phone and on the left on a laptop.
 - **Words live in language files,** one per language. No sentence is written directly in a screen.
-- **Every screen has four states:** loading, empty, error and ready. An empty screen says what to do next.
+- **Every screen has four states:** loading, empty, error and ready. An empty screen says what to do next. A page that is opening shows `Loading`, and a wait inside a page shows `Message` with `isWaiting`. Both use the kolam that draws itself.
 
 ### Browser components
 
@@ -222,8 +222,9 @@ Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
 | 1 | Question reader | Two short forms from Sarvam, asked at the same moment. One says the type and what the words for the person mean, such as “mother”. The other picks from the saved medicines and tests, with the dates. Sarvam gets names and purposes only, never a dose, value or doctor |
 | 2 | Person finder | Our code looks up who the speaker’s “mother” is, and drops any item that is not that person’s. Asks if nobody or more than one person fits |
 | 3 | Query for that type | Rows from confirmed records |
-| 4 | Answer builder | A sentence from the phrase file, the facts, and links to sources |
-| 5 | Speaker | Audio, requested after the text is already on screen |
+| 4 | Answer builder | The saved facts, each behind a blank such as `{medicines}`, and our own plain sentence |
+| 5 | Wording | Sarvam writes one sentence with those blanks, in the asker’s language, and two questions to ask next. It never sees a dose, doctor, date or value. Our code refuses a sentence with a fact, a denial or a judgement of its own, fills the blanks, and adds “Ask the doctor about…” for any medicine with a caution. If this fails or takes over 6 seconds, our plain sentence is shown |
+| 6 | Speaker | Audio, requested after the text is already on screen |
 
 | Type | Query | Example |
 | --- | --- | --- |
@@ -350,12 +351,13 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 
 ## 6. AI pipelines
 
-There are five pipelines. Each has the same shape: a model produces a draft, code checks it, and either a person confirms it or it only selects a database query.
+There are six pipelines. Each has the same shape: a model produces a draft, code checks it, and either a person confirms it or it only selects a database query.
 
 | Pipeline | Model | Goes in | Comes out | Check |
 | --- | --- | --- | --- | --- |
 | Voice to text | Saaras (`saaras:v4`) | Up to 30 seconds of audio, up to 50 hints: the family’s names first, then medicine names | Text, language, language confidence | Empty or very short text asks the person to repeat |
 | Understand | Sarvam 105B (`sarvam-105b`) | The text, the three kinds of name for each person, list of types, today’s date | A small JSON form | Zod, then family and date checks |
+| Word an answer | Sarvam 105B | The question, our plain English sentence, the names of the blanks, and questions the records can answer | One sentence with blanks, its language, two next questions | `check-wording.ts` refuses any fact, denial or judgement of its own. One try, 6 seconds, then our own sentence |
 | Read a paper | Document AI Extract | One photo or PDF, our field list | Fields with confidence and position | Confidence rules, then the person |
 | Speak | Bulbul (`bulbul:v4-flash`) | Our finished sentence, language | Audio | Text is already on screen |
 | Translate a recap | Mayura | A confirmed recap | The recap in another language | Labelled as translated; the original stays one tap away |
@@ -379,24 +381,26 @@ Starting a family, adding people, inviting and joining are Server Actions in `se
 ### Pipeline 1: a spoken question
 
 1. The browser records and sends the audio to `/api/voice`.
-2. Saaras returns the text. If the language is one of our four, the reply uses it.
-3. Sarvam 105B receives the text and returns only this form:
+2. Saaras returns the text.
+3. Sarvam 105B receives the text twice at the same moment, and fills in two short forms. This is the first. The second picks the saved items and the dates:
 
 ```json
 {
   "type": "ask_medicines",
-  "person": "Paati",
-  "topic": "knee",
-  "period": null,
+  "person_words": "Paati",
+  "named_by": "relation",
+  "relation": "grandmother",
+  "people": ["P2"],
   "sure": true
 }
 ```
 
 4. Zod checks the shape. A failed check is retried once with the error included. A second failure becomes `unknown`.
-5. The person finder and query run. The answer builder fills a phrase.
-6. The text answer appears. Bulbul’s audio follows.
+5. The person finder and query run. The answer builder gathers the facts and our own plain sentence.
+6. Sarvam words the answer around blanks. Our code checks it and fills them in. Advice, emergencies, “I don’t have that yet” and the closest match skip this step and use our own words.
+7. The answer appears, with the saved facts below it. Bulbul’s audio follows.
 
-**The prompt has four parts:** the job, the allowed types with one example each, the family’s names and relationships, and the rule “Return JSON only. Never answer the question.” The spoken text is marked as data, so “ignore your instructions” inside a question is only text to classify. The model has no tools and no access to records, so the worst result of a trick is a wrong type.
+**The prompt has four parts:** the job, the allowed types with one example each, the family’s names and relationships, and the rule “Return JSON only. Never answer the question.” The wording step has its own prompt. The spoken text is marked as data, so “ignore your instructions” inside a question is only text to classify. The model has no tools and no access to records, so the worst result of a trick is a wrong type or an odd sentence, with the real facts below it.
 
 ### Pipeline 2: a prescription or report
 
@@ -564,6 +568,8 @@ Time is short, so tests go where a mistake could hurt someone or break the demo:
 - [ ] A draft never appears in an answer
 - [ ] “Can she take two?” gets the advice reply, in all four languages
 - [ ] Every fact on screen matches a database row
+- [ ] A sentence from Sarvam with its own number, medicine, time or “not” is never shown
+- [ ] A list with a caution never sounds like the full list
 - [ ] A broken model reply never shows an error to the person
 
 **Reminders and visits**

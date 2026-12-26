@@ -18,6 +18,8 @@ Screens 2–6. Priya sets up the family and its first medicines. Appa joins from
 
 Screens 7–11. Home leads with ready questions. Ask listens with moving sound bars, shows your words once you tap done, and answers from checked records, or says it does not know.
 
+The app has moved on from these pictures. Ask is now a conversation: each question is a bubble, the answer is a sentence in the asker’s language, and the saved facts sit below it with up to two next questions to tap.
+
 ![Screens 7 to 11: Home with a text box, listening, medicines answer, BP answer, nothing recorded](pictures/ask.png)
 
 ## Call and remember
@@ -45,6 +47,8 @@ Pictures 28–31. These are the same screens on a wider page: the menu moves to 
 ![Laptop views of Home, Ask, Medicines and Check a prescription](pictures/laptop.png)
 
 ## Waiting, trouble and themes
+
+While something loads, our small kolam draws its own line. It replaces the three dots in the pictures, and stays still for anyone who has reduced motion.
 
 Pictures 32–34 show the app finding an answer, reading a paper, and not hearing someone. The others show Dark, which follows the phone, and High contrast, for weak eyesight. Every screen can use any of the three themes.
 
