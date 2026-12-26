@@ -2,6 +2,7 @@ import Link from "next/link";
 import { NoteRow } from "@/components/calls/note-row";
 import { RemoveNote } from "@/components/calls/remove-note";
 import { Icon } from "@/components/ui/icon";
+import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { describeNote } from "@/server/calls/describe-note";
 import { getPhrases } from "@/server/language/get-phrases";
 import type { Call } from "@/server/calls/get-calls";
@@ -23,8 +24,7 @@ export async function PersonNotes({ calls, family, today, page }: PersonNotesPro
               <Link
                 href={`/calls/${call.id}`}
                 aria-label={phrases.calls.changeNote}
-                title={phrases.calls.changeNote}
-                className="flex size-(--tap-min) flex-none items-center justify-center text-action"
+                className={`${ROUND_BUTTON_CLASSES.plain} ${TIP_ON_LEFT}`}
               >
                 <Icon name="change" />
               </Link>

@@ -13,3 +13,36 @@
 html {
   scroll-padding-bottom: calc(var(--ask-tab) + var(--space-7));
 }
+
+/* The name of a button that shows only an icon. A phone has no pointer to hover with. */
+@media (min-width: 900px) and (hover: hover) {
+  .yn-icon-tip {
+    position: relative;
+  }
+
+  .yn-icon-tip:is(:hover, :focus-visible)::after {
+    content: attr(aria-label);
+    /* A screen reader has already read the label. */
+    content: attr(aria-label) / "";
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 50%;
+    z-index: 1;
+    width: max-content;
+    max-width: 240px;
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--ink);
+    color: var(--surface);
+    font: 400 14px/1.4 var(--font-sans);
+    text-align: center;
+    pointer-events: none;
+    transform: translateX(-50%);
+  }
+
+  .yn-icon-tip--left:is(:hover, :focus-visible)::after {
+    right: 0;
+    left: auto;
+    transform: none;
+  }
+}

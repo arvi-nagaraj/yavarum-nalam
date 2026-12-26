@@ -4,7 +4,7 @@
 
 Ask Paati what she takes, and she says, "the small white one, after breakfast." The real answer is in a pile of prescriptions. Photograph one, check what the AI read, and anyone in the family can ask about it by voice in Tamil, Kannada, Hindi or English.
 
-- **Try it:** [yavarum-nalam.vercel.app](https://yavarum-nalam.vercel.app). Tap **Get started**, then **Start the demo**. No account is needed.
+- **Try it:** [yavarum-nalam.vercel.app](https://yavarum-nalam.vercel.app). Tap **Get started**, then **Try it without an account**.
 - **Watch it:** [demo video, 4 minutes](docs/demo/yavarum-nalam-demo.mp4). GitHub may ask you to download it.
 
 [![Home, with a question box, what needs the family today, and the saved prescriptions](docs/demo/home.png)](docs/demo/yavarum-nalam-demo.mp4)

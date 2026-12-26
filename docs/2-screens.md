@@ -2,6 +2,8 @@
 
 These are the final designs, built from the [design system](https://claude.ai/artifact/WJzrcsr7Lyv6QwvK241sUH). The app has 26 screens. Pictures 1–31 include Paati’s Medicines before and after a visit, and four laptop views. Pictures 32–34 show waiting and trouble. [Open the final screens](https://claude.ai/artifact/9uFLnZqwxgnK1PDHxfom16) to tap through them. If a picture and the screens differ, the screens are newer.
 
+The app now shows fewer words than these pictures. Icons replace words that repeat, such as Edit, Copy link and Type instead, and a laptop shows each icon’s name as a tooltip. Words stay for saving, removing, signing out, consent, emergencies and medicine warnings.
+
 ## Landing page
 
 Screen 1. It names the problem, shows Ask, and explains the two habits that keep answers ready. “Try a sample family” lets a visitor or judge use the whole app without signing in.
@@ -82,7 +84,7 @@ Pictures 32–34 show the app finding an answer, reading a paper, and not hearin
 
 ## Not drawn
 
-- **Edit and Add number** open a simple text box.
+- **The pencil and Add number** open a simple text box.
 - **Other people’s profiles** use Paati’s layout.
 - **The 7 AM “Who will take her?” message** looks like the Telegram message on screen 12.
 - **Connecting Telegram** happens outside our app: “Get them on Telegram too” opens our bot, and the person taps Start. Until then, Your settings shows “Get them on Telegram too” in place of the ticked box on screen 16.

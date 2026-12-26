@@ -19,7 +19,7 @@ export default async function SettingsPage() {
   const { menu, titles } = await getPhrases();
   return (
     <ReadPage>
-      <BackLink href="/family">{menu.family}</BackLink>
+      <BackLink href="/family" aria-label={menu.family} />
       <h1 className="title">{titles.settings}</h1>
       <LanguageSelect place="settings" />
       <Suspense fallback={<Loading />}>
@@ -57,8 +57,7 @@ async function SignedInPerson() {
         />
       )}
       <p className="body">{fill(settings.signedInAs, { name })}</p>
-      {user.isAnonymous && <p className="body yn-muted">{warning}</p>}
-      <SignOutButton />
+      <SignOutButton warning={user.isAnonymous ? warning : undefined} />
     </>
   );
 }

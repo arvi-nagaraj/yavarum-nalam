@@ -1,9 +1,12 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { InviteSomeone } from "@/components/family/invite-someone";
 import { PersonCard } from "@/components/family/person-card";
 import { ButtonLink } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Loading } from "@/components/ui/loading";
+import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { getFamily } from "@/server/family/get-family";
 import { getPapers } from "@/server/papers/get-papers";
 import { formatDate, getToday } from "@/shared/format-date";
@@ -34,9 +37,13 @@ async function AddPerson() {
   const family = await getFamily();
 
   return family?.me.isAdmin ? (
-    <ButtonLink look="second" href="/setup?add=yes">
-      {words.addMember}
-    </ButtonLink>
+    <Link
+      href="/setup?add=yes"
+      aria-label={words.addMember}
+      className={`${ROUND_BUTTON_CLASSES.second} ${TIP_ON_LEFT}`}
+    >
+      <Icon name="addPerson" />
+    </Link>
   ) : null;
 }
 
@@ -76,10 +83,10 @@ async function People() {
       )}
       {/* A laptop has these in its side menu. */}
       <div className="mt-auto flex justify-between pt-5 laptop:hidden">
-        <ButtonLink look="link" href="/settings">
+        <ButtonLink look="link" icon="settings" href="/settings">
           {menu.settings}
         </ButtonLink>
-        <ButtonLink look="link" href="/emergency">
+        <ButtonLink look="link" icon="firstAid" href="/emergency">
           {menu.emergency}
         </ButtonLink>
       </div>

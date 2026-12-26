@@ -16,7 +16,7 @@ async function talk(page: Page) {
 }
 
 async function makeInvite(page: Page) {
-  await page.getByLabel(family.inviteWho).selectOption("Appa");
+  await page.getByLabel(family.inviteTitle).selectOption("Appa");
   await page.getByRole("button", { name: family.makeLink }).click();
 
   return page.getByLabel(fill(family.linkLabel, { name: "Appa" })).inputValue();
@@ -158,6 +158,7 @@ test("an invite works once, on another phone, without an account", async ({ page
   await expect(appaPage).toHaveURL("/home");
 
   await appaPage.goto("/settings");
+  await appaPage.getByRole("button", { name: settings.signOut }).click();
   await expect(appaPage.getByText(settings.signOutWarning)).toBeVisible();
   await phone.close();
 

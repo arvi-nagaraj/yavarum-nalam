@@ -63,7 +63,6 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
           <a
             href={`tel:${phone}`}
             aria-label={callLabel}
-            title={callLabel}
             className={`${ROUND_BUTTON_CLASSES.main} laptop:hidden!`}
           >
             <Icon name="call" />
@@ -72,7 +71,6 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
         <button
           type="button"
           aria-label={calledLabel}
-          title={calledLabel}
           disabled={isSaving}
           onClick={() => save(recordCall)}
           className={ROUND_BUTTON_CLASSES[phone ? "mainOnLaptop" : "main"]}
@@ -82,7 +80,6 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
         <button
           type="button"
           aria-label={calls.tomorrow}
-          title={calls.tomorrow}
           disabled={isSaving}
           onClick={() => save(remindTomorrow)}
           className={ROUND_BUTTON_CLASSES.second}

@@ -19,11 +19,10 @@ export function EmergencyNumbers() {
         <section className="flex flex-col gap-5 rounded-lg bg-surface-tint p-5 laptop:p-6">
           <div>
             <h2 className="body-strong">{words.anyEmergency}</h2>
-            <p className="hero">{anyEmergency.phoneNumber}</p>
             <p className="body">{answers.emergencyTextNoState}</p>
           </div>
-          <a href={`tel:${anyEmergency.phoneNumber}`} className="yn-btn yn-btn--wide body-strong">
-            <Icon name="call" size={22} />
+          <a href={`tel:${anyEmergency.phoneNumber}`} className="yn-btn yn-btn--wide number">
+            <Icon name="call" />
             {fill(words.callNumber, { phoneNumber: anyEmergency.phoneNumber })}
           </a>
         </section>

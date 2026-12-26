@@ -44,7 +44,7 @@ const openTab = (page: Page, tab: string) =>
   page.getByRole("navigation", { name: "Paati" }).getByRole("link", { name: tab }).click();
 
 async function addAnother(page: Page, id: string, date?: string) {
-  await page.getByRole("link", { name: medicines.add }).click();
+  await page.getByRole("link", { name: titles.papers }).click();
   await expect(page.getByRole("heading", { name: titles.papers })).toBeVisible();
   await addPaper(page, id, date);
 }
@@ -239,7 +239,7 @@ test("the family sees a saved paper, a stranger never does, and only the admin r
   const fileAddress = `/api/records/${recordId}/file`;
 
   await page.goto("/family");
-  await page.getByLabel(family.inviteWho).selectOption("Paati");
+  await page.getByLabel(family.inviteTitle).selectOption("Paati");
   await page.getByRole("button", { name: family.makeLink }).click();
   const link = await page.getByLabel(fill(family.linkLabel, { name: "Paati" })).inputValue();
   const paatiPage = await (await openInEnglish(browser)).newPage();

@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { Choice } from "@/components/ui/choice";
 import { Icon } from "@/components/ui/icon";
 import { InfoTip } from "@/components/ui/info-tip";
+import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { changeCallGap, pauseReminders } from "@/server/calls/call-actions";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -99,8 +100,7 @@ function PersonChoice({ id, name, everyDays, isSaving, onChange }: PersonChoiceP
             <a
               href={`/api/calendar/${id}`}
               aria-label={calendarLabel}
-              title={calendarLabel}
-              className="flex flex-1 items-center justify-center text-action"
+              className={`${ROUND_BUTTON_CLASSES.plain} ${TIP_ON_LEFT}`}
             >
               <Icon name="calendar" />
             </a>

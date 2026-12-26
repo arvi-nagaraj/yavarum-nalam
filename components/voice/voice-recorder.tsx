@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { InfoTip } from "@/components/ui/info-tip";
 import { KolamMark } from "@/components/ui/kolam-mark";
+import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { SoundBars } from "@/components/voice/sound-bars";
 import { useSpeech } from "@/hooks/use-speech";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -61,15 +62,24 @@ export function VoiceRecorder({ onHeard, onTypeInstead, children }: VoiceRecorde
           </div>
         )}
       </div>
-      {isRecording ? (
-        <Button look="link" onClick={speech.cancel}>
-          {voice.cancel}
-        </Button>
-      ) : (
-        <Button look="link" disabled={!speech.isReady} onClick={onTypeInstead}>
-          {voice.typeInstead}
-        </Button>
-      )}
+      {/* The same height for both, so nothing below moves. */}
+      <div className="flex min-h-(--tap-main) items-center">
+        {isRecording ? (
+          <Button look="link" onClick={speech.cancel}>
+            {voice.cancel}
+          </Button>
+        ) : (
+          <button
+            type="button"
+            aria-label={voice.typeInstead}
+            disabled={!speech.isReady}
+            onClick={onTypeInstead}
+            className={ROUND_BUTTON_CLASSES.second}
+          >
+            <Icon name="keyboard" />
+          </button>
+        )}
+      </div>
       {children && <div className={canTapOthers ? "w-full" : "invisible w-full"}>{children}</div>}
     </div>
   );

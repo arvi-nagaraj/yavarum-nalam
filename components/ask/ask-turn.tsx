@@ -5,7 +5,9 @@ import { describeForListening } from "@/components/ask/describe-for-listening";
 import { ListenButton } from "@/components/ask/listen-button";
 import { AnswerView } from "@/components/ask/answer-view";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Message } from "@/components/ui/message";
+import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
 import type { AskAnswer } from "@/shared/schemas/ask";
@@ -48,9 +50,14 @@ export function AskTurn(props: AskTurnProps) {
           <h2 className="body wrap-anywhere">{question}</h2>
         </div>
         {canChange && (
-          <Button look="link" onClick={onChangeWords}>
-            {ask.changeWords}
-          </Button>
+          <button
+            type="button"
+            aria-label={ask.changeWords}
+            onClick={onChangeWords}
+            className={`${ROUND_BUTTON_CLASSES.plain} ${TIP_ON_LEFT}`}
+          >
+            <Icon name="change" />
+          </button>
         )}
       </div>
       {state.step === "waiting" && <Message isWaiting title={ask.looking} />}

@@ -40,6 +40,7 @@ export function SideNav({ openSection }: { openSection: string | null }) {
         className="body-strong mt-auto"
         aria-current={openSection === "emergency" ? "page" : undefined}
       >
+        <Icon name="firstAid" />
         {phrases.menu.emergency}
       </Link>
       <Link
@@ -47,6 +48,7 @@ export function SideNav({ openSection }: { openSection: string | null }) {
         className="body-strong"
         aria-current={openSection === "settings" ? "page" : undefined}
       >
+        <Icon name="settings" />
         {phrases.menu.settings}
       </Link>
     </nav>

@@ -37,7 +37,7 @@ export default function JoinPage(props: JoinPageProps) {
 }
 
 async function Invite({ params, searchParams }: JoinPageProps) {
-  const { join, signIn, states, language } = await getPhrases();
+  const { join, setup, signIn, states, language } = await getPhrases();
   const [{ token }, { problem }] = await Promise.all([params, searchParams]);
 
   if (await getFamily()) {
@@ -86,15 +86,13 @@ async function Invite({ params, searchParams }: JoinPageProps) {
             </p>
           )}
           <ul>
-            {[
-              join.promises[0],
-              fill(join.onlyAdmin, { inviter: invite.inviter }),
-              join.promises[1],
-            ].map((promise) => (
-              <li key={promise} className="body border-0 border-b border-solid border-line py-3">
-                {promise}
-              </li>
-            ))}
+            {[join.allSee, fill(join.onlyAdmin, { inviter: invite.inviter }), setup.sarvamText].map(
+              (promise) => (
+                <li key={promise} className="body border-0 border-b border-solid border-line py-3">
+                  {promise}
+                </li>
+              ),
+            )}
           </ul>
         </>
       }

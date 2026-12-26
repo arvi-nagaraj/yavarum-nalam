@@ -32,7 +32,7 @@ async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
       {/* The same width as the page below, so their edges line up. */}
       <div className="flex w-full max-w-page flex-col px-5 laptop:px-7">
         <div className="yn-split">
-          <BackLink href="/family">{phrases.person.back}</BackLink>
+          <BackLink href="/family" aria-label={phrases.menu.family} />
           <ButtonLink look="link" href={`/people/${person.id}/details`}>
             {phrases.titles.details}
           </ButtonLink>

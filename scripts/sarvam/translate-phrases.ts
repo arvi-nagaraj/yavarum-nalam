@@ -29,7 +29,6 @@ const NOT_TRANSLATED = [
   "language",
   "app.name",
   "app.nameInTamil",
-  "landing.authorTitle",
   "landing.authorText",
   "landing.exampleMedicine",
   "landing.exampleQuestionInEnglish",
@@ -97,8 +96,8 @@ const NOTES: [idStart: string, note: string][] = [
   ["setup.personName", "A label above a box: the word the family uses, such as Amma."],
   ["setup.talkExample", "An example of what someone may say aloud."],
   ["doctors.callDoctor", "Phone this doctor."],
-  ["doctors.call", "A small button beside a doctor's name. Only: call."],
   ["welcome.beta", "Shown after a language name that is still being checked. One word."],
+  ["signIn.startDemo", "A button to try the app without making an account."],
   ["signIn.", "About signing in to the app."],
   ["ask.send", "A button that sends a question."],
   ["ask.listen", "A button that reads the answer aloud."],
@@ -107,6 +106,9 @@ const NOTES: [idStart: string, note: string][] = [
   ["voice.start", "Tap the microphone button and speak."],
   ["voice.askingPermission", "Asks the person to let the app use the microphone."],
   ["voice.", "Shown while someone records their voice."],
+  ["setup.moreDetails", "Opens two more boxes: the person's full name, and phone number."],
+  ["setup.addAnother", "A button that adds one more family member."],
+  ["family.newLinkWarning", "The link is an invitation. The earlier link stops working."],
   ["settings.signOutWarning", "The link is an invitation from the family."],
 ];
 

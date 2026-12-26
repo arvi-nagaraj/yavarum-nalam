@@ -1,6 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
 import type { ReactNode } from "react";
@@ -23,7 +25,7 @@ type EditableRowProps = {
   children: ReactNode;
 };
 
-/** One thing read from a paper: shown as a line, and as boxes once someone taps Edit. */
+/** One thing read from a paper: shown as a line, and as boxes once someone taps the pencil. */
 export function EditableRow(props: EditableRowProps) {
   const { check } = usePhrases();
   const { title, detail, isDetailMain, isOpen, onOpen, onDone } = props;
@@ -37,9 +39,14 @@ export function EditableRow(props: EditableRowProps) {
           {!isOpen && detail && <p className={isDetailMain ? "fact" : "body yn-muted"}>{detail}</p>}
         </div>
         {!isOpen && (
-          <Button look="link" aria-label={fill(check.editItem, { name: title })} onClick={onOpen}>
-            {check.edit}
-          </Button>
+          <button
+            type="button"
+            aria-label={fill(check.editItem, { name: title })}
+            onClick={onOpen}
+            className={`${ROUND_BUTTON_CLASSES.plain} ${TIP_ON_LEFT}`}
+          >
+            <Icon name="change" />
+          </button>
         )}
       </div>
       {isOpen && (

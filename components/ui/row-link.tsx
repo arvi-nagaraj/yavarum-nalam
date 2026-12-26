@@ -7,8 +7,7 @@ export function RowLink({ href, title, detail }: { href: string; title: string; 
     <Link href={href} className="yn-row">
       <span>
         <span className="fact wrap-anywhere">{title}</span>
-        {/* Any fainter would be too hard to read on a light page. */}
-        {detail && <span className="small yn-muted opacity-90">{detail}</span>}
+        {detail && <span className="body yn-muted">{detail}</span>}
       </span>
       <span className="flex-none text-action">
         <Icon name="open" />

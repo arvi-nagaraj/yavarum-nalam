@@ -380,7 +380,7 @@ Every voice feature uses the same steps, so a new one brings only its own form a
 
 | Step | Shared piece | What it does |
 | --- | --- | --- |
-| Record | `hooks/use-recorder.ts`, `components/voice/voice-recorder.tsx` | Up to 29 seconds, sound bars, cancel, “Type instead” |
+| Record | `hooks/use-recorder.ts`, `components/voice/voice-recorder.tsx` | Up to 29 seconds, sound bars, cancel, a keyboard icon to type instead |
 | Hear | `POST /api/voice`, `server/voice/` | Checks login, limit, size and type. Adds the family’s names as hints. Returns text; the sound is never stored |
 | Understand | `server/sarvam/fill-form.ts` | Gets a valid form from Sarvam 105B, asking again once if it is wrong. Typed words join here |
 | Check | Each feature’s own code | Keeps only what was really said |

@@ -49,7 +49,7 @@ async function PaperToCheck({ params }: Pick<CheckPaperPageProps, "params">) {
 
   return (
     <>
-      <BackLink href={`/people/${paper.person_id}/papers`}>{titles.papers}</BackLink>
+      <BackLink href={`/people/${paper.person_id}/papers`} aria-label={titles.papers} />
       <div className="grid flex-1 content-start gap-5 laptop:grid-cols-2 laptop:gap-7">
         <div className="self-start laptop:sticky laptop:top-5">
           <PaperPhoto paper={paper} />

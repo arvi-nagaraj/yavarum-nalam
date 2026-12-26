@@ -5,6 +5,7 @@ import { RemoveNote } from "@/components/calls/remove-note";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { MiddleBlock } from "@/components/ui/middle-block";
+import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
 import { saveCallNote, undoCall } from "@/server/calls/call-actions";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -22,7 +23,7 @@ type Step = "talking" | "typing" | "checking";
 
 /** Say or type how the call was. What was heard is always checked before it is saved. */
 export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps) {
-  const { calls, check, titles } = usePhrases();
+  const { calls, check, titles, voice } = usePhrases();
   const [step, setStep] = useState<Step>(savedNote ? "typing" : "talking");
   const [note, setNote] = useState(savedNote ?? "");
   const [hasFailed, setHasFailed] = useState(false);
@@ -80,15 +81,6 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
       }}
       className="flex w-full max-w-read-width flex-1 flex-col gap-4 laptop:m-auto laptop:flex-none"
     >
-      <button
-        type="button"
-        className="yn-back body cursor-pointer border-0 bg-transparent p-0"
-        onClick={() => setStep("talking")}
-        hidden={savedNote !== null}
-      >
-        <Icon name="back" size={20} />
-        {step === "checking" ? calls.sayAgain : calls.talkInstead}
-      </button>
       <h1 className="title">{step === "checking" ? titles.checkPaper : calls.howWasIt}</h1>
       <label className="flex flex-col gap-3">
         <span className="body yn-muted">{calls.familySees}</span>
@@ -102,9 +94,26 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
         />
       </label>
       {problem}
-      <Button type="submit" isWide disabled={isSaving}>
-        {isSaving ? check.saving : calls.saveNote}
-      </Button>
+      <div className="flex items-center gap-4">
+        {!savedNote && (
+          <button
+            type="button"
+            aria-label={step === "checking" ? calls.sayAgain : calls.talkInstead}
+            onClick={() => setStep("talking")}
+            className={ROUND_BUTTON_CLASSES.second}
+          >
+            <Icon name="ask" />
+          </button>
+        )}
+        <Button type="submit" isWide disabled={isSaving}>
+          {isSaving ? check.saving : calls.saveNote}
+        </Button>
+      </div>
+      <div className="self-center">
+        <ButtonLink look="link" href={savedNote ? nextPage : "/home"}>
+          {savedNote ? voice.cancel : calls.skip}
+        </ButtonLink>
+      </div>
       {savedNote && (
         <div className="self-center">
           <RemoveNote callId={callId} nextPage={nextPage} />

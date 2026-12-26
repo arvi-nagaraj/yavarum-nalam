@@ -12,7 +12,6 @@ import { getReadings } from "@/server/health/get-readings";
 import { getToday } from "@/shared/format-date";
 import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
-import { fill } from "@/shared/phrases/fill";
 
 export const generateMetadata = createTitle("health");
 
@@ -38,11 +37,7 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
   if (readings.length === 0 && notedCalls.length === 0) {
     return (
       <MiddleBlock>
-        <Message
-          centered="onLaptop"
-          title={health.emptyTitle}
-          text={fill(health.emptyText, { name: person.name })}
-        >
+        <Message centered="onLaptop" title={health.emptyTitle}>
           <ButtonLink href={papersPage}>{health.add}</ButtonLink>
         </Message>
       </MiddleBlock>

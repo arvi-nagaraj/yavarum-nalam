@@ -8,12 +8,7 @@ export default async function NotFoundPage() {
   return (
     <main className="flex min-h-dvh flex-col p-5 laptop:p-7">
       <MiddleBlock>
-        <Message
-          isPageTitle
-          centered="onLaptop"
-          title={states.notFoundTitle}
-          text={states.notFoundText}
-        >
+        <Message isPageTitle centered="onLaptop" title={states.notFoundTitle}>
           <ButtonLink href="/home">{states.goHome}</ButtonLink>
         </Message>
       </MiddleBlock>

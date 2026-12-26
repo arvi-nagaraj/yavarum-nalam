@@ -9,7 +9,6 @@ import { languageDetails, LANGUAGES, languageSchema, type Language } from "@/sha
 export type WelcomeWords = {
   question: string;
   beta: string;
-  changeLater: string;
   button: string;
   problem: string | null;
 };
@@ -34,7 +33,7 @@ export function WelcomeForm({
 }: WelcomeFormProps) {
   const questionId = useId();
   const [language, setLanguage] = useState(startLanguage);
-  const { question, beta, changeLater, button, problem } = words[language];
+  const { question, beta, button, problem } = words[language];
 
   function choose(value: string) {
     const chosen = languageSchema.parse(value);
@@ -84,7 +83,6 @@ export function WelcomeForm({
           <SubmitButton look={buttonLook} isWide>
             {button}
           </SubmitButton>
-          <p className="small yn-muted yn-center">{changeLater}</p>
         </div>
       </MiddleBlock>
     </form>

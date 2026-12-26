@@ -111,6 +111,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Plainer screens after a review of every page: icons in place of repeated words, one tooltip style for laptops, and less text. Signing out of the demo asks first, making an invite link says it stops the old one, and a document that can’t be read says so in its title. `check` passes, and the screens were looked at on phone and laptop widths with the stand-ins. The tests were not run |
 | Dec 26 | New voices from Bulbul v4 Flash, at normal speed: Thenmozhi for Tamil, and Ishita medical for English, Kannada and Hindi. The greetings are recorded again |
 | Dec 26 | A medicine list names the doctor once: when the days are over, it says “Ask the doctor”, because the name is just above |
 | Dec 26 | Call reminders on Home, notes after a call, notes on the Health tab and in Ask. `check` passes, and the screens were looked at on phone and laptop widths with the stand-ins. 167 unit and database tests pass; the browser tests were not run. Live |

@@ -3,13 +3,15 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
+import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { saveDoctorPhone, type DoctorPhoneProblem } from "@/server/doctors/doctor-actions";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
 
 type DoctorPhoneProps = { doctorId: string; name: string; phone: string | null };
 
-/** Adds a missing number, or changes one that is wrong. */
+/** The number, and a way to add a missing one or change one that is wrong. */
 export function DoctorPhone({ doctorId, name, phone }: DoctorPhoneProps) {
   const { doctors } = usePhrases();
   const [isEditing, setIsEditing] = useState(false);
@@ -25,17 +27,31 @@ export function DoctorPhone({ doctorId, name, phone }: DoctorPhoneProps) {
     });
   }
 
+  if (!isEditing && phone) {
+    return (
+      <div className="flex items-center gap-1">
+        <p className="body">{phone}</p>
+        <button
+          type="button"
+          aria-label={fill(doctors.changeNumberFor, { name })}
+          onClick={() => setIsEditing(true)}
+          className={ROUND_BUTTON_CLASSES.plain}
+        >
+          <Icon name="change" />
+        </button>
+      </div>
+    );
+  }
+
   if (!isEditing) {
     return (
       <div>
         <Button
           look="link"
-          aria-label={
-            phone ? fill(doctors.changeNumberFor, { name }) : fill(doctors.addNumberFor, { name })
-          }
+          aria-label={fill(doctors.addNumberFor, { name })}
           onClick={() => setIsEditing(true)}
         >
-          {phone ? doctors.changeNumber : doctors.addNumber}
+          {doctors.addNumber}
         </Button>
       </div>
     );

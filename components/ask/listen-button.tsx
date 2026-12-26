@@ -21,10 +21,9 @@ export function ListenButton({ text, readAloud }: { text: string; readAloud: Rea
       <button
         type="button"
         aria-label={label}
-        title={label}
         onClick={() => (step === "playing" ? readAloud.stop() : void readAloud.start(text))}
         disabled={step === "loading"}
-        className="-ml-3 flex size-(--tap-main) cursor-pointer items-center justify-center rounded-pill border-0 bg-transparent p-0 text-action"
+        className="yn-icon-tip -ml-4 flex laptop:-ml-3 size-(--tap-main) cursor-pointer items-center justify-center rounded-pill border-0 bg-transparent p-0 text-action"
       >
         {step === "loading" ? (
           <KolamMark isDrawing size={24} />

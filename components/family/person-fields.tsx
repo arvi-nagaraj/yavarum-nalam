@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { Icon } from "@/components/ui/icon";
 import { SelectField } from "@/components/ui/select-field";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -54,8 +55,13 @@ export function PersonFields({ person, number, onChange, onRemove }: PersonField
         </SelectField>
       </div>
       <div className="flex flex-wrap items-start justify-between gap-x-4">
-        <details open={startsOpen} className="min-w-0 flex-1">
-          <summary className="yn-link body-strong">{setup.moreDetails}</summary>
+        <details open={startsOpen} className="group min-w-0 flex-1">
+          <summary className="yn-link body-strong gap-2">
+            <span className="group-open:rotate-90">
+              <Icon name="open" size={20} />
+            </span>
+            {setup.moreDetails}
+          </summary>
           <div className="flex flex-col gap-3 pt-2">
             <Field
               label={setup.fullName}

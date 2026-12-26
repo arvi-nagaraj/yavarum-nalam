@@ -47,9 +47,7 @@ export function WhosePaper({ review, people, onChoose }: WhosePaperProps) {
         </div>
       )}
       {person && !person.fullName && nameOnPaper && (
-        <p className="body yn-muted">
-          {fill(check.rememberName, { person: person.name, name: nameOnPaper })}
-        </p>
+        <p className="body yn-muted">{fill(check.rememberName, { person: person.name })}</p>
       )}
     </div>
   );

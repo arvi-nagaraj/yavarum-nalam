@@ -14,10 +14,16 @@ export function InfoTip({ label, text }: InfoTipProps) {
   const id = useId();
   const note = useRef<HTMLSpanElement>(null);
 
+  function show() {
+    if (!note.current?.matches(":popover-open")) {
+      note.current?.showPopover();
+    }
+  }
+
   // A finger also "enters" the button, just before the tap that opens the note.
   function showForMouse(event: PointerEvent) {
     if (event.pointerType === "mouse") {
-      note.current?.showPopover();
+      show();
     }
   }
 
@@ -38,6 +44,13 @@ export function InfoTip({ label, text }: InfoTipProps) {
         popoverTargetAction="show"
         onPointerEnter={showForMouse}
         onPointerLeave={hideForMouse}
+        onFocus={(event) => {
+          // A click also gives focus, but only a key makes it visible.
+          if (event.currentTarget.matches(":focus-visible")) {
+            show();
+          }
+        }}
+        onBlur={() => note.current?.hidePopover()}
       >
         <Icon name="info" size={20} />
       </button>

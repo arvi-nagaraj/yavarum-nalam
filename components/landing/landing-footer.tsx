@@ -11,7 +11,6 @@ export async function LandingFooter() {
     <footer className="border-0 border-t border-solid border-line bg-surface-raised">
       <div className="mx-auto flex max-w-page flex-col gap-6 px-5 pt-7 pb-6">
         <section lang="en" className="flex flex-col gap-2">
-          <h2 className="fact">{landing.authorTitle}</h2>
           <p className="body">{landing.authorText}</p>
           <div className="flex gap-6">
             {AUTHOR_LINKS.map(({ name, href }) => (

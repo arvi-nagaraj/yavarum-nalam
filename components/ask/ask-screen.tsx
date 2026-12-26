@@ -138,7 +138,7 @@ export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskS
             >
               {readyQuestions.length > 0 && (
                 <div className="mx-auto grid w-fit gap-3 pt-5">
-                  <h2 className="body-strong yn-muted">{ask.orTap}</h2>
+                  <h2 className="sr-only">{ask.orTap}</h2>
                   {readyQuestions.map((question) => (
                     <Button key={question} look="second" onClick={() => askNext(question)}>
                       {question}

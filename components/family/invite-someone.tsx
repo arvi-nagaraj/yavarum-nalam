@@ -36,11 +36,10 @@ export function InviteSomeone({ people }: { people: FamilyMember[] }) {
 
   return (
     <section className="flex max-w-read-width flex-col gap-3">
-      <h2 className="fact">{family.inviteTitle}</h2>
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-0 flex-1 basis-[14em]">
           <SelectField
-            label={family.inviteWho}
+            label={family.inviteTitle}
             value={personId}
             disabled={isMaking}
             onChange={(event) => choose(event.target.value)}
@@ -58,6 +57,9 @@ export function InviteSomeone({ people }: { people: FamilyMember[] }) {
         <Button look="second" disabled={!person || isMaking} onClick={makeLink}>
           {isMaking ? family.makingLink : family.makeLink}
         </Button>
+      </div>
+      <div aria-live="polite">
+        {person?.hasLiveInvite && !link && <p className="body">{family.newLinkWarning}</p>}
       </div>
       {link && person && <InviteLink key={link} link={link} name={person.name} />}
       {hasFailed && (

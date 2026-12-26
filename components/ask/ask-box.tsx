@@ -4,9 +4,12 @@ import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { KolamMark } from "@/components/ui/kolam-mark";
+import { ICON_TIP, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { useSpeech } from "@/hooks/use-speech";
 import { usePhrases } from "@/hooks/use-phrases";
 import { LONGEST_QUESTION_LETTERS } from "@/shared/schemas/ask";
+
+const BUTTON_CLASSES = `yn-ask yn-ask--box ${ICON_TIP} ${TIP_ON_LEFT}`;
 
 type AskBoxProps = {
   onAsk: (question: string, wasSpoken: boolean) => void;
@@ -59,13 +62,13 @@ export function AskBox(props: AskBoxProps) {
           />
         )}
         {isTyped ? (
-          <button type="submit" className="yn-ask yn-ask--box" aria-label={ask.send}>
-            <Icon name="open" />
+          <button type="submit" className={BUTTON_CLASSES} aria-label={ask.send}>
+            <Icon name="send" />
           </button>
         ) : (
           <button
             type="button"
-            className="yn-ask yn-ask--box"
+            className={BUTTON_CLASSES}
             aria-label={speech.isRecording ? voice.stop : voice.start}
             disabled={!speech.canTap || isWaiting}
             onClick={speech.startOrStop}

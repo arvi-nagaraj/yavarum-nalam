@@ -25,10 +25,14 @@ export function ReadingPaper({ recordId, onFinished, onTypeInstead }: ReadingPap
     );
   }
 
-  const text = step === "slow" ? papers.readingSlow : papers.readingStopped;
+  const isSlow = step === "slow";
 
   return (
-    <Message isPageTitle title={papers.readingTitle} text={text}>
+    <Message
+      isPageTitle
+      title={isSlow ? papers.readingTitle : papers.readingStoppedTitle}
+      text={isSlow ? papers.readingSlow : papers.readingStopped}
+    >
       <Button onClick={tryAgain}>{states.tryAgain}</Button>
       <Button look="link" onClick={onTypeInstead}>
         {papers.typeInstead}

@@ -46,7 +46,7 @@ One setting, `SIGN_IN_MODE`, chooses how people sign in. Only `server/config.ts`
 
 | Value | What people see |
 | --- | --- |
-| `demo` | **Start the demo** makes an anonymous login at once. Google is hidden, on the landing page and on invites |
+| `demo` | **Try it without an account** makes an anonymous login at once. Google is hidden, on the landing page and on invites |
 | Empty, or anything else | Google, as in the rest of this page |
 
 - The admin of a demo family can’t come back after signing out, clearing the browser or changing phone. Settings warns about this.
@@ -98,7 +98,7 @@ An anonymous login cannot be recovered after signing out, clearing the browser o
 - **Lost phone:** Priya taps **Disconnect** first. The old phone sees nothing from that moment, even with a valid session, because the database no longer finds a person for that login.
 - His records are untouched, because they belong to the person and not to the login.
 
-**Sign out needs a warning for him:** “You will need a new link from Priya to come back.”
+**Sign out asks first, with this warning for him:** “You will need a new link from Priya to come back.”
 
 ### A visitor tries the sample family
 

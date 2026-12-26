@@ -24,8 +24,8 @@ export function StartFamilyForm({ suggestedName }: { suggestedName: string }) {
               <p className="body yn-muted">{setup.invitedText}</p>
             </div>
             <div className="flex flex-col gap-4 border-t border-line pt-5">
-              <Fact icon="family" title={setup.familySeesTitle} text={setup.familySeesText} />
-              <Fact icon="ask" title={setup.sarvamTitle} text={setup.sarvamText} />
+              <Fact icon="family" text={setup.familySeesText} />
+              <Fact icon="ask" text={setup.sarvamText} />
             </div>
           </>
         }
@@ -52,17 +52,14 @@ export function StartFamilyForm({ suggestedName }: { suggestedName: string }) {
   );
 }
 
-type FactProps = { icon: IconName; title: string; text: string };
+type FactProps = { icon: IconName; text: string };
 
 /** Something to know before starting, so it comes before the button. */
-function Fact({ icon, title, text }: FactProps) {
+function Fact({ icon, text }: FactProps) {
   return (
     <div className="flex items-start gap-4">
       <Icon name={icon} />
-      <div>
-        <p className="body-strong">{title}</p>
-        <p className="body yn-muted">{text}</p>
-      </div>
+      <p className="body">{text}</p>
     </div>
   );
 }

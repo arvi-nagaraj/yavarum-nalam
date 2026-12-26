@@ -16,7 +16,7 @@ export function AskHeader({ questions }: { questions: string[] | null }) {
         <Kolam className="yn-kolam top-0! right-7! hidden size-[calc(var(--space-7)*2.4)] laptop:block" />
         <TwoColumns>
           <div className="flex flex-col gap-3">
-            <h1 className="title pb-2">{phrases.home.askTitle}</h1>
+            <h1 className="title pb-2">{phrases.ask.title}</h1>
             <HomeAskBox />
             <div>
               <ReadyQuestions key={questions?.join() ?? ""} questions={questions} />

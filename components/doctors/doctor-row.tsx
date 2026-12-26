@@ -2,6 +2,7 @@
 
 import { DoctorPhone } from "@/components/doctors/doctor-phone";
 import { Icon } from "@/components/ui/icon";
+import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { findPhoneNumber } from "@/server/doctors/find-phone-number";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -25,17 +26,19 @@ export function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
         {numberToCall && (
           <a
             href={`tel:${numberToCall}`}
-            className="yn-btn yn-btn--compact body-strong flex-none"
+            className={`${ROUND_BUTTON_CLASSES.main} laptop:hidden!`}
             aria-label={fill(phrases.doctors.callDoctor, { name })}
           >
-            <Icon name="call" size={22} />
-            {phrases.doctors.call}
+            <Icon name="call" />
           </a>
         )}
       </div>
       {place && <p className="body wrap-anywhere">{place}</p>}
-      {phone && <p className="body">{phone}</p>}
-      {(!phone || isAdmin) && <DoctorPhone doctorId={id} name={name} phone={phone} />}
+      {phone && !isAdmin ? (
+        <p className="body">{phone}</p>
+      ) : (
+        <DoctorPhone doctorId={id} name={name} phone={phone} />
+      )}
     </li>
   );
 }

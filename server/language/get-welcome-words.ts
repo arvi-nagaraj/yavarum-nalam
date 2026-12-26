@@ -11,11 +11,10 @@ export function getWelcomeWords(
   return Object.fromEntries(
     LANGUAGES.map((language) => {
       const phrases = loadPhrases(language);
-      const { question, beta, changeLater } = phrases.welcome;
+      const { question, beta } = phrases.welcome;
       const words: WelcomeWords = {
         question,
         beta,
-        changeLater,
         button: getButton(phrases),
         problem: getProblem(phrases),
       };

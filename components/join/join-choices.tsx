@@ -31,7 +31,7 @@ export async function JoinChoices({ token, personName, isSignedIn }: JoinChoices
           {join.withoutAccount}
         </SubmitButton>
       </form>
-      <p className="small yn-muted yn-center">{join.onThisPhone}</p>
+      <p className="body yn-muted yn-center">{join.onThisPhone}</p>
     </>
   );
 }
