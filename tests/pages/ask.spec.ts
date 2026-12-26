@@ -12,7 +12,8 @@ test("emergency numbers are one tap away when Ask can't answer", async ({ page }
   await page.getByRole("button", { name: phrases.voice.typeInstead }).click();
   await page.getByLabel(phrases.ask.fieldLabel).fill("Paati fell down");
   await page.getByRole("button", { name: phrases.ask.send, exact: true }).click();
-  await page.getByRole("link", { name: phrases.menu.emergency }).click();
+  // A laptop has this link in its side menu too.
+  await page.getByRole("article").getByRole("link", { name: phrases.menu.emergency }).click();
   await expect(page.getByRole("link", { name: /112/ })).toBeVisible();
 });
 
@@ -31,7 +32,8 @@ test("a spoken question is answered, and misheard words can be changed", async (
   }
 
   await page.goto("/ask");
-  await expect(page.getByText(ask.example("Paati"))).toBeVisible();
+  // Nothing is saved yet, so there is no question to suggest.
+  await expect(page.getByText(ask.orTap)).toBeHidden();
   await speak();
   await expect(page.getByRole("heading", { name: heardText })).toBeVisible();
 

@@ -111,7 +111,7 @@ export function buildAdviceAnswer(): AskAnswer {
 }
 
 export function buildUnknownAnswer(): AskAnswer {
-  return buildMessage(answers.unknownTitle, answers.unknownText);
+  return { ...buildMessage(answers.unknownTitle, answers.unknownText), isOffTopic: true };
 }
 
 export function buildMessage(title: string, text: string): MessageAnswer {

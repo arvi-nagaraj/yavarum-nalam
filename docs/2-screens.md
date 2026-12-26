@@ -18,7 +18,7 @@ Screens 2–6. Priya sets up the family and its first medicines. Appa joins from
 
 Screens 7–11. Home leads with ready questions. Ask listens with moving sound bars, shows your words once you tap done, and answers from checked records, or says it does not know.
 
-The app has moved on from these pictures. Ask is now a conversation: each question is a bubble, the answer is a sentence in the asker’s language, and the saved facts sit below it with up to two next questions to tap.
+The app has moved on from these pictures. Ask opens with the microphone in the middle and up to three of Home’s ready questions below it, each one tappable. Ask is now a conversation: each question is a bubble, the answer is a sentence in the asker’s language, and the saved facts sit below it with up to two next questions to tap.
 
 ![Screens 7 to 11: Home with a text box, listening, medicines answer, BP answer, nothing recorded](pictures/ask.png)
 

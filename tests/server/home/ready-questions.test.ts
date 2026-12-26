@@ -2,11 +2,16 @@ import { describe, expect, it } from "vitest";
 import { isUsable } from "@/server/home/ready-questions";
 
 describe("a question for Home", () => {
-  const check = (text: string, name = "Vitamin B12") =>
-    isUsable({ person: "P1", item: "T1", text }, { name });
+  const check = (text: string, kind: "medicine" | "test" = "test") =>
+    isUsable({ person: "P1", item: "T1", text }, { name: "Vitamin B12", kind });
 
   it("is used when it names the saved item and has a place for the person", () => {
     expect(check("What was {name}'s last Vitamin B12 result?")).toBe(true);
+  });
+
+  it("asks when a medicine is taken, but never when a test is", () => {
+    expect(check("When does {name} take Vitamin B12?", "medicine")).toBe(true);
+    expect(check("When does {name} take Vitamin B12?", "test")).toBe(false);
   });
 
   it.each([

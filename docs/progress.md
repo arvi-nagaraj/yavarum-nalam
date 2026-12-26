@@ -103,6 +103,8 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Ask opens with the microphone in the middle and up to three questions to tap, the same ones as on Home. No more made-up example. “Your recording isn’t saved” is behind an “i” beside “Tap and talk”, and a small kolam draws itself while speech becomes words. “Hello” now gets a friendly reply and the same questions to tap |
+| Dec 26 | The Ask button in the side menu is yellow on every page, Home and Ask too. A question about a test on Home must ask for its result, after Sarvam asked when a sugar test is “taken” |
 | Dec 26 | Landing page: the kolam draws itself, a Tamil question is asked and answered as an animation, clearer words about photos, and a footer about the author |
 | Dec 26 | Family is a grid of cards with each person’s relation and latest paper. Invites are made in one place, and Ask is at the top of the side menu on a laptop, with Emergency numbers at the bottom |
 | Dec 26 | On a laptop, the kolam in the corner of Home draws itself once when the page opens |

@@ -2,11 +2,15 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AskScreen } from "@/components/ask/ask-screen";
 import { Loading } from "@/components/ui/loading";
-import { getFamily } from "@/server/family/get-family";
+import { getRecords, listSavedItems } from "@/server/ask/get-saved-items";
+import { getFamily, type Family } from "@/server/family/get-family";
+import { findReadyQuestions } from "@/server/home/ready-questions";
 import { phrases } from "@/shared/phrases/en";
 import { LONGEST_QUESTION_LETTERS } from "@/shared/schemas/ask";
 
 export const metadata = { title: phrases.titles.ask };
+
+const MOST_READY_QUESTIONS = 3;
 
 type AskPageProps = PageProps<"/ask">;
 
@@ -26,18 +30,26 @@ async function AskFamily({ searchParams }: Pick<AskPageProps, "searchParams">) {
     redirect("/setup");
   }
 
-  const someoneElse = family.people.find((person) => !person.isMe);
-
   // Home sends a question this way. A new one starts a new screen.
   const { question, spoken } = await searchParams;
   const firstQuestion = typeof question === "string" ? question.trim() : "";
+
+  const readyQuestions = await getReadyQuestions(family);
 
   return (
     <AskScreen
       key={firstQuestion}
       firstQuestion={firstQuestion.slice(0, LONGEST_QUESTION_LETTERS)}
       isFirstSpoken={spoken !== undefined}
-      exampleName={someoneElse?.name ?? null}
+      readyQuestions={readyQuestions}
     />
   );
+}
+
+/** The ones Home shows. Home writes new ones when they are out of date, so there may be none. */
+async function getReadyQuestions(family: Family) {
+  const items = listSavedItems(await getRecords(family.people));
+  const questions = await findReadyQuestions(family, items);
+
+  return questions?.slice(0, MOST_READY_QUESTIONS) ?? [];
 }

@@ -13,7 +13,7 @@ export function markCurrent(link: MenuLink, openSection: string | null) {
   return link.href === `/${section}` ? ("page" as const) : undefined;
 }
 
-/** Home and Ask have a yellow microphone in the page, so the menu doesn't add a second one. */
+/** Home and Ask have a yellow microphone in the page, so a phone's menu doesn't add another. */
 export function hasOwnMicrophone(openSection: string | null) {
   return openSection === "home" || openSection === "ask";
 }

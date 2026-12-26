@@ -18,6 +18,8 @@ import {
 
 const MOST_SHOWN = 4;
 const LONGEST_QUESTION_LETTERS = 120;
+/** Raise it when the rules below change, so every family gets new questions. */
+const RULES_VERSION = 2;
 
 const savedQuestionsSchema = z.array(z.object({ person_id: z.string(), text: z.string() }));
 type SavedQuestions = z.infer<typeof savedQuestionsSchema>;
@@ -84,11 +86,13 @@ export async function writeReadyQuestions() {
 }
 
 /** It must be about the saved item it says, and hold no number that Sarvam added. */
-export function isUsable({ text }: WrittenQuestion, item: Pick<SavedItem, "name">) {
+export function isUsable({ text }: WrittenQuestion, item: Pick<SavedItem, "name" | "kind">) {
   const rest = text.toLowerCase().replaceAll(item.name.toLowerCase(), "");
 
   return (
     rest.length < text.length &&
+    // Sarvam sometimes asks when a test is "taken", as if it were a medicine.
+    (item.kind === "medicine" || /\bresults?\b/.test(rest)) &&
     !/\d/.test(rest) &&
     text.split(NAME_PLACE).length === 2 &&
     text.trim().endsWith("?") &&
@@ -115,8 +119,9 @@ function showToViewer(questions: SavedQuestions, { people }: Family) {
 
 /** Changes when a medicine or test is added, renamed or removed, or belongs to someone else. */
 function describeItems(items: SavedItem[]) {
-  const text = JSON.stringify(
-    items.map(({ personId, kind, name, purpose }) => [personId, kind, name, purpose]).toSorted(),
-  );
+  const rows = items
+    .map(({ personId, kind, name, purpose }) => [personId, kind, name, purpose])
+    .toSorted();
+  const text = JSON.stringify([RULES_VERSION, rows]);
   return createHash("sha256").update(text).digest("hex");
 }

@@ -12,14 +12,18 @@ import type { PreviousAnswer } from "@/shared/schemas/ask";
 
 const { ask } = phrases;
 
+/** Equal room above and below. A short phone still keeps enough above for the sound bars. */
+const MIDDLE_OF_PAGE =
+  "flex flex-1 flex-col before:min-h-5 before:flex-1 before:content-[''] after:flex-1 after:content-['']";
+
 type AskScreenProps = {
   firstQuestion: string;
   isFirstSpoken: boolean;
-  exampleName: string | null;
+  /** From what this family has saved, so each one has an answer. */
+  readyQuestions: string[];
 };
 
-/** "exampleName" is someone in this family, so the example is a question they could really ask. */
-export function AskScreen({ firstQuestion, isFirstSpoken, exampleName }: AskScreenProps) {
+export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskScreenProps) {
   const [turns, setTurns] = useState<Turn[]>(() =>
     firstQuestion ? [createTurn(firstQuestion, isFirstSpoken)] : [],
   );
@@ -86,18 +90,13 @@ export function AskScreen({ firstQuestion, isFirstSpoken, exampleName }: AskScre
     <>
       <Header title={ask.title} />
       <div className="flex flex-1 flex-col gap-6 px-5 pt-5 pb-7 laptop:px-7 laptop:pt-6">
-        {!lastTurn && exampleName && (
-          <div className="flex flex-col gap-1">
-            <p className="body-strong yn-muted">{ask.youCouldSay}</p>
-            <p className="body">{ask.example(exampleName)}</p>
-          </div>
-        )}
-        <div aria-live="polite" className="flex max-w-read-width flex-col gap-7">
+        <div aria-live="polite" className="mx-auto flex w-full max-w-read-width flex-col gap-7">
           {turns.map((turn, index) => (
             <AskTurn
               key={index}
               turn={turn}
               isLast={turn === lastTurn}
+              readyQuestions={readyQuestions}
               element={turn === lastTurn ? lastTurnElement : undefined}
               onAsk={askNext}
               onTryAgain={() =>
@@ -107,7 +106,7 @@ export function AskScreen({ firstQuestion, isFirstSpoken, exampleName }: AskScre
             />
           ))}
         </div>
-        <div className="mt-auto w-full max-w-read-width">
+        <div className={`mx-auto w-full max-w-read-width ${lastTurn ? "mt-auto" : MIDDLE_OF_PAGE}`}>
           {isOnlyCalling && (
             <Button look="link" onClick={() => setIsAskingAgain(true)}>
               {ask.askAgain}
@@ -127,7 +126,18 @@ export function AskScreen({ firstQuestion, isFirstSpoken, exampleName }: AskScre
             <VoiceRecorder
               onHeard={(heardText) => askNext(heardText, true)}
               onTypeInstead={() => setIsTyping(true)}
-            />
+            >
+              {readyQuestions.length > 0 && (
+                <div className="mx-auto grid w-fit gap-3 pt-5">
+                  <h2 className="body-strong yn-muted">{ask.orTap}</h2>
+                  {readyQuestions.map((question) => (
+                    <Button key={question} look="second" onClick={() => askNext(question)}>
+                      {question}
+                    </Button>
+                  ))}
+                </div>
+              )}
+            </VoiceRecorder>
           )}
         </div>
       </div>

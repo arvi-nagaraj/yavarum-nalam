@@ -6,9 +6,10 @@
 .yn-muted{color:var(--ink-muted)}
 .yn :is(a,button,input,select,summary):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 .yn .yn-header :is(a,button,input):focus-visible{outline-color:var(--focus-on-header)}
-.yn-btn{min-height:var(--tap-main);padding:0 var(--space-5);border:1px solid var(--action);border-radius:var(--radius-pill);background:var(--action);color:var(--on-action);display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);text-align:center;text-decoration:none;cursor:pointer}
+.yn-btn{min-height:var(--tap-main);padding:var(--space-2) var(--space-5);border:1px solid var(--action);border-radius:var(--radius-pill);background:var(--action);color:var(--on-action);display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);text-align:center;text-decoration:none;cursor:pointer}
 .yn-btn:active,.yn-btn[data-state=pressed]{background:var(--action-pressed);border-color:var(--action-pressed)}
 .yn-btn--secondary{background:transparent;color:var(--action);border-color:var(--control-line)}
+@media (hover:hover){.yn-btn--secondary:hover{background:var(--surface-tint);border-color:var(--action)}}
 .yn-btn--secondary:active{background:var(--surface-tint);border-color:var(--control-line)}
 .yn-btn--on-header{background:var(--on-header);color:var(--header);border-color:var(--on-header)}
 .yn-btn:disabled{background:var(--disabled);border-color:var(--disabled);color:var(--on-disabled);cursor:default}
@@ -75,6 +76,10 @@
 .yn-rule{flex:none;height:1px;background:var(--line)}
 .yn-center{text-align:center;align-self:center}
 .yn-back{min-height:var(--tap-min);margin:calc(var(--space-2)*-1) 0 calc(var(--space-2)*-1);align-self:flex-start;display:inline-flex;align-items:center;gap:var(--space-2);color:var(--action);text-decoration:none}
+/* A note behind an "i". A browser that can't place it beside the icon shows it mid-screen. */
+.yn-info{border:0;padding:0;background:transparent;color:var(--action);width:var(--tap-min);height:var(--tap-min);display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-pill);cursor:pointer;anchor-name:--yn-info}
+.yn-tip{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface-raised);color:var(--ink);padding:var(--space-3)}
+@supports (position-area:bottom){.yn-tip{inset:auto;margin:0;position-anchor:--yn-info;position-area:bottom span-right;margin-inline:var(--space-1) var(--space-2)}@media (min-width:900px){.yn-tip{position-area:right}}}
 .yn-note{background:var(--surface-tint);border-radius:var(--radius-lg);padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)}
 /* full green screens */
 .yn-green{background:var(--header);color:var(--on-header)}
@@ -101,6 +106,7 @@
 .yn-message{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3)}
 .yn-loading{flex:1;min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);text-align:center}
 .yn-drawing{color:var(--action);flex:none}
+.yn-ask .yn-drawing{color:inherit}
 .yn-drawing path:first-child{opacity:.2}
 /* The line draws itself, then lifts away from where it began. A page that opens quickly shows nothing. */
 @media (prefers-reduced-motion:no-preference){.yn-loading{animation:yn-appear .3s .25s both}.yn-drawing path:last-child{stroke-dasharray:100;animation:yn-draw 2.8s ease-in-out infinite}@keyframes yn-appear{from{opacity:0}}@keyframes yn-draw{0%{stroke-dashoffset:100}50%,60%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}}
@@ -115,8 +121,7 @@
 .yn-side{flex:1 1 236px;background:var(--surface-raised);border-right:1px solid var(--line);padding:var(--space-5) var(--space-4);display:flex;flex-direction:column;gap:var(--space-2)}
 .yn-side a{min-height:var(--tap-main);padding:0 var(--space-4);border-radius:var(--radius-pill);display:flex;align-items:center;gap:var(--space-3);text-decoration:none;color:var(--ink-muted)}
 .yn-side a[aria-current]{background:var(--surface-tint);color:var(--action)}
-.yn-side a:is(.yn-side-ask,.yn-side-quiet){border:1px solid var(--control-line);margin-bottom:var(--space-3);color:var(--action)}
-.yn-side a.yn-side-ask{background:var(--ask);border-color:var(--ask);color:var(--on-ask)}
+.yn-side a.yn-side-ask{margin-bottom:var(--space-3);background:var(--ask);color:var(--on-ask)}
 .yn-side-name{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-2);margin-bottom:var(--space-5);color:var(--ink);white-space:nowrap}
 .yn-side-name svg{color:var(--action);flex:none}
 .yn-content{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}

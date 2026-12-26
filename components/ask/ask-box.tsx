@@ -3,6 +3,7 @@
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { KolamMark } from "@/components/ui/kolam-mark";
 import { useSpeech } from "@/hooks/use-speech";
 import { phrases } from "@/shared/phrases/en";
 import { LONGEST_QUESTION_LETTERS } from "@/shared/schemas/ask";
@@ -70,7 +71,11 @@ export function AskBox(props: AskBoxProps) {
             disabled={!speech.canTap || isWaiting}
             onClick={speech.startOrStop}
           >
-            <Icon name={speech.isRecording ? "stop" : "ask"} />
+            {speech.isHearing ? (
+              <KolamMark isDrawing />
+            ) : (
+              <Icon name={speech.isRecording ? "stop" : "ask"} />
+            )}
           </button>
         )}
       </div>

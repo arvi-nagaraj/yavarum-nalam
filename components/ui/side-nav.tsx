@@ -1,13 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { KolamMark } from "@/components/ui/kolam-mark";
-import {
-  askLink,
-  familyLink,
-  hasOwnMicrophone,
-  homeLink,
-  markCurrent,
-} from "@/components/ui/menu-links";
+import { askLink, familyLink, homeLink, markCurrent } from "@/components/ui/menu-links";
 import { phrases } from "@/shared/phrases/en";
 
 export function SideNav({ openSection }: { openSection: string | null }) {
@@ -17,10 +11,10 @@ export function SideNav({ openSection }: { openSection: string | null }) {
         <KolamMark />
         <span className="fact font-serif! font-normal!">{phrases.app.name}</span>
       </div>
-      {/* Always in the same place, but yellow only when the page has no yellow microphone of its own. */}
+      {/* Yellow on every page, so it always looks like the same button. */}
       <Link
         href={askLink.href}
-        className={`body-strong ${hasOwnMicrophone(openSection) ? "yn-side-quiet" : "yn-side-ask"}`}
+        className="yn-side-ask body-strong"
         aria-current={markCurrent(askLink, openSection)}
       >
         <Icon name={askLink.icon} />

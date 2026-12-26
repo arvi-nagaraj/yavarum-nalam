@@ -2,29 +2,38 @@
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { InfoTip } from "@/components/ui/info-tip";
+import { KolamMark } from "@/components/ui/kolam-mark";
 import { SoundBars } from "@/components/voice/sound-bars";
 import { useSpeech } from "@/hooks/use-speech";
 import { phrases } from "@/shared/phrases/en";
+import type { ReactNode } from "react";
 
 const { voice } = phrases;
 
 type VoiceRecorderProps = {
   onHeard: (text: string) => void;
   onTypeInstead: () => void;
+  /** Other ways to start. They can't be tapped while someone talks, but keep their place. */
+  children?: ReactNode;
 };
 
 /** The large microphone, for a screen where talking is the main thing to do. */
-export function VoiceRecorder({ onHeard, onTypeInstead }: VoiceRecorderProps) {
+export function VoiceRecorder({ onHeard, onTypeInstead, children }: VoiceRecorderProps) {
   const speech = useSpeech(onHeard);
   const { isRecording } = speech;
+  const isIdle = !isRecording && !speech.isHearing && !speech.isAsking;
+  const canTapOthers = isIdle && speech.isReady;
 
   return (
-    <div className="flex flex-col items-center gap-4 text-center">
-      <div
-        aria-live="polite"
-        className="flex min-h-ask-tab flex-col items-center justify-end gap-3"
-      >
-        {isRecording && <SoundBars levels={speech.levels} />}
+    <div className="relative flex flex-col items-center gap-3 text-center">
+      {/* Above the microphone without taking room, so nothing moves when someone starts to talk. */}
+      {isRecording && (
+        <div className="absolute bottom-full pb-4">
+          <SoundBars levels={speech.levels} />
+        </div>
+      )}
+      <div aria-live="polite" className="flex flex-col items-center gap-3">
         {speech.isTooQuiet && <p className="body">{voice.tooQuiet}</p>}
         {speech.problem && <p className="body-strong">{speech.problem}</p>}
       </div>
@@ -35,11 +44,23 @@ export function VoiceRecorder({ onHeard, onTypeInstead }: VoiceRecorderProps) {
         disabled={!speech.canTap}
         onClick={speech.startOrStop}
       >
-        <Icon name={isRecording ? "stop" : "ask"} size={52} />
+        {speech.isHearing ? (
+          <KolamMark isDrawing size={64} />
+        ) : (
+          <Icon name={isRecording ? "stop" : "ask"} size={52} />
+        )}
       </button>
-      <p className="body-strong" role="status">
-        {speech.status}
-      </p>
+      <div className="relative">
+        <p className="body-strong" role="status">
+          {speech.status}
+        </p>
+        {/* Beside the words, so they stay in the middle under the microphone. */}
+        {isIdle && (
+          <div className="absolute top-1/2 left-full -translate-y-1/2">
+            <InfoTip label={voice.privacyLabel} text={voice.privacy} />
+          </div>
+        )}
+      </div>
       {isRecording ? (
         <Button look="link" onClick={speech.cancel}>
           {voice.cancel}
@@ -49,7 +70,7 @@ export function VoiceRecorder({ onHeard, onTypeInstead }: VoiceRecorderProps) {
           {voice.typeInstead}
         </Button>
       )}
-      <p className="small yn-muted yn-center">{voice.privacy}</p>
+      {children && <div className={canTapOthers ? "w-full" : "invisible w-full"}>{children}</div>}
     </div>
   );
 }

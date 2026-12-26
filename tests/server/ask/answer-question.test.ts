@@ -320,7 +320,10 @@ describe("intent check", () => {
       setSarvamReply(reply);
       const answer = await answerQuestion("What tablets does Paati take?");
 
-      expect(answer).toMatchObject({ title: phrases.answers.unknownTitle });
+      expect(answer).toMatchObject({
+        title: phrases.answers.unknownTitle,
+        isOffTopic: true,
+      });
       expect(requestIntent).toHaveBeenCalledTimes(2);
     },
   );

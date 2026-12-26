@@ -69,6 +69,8 @@ const messageAnswerSchema = z.object({
   title: z.string(),
   text: z.string(),
   phoneNumbers: z.array(z.object({ label: z.string(), phoneNumber: z.string() })),
+  /** Not a question about the records, such as "Hello", so Ask suggests some that are. */
+  isOffTopic: z.boolean().optional(),
 });
 
 export const askAnswerSchema = z.discriminatedUnion("kind", [

@@ -17,6 +17,8 @@ export type Turn = { question: string; wasSpoken: boolean; state: TurnState };
 type AskTurnProps = {
   turn: Turn;
   isLast: boolean;
+  /** Shown when the question wasn't about the records. */
+  readyQuestions: string[];
   element?: Ref<HTMLElement>;
   onAsk: (question: string) => void;
   onTryAgain: () => void;
@@ -26,13 +28,11 @@ type AskTurnProps = {
 
 /** One question and its answer. Only the last one offers something to tap. */
 export function AskTurn(props: AskTurnProps) {
-  const { turn, isLast, element, onAsk, onTryAgain, onChangeWords } = props;
+  const { turn, isLast, readyQuestions, element, onAsk, onTryAgain, onChangeWords } = props;
   const { question, wasSpoken, state } = turn;
   const canChange = isLast && wasSpoken && state.step !== "waiting" && onChangeWords;
   const nextQuestions =
-    isLast && state.step === "answered" && state.answer.kind !== "message"
-      ? state.answer.nextQuestions
-      : [];
+    isLast && state.step === "answered" ? findNextQuestions(state.answer, readyQuestions) : [];
 
   return (
     <article ref={element} className="flex scroll-mt-5 flex-col gap-5">
@@ -60,6 +60,14 @@ export function AskTurn(props: AskTurnProps) {
       )}
     </article>
   );
+}
+
+function findNextQuestions(answer: AskAnswer, readyQuestions: string[]) {
+  if (answer.kind !== "message") {
+    return answer.nextQuestions;
+  }
+
+  return answer.isOffTopic ? readyQuestions : [];
 }
 
 type FailedAnswerProps = {
