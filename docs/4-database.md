@@ -215,7 +215,7 @@ Voice itself has no field, because it is never stored.
 | `answers` | `asked_by`, `text`, `language`, `expires_at` | Lets the app read aloud only its own sentences; deleted after a day |
 | `telegram_links` | `person_id`, `token_hash`, `expires_at`, `used_at`, `chat_id`, `stopped_at` | Connects one person to one Telegram chat. Only the token’s hash is kept, and it lasts 15 minutes. A chat belongs to one person; a new link replaces the old one. stopped\_at is set when they block the bot. Kept out of `people` so the family cannot read anyone’s chat ID |
 | `telegram_inbox` | `update_id`, `person_id`, `kind`, `handled_at` | No `family_id`; stops a repeated message being handled twice. Also has file\_id (Telegram’s own ID for a voice note, never the sound), button\_reply, attempts and claimed\_until, so an unfinished message can be picked up again |
-| `ai_runs` | `request_id`, `person_id`, `pipeline`, `model`, `milliseconds`, `result`, `error_code` | Also counts daily use per person, per family and for the whole app; no health content |
+| `ai_runs` | `family_id`, `person_id`, `pipeline`, `model`, `milliseconds`, `result`, `error_code` | Also counts daily use per person, per family and for the whole app; no health content |
 
 ## Who can read and change what
 
@@ -267,6 +267,8 @@ create policy people_update_self on people for update to authenticated
 | `my_person`, `my_family`, `is_admin` | Used by policies | Look up the signed-in person |
 | `create_family` | Signed in with an account, no family yet | Creates the family and its admin |
 | `add_person` | Admin | Adds a member who has agreed, with a `nudges` row in each direction for everyone |
+| `add_people` | Admin | Adds everyone on a checked list, or nobody |
+| `start_ai_run`, `finish_ai_run` | Member | Checks today’s limits and notes a Sarvam call; then notes how it went |
 | `remove_person` | Admin | Ends their login, links and reminders. Their records stay |
 | `create_invite` | Admin | Cancels the old link and saves a new one |
 | `peek_invite` | Anyone with the link | Returns names for the join screen; changes nothing |
@@ -424,9 +426,10 @@ The other two claim functions follow the same pattern.
 | Part | Tables | Status |
 | --- | --- | --- |
 | 1. Family | `families`, `people`, `invites`, `nudges` | Written in `supabase/migrations/20261226100000_family.sql` and tested. On the Supabase project since December 26, 2026 |
-| 2. Papers | `records`, `doctors`, `medicines`, `readings`, `updates`, `ai_runs`, the view and the `papers` bucket | Next |
-| 3. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
-| 4. Visits | `appointments` | Later |
+| 2. AI limits | `ai_runs`, and `add_people` | Written in `supabase/migrations/20261226140000_ai_runs_and_add_people.sql` and tested. On the Supabase project since December 26, 2026 |
+| 3. Papers | `records`, `doctors`, `medicines`, `readings`, `updates`, the view and the `papers` bucket | Next |
+| 4. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
+| 5. Visits | `appointments` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 
@@ -445,7 +448,7 @@ Ten of the 18 tables, their access rules, five functions and the view were tried
 
 **One error was found and fixed.** The first name matching did not remove “5 mg”, so the list showed both the old and the new dose of Amlodipine. The cases in the matching table above are now permanent tests.
 
-**Not tested yet:** `health_notes`, `nudges`, `updates`, `deliveries`, `answers`, `telegram_links`, `telegram_inbox`, `ai_runs`, storage rules, and the other functions.
+**Not tested yet:** `health_notes`, `nudges`, `updates`, `deliveries`, `answers`, `telegram_links`, `telegram_inbox`, storage rules, and the other functions.
 
 ## Open points
 
