@@ -7,7 +7,7 @@ import { ApiError } from "@/server/api-error";
 import { callFunction } from "@/server/db/call-function";
 import { findPaper } from "@/server/papers/get-papers";
 import { removeFile } from "@/server/papers/paper-files";
-import { removeTitle } from "@/shared/compare-names";
+import { removeTitle } from "@/shared/remove-title";
 import { checkedPaperSchema, type CheckedPaper } from "@/shared/schemas/paper";
 
 type SavePaperProblem = "already_saved" | "invalid_date" | "failed";

@@ -6,10 +6,8 @@ import { InfoTip } from "@/components/ui/info-tip";
 import { KolamMark } from "@/components/ui/kolam-mark";
 import { SoundBars } from "@/components/voice/sound-bars";
 import { useSpeech } from "@/hooks/use-speech";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 import type { ReactNode } from "react";
-
-const { voice } = phrases;
 
 type VoiceRecorderProps = {
   onHeard: (text: string) => void;
@@ -20,6 +18,7 @@ type VoiceRecorderProps = {
 
 /** The large microphone, for a screen where talking is the main thing to do. */
 export function VoiceRecorder({ onHeard, onTypeInstead, children }: VoiceRecorderProps) {
+  const { voice } = usePhrases();
   const speech = useSpeech(onHeard);
   const { isRecording } = speech;
   const isIdle = !isRecording && !speech.isHearing && !speech.isAsking;
@@ -50,7 +49,8 @@ export function VoiceRecorder({ onHeard, onTypeInstead, children }: VoiceRecorde
           <Icon name={isRecording ? "stop" : "ask"} size={52} />
         )}
       </button>
-      <div className="relative">
+      {/* The margin keeps room for the note's icon, however long the words are. */}
+      <div className="relative mx-[var(--tap-min)]">
         <p className="body-strong" role="status">
           {speech.status}
         </p>

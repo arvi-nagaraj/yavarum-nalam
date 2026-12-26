@@ -4,12 +4,11 @@ import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { startFamily } from "@/server/family/family-actions";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 import { LONGEST_NAME_LETTERS } from "@/shared/schemas/family";
 
-const { setup, states } = phrases;
-
 export function StartFamilyForm({ suggestedName }: { suggestedName: string }) {
+  const { setup, states } = usePhrases();
   const [problem, start, isStarting] = useActionState(startFamily, null);
 
   return (

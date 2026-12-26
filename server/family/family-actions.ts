@@ -11,7 +11,8 @@ import { isDemoSignIn } from "@/server/config";
 import { callFunction } from "@/server/db/call-function";
 import { getJoinPath } from "@/server/family/accept-invite";
 import { tidyPhoneNumber } from "@/server/family/tidy-phone-number";
-import { phrases } from "@/shared/phrases/en";
+import { fill } from "@/shared/phrases/fill";
+import { getRequestPhrases } from "@/server/language/request-language";
 import { LONGEST_NAME_LETTERS, newPeopleSchema, type NewPeople } from "@/shared/schemas/family";
 
 const startFamilySchema = z.object({
@@ -31,11 +32,13 @@ export async function startFamily(_previousProblem: string | null, form: FormDat
   }
 
   const { name } = details.data;
+  const { setup, language } = await getRequestPhrases();
 
   try {
     await callFunction(await createServerSupabase(), "create_family", {
-      family_name: phrases.setup.familyName(name),
+      family_name: fill(setup.familyName, { name }),
       person_name: name,
+      person_language: language,
     });
   } catch {
     return "failed";

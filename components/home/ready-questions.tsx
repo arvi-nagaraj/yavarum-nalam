@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icon";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 import { readyQuestionsSchema } from "@/shared/schemas/ask";
 import { sendToApi } from "@/shared/send-to-api";
 
 /** Null means they are out of date, so new ones are written while the rest of Home shows. */
 export function ReadyQuestions({ questions }: { questions: string[] | null }) {
+  const phrases = usePhrases();
   const [shown, setShown] = useState(questions);
   const hasAsked = useRef(false);
 

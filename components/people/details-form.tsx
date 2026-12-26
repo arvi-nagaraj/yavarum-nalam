@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
 import { savePersonDetails, type PersonDetailsProblem } from "@/server/family/save-person-details";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import {
   BLOOD_GROUPS,
   LONGEST_DETAIL_LETTERS,
@@ -13,11 +14,10 @@ import {
   type PersonDetails,
 } from "@/shared/schemas/person-details";
 
-const { details: words } = phrases;
-
 type DetailsFormProps = { personId: string; name: string; saved: PersonDetails };
 
 export function DetailsForm({ personId, name, saved }: DetailsFormProps) {
+  const { details: words } = usePhrases();
   const [details, setDetails] = useState(saved);
   // Kept as text, so a half-typed year isn't changed while someone types.
   const [birthYear, setBirthYear] = useState(saved.birth_year?.toString() ?? "");
@@ -106,7 +106,7 @@ export function DetailsForm({ personId, name, saved }: DetailsFormProps) {
         )}
       </div>
       <Button type="submit" isWide disabled={isSaving}>
-        {isSaving ? words.saving : words.save(name)}
+        {isSaving ? words.saving : fill(words.save, { name })}
       </Button>
     </form>
   );

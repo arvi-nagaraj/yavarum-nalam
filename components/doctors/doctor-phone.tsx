@@ -4,14 +4,14 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { saveDoctorPhone, type DoctorPhoneProblem } from "@/server/doctors/doctor-actions";
-import { phrases } from "@/shared/phrases/en";
-
-const { doctors } = phrases;
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 
 type DoctorPhoneProps = { doctorId: string; name: string; phone: string | null };
 
 /** Adds a missing number, or changes one that is wrong. */
 export function DoctorPhone({ doctorId, name, phone }: DoctorPhoneProps) {
+  const { doctors } = usePhrases();
   const [isEditing, setIsEditing] = useState(false);
   const [typedPhone, setTypedPhone] = useState(phone ?? "");
   const [problem, setProblem] = useState<DoctorPhoneProblem | null>(null);
@@ -30,7 +30,9 @@ export function DoctorPhone({ doctorId, name, phone }: DoctorPhoneProps) {
       <div>
         <Button
           look="link"
-          aria-label={phone ? doctors.changeNumberFor(name) : doctors.addNumberFor(name)}
+          aria-label={
+            phone ? fill(doctors.changeNumberFor, { name }) : fill(doctors.addNumberFor, { name })
+          }
           onClick={() => setIsEditing(true)}
         >
           {phone ? doctors.changeNumber : doctors.addNumber}
@@ -42,7 +44,7 @@ export function DoctorPhone({ doctorId, name, phone }: DoctorPhoneProps) {
   return (
     <form action={save} className="flex flex-col gap-3">
       <Field
-        label={doctors.numberFor(name)}
+        label={fill(doctors.numberFor, { name })}
         type="tel"
         value={typedPhone}
         maxLength={60}

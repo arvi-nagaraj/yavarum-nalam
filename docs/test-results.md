@@ -130,9 +130,11 @@ Saved replies are in `tests/ai/output/`, which Git ignores. They are reused, so 
 
 ```
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-papers
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-paper-meaning
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-ask
-node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps simple
-node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps final new-recaps
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps parts
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps parts new-recaps
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps parts fair-recaps
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-voice
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-wording
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-wording hi-when

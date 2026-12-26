@@ -4,9 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AskButton } from "@/components/ui/ask-button";
 import { Button } from "@/components/ui/button";
 import { KolamMark } from "@/components/ui/kolam-mark";
-import { phrases } from "@/shared/phrases/en";
-
-const { landing } = phrases;
+import { usePhrases } from "@/hooks/use-phrases";
 
 /** What is on screen, in order, and how long each part stays. */
 const SCENES = [
@@ -20,6 +18,9 @@ type Scene = "ready" | (typeof SCENES)[number]["name"] | "answered";
 
 /** Plays a question and its answer once, when someone scrolls to it. */
 export function AskDemo() {
+  const { landing, language } = usePhrases();
+  // English readers see a Tamil question, to show that any of the languages works.
+  const exampleLanguage = language === "en" ? "ta" : language;
   const element = useRef<HTMLDivElement>(null);
   // Complete from the start, for anyone without JavaScript or who prefers less motion.
   const [scene, setScene] = useState<Scene>("answered");
@@ -80,10 +81,12 @@ export function AskDemo() {
             </span>
           </div>
           <div className="yn-demo-question">
-            <p className="body-strong" lang="ta">
+            <p className="body-strong" lang={exampleLanguage}>
               {landing.exampleQuestion}
             </p>
-            <p className="small yn-muted">{landing.exampleQuestionInEnglish}</p>
+            {language === "en" && (
+              <p className="small yn-muted">{landing.exampleQuestionInEnglish}</p>
+            )}
           </div>
         </div>
         <div className="yn-note relative gap-4! p-5!">
@@ -92,7 +95,7 @@ export function AskDemo() {
             <KolamMark isDrawing size={56} />
           </span>
           <div className="yn-demo-answer flex flex-col gap-4">
-            <p className="title" lang="ta">
+            <p className="title" lang={exampleLanguage}>
               {landing.exampleAnswer}
             </p>
             <div>

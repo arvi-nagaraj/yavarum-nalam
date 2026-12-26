@@ -82,7 +82,12 @@ export function scorePaper(expected: Expected, reply: unknown) {
     const timesAndPlace = [read?.times, read?.where].filter(Boolean).join(", ");
     compare(`medicines.${row}.times`, correct?.timesWritten, read?.times, timesAndPlace);
     compare(`medicines.${row}.food`, food, read?.food, read?.food);
-    compare(`medicines.${row}.days`, correct?.days, read?.days, draft.medicines[row]?.days);
+    compare(
+      `medicines.${row}.days`,
+      correct?.daysWritten,
+      read?.days,
+      read?.days?.replace(/^for /i, ""),
+    );
     compare(
       `medicines.${row}.purpose`,
       correct?.purpose,

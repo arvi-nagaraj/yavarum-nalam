@@ -104,7 +104,8 @@ async function readMedicines(login: Login) {
   const { rows } = await runAs(
     database,
     login,
-    `select name, strength, is_on_latest, has_ended, doctor_name
+    `select name, strength, is_on_latest, doctor_name,
+            coalesce(ends_on < '2026-12-26', false) as has_ended
      from newest_medicines order by name, strength`,
   );
 

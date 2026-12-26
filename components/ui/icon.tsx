@@ -16,6 +16,8 @@ export function Icon({ name, size = 24 }: { name: IconName; size?: number }) {
   return (
     <svg
       aria-hidden="true"
+      // Long words beside an icon must not squeeze it.
+      className="flex-none"
       width={size}
       height={size}
       viewBox="0 0 24 24"

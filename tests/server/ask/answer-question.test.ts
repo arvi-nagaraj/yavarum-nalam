@@ -7,7 +7,11 @@ import { getMedicines } from "@/server/medicines/get-medicines";
 import { getPersonLabel, requestIntent } from "@/server/sarvam/request-intent";
 import { requestItems } from "@/server/sarvam/request-items";
 import { requestWording } from "@/server/sarvam/request-wording";
+import { getRequestPhrases } from "@/server/language/request-language";
+import { loadPhrases } from "@/server/language/load-phrases";
+import type { Language } from "@/shared/languages";
 import { phrases } from "@/shared/phrases/en";
+import { fill } from "@/shared/phrases/fill";
 import family from "@/server/sample-family/family.json";
 import { createFakeIntent, createFakeItems } from "@/tests/fakes/fake-intent.mjs";
 import adviceQuestions from "@/tests/data/advice-questions.json";
@@ -18,6 +22,7 @@ vi.mock("@/server/sarvam/request-intent", { spy: true });
 vi.mock("@/server/sarvam/request-items", { spy: true });
 vi.mock("@/server/sarvam/request-wording", { spy: true });
 vi.mock("@/server/family/get-family");
+vi.mock("@/server/language/request-language");
 vi.mock("@/server/health/get-readings");
 vi.mock("@/server/medicines/get-medicines");
 vi.mock("@/server/ai-runs/track-ai-run", () => ({
@@ -39,6 +44,7 @@ beforeEach(() => {
     }),
   );
   setWording("not JSON");
+  setLanguage("en");
   vi.mocked(requestItems).mockImplementation(async ({ text, items, shownItems }) =>
     createFakeItems({
       spoken_text: text,
@@ -83,6 +89,11 @@ function setSarvamReply(reply: object | string) {
     });
   vi.mocked(requestIntent).mockResolvedValue(isBad ? reply : keep(EMPTY_INTENT));
   vi.mocked(requestItems).mockResolvedValue(isBad ? reply : keep(EMPTY_ITEMS));
+}
+
+/** The one the person chose, whatever language they ask in. */
+function setLanguage(language: Language) {
+  vi.mocked(getRequestPhrases).mockResolvedValue(loadPhrases(language));
 }
 
 function setWording(reply: object | string) {
@@ -146,7 +157,7 @@ describe("medicines", () => {
     const answer = await answerQuestion("What does Paati take for asthma?");
 
     expect(answer).toMatchObject({
-      sentence: phrases.answers.noMatchTitle("Paati", "asthma"),
+      sentence: fill(phrases.answers.noMatchTitle, { person: "Paati", topic: "asthma" }),
       medicines: { length: 3 },
     });
   });
@@ -190,8 +201,8 @@ describe("the wording", () => {
   });
 
   it("fills Sarvam's Tamil sentence with the saved facts", async () => {
+    setLanguage("ta");
     setWording({
-      language: "ta",
       answer: "{person} {when} {medicines} சாப்பிடுறாங்க.",
       next_questions: ["இதை எந்த doctor குடுத்தாங்க?", "Metformin நல்லதா?"],
     });
@@ -200,6 +211,28 @@ describe("the wording", () => {
       language: "ta",
       sentence: "Paati காலையில, சாப்பாட்டுக்கு அப்புறம் Amlodipine 5 mg சாப்பிடுறாங்க.",
       nextQuestions: ["இதை எந்த doctor குடுத்தாங்க?"],
+    });
+  });
+
+  it("answers in the chosen language, whatever language was spoken", async () => {
+    setLanguage("ta");
+    setSarvamReply({ type: "ask_medicines", topic: "Amlodipine", items: ["M1"] });
+    const answer = await answerQuestion("दादी Amlodipine कब लेती हैं?");
+    const [request] = vi.mocked(requestWording).mock.lastCall ?? [];
+
+    expect(request).toMatchObject({ language: "ta" });
+    // Sarvam's reply can't be used here, so even our own sentence must be in Tamil.
+    expect(answer).toMatchObject({
+      language: "ta",
+      sentence: expect.stringMatching(/\p{Script=Tamil}/u),
+    });
+  });
+
+  it("does not use a sentence in another language", async () => {
+    setLanguage("ta");
+    setWording({ answer: "{person} {when} {medicines} लेते हैं।", next_questions: [] });
+    expect(await ask()).toMatchObject({
+      sentence: expect.not.stringMatching(/\p{Script=Devanagari}/u),
     });
   });
 
@@ -229,7 +262,9 @@ describe("the wording", () => {
 
   it("never says someone takes a medicine that has a caution", async () => {
     setSarvamReply({ type: "ask_medicines", topic: "Atorvastatin", items: ["M3"] });
-    expect(await ask()).toMatchObject({ sentence: phrases.answers.foundTitle("Paati") });
+    expect(await ask()).toMatchObject({
+      sentence: fill(phrases.answers.foundTitle, { person: "Paati" }),
+    });
     expect(requestWording).not.toHaveBeenCalled();
   });
 });
@@ -258,7 +293,7 @@ describe("who prescribed it", () => {
     const reply = { type: "ask_prescriber", topic: "cholesterol", items: ["M3"] };
     setSarvamReply(reply);
     expect(await answerQuestion("Who gave Paati the cholesterol tablet?")).toMatchObject({
-      sentence: phrases.answers.closestTitle("Atorvastatin 10 mg"),
+      sentence: fill(phrases.answers.closestTitle, { names: "Atorvastatin 10 mg" }),
       medicines: [{ name: "Atorvastatin 10 mg" }],
     });
   });
@@ -299,14 +334,14 @@ describe("test results", () => {
 
     const june = { period: "June", from_date: "2026-06-01", to_date: "2026-06-30" };
     expect(await getResults(june)).toMatchObject({
-      sentence: phrases.answers.noResultThenTitle("June"),
+      sentence: fill(phrases.answers.noResultThenTitle, { period: "June" }),
       results: { length: 2 },
     });
   });
 
   it("shows everything when the test isn't saved, and ignores a date that isn't one", async () => {
     expect(await getResults({ topic: "BP" })).toMatchObject({
-      sentence: phrases.answers.noResultMatchTitle("Paati", "BP"),
+      sentence: fill(phrases.answers.noResultMatchTitle, { person: "Paati", topic: "BP" }),
       results: { length: 2 },
     });
     expect((await getResults({ from_date: "last week" }))?.results).toHaveLength(2);

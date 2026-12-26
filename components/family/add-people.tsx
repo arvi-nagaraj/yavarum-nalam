@@ -5,16 +5,16 @@ import { addToList, createNewPerson, type NewPerson } from "@/components/family/
 import { ReviewPeople } from "@/components/family/review-people";
 import { Message } from "@/components/ui/message";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import { familyDraftSchema } from "@/shared/schemas/family";
 import { sendToApi } from "@/shared/send-to-api";
-
-const { setup, voice } = phrases;
 
 type Step = "talking" | "making" | "reviewing";
 
 /** Talk about the family, or type. Both end at the same list to check. */
 export function AddPeople() {
+  const { setup, voice } = usePhrases();
   const [step, setStep] = useState<Step>("talking");
   const [people, setPeople] = useState<NewPerson[]>([]);
   const [heardText, setHeardText] = useState("");
@@ -66,7 +66,7 @@ export function AddPeople() {
   return (
     <>
       <h1 className="title">{heardText ? setup.reviewTitle : setup.typeTitle}</h1>
-      {heardText && <p className="body yn-muted">{voice.quote(heardText)}</p>}
+      {heardText && <p className="body yn-muted">{fill(voice.quote, { text: heardText })}</p>}
       {step === "making" ? (
         <Message isWaiting title={setup.making} />
       ) : (

@@ -1,9 +1,9 @@
+"use client";
+
 import { Field } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 import { READING_KINDS, type ResultDetails } from "@/shared/schemas/paper";
-
-const { check, health } = phrases;
 
 type ResultFieldsProps = {
   result: ResultDetails;
@@ -12,6 +12,7 @@ type ResultFieldsProps = {
 };
 
 export function ResultFields({ result, showsMissing, onChange }: ResultFieldsProps) {
+  const { check, health } = usePhrases();
   return (
     <>
       <Field

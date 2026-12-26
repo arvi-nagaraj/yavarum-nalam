@@ -5,7 +5,7 @@ import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { ApiError } from "@/server/api-error";
 import { callFunction } from "@/server/db/call-function";
 
-type AiRun = { pipeline: "voice" | "family" | "ask" | "home"; model: string };
+type AiRun = { pipeline: "voice" | "family" | "ask" | "home" | "speech"; model: string };
 
 export async function trackAiRun<Result>(run: AiRun, work: () => Promise<Result>) {
   const supabase = await createServerSupabase();

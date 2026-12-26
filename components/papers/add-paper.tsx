@@ -1,20 +1,20 @@
 "use client";
 
+import type { Phrases } from "@/shared/phrases/phrases";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { shrinkPhoto } from "@/components/papers/shrink-photo";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { useIsReady } from "@/hooks/use-is-ready";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 import { addedPaperSchema, LARGEST_PAPER_BYTES } from "@/shared/schemas/paper";
 import { sendToApi } from "@/shared/send-to-api";
 
-const { papers } = phrases;
-
-type Problem = keyof typeof papers.problems;
+type Problem = keyof Phrases["papers"]["problems"];
 
 export function AddPaper({ personId }: { personId: string }) {
+  const { papers } = usePhrases();
   const router = useRouter();
   const isReady = useIsReady();
   const camera = useRef<HTMLInputElement>(null);

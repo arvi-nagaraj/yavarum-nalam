@@ -1,9 +1,11 @@
+"use client";
+
+import type { Phrases } from "@/shared/phrases/phrases";
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import type { FamilyMember } from "@/server/family/get-family";
-
-const { family, relations } = phrases;
 
 type PersonCardProps = {
   person: FamilyMember;
@@ -12,7 +14,8 @@ type PersonCardProps = {
 };
 
 export function PersonCard({ person, lastPaper }: PersonCardProps) {
-  const relation = person.isMe ? family.you : describeRelation(person.relation);
+  const { family, relations } = usePhrases();
+  const relation = person.isMe ? family.you : describeRelation(person.relation, relations);
 
   return (
     <li className="flex">
@@ -20,7 +23,11 @@ export function PersonCard({ person, lastPaper }: PersonCardProps) {
         <span className="min-w-0">
           <span className="fact block wrap-anywhere">{person.name}</span>
           {relation && <span className="body yn-muted block">{relation}</span>}
-          {lastPaper && <span className="body yn-muted block">{family.lastPaper(lastPaper)}</span>}
+          {lastPaper && (
+            <span className="body yn-muted block">
+              {fill(family.lastPaper, { date: lastPaper })}
+            </span>
+          )}
         </span>
         {/* A phone has no room for it beside a long name. */}
         <span className="hidden flex-none text-action laptop:block">
@@ -32,6 +39,6 @@ export function PersonCard({ person, lastPaper }: PersonCardProps) {
 }
 
 /** The database can also hold a word such as "child", which has no phrase, so it isn't shown. */
-function describeRelation(relation: string | null) {
+function describeRelation(relation: string | null, relations: Phrases["relations"]) {
   return Object.entries(relations).find(([key]) => key === relation)?.[1] ?? null;
 }

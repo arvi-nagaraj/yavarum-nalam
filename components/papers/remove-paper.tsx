@@ -3,9 +3,8 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { removePaper } from "@/server/papers/paper-actions";
-import { phrases } from "@/shared/phrases/en";
-
-const { papers } = phrases;
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 
 type RemovePaperProps = {
   recordId: string;
@@ -14,6 +13,7 @@ type RemovePaperProps = {
 };
 
 export function RemovePaper({ recordId, name }: RemovePaperProps) {
+  const { papers } = usePhrases();
   const [isAsking, setIsAsking] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
   const [isRemoving, startRemoving] = useTransition();
@@ -27,14 +27,14 @@ export function RemovePaper({ recordId, name }: RemovePaperProps) {
   if (!isAsking) {
     return (
       <Button look="link" onClick={() => setIsAsking(true)}>
-        {papers.removePaper(name)}
+        {fill(papers.removePaper, { paper: name })}
       </Button>
     );
   }
 
   return (
-    <div className="yn-note" role="group" aria-label={papers.removePaper(name)}>
-      <p className="body-strong">{papers.removeQuestion(name)}</p>
+    <div className="yn-note" role="group" aria-label={fill(papers.removePaper, { paper: name })}>
+      <p className="body-strong">{fill(papers.removeQuestion, { paper: name })}</p>
       {hasFailed && (
         <p role="alert" className="body">
           {papers.removeFailed}

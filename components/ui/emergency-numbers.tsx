@@ -4,12 +4,12 @@ import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { SelectField } from "@/components/ui/select-field";
 import { findEmergencyNumbers, LISTED_STATES } from "@/shared/emergency";
-import { phrases } from "@/shared/phrases/en";
-
-const { answers, check, emergency: words } = phrases;
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 
 /** 112 works everywhere, so it shows before anyone chooses a state, and without JavaScript. */
 export function EmergencyNumbers() {
+  const { answers, check, emergency: words } = usePhrases();
   const [stateCode, setStateCode] = useState("");
   const [anyEmergency, ...stateNumbers] = findEmergencyNumbers(stateCode).numbers;
 
@@ -24,7 +24,7 @@ export function EmergencyNumbers() {
           </div>
           <a href={`tel:${anyEmergency.phoneNumber}`} className="yn-btn yn-btn--wide body-strong">
             <Icon name="call" size={22} />
-            {words.callNumber(anyEmergency.phoneNumber)}
+            {fill(words.callNumber, { phoneNumber: anyEmergency.phoneNumber })}
           </a>
         </section>
       )}
@@ -37,9 +37,9 @@ export function EmergencyNumbers() {
           <option value="" disabled>
             {check.choose}
           </option>
-          {LISTED_STATES.map(({ code, name }) => (
+          {LISTED_STATES.map(({ code }) => (
             <option key={code} value={code}>
-              {name}
+              {words.states[code]}
             </option>
           ))}
         </SelectField>
@@ -56,7 +56,7 @@ export function EmergencyNumbers() {
                 <a
                   href={`tel:${phoneNumber}`}
                   className={`yn-btn body-strong flex-none ${service === "healthAdvice" ? "yn-btn--secondary" : ""}`}
-                  aria-label={words.callNumber(phoneNumber)}
+                  aria-label={fill(words.callNumber, { phoneNumber })}
                 >
                   <Icon name="call" size={22} />
                   {words.call}

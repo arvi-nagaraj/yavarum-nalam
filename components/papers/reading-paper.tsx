@@ -3,9 +3,7 @@
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { usePaperReading } from "@/hooks/use-paper-reading";
-import { phrases } from "@/shared/phrases/en";
-
-const { papers, states } = phrases;
+import { usePhrases } from "@/hooks/use-phrases";
 
 type ReadingPaperProps = {
   recordId: string;
@@ -14,6 +12,7 @@ type ReadingPaperProps = {
 };
 
 export function ReadingPaper({ recordId, onFinished, onTypeInstead }: ReadingPaperProps) {
+  const { papers, states } = usePhrases();
   const { step, tryAgain } = usePaperReading(recordId, onFinished);
 
   if (step === "reading") {

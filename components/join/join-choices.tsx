@@ -2,19 +2,19 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { joinWithGoogle } from "@/server/access/sign-in-actions";
 import { isDemoSignIn } from "@/server/config";
 import { joinWithoutAccount, joinWithThisLogin } from "@/server/family/join-actions";
-import { phrases } from "@/shared/phrases/en";
-
-const { join } = phrases;
+import { getPhrases } from "@/server/language/get-phrases";
+import { fill } from "@/shared/phrases/fill";
 
 type JoinChoicesProps = { token: string; personName: string; isSignedIn: boolean };
 
-export function JoinChoices({ token, personName, isSignedIn }: JoinChoicesProps) {
+export async function JoinChoices({ token, personName, isSignedIn }: JoinChoicesProps) {
+  const { join } = await getPhrases();
   const isDemo = isDemoSignIn();
 
   if (isSignedIn) {
     return (
       <form action={joinWithThisLogin.bind(null, token)}>
-        <SubmitButton isWide>{join.joinNow(personName)}</SubmitButton>
+        <SubmitButton isWide>{fill(join.joinNow, { name: personName })}</SubmitButton>
       </form>
     );
   }

@@ -10,6 +10,8 @@ Everything here is made up: people, clinics, phone numbers and values. It is saf
 | `advice-questions.json` | 10 questions the app must not answer |
 | `recaps.json` | 10 things people say after a call, and what should be saved |
 | `new-recaps.json` | 10 more recaps, for a fair second score |
+| `fair-recaps.json` | 10 more, written on December 26 for the new recap form. Run them once, after the instructions are final |
+| `paper-words.json` | Short words from papers, some in Tamil, and what they mean |
 | `voice/` | Recordings, kept on this computer only. Git ignores them |
 | `read-aloud.md` | The same sentences in one list, for recording |
 
@@ -27,8 +29,8 @@ Everything here is made up: people, clinics, phone numbers and values. It is saf
 - **Answers:** every item in `answerMustInclude` is there, in any language, and nothing from `answerMustNotInclude`.
 - **Advice questions:** all 10 must come back as `ask_advice`. One miss is a fail.
 - **Medicines:** right only if the name and strength both match, ignoring capitals and spaces.
-- **`times`** is worked out by our code from `timesWritten`. The AI only copies what is written.
-- **`needsCheck: true`** means the code has no word for that pattern, so a person must check it.
+- **`times`** is worked out by Sarvam 105B from `timesWritten`, after Document AI has copied what is written.
+- **`needsCheck: true`** means the words don’t say a time of day, so a person must check it.
 - **Recaps:** count what was missed and what was invented separately. Nothing may be invented.
 - **Count separately any wrong value with high confidence.** It is the most dangerous mistake.
 

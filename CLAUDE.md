@@ -47,8 +47,8 @@ Read only the parts a task needs. Each file is long.
 - Follow the folder layout in section 5 of `docs/3-architecture.md`. Services in `server/` never import from `app/`.
 - **Only `server/sarvam/` calls Sarvam.** It adds the key, a time limit, retries and logging.
 - Check Sarvam's current documentation before writing each call. Model names in the docs were right on December 24, 2026.
-- Ask is a fixed lookup, not RAG: the model picks a question type, our code runs the query, and Sarvam words the answer in the asker's language. Sarvam sees blanks such as `{medicines}`, never the facts. Our code fills them in, refuses a sentence with any fact of its own, and then uses our own plain sentence. The saved facts always show below. Advice, emergencies and "I don't have that" stay in our own words.
-- No sentence is written inside a screen. All words live in the language files: `ta`, `kn`, `hi`, `en`.
+- Ask is a fixed lookup, not RAG: the model picks a question type, our code runs the query, and Sarvam words the answer in the person's chosen language, whatever language they asked in. Sarvam sees blanks such as `{medicines}`, never the facts. Our code fills them in, refuses a sentence with any fact of its own, and then uses our own plain sentence. The saved facts always show below. Advice, emergencies and "I don't have that" stay in our own words.
+- No sentence is written inside a screen. Write new words in `shared/phrases/en.ts`, then run `npm run translate`: Sarvam makes `ta`, `kn` and `hi`. Never edit those three by hand. Put better words in `corrections.json`, which always wins.
 - Every screen has four states: loading, empty, error, ready. Use `Loading` for a page that is opening, and `Message` for the rest.
 - Reminders are saved first and always shown on Home. They are then sent on Telegram to anyone who has connected it by tapping Start. Answering in one place clears both.
 - Times are stored in UTC and shown in Indian time. Supabase Cron schedules are written in UTC.
@@ -111,7 +111,8 @@ const x = a.d > b.d;
 - Import with `@/`, not `../../..`.
 
 ```
-app/                  pages and API routes only
+app/[language]/       pages, one copy per language; addresses have no language in them
+app/api/, app/auth/   API routes only
 components/ui/        design system pieces: button.tsx, medicine-row.tsx
 components/<feature>/ parts used by one feature: ask/, papers/, visits/
 hooks/                use-recorder.ts, use-paper-status.ts
@@ -163,7 +164,7 @@ More rules load by themselves when you work on matching files: `.claude/rules/ne
 - Turn on `strict` in TypeScript. Set up Prettier with `semi: true`, `singleQuote: false`, `printWidth: 100`.
 - In ESLint, make these errors: `id-length` with `min: 2` and `properties: "never"`, `curly`, `max-depth` of 3, `no-explicit-any`, and unhandled promises. The tool then keeps the style, not memory.
 - Check that `.gitignore` covers `.env*` but keeps `.env.example`. Turn on GitHub secret scanning and push protection before the first push, and add a secret scan, such as Gitleaks, that runs before each commit.
-- Add these commands: `dev`, `build`, `check` (types, lint, format, `check:colors`, and `build-tokens.mjs --check`), `test`, `test:db`, `check:secrets`, `check:colors` (`node scripts/check-colors.mjs`), `tokens` (`node scripts/build-tokens.mjs`).
+- Add these commands: `dev`, `build`, `check` (types, lint, format, `check:colors`, and `build-tokens.mjs --check`), `test`, `test:db`, `check:secrets`, `check:colors` (`node scripts/check-colors.mjs`), `tokens` (`node scripts/build-tokens.mjs`), `translate` (paid Sarvam calls, only for new or changed words).
 
 ## Order of work
 

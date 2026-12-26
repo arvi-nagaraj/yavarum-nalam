@@ -4,3 +4,12 @@ import { z } from "zod";
 export const LONGEST_RECORDING_SECONDS = 29;
 
 export const heardSpeechSchema = z.object({ text: z.string() });
+
+export const LONGEST_SPEECH_LETTERS = 600;
+
+export const speechRequestSchema = z.object({
+  text: z.string().trim().min(1).max(LONGEST_SPEECH_LETTERS),
+});
+
+/** An MP3, as base64 text. */
+export const speechSchema = z.object({ audio: z.string().min(1) });

@@ -2,29 +2,36 @@
 // It gives the value, its date and where it came from, and never says if a value is good.
 
 import { formatDate } from "@/shared/format-date";
-import { phrases } from "@/shared/phrases/en";
+import { fill } from "@/shared/phrases/fill";
+import type { Phrases } from "@/shared/phrases/phrases";
 import type { Reading } from "@/server/health/get-readings";
 import type { TestResult } from "@/shared/schemas/ask";
-
-const { health } = phrases;
 
 export function describeReading(
   reading: Reading,
   before: Reading | undefined,
   today: string,
+  phrases: Phrases,
 ): TestResult {
+  const { health, language } = phrases;
+
   return {
     id: reading.id,
-    name: getTestName(reading),
+    name: getTestName(reading, phrases),
     value: formatValue(reading),
-    source: [formatDate(reading.measured_on, today), reading.lab_name].filter(Boolean).join(", "),
+    source: [formatDate(reading.measured_on, today, language), reading.lab_name]
+      .filter(Boolean)
+      .join(", "),
     before: before
-      ? health.before(formatValue(before), formatDate(before.measured_on, today))
+      ? fill(health.before, {
+          value: formatValue(before),
+          date: formatDate(before.measured_on, today, language),
+        })
       : null,
   };
 }
 
-export function getTestName({ kind, label }: Reading) {
+export function getTestName({ kind, label }: Reading, { health }: Phrases) {
   return kind === "lab" ? label : health.kinds[kind];
 }
 

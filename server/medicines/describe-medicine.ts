@@ -1,54 +1,62 @@
 // What the medicine list and Ask both say about a saved medicine, so they never disagree.
 
-import { describeTimes } from "@/shared/describe-times";
+import { describeDays, describeTimes } from "@/shared/describe-times";
 import { formatDate } from "@/shared/format-date";
-import { phrases } from "@/shared/phrases/en";
+import { fill } from "@/shared/phrases/fill";
+import { joinNames } from "@/shared/phrases/join-names";
+import type { Phrases } from "@/shared/phrases/phrases";
 import type { PersonMedicine } from "@/server/medicines/get-medicines";
 import type { ListedMedicine } from "@/shared/schemas/ask";
-
-const { answers, check, medicines: words } = phrases;
 
 /** One row of the list: the name, when to take it, and which prescription it is from. */
 export function describeMedicine(
   medicine: PersonMedicine,
   all: PersonMedicine[],
   today: string,
+  phrases: Phrases,
 ): ListedMedicine {
+  const { check, language, medicines: words } = phrases;
   const { days, purpose, used_on: usedOn } = medicine;
   const isOver = medicine.is_on_latest && isCourseOver(medicine, today);
 
   return {
     id: medicine.id,
     name: [medicine.name, medicine.strength].filter(Boolean).join(" "),
-    when: describeMedicineTimes(medicine),
-    source: phrases.ask.source(
-      medicine.doctor_name ?? check.noDoctor,
-      formatDate(medicine.document_date, today),
-    ),
+    when: describeMedicineTimes(medicine, phrases),
+    source: fill(phrases.ask.source, {
+      doctor: medicine.doctor_name ?? check.noDoctor,
+      date: formatDate(medicine.document_date, today, language),
+    }),
     // The caution already gives the days once they are over.
-    days: days && !isOver ? check.forDays(String(days)) : null,
+    days: days && !isOver ? describeDays(days, check) : null,
     details:
-      [purpose && words.for(purpose), usedOn && words.usedOn(usedOn)].filter(Boolean).join(" ") ||
-      null,
-    otherDoctors: getOtherDoctors(medicine, all),
-    caution: getCaution(medicine, today),
+      [purpose && fill(words.for, { purpose }), usedOn && fill(words.usedOn, { place: usedOn })]
+        .filter(Boolean)
+        .join(" ") || null,
+    otherDoctors: getOtherDoctors(medicine, all, phrases),
+    caution: getCaution(medicine, today, phrases),
   };
 }
 
-function describeMedicineTimes({ times, times_written, food }: PersonMedicine) {
-  return describeTimes({ times, timesWritten: times_written ?? "", food: food ?? "" });
+function describeMedicineTimes({ times, times_written, food }: PersonMedicine, phrases: Phrases) {
+  return describeTimes({ times, timesWritten: times_written ?? "", food: food ?? "" }, phrases);
 }
 
 /** Null when the medicine is on the doctor's newest prescription and its days are not over. */
-export function getCaution(medicine: PersonMedicine, today: string) {
+export function getCaution(medicine: PersonMedicine, today: string, phrases: Phrases) {
+  const { answers, language, medicines: words } = phrases;
   const doctor = medicine.doctor_name ?? words.askUnknownDoctor;
 
   if (!medicine.is_on_latest) {
-    return answers.notOnLatest(doctor);
+    return fill(answers.notOnLatest, { doctor });
   }
 
   if (medicine.days && medicine.ends_on && isCourseOver(medicine, today)) {
-    return words.daysOver(medicine.days, formatDate(medicine.ends_on, today), doctor);
+    const date = formatDate(medicine.ends_on, today, language);
+
+    return medicine.days === 1
+      ? fill(words.oneDayOver, { date, doctor })
+      : fill(words.daysOver, { days: medicine.days, date, doctor });
   }
 
   return null;
@@ -59,10 +67,13 @@ function isCourseOver({ days, ends_on: endsOn }: PersonMedicine, today: string) 
 }
 
 /** The same medicine from two doctors is shown twice, because only a doctor can say which is right. */
-function getOtherDoctors(medicine: PersonMedicine, all: PersonMedicine[]) {
+function getOtherDoctors(medicine: PersonMedicine, all: PersonMedicine[], phrases: Phrases) {
+  const { language, medicines: words } = phrases;
   const doctors = all
     .filter((other) => other.id !== medicine.id && other.name_key === medicine.name_key)
     .map((other) => other.doctor_name ?? words.unknownDoctor);
 
-  return doctors.length > 0 ? words.alsoFrom(new Intl.ListFormat("en").format(doctors)) : null;
+  return doctors.length > 0
+    ? fill(words.alsoFrom, { doctors: joinNames(doctors, language) })
+    : null;
 }

@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { AskButton } from "@/components/ui/ask-button";
 import { Icon } from "@/components/ui/icon";
@@ -8,9 +10,10 @@ import {
   homeLink,
   markCurrent,
 } from "@/components/ui/menu-links";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 
 export function TabBar({ openSection }: { openSection: string | null }) {
+  const phrases = usePhrases();
   const raisedLink = hasOwnMicrophone(openSection) ? null : askLink;
 
   return (
@@ -23,7 +26,7 @@ export function TabBar({ openSection }: { openSection: string | null }) {
           aria-current={markCurrent(link, openSection)}
         >
           {link === raisedLink ? <AskButton isRaised /> : <Icon name={link.icon} />}
-          {link.label}
+          {phrases.menu[link.name]}
         </Link>
       ))}
     </nav>

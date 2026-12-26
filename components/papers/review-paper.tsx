@@ -1,5 +1,6 @@
 "use client";
 
+import type { Phrases } from "@/shared/phrases/phrases";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { namePaper } from "@/components/papers/describe-paper";
 import { DetailsFields } from "@/components/papers/details-fields";
@@ -28,13 +29,12 @@ import { Button } from "@/components/ui/button";
 import { EditableRow } from "@/components/ui/editable-row";
 import { SelectField } from "@/components/ui/select-field";
 import { savePaper } from "@/server/papers/paper-actions";
-import { describeTimes } from "@/shared/describe-times";
+import { describeDays, describeTimes } from "@/shared/describe-times";
 import { formatDate } from "@/shared/format-date";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import { PAPER_TYPES, type PaperDraft } from "@/shared/schemas/paper";
 import type { SavedDoctor } from "@/server/papers/get-papers";
-
-const { check, papers } = phrases;
 
 type ReviewPaperProps = {
   recordId: string;
@@ -47,6 +47,8 @@ type ReviewPaperProps = {
 
 /** Everything here can be corrected, and nothing is saved until the button is tapped. */
 export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewPaperProps) {
+  const phrases = usePhrases();
+  const { check, papers } = phrases;
   const [review, setReview] = useState(() => startReview(draft, people));
   const [openRow, setOpenRow] = useState<string | null>(null);
   // Counts the taps, so each one moves to the missing box again.
@@ -56,10 +58,10 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
   const [isSaving, startSaving] = useTransition();
 
   const isReport = review.type === "lab_report";
-  const nextStep = findNextStep(review, doctors, today);
+  const nextStep = findNextStep(review, doctors, today, phrases);
   const personName = people.find(({ id }) => id === review.personId)?.name ?? "";
 
-  const hardToRead = check.hardToRead(namePaper(review.type));
+  const hardToRead = fill(check.hardToRead, { paper: namePaper(review.type, phrases) });
   const showsMissing = missingTaps > 0;
 
   useEffect(() => {
@@ -134,7 +136,11 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
     <div ref={element} className="flex flex-1 flex-col gap-4">
       <div className="yn-group">
         <h1 className="title">{draft ? check.title : check.typeTitle}</h1>
-        {draft && <p className="body yn-muted">{check.readByAi(namePaper(draft.type))}</p>}
+        {draft && (
+          <p className="body yn-muted">
+            {fill(check.readByAi, { paper: namePaper(draft.type, phrases) })}
+          </p>
+        )}
       </div>
       {draft?.shouldAskForClearerPhoto && (
         <div className="yn-caution body-strong">{check.clearerPhoto}</div>
@@ -159,15 +165,13 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
       {review.type !== "" && (
         <>
           <WhosePaper
-            type={review.type}
-            patientName={review.patientName}
+            review={review}
             people={people}
-            personId={review.personId}
             onChoose={(personId) => change({ personId })}
           />
           <div>
             <EditableRow
-              title={describeWriter(review, today)}
+              title={describeWriter(review, today, phrases)}
               detail={isReport ? "" : describeClinic(review)}
               isOpen={openRow === DETAILS_ROW}
               onOpen={() => moveToRow(DETAILS_ROW)}
@@ -199,7 +203,7 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
                     [medicine.name, medicine.strength].filter(Boolean).join(" ") ||
                     check.newMedicine
                   }
-                  detail={describeMedicine(medicine)}
+                  detail={describeMedicine(medicine, phrases)}
                   isOpen={openRow === medicine.id}
                   onOpen={() => moveToRow(medicine.id)}
                   onDone={() => {
@@ -243,7 +247,7 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
                   onRemove={() =>
                     removeRow({ results: review.results.filter(({ id }) => id !== result.id) })
                   }
-                  warning={describeResultWarning(result)}
+                  warning={describeResultWarning(result, phrases)}
                   onConfirm={
                     isResultFilled(result)
                       ? () => changeResult(result.id, { needsCheck: false })
@@ -289,7 +293,7 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
       return nextStep;
     }
 
-    return problem === "already_saved" ? check.saveAgain : check.save(personName);
+    return problem === "already_saved" ? check.saveAgain : fill(check.save, { name: personName });
   }
 }
 
@@ -301,7 +305,8 @@ type SameDoctorProps = {
 
 /** Asks only when a saved doctor has the same name but isn't surely the same person. */
 function SameDoctor({ review, doctors, onChange }: SameDoctorProps) {
-  const sameDoctors = findSameDoctors(review.doctor, doctors);
+  const { check } = usePhrases();
+  const sameDoctors = findSameDoctors(review, doctors);
   const isSure = getDoctorChoice({ ...review, doctorChoice: "" }, doctors) !== "";
 
   if (isSure) {
@@ -311,7 +316,7 @@ function SameDoctor({ review, doctors, onChange }: SameDoctorProps) {
   return (
     <div className="py-3">
       <SelectField
-        label={check.sameDoctor(review.doctor.name)}
+        label={fill(check.sameDoctor, { name: review.doctor.name })}
         value={getDoctorChoice(review, doctors)}
         onChange={(event) => onChange({ doctorChoice: event.target.value })}
       >
@@ -320,7 +325,7 @@ function SameDoctor({ review, doctors, onChange }: SameDoctorProps) {
         </option>
         {sameDoctors.map(({ id, name, hospital }) => (
           <option key={id} value={id}>
-            {check.yesDoctor([name, hospital].filter(Boolean).join(", "))}
+            {fill(check.yesDoctor, { name: [name, hospital].filter(Boolean).join(", ") })}
           </option>
         ))}
         <option value="new">{check.differentDoctor}</option>
@@ -329,11 +334,12 @@ function SameDoctor({ review, doctors, onChange }: SameDoctorProps) {
   );
 }
 
-function describeWriter({ type, doctor, date }: PaperReview, today: string) {
+function describeWriter({ type, doctor, date }: PaperReview, today: string, phrases: Phrases) {
+  const { check, language } = phrases;
   const writer =
     type === "lab_report" ? doctor.hospital || check.noLab : doctor.name || check.noDoctor;
 
-  return `${writer}, ${date ? formatDate(date, today) : check.noDate}`;
+  return `${writer}, ${date ? formatDate(date, today, language) : check.noDate}`;
 }
 
 function describeClinic({ doctor }: PaperReview) {
@@ -342,21 +348,23 @@ function describeClinic({ doctor }: PaperReview) {
     .join(", ");
 }
 
-function describeMedicine(medicine: ReviewMedicine) {
+function describeMedicine(medicine: ReviewMedicine, phrases: Phrases) {
   return [
-    describeTimes(medicine),
-    medicine.days && check.forDays(medicine.days),
+    describeTimes(medicine, phrases),
+    medicine.days && describeDays(medicine.days, phrases.check),
     medicine.usedOn,
-    medicine.purpose && phrases.medicines.for(medicine.purpose),
+    medicine.purpose && fill(phrases.medicines.for, { purpose: medicine.purpose }),
   ]
     .filter(Boolean)
     .join(", ");
 }
 
-function describeResultWarning(result: ReviewResult) {
+function describeResultWarning(result: ReviewResult, { check, papers }: Phrases) {
   if (!result.needsCheck) {
     return null;
   }
 
-  return result.kind === "" ? check.sugarKind : check.hardToRead(papers.names.lab_report);
+  return result.kind === ""
+    ? check.sugarKind
+    : fill(check.hardToRead, { paper: papers.names.lab_report });
 }

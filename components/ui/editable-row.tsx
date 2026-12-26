@@ -1,8 +1,9 @@
-import { Button } from "@/components/ui/button";
-import { phrases } from "@/shared/phrases/en";
-import type { ReactNode } from "react";
+"use client";
 
-const { check } = phrases;
+import { Button } from "@/components/ui/button";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
+import type { ReactNode } from "react";
 
 type EditableRowProps = {
   title: string;
@@ -24,6 +25,7 @@ type EditableRowProps = {
 
 /** One thing read from a paper: shown as a line, and as boxes once someone taps Edit. */
 export function EditableRow(props: EditableRowProps) {
+  const { check } = usePhrases();
   const { title, detail, isDetailMain, isOpen, onOpen, onDone } = props;
   const { onRemove, warning, onConfirm, children } = props;
 
@@ -35,7 +37,7 @@ export function EditableRow(props: EditableRowProps) {
           {!isOpen && detail && <p className={isDetailMain ? "fact" : "body yn-muted"}>{detail}</p>}
         </div>
         {!isOpen && (
-          <Button look="link" aria-label={check.editItem(title)} onClick={onOpen}>
+          <Button look="link" aria-label={fill(check.editItem, { name: title })} onClick={onOpen}>
             {check.edit}
           </Button>
         )}
@@ -48,7 +50,11 @@ export function EditableRow(props: EditableRowProps) {
               {check.done}
             </Button>
             {onRemove && (
-              <Button look="link" aria-label={check.removeItem(title)} onClick={onRemove}>
+              <Button
+                look="link"
+                aria-label={fill(check.removeItem, { name: title })}
+                onClick={onRemove}
+              >
                 {check.remove}
               </Button>
             )}

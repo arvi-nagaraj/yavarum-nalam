@@ -1,13 +1,14 @@
-import Image from "next/image";
-import { phrases } from "@/shared/phrases/en";
-import type { PaperRecord } from "@/server/papers/get-papers";
+"use client";
 
-const { papers } = phrases;
+import Image from "next/image";
+import { usePhrases } from "@/hooks/use-phrases";
+import type { PaperRecord } from "@/server/papers/get-papers";
 
 type PaperPhotoProps = { paper: Pick<PaperRecord, "id" | "file_type">; isWhole?: boolean };
 
 /** The paper itself. On a phone only its top shows, and a tap opens all of it. */
 export function PaperPhoto({ paper, isWhole = false }: PaperPhotoProps) {
+  const { papers } = usePhrases();
   const address = `/api/records/${paper.id}/file`;
   const isPdf = paper.file_type === "application/pdf";
 

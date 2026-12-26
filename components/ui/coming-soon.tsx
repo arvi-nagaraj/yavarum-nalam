@@ -1,8 +1,11 @@
+"use client";
+
 import { Header } from "@/components/ui/header";
 import { Message } from "@/components/ui/message";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 
 export function ComingSoon({ title }: { title: string }) {
+  const phrases = usePhrases();
   return (
     <>
       <Header title={title} />

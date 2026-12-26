@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ANSWER_LANGUAGES } from "@/shared/phrases/answer-words";
+import { languageSchema } from "@/shared/languages";
 
 export const LONGEST_QUESTION_LETTERS = 500;
 
@@ -37,7 +37,7 @@ export type ListedMedicine = z.infer<typeof listedMedicineSchema>;
 const listAnswerSchema = z.object({
   /** The answer itself. The saved facts it comes from are listed below it. */
   sentence: z.string(),
-  language: z.enum(ANSWER_LANGUAGES),
+  language: languageSchema,
   /** Written by Sarvam, and answerable from what is saved. */
   nextQuestions: z.array(z.string()),
   personId: z.string(),

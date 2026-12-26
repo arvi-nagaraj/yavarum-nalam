@@ -25,9 +25,13 @@ async function createFamily() {
   return admin;
 }
 
-async function save(login: Login, madeFrom: string, text: string) {
+async function save(login: Login, madeFrom: string, text: string, language = "en") {
   const questions = JSON.stringify([{ person_id: "one", text }]);
-  await callAs(database, login, "save_ready_questions", { made_from: madeFrom, questions });
+  await callAs(database, login, "save_ready_questions", {
+    made_from: madeFrom,
+    questions,
+    question_language: language,
+  });
 }
 
 describe("ready questions", () => {
@@ -41,6 +45,15 @@ describe("ready questions", () => {
       { questions: [{ person_id: "one", text: "New?" }], made_from: NEW_HASH },
     ]);
     expect((await runAs(database, theirs, READ)).rows).toHaveLength(1);
+  });
+
+  it("are kept apart for each language", async () => {
+    const admin = await createFamily();
+    await save(admin, OLD_HASH, "English?");
+    await save(admin, OLD_HASH, "தமிழ்?", "ta");
+
+    expect((await runAs(database, admin, READ)).rows).toHaveLength(2);
+    await expect(save(admin, OLD_HASH, "Any?", "fr")).rejects.toThrow("check");
   });
 
   it("need a family and a login", async () => {
@@ -61,9 +74,12 @@ describe("ready questions", () => {
     ).rejects.toThrow("permission denied");
   });
 
-  it("are counted in the daily AI limit", async () => {
+  it("and reading aloud are counted in the daily AI limit", async () => {
     const admin = await createFamily();
-    const run = { pipeline: "home", model: "any" };
-    await expect(callAs(database, admin, "start_ai_run", run)).resolves.toHaveLength(1);
+
+    for (const pipeline of ["home", "speech"]) {
+      const run = { pipeline, model: "any" };
+      await expect(callAs(database, admin, "start_ai_run", run)).resolves.toHaveLength(1);
+    }
   });
 });

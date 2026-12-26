@@ -10,11 +10,10 @@ import {
 } from "@/server/ask/build-answer";
 import { describeReading, formatValue, getTestName } from "@/server/health/describe-reading";
 import { getToday } from "@/shared/format-date";
-import { phrases } from "@/shared/phrases/en";
+import { fill } from "@/shared/phrases/fill";
+import type { Phrases } from "@/shared/phrases/phrases";
 import type { Reading } from "@/server/health/get-readings";
 import type { AskedItems } from "@/server/sarvam/request-items";
-
-const { answers } = phrases;
 
 /** Each group holds one test, newest first. */
 export function buildResultsAnswer(
@@ -22,9 +21,12 @@ export function buildResultsAnswer(
   groups: Reading[][],
   { scope, rowIds, isClosest }: Wanted,
   { topic, period, from_date: fromDate, to_date: toDate }: AskedItems,
+  phrases: Phrases,
 ): BuiltAnswer {
+  const { answers } = phrases;
+
   if (groups.length === 0) {
-    return buildMessage(answers.nothingTitle, answers.noResultsText(person.name));
+    return buildMessage(answers.nothingTitle, fill(answers.noResultsText, { person: person.name }));
   }
 
   const isPicked = (group: Reading[]) => group.some(({ id }) => rowIds.includes(id));
@@ -32,7 +34,10 @@ export function buildResultsAnswer(
 
   // A test we can't match may be saved under another name, so everything is shown.
   if (matches.length === 0) {
-    return listResults(answers.noResultMatchTitle(person.name, topic ?? answers.thatTest), groups);
+    return listResults(
+      fill(answers.noResultMatchTitle, { person: person.name, topic: topic ?? answers.thatTest }),
+      groups,
+    );
   }
 
   if (!fromDate && !toDate) {
@@ -46,7 +51,7 @@ export function buildResultsAnswer(
 
   return inPeriod.length > 0
     ? listFound(inPeriod)
-    : listResults(answers.noResultThenTitle(period ?? answers.thatTime), matches);
+    : listResults(fill(answers.noResultThenTitle, { period: period ?? answers.thatTime }), matches);
 
   function isInPeriod({ measured_on: date }: Reading) {
     return (!fromDate || date >= fromDate) && (!toDate || date <= toDate);
@@ -54,17 +59,17 @@ export function buildResultsAnswer(
 
   function listFound(list: Reading[][]): BuiltAnswer {
     const results = list.map(([reading]) => ({
-      name: getTestName(reading),
+      name: getTestName(reading, phrases),
       value: formatValue(reading),
       reading,
     }));
 
     if (isClosest) {
-      return listResults(describeClosest(results), list);
+      return listResults(describeClosest(results, phrases), list);
     }
 
     const facts = createResultFacts(person.name, results);
-    return { ...listResults(answers.foundTitle(person.name), list), facts };
+    return { ...listResults(fill(answers.foundTitle, { person: person.name }), list), facts };
   }
 
   function listResults(sentence: string, list: Reading[][]): BuiltAnswer & { kind: "results" } {
@@ -73,10 +78,10 @@ export function buildResultsAnswer(
     return {
       kind: "results",
       sentence,
-      language: "en",
+      language: phrases.language,
       nextQuestions: [],
       personId: person.id,
-      results: list.map(([reading, before]) => describeReading(reading, before, today)),
+      results: list.map(([reading, before]) => describeReading(reading, before, today, phrases)),
     };
   }
 }

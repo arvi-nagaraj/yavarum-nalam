@@ -1,7 +1,8 @@
 // What the check screen holds while someone corrects a paper, and what still stops them saving.
 
-import { couldBeSameName } from "@/shared/compare-names";
-import { phrases } from "@/shared/phrases/en";
+import { removeTitle } from "@/shared/remove-title";
+import { fill } from "@/shared/phrases/fill";
+import type { Phrases } from "@/shared/phrases/phrases";
 import type { SavedDoctor } from "@/server/papers/get-papers";
 import type {
   CheckedPaper,
@@ -12,8 +13,6 @@ import type {
   ResultDetails,
 } from "@/shared/schemas/paper";
 
-const { check } = phrases;
-
 type Checkable = { id: string; needsCheck: boolean };
 export type ReviewMedicine = MedicineDetails & Checkable;
 export type ReviewResult = ResultDetails & Checkable;
@@ -22,6 +21,8 @@ export type PaperReview = {
   type: PaperDraft["type"];
   personId: string;
   patientName: string;
+  possiblePeople: PaperDraft["possiblePeople"];
+  possibleDoctors: PaperDraft["possibleDoctors"];
   date: string;
   detailsNeedCheck: boolean;
   doctor: DoctorDetails;
@@ -36,6 +37,8 @@ export type PersonChoice = { id: string; name: string; fullName: string | null }
 const EMPTY_DRAFT: PaperDraft = {
   type: "",
   patientName: "",
+  possiblePeople: null,
+  possibleDoctors: null,
   date: "",
   detailsNeedCheck: true,
   doctor: { name: "", specialty: "", hospital: "", address: "", phone: "" },
@@ -49,25 +52,52 @@ export function startReview(draft: PaperDraft | null, people: PersonChoice[]): P
 
   return {
     ...details,
-    personId: suggestPerson(details.patientName, people),
+    personId: suggestPerson(details.possiblePeople, people),
     doctorChoice: "",
     medicines: details.medicines.map((medicine) => ({ ...medicine, id: crypto.randomUUID() })),
     results: details.results.map((result) => ({ ...result, id: crypto.randomUUID() })),
   };
 }
 
-/** Suggests someone only when exactly one full name fits. Otherwise a person must choose. */
-export function suggestPerson(patientName: string, people: PersonChoice[]) {
-  const fits = people.filter(
-    ({ fullName }) => fullName !== null && couldBeSameName(patientName, fullName),
-  );
+/** Suggests someone only when exactly one person fits. Otherwise a person must choose. */
+function suggestPerson(possiblePeople: string[] | null, people: PersonChoice[]) {
+  const fits = people.filter(({ id }) => possiblePeople?.includes(id));
 
   return fits.length === 1 ? fits[0].id : "";
 }
 
-/** The family's doctors who might be the one on this paper. */
-export function findSameDoctors(doctor: DoctorDetails, doctors: SavedDoctor[]) {
-  return doctors.filter(({ name }) => couldBeSameName(name, doctor.name));
+/** True when a person's papers usually carry another name than this one. */
+export function isOtherName(
+  { patientName, possiblePeople }: Pick<PaperReview, "patientName" | "possiblePeople">,
+  { id, fullName }: PersonChoice,
+) {
+  return Boolean(
+    fullName && patientName && !possiblePeople?.includes(id) && !isSameName(fullName, patientName),
+  );
+}
+
+/**
+ * The family's doctors who might be the one on this paper. If Sarvam couldn't say, it could be any
+ * of them, and asking is safer than saving the same doctor twice.
+ */
+export function findSameDoctors({ doctor, possibleDoctors }: PaperReview, doctors: SavedDoctor[]) {
+  if (doctor.name.trim() === "") {
+    return [];
+  }
+
+  return doctors.filter(
+    ({ id, name }) =>
+      possibleDoctors === null || possibleDoctors.includes(id) || isSameName(name, doctor.name),
+  );
+}
+
+/** Only for names written the same way. Sarvam compares the rest. */
+function isSameName(firstName: string, secondName: string) {
+  const [first, second] = [firstName, secondName].map((name) =>
+    removeTitle(name).toLowerCase().replace(/\.$/, ""),
+  );
+
+  return first === second;
 }
 
 /**
@@ -75,7 +105,7 @@ export function findSameDoctors(doctor: DoctorDetails, doctors: SavedDoctor[]) {
  * itself, and anything less gives "" until a person answers.
  */
 export function getDoctorChoice(review: PaperReview, doctors: SavedDoctor[]) {
-  const sameDoctors = findSameDoctors(review.doctor, doctors);
+  const sameDoctors = findSameDoctors(review, doctors);
 
   if (sameDoctors.length === 0) {
     return "new";
@@ -96,7 +126,12 @@ export function getDoctorChoice(review: PaperReview, doctors: SavedDoctor[]) {
 }
 
 /** The first thing left to do, as the words on the button. Null when the paper can be saved. */
-export function findNextStep(review: PaperReview, doctors: SavedDoctor[], today: string) {
+export function findNextStep(
+  review: PaperReview,
+  doctors: SavedDoctor[],
+  today: string,
+  { check }: Phrases,
+) {
   const { first } = check;
 
   if (review.type === "") {
@@ -122,27 +157,27 @@ export function findNextStep(review: PaperReview, doctors: SavedDoctor[], today:
   }
 
   return isPrescription
-    ? findUncheckedMedicine(review.medicines)
-    : findUncheckedResult(review.results);
+    ? findUncheckedMedicine(review.medicines, check)
+    : findUncheckedResult(review.results, check);
 }
 
-function findUncheckedMedicine(medicines: ReviewMedicine[]) {
+function findUncheckedMedicine(medicines: ReviewMedicine[], check: Phrases["check"]) {
   const unchecked = medicines.find(
     (medicine) => medicine.needsCheck || !isMedicineFilled(medicine),
   );
 
   if (unchecked) {
-    return check.first.item(unchecked.name.trim() || check.newMedicine);
+    return fill(check.first.item, { name: unchecked.name.trim() || check.newMedicine });
   }
 
   return medicines.length === 0 ? check.first.medicines : null;
 }
 
-function findUncheckedResult(results: ReviewResult[]) {
+function findUncheckedResult(results: ReviewResult[], check: Phrases["check"]) {
   const unchecked = results.find((result) => result.needsCheck || !isResultFilled(result));
 
   if (unchecked) {
-    return check.first.item(unchecked.label.trim() || check.newResult);
+    return fill(check.first.item, { name: unchecked.label.trim() || check.newResult });
   }
 
   return results.length === 0 ? check.first.results : null;

@@ -1,8 +1,13 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
+import { loadPhrases } from "@/server/language/load-phrases";
+import { languageDetails } from "@/shared/languages";
 import { phrases } from "@/shared/phrases/en";
+import { fill } from "@/shared/phrases/fill";
 import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
 
-const { languages, settings, setup, titles, welcome } = phrases;
+const { settings, setup, signIn, welcome } = phrases;
+const { en: english, ta: tamil } = languageDetails;
+const inTamil = loadPhrases("ta");
 const SESSION_COOKIE = /^sb-.*-auth-token$/;
 
 const pagesThatNeedLogin = [
@@ -20,7 +25,7 @@ for (const address of pagesThatNeedLogin) {
   test(`${address} sends signed-out people to welcome`, async ({ page }) => {
     await page.goto(address);
     await expect(page).toHaveURL(/\/welcome/);
-    await expect(page.getByRole("heading", { level: 1, name: titles.welcome })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: welcome.question })).toBeVisible();
   });
 }
 
@@ -36,7 +41,7 @@ test("signing in shows the person's name, and signing out ends it", async ({ pag
   await signInAsPriya(page);
   await expect(page).toHaveURL("/setup");
   await page.goto("/settings");
-  await expect(page.getByText(settings.signedInAs("Priya R"))).toBeVisible();
+  await expect(page.getByText(fill(settings.signedInAs, { name: "Priya R" }))).toBeVisible();
 
   await page.getByRole("button", { name: settings.signOut }).click();
   await expect(page).toHaveURL("/");
@@ -63,23 +68,38 @@ for (const [name, query] of Object.entries({
 })) {
   test(`a failed callback shows the message: ${name}`, async ({ page }) => {
     await page.goto(`/auth/callback?next=/settings&${query}`);
-    await expect(page.getByText(welcome.signInFailed)).toBeVisible();
+    await expect(page.getByText(signIn.failed)).toBeVisible();
 
     // They can try again from the same screen, and still reach the page they wanted.
-    await page.getByRole("button", { name: welcome.continueWithGoogle }).click();
+    await page.getByRole("button", { name: signIn.continueWithGoogle }).click();
     await expect(page).toHaveURL("/settings");
   });
 }
 
-test("the chosen language is remembered", async ({ page }) => {
+test("the chosen language is used on every page, and remembered", async ({ page }) => {
   await page.goto("/welcome");
-  await expect(page.getByRole("radio", { name: languages.ta.name })).toBeChecked();
-  await page.getByRole("radio", { name: languages.hi.name }).check();
-  await page.getByRole("button", { name: welcome.continueWithGoogle }).click();
+  await expect(page.getByRole("radio", { name: english.name })).toBeChecked();
+  await page.getByRole("radio", { name: tamil.name }).check();
+  // The button changes at once, before anything is saved.
+  await page.getByRole("button", { name: inTamil.signIn.continueWithGoogle }).click();
   await expect(page).toHaveURL("/setup");
+  await expect(page.getByRole("heading", { name: inTamil.setup.start })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang", "ta");
 
-  await page.goto("/welcome");
-  await expect(page.getByRole("radio", { name: languages.hi.name })).toBeChecked();
+  await page.goto("/settings");
+  await page.getByLabel(inTamil.settings.language).selectOption("hi");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+});
+
+test.describe("with a browser in Tamil", () => {
+  test.use({ locale: "ta-IN" });
+
+  test("the first page is in Tamil", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(inTamil.landing.title);
+  });
 });
 
 test("page scripts can't read the session, and pages are never kept", async ({ page }) => {

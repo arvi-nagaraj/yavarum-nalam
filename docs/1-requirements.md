@@ -77,7 +77,7 @@ Each journey says where it starts. [Screens](2-screens.md) shows every screen an
 
 1. Priya presses Ask and says, “The doctor wants to know what Paati takes.”
 2. Sound bars move while she speaks. She taps when she is done, and her question appears above the answer.
-3. It answers in one or two sentences in the language she asked in, and will read them aloud. Medicine names stay in English.
+3. It answers in one or two sentences in the language she chose, and reads the answer aloud if she asked by voice. Medicine names stay in English.
 4. Below the sentence, it lists each medicine with its time, its doctor and the date of the prescription.
 5. She can tap a suggested next question, or ask her own. Earlier questions stay on screen, and “it” and “she” mean what the last answer showed.
 6. If a medicine has a caution, the answer says to ask the doctor about it, so a short answer never passes for the whole list.
@@ -291,7 +291,7 @@ The demo script will be planned once the main story works. The sample family has
 
 - The app supports Tamil, Kannada, Hindi and English. The developer checks the Tamil wording; Kannada and Hindi are labelled beta until a fluent speaker checks them.
 - Language belongs to each person, not to the family. So does what they call someone: Priya sees “Paati” and Appa can see “Amma”.
-- If someone speaks another supported language, the app replies in it and asks before switching permanently.
+- The chosen language always wins. A question in any of the four languages is understood, and the answer is shown and spoken in the chosen one. Words copied from a prescription, such as a medicine’s name or a specialty, stay as printed.
 - A saved choice always overrides location.
 - Medicine names stay in English on screen, to match the packaging.
 

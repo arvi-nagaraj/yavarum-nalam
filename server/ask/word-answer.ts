@@ -1,4 +1,4 @@
-// Puts an answer into the asker's own language. Whatever Sarvam does, there is always an answer:
+// Puts an answer into the language the person chose. Whatever Sarvam does, there is always an answer:
 // our own plain sentence is used when Sarvam's is late, missing or fails a check.
 
 import {
@@ -9,6 +9,8 @@ import {
 } from "@/server/ask/answer-facts";
 import { fillBlanks, fillNextQuestion, fillSentence } from "@/server/ask/check-wording";
 import { parseWording, requestWording } from "@/server/sarvam/request-wording";
+import { phrases as english } from "@/shared/phrases/en";
+import type { Phrases } from "@/shared/phrases/phrases";
 import type { ListAnswer } from "@/shared/schemas/ask";
 
 const MOST_NEXT_QUESTIONS = 2;
@@ -16,6 +18,8 @@ const MOST_NEXT_QUESTIONS = 2;
 type AskedAbout = {
   question: string;
   facts: AnswerFacts;
+  /** In the language to answer in. */
+  phrases: Phrases;
   /** Every medicine the family has saved, so Sarvam can't name one itself. */
   medicineNames: string[];
   hasMedicines: boolean;
@@ -25,10 +29,12 @@ type AskedAbout = {
 };
 
 export async function wordAnswer(answer: ListAnswer, asked: AskedAbout): Promise<ListAnswer> {
-  const { question, facts, medicineNames, ask = requestWording } = asked;
+  const { question, facts, phrases, medicineNames, ask = requestWording } = asked;
+  const { language } = phrases;
   const reply = await ask({
+    language,
     question,
-    plainAnswer: facts.plainAnswer,
+    plainAnswer: english.answers.plain[facts.plain],
     blanks: Object.fromEntries(
       Object.keys(facts.blanks).map((name) => [name, BLANK_MEANINGS[name as BlankName]]),
     ),
@@ -37,24 +43,23 @@ export async function wordAnswer(answer: ListAnswer, asked: AskedAbout): Promise
   }).catch(() => "");
   const wording = parseWording(reply).data;
   const sentence =
-    wording &&
-    fillSentence({ language: wording.language, text: wording.answer }, facts, medicineNames);
+    wording && fillSentence({ language, text: wording.answer }, facts, medicineNames);
 
   if (!wording || !sentence) {
     // The sentence itself stays out of the log, because it repeats what was asked.
     console.warn(`answer wording not used: ${wording ? "failed a check" : "no valid reply"}`);
-    const plainSentence = fillBlanks(facts.plainAnswer, facts, "en") ?? answer.sentence;
-    return { ...answer, sentence: plainSentence + describeCautions(facts, "en") };
+    const plainSentence =
+      fillBlanks(phrases.answers.plain[facts.plain], facts, language) ?? answer.sentence;
+    return { ...answer, sentence: plainSentence + describeCautions(facts, language) };
   }
 
   const nextQuestions = wording.next_questions.flatMap(
-    (text) => fillNextQuestion({ language: wording.language, text }, facts, medicineNames) ?? [],
+    (text) => fillNextQuestion({ language, text }, facts, medicineNames) ?? [],
   );
 
   return {
     ...answer,
-    sentence: sentence + describeCautions(facts, wording.language),
-    language: wording.language,
+    sentence: sentence + describeCautions(facts, language),
     nextQuestions: [...new Set(nextQuestions)].slice(0, MOST_NEXT_QUESTIONS),
   };
 }
@@ -64,7 +69,8 @@ export async function wordAnswer(answer: ListAnswer, asked: AskedAbout): Promise
  * is the medicine in this answer, which the next question is told about.
  */
 function listNextQuestions({ facts, hasMedicines, hasResults }: AskedAbout) {
-  const { blanks, plainAnswer, isOneMedicine } = facts;
+  const { blanks, isOneMedicine } = facts;
+  const plainAnswer = english.answers.plain[facts.plain];
   const isNew = (blank: BlankName) => blanks[blank] && !plainAnswer.includes(`{${blank}}`);
 
   return [

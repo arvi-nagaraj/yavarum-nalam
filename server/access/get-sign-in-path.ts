@@ -1,4 +1,4 @@
-// The landing page's address, where people sign in, with why the person is back there and where they were going.
+// The welcome page's address, where people sign in, with why the person is back there and where they were going.
 
 type Reason = { problem?: "sign-in" | "connection"; next?: string | null };
 
@@ -14,5 +14,5 @@ export function getSignInPath({ problem, next }: Reason) {
     query.set("next", next);
   }
 
-  return `/?${query}`;
+  return `/welcome?${query}`;
 }

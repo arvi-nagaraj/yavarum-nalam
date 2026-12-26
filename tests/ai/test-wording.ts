@@ -9,12 +9,14 @@ import {
 } from "@/server/ask/answer-facts";
 import { wordAnswer } from "@/server/ask/word-answer";
 import { parseWording, requestWording } from "@/server/sarvam/request-wording";
+import { loadPhrases } from "@/server/language/load-phrases";
+import { languageSchema } from "@/shared/languages";
 import { getSavedOrNewReply } from "@/tests/ai/get-saved-or-new-reply";
 import { createMedicines, createReadings } from "@/tests/server/ask/family-records";
 import type { ListAnswer } from "@/shared/schemas/ask";
 
 const PERSON = "Paati";
-const VERSION = "wording4";
+const VERSION = "wording5";
 const [amlodipine, paracetamol] = createMedicines(PERSON);
 const [[fasting], [afterFood]] = createReadings(PERSON);
 const fastingResult = { name: "Fasting sugar", value: "132 mg/dL", reading: fasting };
@@ -52,6 +54,22 @@ const cases = [
   ["kn-when", "ಅಜ್ಜಿ Amlodipine ಯಾವಾಗ ತಗೋತಾರೆ?", createMedicineFacts(PERSON, [amlodipine], null)],
   ["kn-who", "ಈ ಮಾತ್ರೆ ಯಾವ ಡಾಕ್ಟರ್ ಕೊಟ್ಟಿದ್ದು?", createPrescriberFacts(PERSON, [amlodipine])],
   ["hi-when", "दादी Amlodipine कब लेती हैं?", createMedicineFacts(PERSON, [amlodipine], null)],
+  // The chosen language wins over the one that was spoken.
+  [
+    "ta-asked-in-hindi",
+    "दादी Amlodipine कब लेती हैं?",
+    createMedicineFacts(PERSON, [amlodipine], null),
+  ],
+  [
+    "hi-asked-in-tamil",
+    "அந்த மாத்திரையை prescribe பண்ண doctor யாரு?",
+    createPrescriberFacts(PERSON, [amlodipine]),
+  ],
+  [
+    "kn-asked-in-english",
+    "What does Paati take now?",
+    createMedicineFacts(PERSON, [amlodipine, paracetamol], null),
+  ],
   [
     "hi-results",
     "दादी की शुगर की रिपोर्ट दिखाओ",
@@ -88,6 +106,7 @@ async function showAnswer(
   const answer = await wordAnswer(emptyAnswer, {
     question,
     facts,
+    phrases: loadPhrases(languageSchema.parse(id.slice(0, 2))),
     medicineNames: ["Amlodipine", "Paracetamol", "Atorvastatin"],
     hasMedicines: true,
     hasResults: true,

@@ -4,29 +4,17 @@ import { buildRecapDraft, canSaveReading } from "@/server/recaps/build-recap-dra
 const EMPTY = { problems: [], readings: [] };
 const BP = { kind: "bp", value: 124, value2: 78, unit: "mmHg", exactWords: "BP 124/78" } as const;
 
-test("adds a clear reading that Sarvam missed", () => {
-  const draft = buildRecapDraft("BP 124/78 இருந்துச்சு", EMPTY);
+test.each([
+  { ...BP, value: 1350, value2: 85, exactWords: "BP 1350/85" },
+  { ...BP, value: 78, value2: 124, exactWords: "BP 78/124" },
+  { kind: "weight", value: 900, value2: null, unit: "kg", exactWords: "weight 900 kg" },
+] as const)("shows $exactWords as misheard, never saves it, and still offers a note", (reading) => {
+  const draft = buildRecapDraft(reading.exactWords, { problems: [], readings: [reading] });
 
-  expect(draft.readings).toMatchObject([{ ...BP, isMisheard: false }]);
-  expect(draft.shouldOfferPlainNote).toBe(false);
+  expect(draft.readings).toMatchObject([{ isMisheard: true }]);
+  expect(canSaveReading(draft.readings[0], true)).toBe(false);
+  expect(draft.shouldOfferPlainNote).toBe(true);
 });
-
-test("does not add a reading twice", () => {
-  const draft = buildRecapDraft("BP 124/78 இருந்துச்சு", { problems: [], readings: [BP] });
-
-  expect(draft.readings).toHaveLength(1);
-});
-
-test.each(["BP 1350/85", "BP 78/124", "sugar 5000", "weight 900 kg"])(
-  "shows %s as misheard, never saves it, and still offers a note",
-  (text) => {
-    const draft = buildRecapDraft(text, EMPTY);
-
-    expect(draft.readings).toMatchObject([{ isMisheard: true }]);
-    expect(draft.readings.some((reading) => canSaveReading(reading, true))).toBe(false);
-    expect(draft.shouldOfferPlainNote).toBe(true);
-  },
-);
 
 test.each([EMPTY, null])("keeps the words as a note when nothing is found: %j", (reply) => {
   const text = "கோவிலுக்கு போனாங்க";
@@ -70,14 +58,4 @@ test("does not trust a number that nobody said", () => {
   });
 
   expect(draft.readings).toMatchObject([{ needsCheck: true }]);
-});
-
-test("keeps two different tests with the same number", () => {
-  const sugar = { kind: "sugar_fasting", value: 84, value2: null, unit: "mg/dL" } as const;
-  const draft = buildRecapDraft("Sugar 84. Weight 84 kg.", {
-    problems: [],
-    readings: [{ ...sugar, exactWords: "Sugar 84" }],
-  });
-
-  expect(draft.readings).toMatchObject([{ kind: "sugar_fasting" }, { kind: "weight" }]);
 });

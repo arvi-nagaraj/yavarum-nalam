@@ -1,8 +1,6 @@
 // Turns Sarvam's reply for one paper into the draft a person checks before anything is saved.
 
-import { countDays } from "@/server/papers/count-days";
 import { findUnclearFields } from "@/server/papers/find-unclear-fields";
-import { readTimes } from "@/server/papers/read-times";
 import { readWrittenDate } from "@/server/papers/read-written-date";
 import type { PaperReply } from "@/server/sarvam/paper-fields";
 
@@ -49,17 +47,14 @@ function leaveOutCare({ result, annotations }: PaperReply): PaperReply {
 }
 
 function buildMedicineDraft(medicine: PaperMedicine, path: string, unclearFields: string[]) {
-  const { times, needsCheck } = readTimes(medicine.times);
   const isUnclear = (key: string) => unclearFields.includes(`${path}.${key}`);
 
   return {
     name: medicine.name ?? null,
     strength: medicine.strength ?? null,
-    times,
     timesWritten: medicine.times ?? null,
-    timesNeedCheck: needsCheck || isUnclear("times"),
-    food: medicine.food ?? null,
-    days: countDays(medicine.days),
+    foodWritten: medicine.food ?? null,
+    daysWritten: medicine.days ?? null,
     purpose: cleanPurpose(medicine.purpose),
     where: medicine.where ?? null,
     needsCheck: isUnclear("name") || isUnclear("strength"),

@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { prepareReview } from "@/server/papers/prepare-review";
 import { paperDraftSchema } from "@/shared/schemas/paper";
+import type { PaperMeaning } from "@/server/papers/understand-paper";
 import type { PaperReply } from "@/server/sarvam/paper-fields";
 
 const TODAY = "2026-12-27";
@@ -26,11 +27,24 @@ function createReply(
 }
 
 const MEDICINE = { name: "Amlodipine", strength: "5 mg", times: "1-0-0", food: "after food" };
+const UNDERSTOOD = { times: ["morning"], food: "after", days: "" } as const;
+
+function createMeaning(changes: Partial<PaperMeaning> = {}): PaperMeaning {
+  return {
+    medicines: [{ ...UNDERSTOOD, times: ["morning"] }],
+    testKinds: [],
+    possiblePeople: ["paati"],
+    possibleDoctors: [],
+    ...changes,
+  };
+}
+
 const ALL_SURE = { name: SURE, strength: SURE, times: SURE, food: SURE, days: SURE };
 
 it("marks nothing on a paper that was easy to read", () => {
   const draft = prepareReview(
     createReply({ medicines: [MEDICINE] }, { medicines: [ALL_SURE] }),
+    createMeaning(),
     TODAY,
     true,
   );
@@ -44,14 +58,17 @@ it("marks nothing on a paper that was easy to read", () => {
 });
 
 it.each([
-  ["an unsure strength", MEDICINE, { ...ALL_SURE, strength: UNSURE }],
-  ["a missing name", { ...MEDICINE, name: null }, ALL_SURE],
-  ["times it doesn't know", { ...MEDICINE, times: "4 times a day" }, ALL_SURE],
-  ["food words it doesn't know", { ...MEDICINE, food: "empty stomach" }, ALL_SURE],
-  ["unsure days", { ...MEDICINE, days: "for 30 days" }, { ...ALL_SURE, days: UNSURE }],
-])("must be checked after %s", (_reason, medicine, confidence) => {
+  ["an unsure strength", MEDICINE, { ...ALL_SURE, strength: UNSURE }, {}],
+  ["a missing name", { ...MEDICINE, name: null }, ALL_SURE, {}],
+  ["times Sarvam can't explain", MEDICINE, ALL_SURE, { times: [] }],
+  ["food words it can't explain", MEDICINE, ALL_SURE, { food: "" }],
+  ["days it can't explain", { ...MEDICINE, days: "5-7 days" }, ALL_SURE, {}],
+  ["unsure days", { ...MEDICINE, days: "7 days" }, { ...ALL_SURE, days: UNSURE }, { days: "7" }],
+] as const)("must be checked after %s", (_reason, medicine, confidence, understood) => {
+  const { times, food, days } = { ...UNDERSTOOD, ...understood };
   const draft = prepareReview(
     createReply({ medicines: [medicine] }, { medicines: [confidence] }),
+    createMeaning({ medicines: [{ times: [...times], food, days }] }),
     TODAY,
     true,
   );
@@ -61,7 +78,7 @@ it.each([
 
 it("must be checked without a doctor, or with a date in the future", () => {
   const isChecked = (result: Partial<PaperReply["result"]>) =>
-    prepareReview(createReply(result), TODAY, true).detailsNeedCheck;
+    prepareReview(createReply(result), createMeaning(), TODAY, true).detailsNeedCheck;
 
   expect(isChecked({ doctor: null })).toBe(true);
   expect(isChecked({ date: "12/12/2062" })).toBe(true);
@@ -81,6 +98,7 @@ it("asks which kind when a sugar test doesn't say", () => {
       },
       { doctor: { hospital: SURE }, results: [sure, sure] },
     ),
+    createMeaning({ testKinds: ["", "lab"] }),
     TODAY,
     true,
   );
@@ -95,6 +113,7 @@ it("asks which kind when a sugar test doesn't say", () => {
 it("saves no medicines from a bill, and warns when a page is missing", () => {
   const bill = prepareReview(
     createReply({ paper_type: "other", medicines: [MEDICINE] }),
+    createMeaning(),
     TODAY,
     false,
   );

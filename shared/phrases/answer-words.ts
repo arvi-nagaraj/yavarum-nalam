@@ -1,10 +1,8 @@
-// The words our code puts into an answer, in each language it can be asked in. Sarvam words the
+// The words our code puts into an answer, in each language it can answer in. Sarvam words the
 // sentence around them, so a time or a meal never comes from a model.
 
+import type { Language } from "@/shared/languages";
 import type { TimeOfDay } from "@/shared/schemas/paper";
-
-export const ANSWER_LANGUAGES = ["en", "ta", "kn", "hi"] as const;
-export type AnswerLanguage = (typeof ANSWER_LANGUAGES)[number];
 
 type AnswerWords = {
   times: Record<TimeOfDay, string>;
@@ -12,7 +10,7 @@ type AnswerWords = {
   askDoctorAbout: (medicines: string) => string;
 };
 
-export const answerWords: Record<AnswerLanguage, AnswerWords> = {
+export const answerWords: Record<Language, AnswerWords> = {
   en: {
     times: {
       morning: "in the morning",

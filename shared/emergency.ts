@@ -170,6 +170,11 @@ const EMERGENCY_STATES: Record<string, EmergencyState> = {
   },
 };
 
+/** By code, for the language files. */
+export const EMERGENCY_STATE_NAMES = Object.fromEntries(
+  Object.entries(EMERGENCY_STATES).map(([code, { name }]) => [code, name]),
+);
+
 /** The states whose own numbers are verified. */
 export const LISTED_STATES = Object.entries(EMERGENCY_STATES).map(([code, { name }]) => ({
   code,
@@ -181,7 +186,7 @@ export function findEmergencyNumbers(stateCode: string | undefined) {
   const state = stateCode ? EMERGENCY_STATES[stateCode] : undefined;
 
   if (!state) {
-    return { stateName: null, numbers: [ANY_EMERGENCY] };
+    return { hasOwnNumbers: false, numbers: [ANY_EMERGENCY] };
   }
 
   const numbers: EmergencyNumber[] = [ANY_EMERGENCY, { service: "ambulance", ...state.ambulance }];
@@ -190,5 +195,5 @@ export function findEmergencyNumbers(stateCode: string | undefined) {
     numbers.push({ service: "healthAdvice", ...state.healthAdvice });
   }
 
-  return { stateName: state.name, numbers };
+  return { hasOwnNumbers: true, numbers };
 }

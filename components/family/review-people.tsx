@@ -1,21 +1,16 @@
 "use client";
 
+import { fill } from "@/shared/phrases/fill";
 import { useState, useTransition, type SubmitEvent } from "react";
 import { createNewPerson, prepareToSave, type NewPerson } from "@/components/family/new-person";
 import { PersonFields } from "@/components/family/person-fields";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
 import { addPeople } from "@/server/family/family-actions";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 import { MOST_NEW_PEOPLE } from "@/shared/schemas/family";
 
-const { setup, states } = phrases;
-
-const PROBLEM_TEXTS = {
-  phone: setup.phoneProblem,
-  phone_taken: setup.phoneTaken,
-  failed: `${states.errorTitle}. ${states.errorText}`,
-};
+type Problem = Awaited<ReturnType<typeof addPeople>>;
 
 type ReviewPeopleProps = {
   people: NewPerson[];
@@ -25,8 +20,14 @@ type ReviewPeopleProps = {
 
 /** Everything here can be corrected, and nothing is saved until the button is tapped. */
 export function ReviewPeople({ people, onChange, onSayMore }: ReviewPeopleProps) {
+  const { setup, states } = usePhrases();
+  const problemTexts: Record<Problem, string> = {
+    phone: setup.phoneProblem,
+    phone_taken: setup.phoneTaken,
+    failed: `${states.errorTitle}. ${states.errorText}`,
+  };
   const [hasAgreed, setHasAgreed] = useState(false);
-  const [problem, setProblem] = useState<keyof typeof PROBLEM_TEXTS | null>(null);
+  const [problem, setProblem] = useState<Problem | null>(null);
   const [isSaving, startSaving] = useTransition();
 
   function changePerson(id: string, change: Partial<NewPerson>) {
@@ -79,11 +80,15 @@ export function ReviewPeople({ people, onChange, onSayMore }: ReviewPeopleProps)
         </Choice>
         {problem && (
           <p role="alert" className="body-strong">
-            {PROBLEM_TEXTS[problem]}
+            {problemTexts[problem]}
           </p>
         )}
         <Button type="submit" isWide disabled={!hasAgreed || isSaving}>
-          {isSaving ? setup.saving : setup.save(people.length)}
+          {isSaving
+            ? setup.saving
+            : people.length === 1
+              ? setup.saveOne
+              : fill(setup.save, { count: people.length })}
         </Button>
       </div>
     </form>

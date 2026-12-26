@@ -1,3 +1,4 @@
+import { matchLanguageToPerson } from "@/server/language/save-language";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
@@ -35,5 +36,6 @@ export async function GET({ nextUrl }: NextRequest) {
     redirect(await acceptInvite(inviteToken));
   }
 
+  await matchLanguageToPerson();
   redirect(findSafePath(next));
 }

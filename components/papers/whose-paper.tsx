@@ -1,24 +1,24 @@
-import { namePaper } from "@/components/papers/describe-paper";
-import { SelectField } from "@/components/ui/select-field";
-import { couldBeSameName, removeTitle } from "@/shared/compare-names";
-import { phrases } from "@/shared/phrases/en";
-import type { PaperReview, PersonChoice } from "@/components/papers/paper-review";
+"use client";
 
-const { check } = phrases;
+import { namePaper } from "@/components/papers/describe-paper";
+import { isOtherName, type PaperReview, type PersonChoice } from "@/components/papers/paper-review";
+import { SelectField } from "@/components/ui/select-field";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
+import { removeTitle } from "@/shared/remove-title";
 
 type WhosePaperProps = {
-  type: PaperReview["type"];
-  patientName: string;
+  review: PaperReview;
   people: PersonChoice[];
-  personId: string;
   onChoose: (personId: string) => void;
 };
 
-export function WhosePaper({ type, patientName, people, personId, onChoose }: WhosePaperProps) {
+export function WhosePaper({ review, people, onChoose }: WhosePaperProps) {
+  const phrases = usePhrases();
+  const { check } = phrases;
+  const { patientName, personId } = review;
   const person = people.find(({ id }) => id === personId);
   const nameOnPaper = removeTitle(patientName);
-  const isOtherName =
-    person?.fullName && nameOnPaper && !couldBeSameName(person.fullName, nameOnPaper);
 
   return (
     <div className="flex flex-col gap-2">
@@ -37,15 +37,19 @@ export function WhosePaper({ type, patientName, people, personId, onChoose }: Wh
         ))}
       </SelectField>
       {patientName && (
-        <p className="body yn-muted">{check.paperSays(namePaper(type), patientName)}</p>
+        <p className="body yn-muted">
+          {fill(check.paperSays, { paper: namePaper(review.type, phrases), name: patientName })}
+        </p>
       )}
-      {isOtherName && (
+      {person && isOtherName(review, person) && (
         <div role="alert" className="yn-caution body-strong">
-          {check.otherName(person.name, person.fullName ?? "")}
+          {fill(check.otherName, { person: person.name, name: person.fullName ?? "" })}
         </div>
       )}
       {person && !person.fullName && nameOnPaper && (
-        <p className="body yn-muted">{check.rememberName(person.name, nameOnPaper)}</p>
+        <p className="body yn-muted">
+          {fill(check.rememberName, { person: person.name, name: nameOnPaper })}
+        </p>
       )}
     </div>
   );

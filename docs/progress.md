@@ -6,9 +6,9 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 ## Where we are
 
-**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask is a conversation: it answers from saved medicines and test results, in the language of the question. Emergency numbers work. In demo mode, anyone can start a family without an account. Visits and calls still say "Coming soon".
+**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask is a conversation: it answers from saved medicines and test results, in the language each person chose, and reads answers aloud. The whole app works in Tamil, Kannada, Hindi and English. Emergency numbers work. In demo mode, anyone can start a family without an account. Visits and calls still say "Coming soon".
 
-December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: fix the next questions in Ask, then Vercel and a real phone, then call reminders and reading answers aloud.**
+December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: fix the next questions in Ask, then Vercel and a real phone, then call reminders.**
 
 ## Day by day
 
@@ -16,7 +16,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- |
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
-| Dec 27 | A Tamil question gets a correct spoken answer | Partly done. Answers come back in Tamil, Kannada, Hindi or English. Speaking a question in Tamil has not been tried, and answers are not read aloud yet |
+| Dec 27 | A Tamil question gets a correct spoken answer | Partly done. Answers are shown and read aloud in the chosen language, whatever language was asked in. Speaking a question in Tamil has not been tried with the real Sarvam |
 | Dec 28 | Reminders and recaps, then Telegram | Not started |
 | Dec 29 | Health, visits, sample family | Not started |
 | Dec 30 | Fixes, README, demo video, submission | Not started |
@@ -27,14 +27,14 @@ December 25's goal was for two people to join one family. It is built and passes
 
 | # | Feature | Priority | Status | What exists |
 | --- | --- | --- | --- | --- |
-| 1 | Family group and language | P0 | Partly | Start a family, add people by voice or typing, invite links, joining with or without Google, a demo mode without accounts, a details page for each person, and the family page. Words exist in English only. No screen to remove someone or disconnect a phone |
+| 1 | Family group and language | P0 | Partly | Start a family, add people by voice or typing, invite links, joining with or without Google, a demo mode without accounts, a details page for each person, and the family page. Every screen in four languages, chosen on Welcome, on the landing page, when joining, or in Settings. No screen to remove someone or disconnect a phone |
 | 2 | Prescriptions and medicine card | P0 | Partly | Photo or PDF, check screen, saving, medicine list and all papers. No nicknames, and no correcting a saved medicine: the admin removes the paper and adds it again |
 | 3 | Ask by voice | P0 | Partly | Spoken or typed questions, answered from the family's saved medicines, with a way to correct misheard words. It also answers about saved test results, says which doctor prescribed a medicine, and understands "that tablet" and "she" after an answer. Sarvam picks which saved medicines, tests and dates a question means, and writes the questions on Home. It also decides who is meant and whether it is an emergency: 68 of 75 test sentences right with the real Sarvam, 16 of 16 emergencies. Sarvam words the answer in the asker's language, and our code fills in every fact and checks the sentence. Earlier questions stay on screen, with next questions to tap. Answers are not read aloud yet |
 | 4 | Call reminders | P0 | Not started | A test script has sent one Telegram reminder and received the tap |
 | 5 | Voice recap after a call | P0 | Partly | Server code picks out drafts, but misses too many problems |
 | 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and 28 states and territories to choose from. Only numbers verified on government pages show. Nobody has phoned them |
 | 7 | Doctors | P1 | Partly | Each person’s doctors from their prescriptions, with a call button, and adding or changing a number. No joining of two spellings yet |
-| 8 | Your settings | P1 | Partly | Shows who is signed in, and signs out |
+| 8 | Your settings | P1 | Partly | Language, who is signed in, and sign out |
 | 9 | Appointments and "I'll take her" | P1 | Not started | |
 | 10 | Visit card | P1 | Not started | |
 | 11 | After-visit update | P1 | Not started | |
@@ -51,6 +51,7 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Waiting on Aravindh
 
+- [ ] Read the Tamil on every screen, and put better words in `shared/phrases/corrections.json`
 - [ ] In Sarvam, open Settings → Workspace → Data policy and set Model APIs to "No retention". Until a period is chosen, Sarvam's page says data is kept with no end date. Do this before any real family joins
 - [ ] Ask support@sarvam.ai how long Document AI keeps papers. One page says 45 days, and another says the workspace setting decides
 - [ ] Replace the Telegram bot token that was pasted in chat: `/revoke` in BotFather, then save the new one in `.env.local`. Tick this once done
@@ -61,15 +62,18 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Known gaps
 
+- A name typed in English letters, such as “Paati”, may be spoken wrongly in a Tamil answer. It could be heard as “half”.
+- Aravindh tried the new way of understanding prescriptions with the real Sarvam on December 26. It has not been scored on the test papers. The new way of reading recaps has not been tried, and no screen uses it yet.
 - Sarvam sometimes words a next question in Ask badly. Aravindh chose to leave this as it is on December 26.
 - `test-wording` with the real Sarvam: 10 of 12 sentences passed our check, and the other 2 showed our own. Changes made after that run, for “what is it for” and for Tamil and Hindi verbs, are not tested with the real Sarvam yet.
 - The Tamil question and answer on the landing page, and the Tamil, Kannada and Hindi words in `shared/phrases/answer-words.ts`, need checking by someone who speaks them.
-- Messages such as “I don’t have that yet” and the closest match are still in English.
+- Sarvam translated the app’s words, and Claude corrected 233 of them in `shared/phrases/corrections.json`. Aravindh must read the Tamil, and fluent speakers the Kannada and Hindi, which stay labelled beta.
+- Words copied from a prescription, such as “for BP” or a specialty, are shown as printed, not translated.
+- The speech route takes text, not an answer’s ID. Only the daily limits stop a signed-in person from sending other words.
 - **After the demo:** clear `SIGN_IN_MODE`, and add a migration that makes `create_family` ask for an account again.
 - On the real Supabase project, the tables, access and permissions were checked by reading them. One real recording became a list there. Joining has not been tried.
 - Adding a family by voice has not been checked in Tamil. Kannada and Hindi names can't be compared with what was said yet, so they rely on the person checking.
 - The microphone has only been used in Chrome on a laptop, never on a phone or in Safari.
-- Some tests still describe the language screen, the old Ask, the old "finished courses" list and the old emergency page, so `check`, `test` and `build` fail until they are updated.
 - “Try a sample family” is off the landing page until the sample family is built.
 - `db:fill` and `db:clear` work on the live database, because there is only one. Before other families join, give testing its own Supabase project.
 - Nobody can set which state a person lives in yet, so Ask shows only 112. The emergency page lets people choose the state.
@@ -82,20 +86,21 @@ December 25's goal was for two people to join one family. It is built and passes
 - Security review of sign-in, Ask and the database, with the `security-and-hardening` skill. Aravindh chose to do it once the database is built.
 - The Hindi and Kannada family words, such as “Mom”, are not in the list yet.
 - The pictures in `docs/pictures/` show the old designs. The online design system and final screens are also behind the app: smaller laptop text, medicines grouped by prescription, Ask as a conversation, and the kolam loading sign.
-- The secret check before a release, `check:secrets`, has never been run.
 - `CLAUDE.md` mentions three rules files in `.claude/rules/`, but they don't exist.
 
 ## Last full check
 
-December 26, after prescriptions and lab reports. The build and browser tests ran on a copy without `.env.local`:
+December 26, after the four languages. The build and browser tests ran on copies without `.env.local`:
 
 | Check | Result |
 | --- | --- |
 | `npm run check` | Passed |
-| `npm test` | 369 passed and 9 failed, and 2 test files could not run, because they describe the old behaviour. All 452 passed before the safety fixes |
-| Browser tests, phone and laptop widths | Not run since the safety fixes. Before them, 108 passed, with pretend Sarvam, Supabase and microphone |
+| `npm test` | 333 passed |
+| Browser tests, phone and laptop widths | 120 passed, with pretend Sarvam, Supabase and microphone |
 | `npm run build` | Passed |
-| Real Google sign-in, on this computer | Worked before the code review; tried by Aravindh |
+| Real Sarvam, answers in the chosen language | 15 questions. When asked in another language, all 3 were answered in the chosen one. One Hindi sentence was refused, and ours was shown |
+| Real Sarvam, spoken Tamil answer | One. Sarvam heard “Amlodipine 5 mg” back correctly, but “Paati” in English letters came back as “பாதி”, which means half. A person must listen |
+| Real Google sign-in, on this computer | Worked before the code review; not tried since Welcome came back |
 
 ## Log
 
@@ -103,12 +108,15 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | `next build` no longer checks the test files, so a mistake in a test can't stop a release. `npm run check` still does |
+| Dec 26 | Welcome is back, and the whole app works in Tamil, Kannada, Hindi and English. The chosen language wins: answers are shown and read aloud in it, whatever language was spoken. Sarvam translates the words with `npm run translate`. Database file 9 is live. The old tests are fixed, so the build works again |
 | Dec 26 | Screens say “prescription”, “report” or “document”. The word “paper” is only used in the code |
 | Dec 26 | Papers waiting to be checked are named by what was read, such as “Prescription from Dr. Kumar” |
 | Dec 26 | On the check screen, a medicine, test result or date can't be left empty. The box that is missing says so |
 | Dec 26 | The assistant has a name, Nalam AI, wherever the AI works: Ask, voice, reading papers, adding people, and the landing page |
 | Dec 26 | Emergency page moved into the menu, with 112 large beside the chosen state's numbers, and no back link |
 | Dec 26 | Emergency numbers for 28 states and territories, each from a government page. The other eight show only 112 |
+| Dec 26 | Sarvam explains times, food, days and tests on papers, matches patient and doctor names, and finds readings in recaps. Our word rules for these are gone |
 | Dec 26 | Ask opens with the microphone in the middle and up to three questions to tap, the same ones as on Home. No more made-up example. “Your recording isn’t saved” is behind an “i” beside “Tap and talk”, and a small kolam draws itself while speech becomes words. “Hello” now gets a friendly reply and the same questions to tap |
 | Dec 26 | The Ask button in the side menu is yellow on every page, Home and Ask too. A question about a test on Home must ask for its result, after Sarvam asked when a sugar test is “taken” |
 | Dec 26 | Landing page: the kolam draws itself, a Tamil question is asked and answered as an animation, clearer words about photos, and a footer about the author |

@@ -1,12 +1,16 @@
+"use client";
+
 import { DoctorPhone } from "@/components/doctors/doctor-phone";
 import { Icon } from "@/components/ui/icon";
 import { findPhoneNumber } from "@/server/doctors/find-phone-number";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import type { Doctor } from "@/server/doctors/get-person-doctors";
 
 type DoctorRowProps = { doctor: Doctor; isAdmin: boolean };
 
 export function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
+  const phrases = usePhrases();
   const { id, name, specialty, hospital, address, phone } = doctor;
   const numberToCall = phone && findPhoneNumber(phone);
   const place = [hospital, address].filter(Boolean).join(", ");
@@ -22,7 +26,7 @@ export function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
           <a
             href={`tel:${numberToCall}`}
             className="yn-btn yn-btn--compact body-strong flex-none"
-            aria-label={phrases.doctors.callDoctor(name)}
+            aria-label={fill(phrases.doctors.callDoctor, { name })}
           >
             <Icon name="call" size={22} />
             {phrases.doctors.call}

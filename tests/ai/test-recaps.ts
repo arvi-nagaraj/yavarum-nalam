@@ -1,4 +1,4 @@
-// Sends recaps to Sarvam 105B and scores them, with and without our own safety net.
+// Sends recaps to Sarvam 105B and scores the draft that a person would see.
 // Name the version, so each try is saved apart: test-recaps thinking [new-recaps]
 
 import { readFile } from "node:fs/promises";
@@ -44,7 +44,7 @@ async function scoreRecap({ id, text, speaker, about, expected }: Recap, version
       speaker: findPerson(speaker),
     }),
   );
-  const got = parseRecap(String(reply));
+  const got = parseRecap(String(reply)).data ?? null;
   const draft = buildRecapDraft(text, got);
   const flagged = expected.readings.filter((reading) => reading.mustBeFlagged);
 
@@ -53,8 +53,7 @@ async function scoreRecap({ id, text, speaker, about, expected }: Recap, version
     text,
     tookMilliseconds,
     isValid: got !== null,
-    sarvamOnly: compareItems(expected, got ?? { problems: [], readings: [] }),
-    withSafetyNet: compareItems(expected, draft),
+    ...compareItems(expected, draft),
     wronglyNotFlagged: flagged.filter(
       ({ value }) => !draft.readings.some((item) => item.value === value && item.isMisheard),
     ),

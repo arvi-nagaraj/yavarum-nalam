@@ -1,17 +1,18 @@
 "use client";
 
+import type { Phrases } from "@/shared/phrases/phrases";
 import { useState, useTransition } from "react";
 import { InviteLink } from "@/components/family/invite-link";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { createInvite } from "@/server/family/family-actions";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import type { FamilyMember } from "@/server/family/get-family";
-
-const { check, family, states } = phrases;
 
 /** One place to invite anyone, and to see who has joined. Only the admin sees it. */
 export function InviteSomeone({ people }: { people: FamilyMember[] }) {
+  const { check, family, states } = usePhrases();
   const [personId, setPersonId] = useState("");
   const [link, setLink] = useState<string | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
@@ -37,7 +38,7 @@ export function InviteSomeone({ people }: { people: FamilyMember[] }) {
     <section className="flex max-w-read-width flex-col gap-3">
       <h2 className="fact">{family.inviteTitle}</h2>
       <div className="flex flex-wrap items-end gap-3">
-        <div className="min-w-0 flex-1 basis-56">
+        <div className="min-w-0 flex-1 basis-[14em]">
           <SelectField
             label={family.inviteWho}
             value={personId}
@@ -49,7 +50,7 @@ export function InviteSomeone({ people }: { people: FamilyMember[] }) {
             </option>
             {people.map((member) => (
               <option key={member.id} value={member.id}>
-                {describeInvite(member)}
+                {describeInvite(member, family)}
               </option>
             ))}
           </SelectField>
@@ -68,10 +69,13 @@ export function InviteSomeone({ people }: { people: FamilyMember[] }) {
   );
 }
 
-function describeInvite({ name, hasJoined, hasLiveInvite }: FamilyMember) {
+function describeInvite(
+  { name, hasJoined, hasLiveInvite }: FamilyMember,
+  family: Phrases["family"],
+) {
   if (hasJoined) {
-    return family.hasJoined(name);
+    return fill(family.hasJoined, { name });
   }
 
-  return hasLiveInvite ? family.hasInvite(name) : name;
+  return hasLiveInvite ? fill(family.hasInvite, { name }) : name;
 }

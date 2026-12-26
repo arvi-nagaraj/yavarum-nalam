@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // A mistake in a test must not stop a release. `npm run check` still checks the tests.
+  typescript: { tsconfigPath: "tsconfig.build.json" },
   // The dev server prints each address, and these hold a sign-in code or an invite.
   logging: { incomingRequests: { ignore: [/\/auth\/callback/, /\/join\//] } },
   // This reply sets the session cookies, so nothing in between may keep a copy.

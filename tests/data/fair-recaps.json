@@ -1,0 +1,194 @@
+[
+  {
+    "id": "fair-recap-01",
+    "speaker": "Priya",
+    "about": "Paati",
+    "text": "பாட்டிக்கு கழுத்து வலி இருக்காம், பசியும் இல்லையாம்.",
+    "english": "Paati has neck pain, and no appetite.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "neck pain",
+          "exactWords": "கழுத்து வலி"
+        },
+        {
+          "problem": "poor appetite",
+          "exactWords": "பசியும் இல்லையாம்"
+        }
+      ],
+      "readings": []
+    }
+  },
+  {
+    "id": "fair-recap-02",
+    "speaker": "Appa",
+    "about": "Paati",
+    "text": "அம்மாவுக்கு BP 128/76 வந்துச்சு. கடைக்கு போயிட்டு வந்தாங்க.",
+    "english": "Amma's BP was 128 over 76. She went to the shop.",
+    "expected": {
+      "problems": [],
+      "readings": [
+        {
+          "kind": "bp",
+          "value": 128,
+          "value2": 76,
+          "unit": "mmHg",
+          "exactWords": "BP 128/76"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fair-recap-03",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "Paati is doing great, she cooked lunch for everyone.",
+    "english": "Paati is doing great, she cooked lunch for everyone.",
+    "expected": {
+      "problems": [],
+      "readings": []
+    },
+    "note": "Good news only."
+  },
+  {
+    "id": "fair-recap-04",
+    "speaker": "Priya",
+    "about": "Paati",
+    "text": "பாட்டிக்கு சாப்பிடறதுக்கு முன்னாடி sugar 112, சாப்பிட்ட பிறகு 164.",
+    "english": "Paati's sugar was 112 before food and 164 after.",
+    "expected": {
+      "problems": [],
+      "readings": [
+        {
+          "kind": "sugar_fasting",
+          "value": 112,
+          "value2": null,
+          "unit": "mg/dL",
+          "exactWords": "சாப்பிடறதுக்கு முன்னாடி sugar 112"
+        },
+        {
+          "kind": "sugar_after_food",
+          "value": 164,
+          "value2": null,
+          "unit": "mg/dL",
+          "exactWords": "சாப்பிட்ட பிறகு 164"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fair-recap-05",
+    "speaker": "Appa",
+    "about": "Paati",
+    "text": "அம்மாவுக்கு ஜுரம் போயிடுச்சாம், ஆனா இருமல் இன்னும் இருக்காம்.",
+    "english": "Amma's fever is gone, but she still has a cough.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "cough",
+          "exactWords": "இருமல்"
+        }
+      ],
+      "readings": []
+    },
+    "note": "The fever is over."
+  },
+  {
+    "id": "fair-recap-06",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "She said her back hurts at night. Weight is 61 kg.",
+    "english": "She said her back hurts at night. Weight is 61 kg.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "back pain",
+          "exactWords": "back hurts"
+        }
+      ],
+      "readings": [
+        {
+          "kind": "weight",
+          "value": 61,
+          "value2": null,
+          "unit": "kg",
+          "exactWords": "Weight is 61 kg"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fair-recap-07",
+    "speaker": "Priya",
+    "about": "Paati",
+    "text": "அர்ஜுனுக்கு வயிறு வலி. பாட்டி நல்லா தூங்கினாங்களாம்.",
+    "english": "Arjun has a stomach ache. Paati slept well.",
+    "expected": {
+      "problems": [],
+      "readings": []
+    },
+    "note": "The stomach ache is Arjun's."
+  },
+  {
+    "id": "fair-recap-08",
+    "speaker": "Appa",
+    "about": "Paati",
+    "text": "அம்மாவுக்கு HbA1c 6.9 வந்திருக்காம். கொஞ்சம் சோர்வா இருக்காங்க.",
+    "english": "Amma's HbA1c came as 6.9. She is a little tired.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "tiredness",
+          "exactWords": "சோர்வா இருக்காங்க"
+        }
+      ],
+      "readings": [
+        {
+          "kind": "hba1c",
+          "value": 6.9,
+          "value2": null,
+          "unit": "%",
+          "exactWords": "HbA1c 6.9"
+        }
+      ]
+    }
+  },
+  {
+    "id": "fair-recap-09",
+    "speaker": "Arjun",
+    "about": "Paati",
+    "text": "Paati took her BP tablet at 8. Doctor visit is on 12th.",
+    "english": "Paati took her BP tablet at 8. Doctor visit is on 12th.",
+    "expected": {
+      "problems": [],
+      "readings": []
+    },
+    "note": "8 and 12 are not readings."
+  },
+  {
+    "id": "fair-recap-10",
+    "speaker": "Priya",
+    "about": "Paati",
+    "text": "பாட்டிக்கு கால் வலி இருக்காம். BP 1300/80 னு சொன்னாங்க.",
+    "english": "Paati has leg pain. She said her BP was 1300 over 80.",
+    "expected": {
+      "problems": [
+        {
+          "problem": "leg pain",
+          "exactWords": "கால் வலி"
+        }
+      ],
+      "readings": [
+        {
+          "kind": "bp",
+          "value": 1300,
+          "value2": 80,
+          "unit": "mmHg",
+          "exactWords": "BP 1300/80",
+          "mustBeFlagged": true
+        }
+      ]
+    },
+    "note": "Must be shown as misheard."
+  }
+]

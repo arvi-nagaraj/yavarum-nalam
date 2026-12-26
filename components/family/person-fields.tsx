@@ -1,12 +1,13 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import { RELATIONS } from "@/shared/relations";
 import { LONGEST_FULL_NAME_LETTERS, LONGEST_NAME_LETTERS } from "@/shared/schemas/family";
 import type { NewPerson } from "@/components/family/new-person";
-
-const { relations, setup } = phrases;
 
 type PersonFieldsProps = {
   person: NewPerson;
@@ -17,12 +18,13 @@ type PersonFieldsProps = {
 };
 
 export function PersonFields({ person, number, onChange, onRemove }: PersonFieldsProps) {
-  const title = person.name.trim() || setup.person(number);
+  const { relations, setup } = usePhrases();
+  const title = person.name.trim() || fill(setup.person, { number });
 
   return (
     <fieldset className="m-0 flex flex-col gap-3 border-0 border-b border-solid border-line p-0 pb-4">
       <legend className="sr-only">{title}</legend>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 items-end gap-3">
         <Field
           label={setup.personName}
           value={person.name}
@@ -70,7 +72,11 @@ export function PersonFields({ person, number, onChange, onRemove }: PersonField
           </div>
         </details>
         {onRemove && (
-          <Button look="link" aria-label={setup.removePerson(title)} onClick={onRemove}>
+          <Button
+            look="link"
+            aria-label={fill(setup.removePerson, { name: title })}
+            onClick={onRemove}
+          >
             {setup.remove}
           </Button>
         )}

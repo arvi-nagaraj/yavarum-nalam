@@ -5,10 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { KolamMark } from "@/components/ui/kolam-mark";
 import { useSpeech } from "@/hooks/use-speech";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 import { LONGEST_QUESTION_LETTERS } from "@/shared/schemas/ask";
-
-const { ask, voice } = phrases;
 
 type AskBoxProps = {
   onAsk: (question: string, wasSpoken: boolean) => void;
@@ -22,6 +20,7 @@ type AskBoxProps = {
 
 /** Talk or type. The button is a microphone until someone types, and then it sends. */
 export function AskBox(props: AskBoxProps) {
+  const { ask, voice } = usePhrases();
   const { onAsk, placeholder, isWaiting, startText = "", hasFocus = false } = props;
   const [text, setText] = useState(startText);
   const speech = useSpeech((heardText) => {

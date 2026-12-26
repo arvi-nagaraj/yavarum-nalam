@@ -1,11 +1,15 @@
+"use client";
+
 import { MedicineList } from "@/components/medicines/medicine-list";
 import { Icon } from "@/components/ui/icon";
 import { Message } from "@/components/ui/message";
 import { ResultRow } from "@/components/ui/result-row";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
 export function AnswerView({ answer }: { answer: AskAnswer }) {
+  const phrases = usePhrases();
   if (answer.kind === "message") {
     return (
       <Message title={answer.title} text={answer.text}>
@@ -14,7 +18,7 @@ export function AnswerView({ answer }: { answer: AskAnswer }) {
             <p className="body-strong">{label}</p>
             <a href={`tel:${phoneNumber}`} className="yn-btn yn-btn--wide number">
               <Icon name="call" />
-              {phrases.emergency.callNumber(phoneNumber)}
+              {fill(phrases.emergency.callNumber, { phoneNumber })}
             </a>
           </div>
         ))}

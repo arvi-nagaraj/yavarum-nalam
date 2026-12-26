@@ -90,12 +90,13 @@ One set of Next.js pages adapts to phone and laptop. Follow the [final screens](
 
 | Address | Screens | Reads | Calls |
 | --- | --- | --- | --- |
-| `/` | 1 Landing, with Google sign-in | Nothing | None |
+| `/` | 1 Landing, with a language list | Nothing | `changeLanguage` action |
+| `/welcome` | 2 Welcome: language, then Google sign-in | Nothing | `signIn` action |
 | `/join/[token]` | 6 Join | Invite summary | `invites/accept` |
 | `/auth/callback` | None; finishes Google sign-in | Nothing | None |
 | `/setup` | 3 Your family, 4 Current medicines | People | `people`, `invites`, `records` |
 | `/home` | 5 First day, 7 Home, 28 laptop | Due reminders, next visit, family news | `ask`, `calls`, `nudges/[id]/snooze` |
-| `/ask` | 8 to 11, 29 laptop | The answer | `voice`, `ask`, `speak` |
+| `/ask` | 8 to 11, 29 laptop | The answer | `voice`, `ask`, `speech` |
 | `/calls/new` | 13 After the call | None | `calls`, `recaps`, `recaps/[id]/confirm` |
 | `/family` | 14 Family | People and one line each | `people`, `invites` |
 | `/people/[id]/medicines` | 15, 17, 27, 30 laptop | Current medicines | None |
@@ -115,6 +116,8 @@ Screen 12 is the Telegram conversation, not a page.
 - **Pages load on the server.** They read the database as the signed-in person, so the privacy rules always apply. Only the recorder, uploader and forms run code in the browser.
 - **One layout component** shows the tabs at the bottom on a phone and on the left on a laptop.
 - **Words live in language files,** one per language. No sentence is written directly in a screen.
+- **Every page is built once per language.** Pages live in `app/[language]/`. `proxy.ts` picks the language from the `language` cookie, then the browser’s own languages, then English, and opens the right copy. The address stays the same: `/home`, never `/ta/home`. Only the chosen language is sent to the browser.
+- **Sarvam translates the app’s words** when we run `npm run translate`, not while people use the app. `en.ts` is the source. Only new or changed texts are sent. A check refuses a translation with a missing blank, a changed number, another script or bookish Tamil. A person’s wording in `corrections.json` always wins.
 - **Every screen has four states:** loading, empty, error and ready. An empty screen says what to do next. A page that is opening shows `Loading`, and a wait inside a page shows `Message` with `isWaiting`. Both use the kolam that draws itself.
 
 ### Browser components
@@ -189,7 +192,8 @@ server/
   sample-family/      made-up records until the database is built; refused on the live app
 shared/
   schemas/            Zod shapes used by browser and server
-  phrases/            all app words: ta, kn, hi, en
+  languages.ts        the four languages, their names and greetings
+  phrases/            all app words: en.ts, and ta, kn, hi made by Sarvam; corrections.json
   emergency.ts        numbers by state, with source and date
 styles/               tokens.css, theme.css, components.css; no colour is written anywhere else
 supabase/migrations/  tables, rules, functions
@@ -223,7 +227,7 @@ Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
 | 2 | Person finder | Our code looks up who the speaker’s “mother” is, and drops any item that is not that person’s. Asks if nobody or more than one person fits |
 | 3 | Query for that type | Rows from confirmed records |
 | 4 | Answer builder | The saved facts, each behind a blank such as `{medicines}`, and our own plain sentence |
-| 5 | Wording | Sarvam writes one sentence with those blanks, in the asker’s language, and two questions to ask next. It never sees a dose, doctor, date or value. Our code refuses a sentence with a fact, a denial or a judgement of its own, fills the blanks, and adds “Ask the doctor about…” for any medicine with a caution. If this fails or takes over 6 seconds, our plain sentence is shown |
+| 5 | Wording | Sarvam writes one sentence with those blanks, in the person’s chosen language, and two questions to ask next. It never sees a dose, doctor, date or value. Our code refuses a sentence with a fact, a denial or a judgement of its own, fills the blanks, and adds “Ask the doctor about…” for any medicine with a caution. If this fails or takes over 6 seconds, our plain sentence is shown |
 | 6 | Speaker | Audio, requested after the text is already on screen |
 
 | Type | Query | Example |
@@ -347,7 +351,7 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 | PATCH /api/medicines/\[id\] | Correct or remove a saved medicine | Admin |
 | POST /api/sample | Make a visitor’s own copy of the sample family | Anyone, with an hourly limit |
 
-`speak` takes an answer ID, not free text, so nobody can use our key to generate other audio.
+`POST /api/speech` turns up to 600 letters into sound in the person’s chosen language. It takes text, because answers are not stored, so a signed-in person could send their own words. The daily limits on `speech` keep that small. The sound is never stored.
 
 ## 6. AI pipelines
 
@@ -357,9 +361,10 @@ There are six pipelines. Each has the same shape: a model produces a draft, code
 | --- | --- | --- | --- | --- |
 | Voice to text | Saaras (`saaras:v4`) | Up to 30 seconds of audio, up to 50 hints: the family’s names first, then medicine names | Text, language, language confidence | Empty or very short text asks the person to repeat |
 | Understand | Sarvam 105B (`sarvam-105b`) | The text, the three kinds of name for each person, list of types, today’s date | A small JSON form | Zod, then family and date checks |
-| Word an answer | Sarvam 105B | The question, our plain English sentence, the names of the blanks, and questions the records can answer | One sentence with blanks, its language, two next questions | `check-wording.ts` refuses any fact, denial or judgement of its own. One try, 6 seconds, then our own sentence |
+| Word an answer | Sarvam 105B | The question, our plain English sentence, the names of the blanks, and questions the records can answer | One sentence with blanks in the chosen language, two next questions | `check-wording.ts` refuses any fact, denial or judgement of its own. One try, 6 seconds, then our own sentence |
 | Read a paper | Document AI Extract | One photo or PDF, our field list | Fields with confidence and position | Confidence rules, then the person |
-| Speak | Bulbul (`bulbul:v4-flash`) | Our finished sentence, language | Audio | Text is already on screen |
+| Understand a paper | Sarvam 105B | The words for times, food, days and tests, the names on the paper, and the family’s full names and doctors | Times of day, food, days, kind of test, and who it could be | Nothing for words that aren’t on the paper, then the person |
+| Speak | Bulbul (`bulbul:v3`, voice Ishita) | Our finished sentence, language | Audio | Text is already on screen |
 | Translate a recap | Mayura | A confirmed recap | The recap in another language | Labelled as translated; the original stays one tap away |
 
 ### The voice kit
@@ -427,13 +432,17 @@ One request returns the paper type and all fields. This is the field list in sho
 The 0.85 line is a starting guess. It is set after testing on December 25. **Medicine name and strength are always shown for checking**, whatever the confidence.
 
 - **Names stay exactly as printed.** Nothing corrects a medicine’s spelling silently.
-- **Times** such as “1-0-1” are turned into “morning and night” by code. A pattern the code does not know stays as written and is marked for checking.
+- **Times, food, days and the kind of test** are worked out by Sarvam 105B in one extra request per paper, in any language: “1-0-1” becomes morning and night, and “FBS” becomes fasting sugar. It sees row numbers and these words, never a medicine’s name. Anything it can’t explain is marked for checking, and our code ignores an answer about something the paper doesn’t say.
+- **Dates** are still read by our code, because a wrong date changes which prescription is the latest.
+- **If Sarvam 105B is down,** the paper still opens, with these fields marked for a person to fill in.
 - **Purpose** is filled only if the paper states it. Sarvam 105B may suggest one, shown as “Is this for BP?”. An unconfirmed purpose is never used in an answer.
-- **Patient name** is compared with each person’s full name, not “Paati”. The rules are in [Database design](4-database.md), under the people table. The uploader always sees what the paper says and confirms whose it is.
+- **Patient name** is compared with each person’s full name, not “Paati”, by Sarvam in the same request. So is the doctor’s name with the family’s saved doctors. It only suggests. The rules are in [Database design](4-database.md), under the people table. The uploader always sees what the paper says and confirms whose it is.
 
 ### Pipeline 3: after a call
 
 Saaras writes down what the caller said. Sarvam 105B returns a list of problems and readings, each with **the exact words it came from**. Code checks that those words are in the text and that every number in a reading appears there too. Anything that fails is dropped, so the model cannot add a problem nobody mentioned.
+
+Sarvam must label every part of what was said, including parts with nothing to save. An empty list is therefore a wrong reply, and the app asks once more. No patterns of our own look for readings.
 
 ### Time limits
 
@@ -538,7 +547,7 @@ Time is short, so tests go where a mistake could hurt someone or break the demo:
 
 | Layer | Tool | Covers | Runs |
 | --- | --- | --- | --- |
-| Logic | Vitest | Comparer, times such as “1-0-1”, reminder choice, answer sentences | On every save |
+| Logic | Vitest | Comparer, dates, reminder choice, answer sentences | On every save |
 | Database | Vitest on PGlite, a small PostgreSQL inside the tests | Privacy rules, functions, current medicines | Before each push |
 | API | Vitest with a fake Sarvam | Bad input, wrong person, retries, repeated messages | Before each push |
 | AI quality | A script calling the real Sarvam | Questions, papers, recaps | On December 25, then after any prompt change |

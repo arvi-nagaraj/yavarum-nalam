@@ -1,5 +1,7 @@
 "use client";
 
+import { describeForListening } from "@/components/ask/describe-for-listening";
+import { useReadAloud } from "@/hooks/use-read-aloud";
 import { useEffect, useRef, useState } from "react";
 import { AskBox } from "@/components/ask/ask-box";
 import { AskTurn, type Turn, type TurnState } from "@/components/ask/ask-turn";
@@ -7,10 +9,8 @@ import { sendQuestion } from "@/components/ask/send-question";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/ui/header";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 import type { PreviousAnswer } from "@/shared/schemas/ask";
-
-const { ask } = phrases;
 
 /** Equal room above and below. A short phone still keeps enough above for the sound bars. */
 const MIDDLE_OF_PAGE =
@@ -24,12 +24,14 @@ type AskScreenProps = {
 };
 
 export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskScreenProps) {
+  const { ask } = usePhrases();
   const [turns, setTurns] = useState<Turn[]>(() =>
     firstQuestion ? [createTurn(firstQuestion, isFirstSpoken)] : [],
   );
   const [isTyping, setIsTyping] = useState(false);
   const [wordsToChange, setWordsToChange] = useState("");
   const [isAskingAgain, setIsAskingAgain] = useState(false);
+  const readAloud = useReadAloud();
   const hasAskedFirst = useRef(false);
   const lastTurnElement = useRef<HTMLElement>(null);
 
@@ -55,6 +57,7 @@ export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskS
 
   async function askQuestion(question: string, wasSpoken: boolean, earlierTurns: Turn[]) {
     const turn = createTurn(question, wasSpoken);
+    readAloud.stop();
     setTurns([...earlierTurns, turn]);
     setIsTyping(false);
     setWordsToChange("");
@@ -67,6 +70,11 @@ export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskS
         : { step: "failed", ...result };
 
     setTurns([...earlierTurns, { ...turn, state }]);
+
+    // Someone who talks gets a spoken answer. Someone who types may be in a quiet place.
+    if (wasSpoken && state.step === "answered") {
+      void readAloud.start(describeForListening(state.answer));
+    }
   }
 
   function askNext(question: string, wasSpoken = false) {
@@ -97,6 +105,7 @@ export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskS
               turn={turn}
               isLast={turn === lastTurn}
               readyQuestions={readyQuestions}
+              readAloud={readAloud}
               element={turn === lastTurn ? lastTurnElement : undefined}
               onAsk={askNext}
               onTryAgain={() =>

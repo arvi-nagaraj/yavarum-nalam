@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fillNextQuestion, fillSentence } from "@/server/ask/check-wording";
 import type { AnswerFacts } from "@/server/ask/answer-facts";
-import type { AnswerLanguage } from "@/shared/phrases/answer-words";
+import type { Language } from "@/shared/languages";
 
 const facts: AnswerFacts = {
   blanks: {
@@ -10,10 +10,10 @@ const facts: AnswerFacts = {
     when: () => "at night",
   },
   mustUse: ["medicines"],
-  plainAnswer: "{person} takes {medicines} {when}.",
+  plain: "takesWhen",
   isOneMedicine: true,
 };
-const fill = (text: string, language: AnswerLanguage = "en") =>
+const fill = (text: string, language: Language = "en") =>
   fillSentence({ language, text }, facts, ["Amlodipine", "Zinc Sulphate"]);
 
 describe("a sentence from Sarvam", () => {

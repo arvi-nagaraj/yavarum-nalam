@@ -35,9 +35,9 @@ describe("emergency numbers", () => {
   it.each(["CG", "GJ", "JK", "LD", "MN", "NL", "SK", "WB", undefined])(
     "shows only 112 when nothing is verified: %s",
     (code) => {
-      const { stateName, numbers } = findEmergencyNumbers(code);
+      const { hasOwnNumbers, numbers } = findEmergencyNumbers(code);
 
-      expect(stateName).toBeNull();
+      expect(hasOwnNumbers).toBe(false);
       expect(numbers.map(({ phoneNumber }) => phoneNumber)).toEqual(["112"]);
     },
   );

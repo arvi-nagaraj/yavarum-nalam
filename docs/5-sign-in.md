@@ -57,7 +57,7 @@ One setting, `SIGN_IN_MODE`, chooses how people sign in. Only `server/config.ts`
 
 ### Priya starts a family
 
-1. She taps **Continue with Google** on the landing page. There is no language question, because only English exists so far.
+1. She taps **Get started** on the landing page, chooses her language on `/welcome`, and taps **Continue with Google**. The choice is kept in a `language` cookie, which holds nothing else, and later on her row in `people`. When she signs in on another device, her saved language is used.
 2. Google returns her to `/auth/callback`, and the server saves the session in secure cookies.
 3. She has no family yet, so she goes to setup.
 4. `create_family` makes the family and makes her its admin.
@@ -70,7 +70,7 @@ One setting, `SIGN_IN_MODE`, chooses how people sign in. Only `server/config.ts`
 
 ### Appa joins without an account
 
-1. He taps the link. `/join/[token]` shows “Priya wants you in the family”. **Opening the page changes nothing,** because chat apps open links to build previews.
+1. He taps the link, and chooses his language if this phone has none yet. `/join/[token]` then shows “Priya wants you in the family”. **Opening the page changes nothing,** because chat apps open links to build previews.
 2. He reads what the family can see, and taps **Join without an account**.
 3. The server checks the link is still good, then creates an anonymous Supabase login for that browser.
 4. `accept_invite` connects the login to Appa and uses up the link, in one step.

@@ -1,6 +1,7 @@
 "use server";
 // Starts and ends a session. Google sign-in finishes in app/auth/callback.
 
+import { changeLanguage } from "@/server/language/language-actions";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
@@ -14,12 +15,15 @@ const TEN_MINUTES_SECONDS = 10 * 60;
 export async function startGoogleSignIn(form: FormData) {
   // Someone who starts here is not answering an older invite.
   (await cookies()).delete(INVITE_COOKIE);
+  await changeLanguage(String(form.get("language")));
 
   await openGoogle(form.get("next"));
 }
 
 /** For the demo: a new login at once, with nothing to fill in. */
-export async function startDemo() {
+export async function startDemo(form: FormData) {
+  await changeLanguage(String(form.get("language")));
+
   if (!isDemoSignIn() || !(await signInWithoutAccount())) {
     redirect(getSignInPath({ problem: "sign-in" }));
   }

@@ -1,11 +1,14 @@
-import { phrases } from "@/shared/phrases/en";
 import type { IconName } from "@/components/ui/icon";
 
-type MenuLink = { href: "/home" | "/ask" | "/family"; label: string; icon: IconName };
+type MenuLink = {
+  href: "/home" | "/ask" | "/family";
+  name: "home" | "ask" | "family";
+  icon: IconName;
+};
 
-export const homeLink: MenuLink = { href: "/home", label: phrases.menu.home, icon: "home" };
-export const askLink: MenuLink = { href: "/ask", label: phrases.menu.ask, icon: "ask" };
-export const familyLink: MenuLink = { href: "/family", label: phrases.menu.family, icon: "family" };
+export const homeLink: MenuLink = { href: "/home", name: "home", icon: "home" };
+export const askLink: MenuLink = { href: "/ask", name: "ask", icon: "ask" };
+export const familyLink: MenuLink = { href: "/family", name: "family", icon: "family" };
 
 /** One person's pages sit inside Family, so Family stays marked there. So do papers. */
 export function markCurrent(link: MenuLink, openSection: string | null) {

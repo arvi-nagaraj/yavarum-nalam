@@ -1,6 +1,7 @@
 "use server";
 // The two ways to join from an invite that don't go through Google. See also joinWithGoogle.
 
+import { changeLanguage } from "@/server/language/language-actions";
 import { redirect } from "next/navigation";
 import { signInWithoutAccount } from "@/server/access/sign-in-without-account";
 import { acceptInvite, getJoinPath } from "@/server/family/accept-invite";
@@ -17,6 +18,13 @@ export async function joinWithoutAccount(inviteToken: string) {
   }
 
   redirect(await acceptInvite(inviteToken));
+}
+
+/** The first screen of an invite, for someone who hasn't chosen a language yet. */
+export async function chooseInviteLanguage(inviteToken: string, form: FormData) {
+  await changeLanguage(String(form.get("language")));
+
+  redirect(getJoinPath(inviteToken));
 }
 
 /** For someone who is already signed in, but has no family. */

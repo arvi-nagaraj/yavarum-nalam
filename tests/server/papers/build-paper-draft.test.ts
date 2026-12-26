@@ -41,7 +41,11 @@ test("a clear paper can be saved as it is", () => {
   const draft = buildDraft({});
 
   expect(draft).toMatchObject({ date: "2026-12-12", shouldAskForClearerPhoto: false });
-  expect(draft.medicines[0]).toMatchObject({ times: ["morning"], days: 30, needsCheck: false });
+  expect(draft.medicines[0]).toMatchObject({
+    timesWritten: "OD, morning",
+    daysWritten: "30 days",
+    needsCheck: false,
+  });
   expect(canSavePaper(draft, null)).toBe(true);
 });
 
@@ -72,7 +76,7 @@ test("keeps where a medicine is used, and an empty one needs no check", () => {
   const { medicines } = buildDraft({ medicines: [drops, tablet] });
 
   expect(medicines.map((medicine) => medicine.where)).toEqual(["both eyes", null]);
-  expect(medicines[1]).toMatchObject({ needsCheck: false, timesNeedCheck: false });
+  expect(medicines[1]).toMatchObject({ needsCheck: false });
 });
 
 test("ignores the doctor and medicines on a paper that is neither prescription nor report", () => {

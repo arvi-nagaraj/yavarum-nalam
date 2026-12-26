@@ -1,0 +1,67 @@
+{
+  "written": {
+    "medicines": [
+      { "row": 0, "times": "TDS", "food": "after meals", "days": "1 month" },
+      { "row": 1, "times": "one at bedtime", "food": null, "days": "x 5 days" },
+      { "row": 2, "times": "காலை, இரவு", "food": "சாப்பாட்டுக்கு முன்", "days": "15 நாள்" },
+      { "row": 3, "times": "2-0-1", "food": "empty stomach", "days": "5-7 days" },
+      { "row": 4, "times": "OD", "food": "with food", "days": "8 weeks" },
+      { "row": 5, "times": "1-1-1-1", "food": null, "days": "every 3 days" },
+      { "row": 6, "times": "twice daily", "food": "before breakfast and dinner", "days": null },
+      { "row": 7, "times": "PRN for pain", "food": null, "days": null },
+      { "row": 8, "times": "0-0-0", "food": null, "days": null },
+      { "row": 9, "times": "once daily morning and night", "food": null, "days": null }
+    ],
+    "tests": [
+      { "row": 0, "name": "FBS" },
+      { "row": 1, "name": "PPBS" },
+      { "row": 2, "name": "RBS" },
+      { "row": 3, "name": "Glycated haemoglobin" },
+      { "row": 4, "name": "Blood sugar" },
+      { "row": 5, "name": "Glucose fasting and post prandial" },
+      { "row": 6, "name": "Urine sugar" },
+      { "row": 7, "name": "Estimated average glucose" },
+      { "row": 8, "name": "TSH" }
+    ],
+    "patient": "திருமதி அகிலா",
+    "people": [
+      { "label": "P1", "name": "Priya R" },
+      { "label": "P2", "name": "Ramesh K" },
+      { "label": "P3", "name": "Akhila R" },
+      { "label": "P4", "name": "Akhilesh R" }
+    ],
+    "doctor": { "name": "DR R KUMAAR", "clinic": "Nalam Clinic" },
+    "doctors": [
+      { "label": "D1", "name": "Dr. Meena", "clinic": "Nalam Clinic" },
+      { "label": "D2", "name": "Dr. Kumar", "clinic": "Nalam Clinic" },
+      { "label": "D3", "name": "Dr. Kumaran", "clinic": "City Clinic" }
+    ]
+  },
+  "expected": {
+    "medicines": [
+      { "row": 0, "times": ["morning", "noon", "night"], "food": "after", "days": 30 },
+      { "row": 1, "times": ["night"], "food": null, "days": 5 },
+      { "row": 2, "times": ["morning", "night"], "food": "before", "days": 15 },
+      { "row": 3, "times": [], "food": null, "days": null },
+      { "row": 4, "times": [], "food": "with", "days": 56 },
+      { "row": 5, "times": ["morning", "noon", "evening", "night"], "food": null, "days": null },
+      { "row": 6, "times": ["morning", "night"], "food": "before", "days": null },
+      { "row": 7, "times": ["as_needed"], "food": null, "days": null },
+      { "row": 8, "times": [], "food": null, "days": null },
+      { "row": 9, "times": [], "food": null, "days": null }
+    ],
+    "tests": [
+      { "row": 0, "kind": "sugar_fasting" },
+      { "row": 1, "kind": "sugar_after_food" },
+      { "row": 2, "kind": "sugar_random" },
+      { "row": 3, "kind": "hba1c" },
+      { "row": 4, "kind": null },
+      { "row": 5, "kind": null },
+      { "row": 6, "kind": "lab" },
+      { "row": 7, "kind": "lab" },
+      { "row": 8, "kind": "lab" }
+    ],
+    "samePeople": ["P3"],
+    "sameDoctors": ["D2"]
+  }
+}

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { phrases } from "@/shared/phrases/en";
+import { fill } from "@/shared/phrases/fill";
 import { addByTyping, startFamily } from "@/tests/pages/start-family";
 
 const { answers, ask, check, home, papers, voice } = phrases;
@@ -20,7 +21,7 @@ test("Home asks ready and typed questions, and adds a paper", async ({ page }) =
       buffer: Buffer.from(`%PDF-1.4 fake-paper: printed-1-paati-october ${longAgo}`),
     });
   await page.getByLabel(check.whose).selectOption({ label: "Paati" });
-  await page.getByRole("button", { name: check.save("Paati") }).click();
+  await page.getByRole("button", { name: fill(check.save, { name: "Paati" }) }).click();
   await expect(page).toHaveURL(/\/medicines$/);
 
   await page.goto("/home");

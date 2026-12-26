@@ -50,13 +50,13 @@ This table has no `family_id`; its own `id` is the family.
 - If a word fits nobody, the app asks “Who is Mom?” once and saves the answer for that speaker only. If it fits two people, it asks every time.
 - A note is saved against the person, never the word. Each viewer sees their own word for that person, beside the caller’s exact words.
 
-**Matching a paper to a person.** Code compares the name on the paper with every `full_name` in the family, ignoring Mrs., initials, capitals and spaces.
+**Matching a paper to a person.** Sarvam compares the name on the paper with every `full_name` in the family, whatever the title, initials, spelling or script. It only suggests, and a person confirms.
 
 | The paper says | What happens |
 | --- | --- |
 | One clear match | That person is chosen; the uploader still sees “It says Mrs. Akhila R” and confirms |
-| Close, such as “Akila” | Asks “Is this Paati?” |
-| Two people could match | Asks “Whose is it?” with nobody chosen |
+| Close, such as “Akila” or “அகிலா” | Same as a clear match, if only one person fits |
+| Two people could match, or Sarvam can’t say | Asks “Whose is it?” with nobody chosen |
 | Nobody has a full name yet | Asks “Is this Paati?” and saves the full name when the paper is confirmed |
 | A different name | Asks “Whose is it?” and never changes a saved name |
 
@@ -217,7 +217,7 @@ Voice itself has no field, because it is never stored.
 | `answers` | `asked_by`, `text`, `language`, `expires_at` | Lets the app read aloud only its own sentences; deleted after a day |
 | `telegram_links` | `person_id`, `token_hash`, `expires_at`, `used_at`, `chat_id`, `stopped_at` | Connects one person to one Telegram chat. Only the token’s hash is kept, and it lasts 15 minutes. A chat belongs to one person; a new link replaces the old one. stopped\_at is set when they block the bot. Kept out of `people` so the family cannot read anyone’s chat ID |
 | `telegram_inbox` | `update_id`, `person_id`, `kind`, `handled_at` | No `family_id`; stops a repeated message being handled twice. Also has file\_id (Telegram’s own ID for a voice note, never the sound), button\_reply, attempts and claimed\_until, so an unfinished message can be picked up again |
-| `ready_questions` | `family_id`, `made_from`, `questions`, `made_at` | The questions on Home, written by Sarvam from the names of saved medicines and tests. The family reads its own row; only `save_ready_questions` writes it. `made_from` is a hash that shows when they are out of date |
+| `ready_questions` | `family_id`, `language`, `made_from`, `questions`, `made_at` | The questions on Home, written by Sarvam from the names of saved medicines and tests. One row per family and language. The family reads its own rows; only `save_ready_questions` writes it. `made_from` is a hash that shows when they are out of date |
 | `ai_runs` | `family_id`, `person_id`, `pipeline`, `model`, `milliseconds`, `result`, `error_code` | Also counts daily use per person, per family and for the whole app; no health content |
 
 ## Who can read and change what
@@ -443,8 +443,9 @@ The other two claim functions follow the same pattern.
 | 6. Person details | Five fields on `people`, and `save_person_details` | Written in `supabase/migrations/20261226240000_person_details.sql` and tested. On the Supabase project since December 26, 2026 |
 | 7. Demo families | `create_family` accepts a login without an account | Written in `supabase/migrations/20261226260000_demo_families.sql` and tested. On the Supabase project since December 26, 2026. Undo it after the demo |
 | 8. Nieces and nephews | Four more relations, and the two words that cover both | Written in `supabase/migrations/20261226280000_nieces_and_nephews.sql` and tested. On the Supabase project since December 26, 2026 |
-| 9. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
-| 10. Visits | `appointments` | Later |
+| 9. Languages | `language` on `ready_questions`, and `speech` added to `ai_runs` | Written in `supabase/migrations/20261227100000_languages.sql` and tested. On the Supabase project since December 26, 2026 |
+| 10. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
+| 11. Visits | `appointments` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 

@@ -1,11 +1,15 @@
+"use client";
+
+import type { ReadAloud } from "@/hooks/use-read-aloud";
+import { describeForListening } from "@/components/ask/describe-for-listening";
+import { ListenButton } from "@/components/ask/listen-button";
 import { AnswerView } from "@/components/ask/answer-view";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import type { AskAnswer } from "@/shared/schemas/ask";
 import type { Ref } from "react";
-
-const { ask, states } = phrases;
 
 export type TurnState =
   | { step: "waiting" }
@@ -19,6 +23,7 @@ type AskTurnProps = {
   isLast: boolean;
   /** Shown when the question wasn't about the records. */
   readyQuestions: string[];
+  readAloud: ReadAloud;
   element?: Ref<HTMLElement>;
   onAsk: (question: string) => void;
   onTryAgain: () => void;
@@ -28,7 +33,9 @@ type AskTurnProps = {
 
 /** One question and its answer. Only the last one offers something to tap. */
 export function AskTurn(props: AskTurnProps) {
-  const { turn, isLast, readyQuestions, element, onAsk, onTryAgain, onChangeWords } = props;
+  const { ask } = usePhrases();
+  const { turn, isLast, readyQuestions, readAloud, element, onAsk, onTryAgain, onChangeWords } =
+    props;
   const { question, wasSpoken, state } = turn;
   const canChange = isLast && wasSpoken && state.step !== "waiting" && onChangeWords;
   const nextQuestions =
@@ -47,7 +54,12 @@ export function AskTurn(props: AskTurnProps) {
         )}
       </div>
       {state.step === "waiting" && <Message isWaiting title={ask.looking} />}
-      {state.step === "answered" && <AnswerView answer={state.answer} />}
+      {state.step === "answered" && (
+        <>
+          <AnswerView answer={state.answer} />
+          <ListenButton text={describeForListening(state.answer)} readAloud={readAloud} />
+        </>
+      )}
       {state.step === "failed" && <FailedAnswer state={state} onTryAgain={onTryAgain} />}
       {nextQuestions.length > 0 && (
         <div className="flex flex-wrap gap-3">
@@ -76,13 +88,19 @@ type FailedAnswerProps = {
 };
 
 function FailedAnswer({ state, onTryAgain }: FailedAnswerProps) {
+  const { ask, states } = usePhrases();
+  const phrases = usePhrases();
   return (
     <>
       {state.code === "limit_reached" ? (
         <Message title={ask.limitTitle} text={ask.limitText} />
       ) : (
         <Message title={states.errorTitle} text={states.errorText}>
-          {state.requestId && <p className="small yn-muted">{states.requestId(state.requestId)}</p>}
+          {state.requestId && (
+            <p className="small yn-muted">
+              {fill(states.requestId, { requestId: state.requestId })}
+            </p>
+          )}
           <Button onClick={onTryAgain}>{states.tryAgain}</Button>
         </Message>
       )}

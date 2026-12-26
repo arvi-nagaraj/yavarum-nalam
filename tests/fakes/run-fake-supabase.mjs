@@ -67,7 +67,7 @@ const server = createServer(async (request, response) => {
 
 server.listen(PORT, "127.0.0.1", () => console.info(`Fake Supabase is on port ${PORT}`));
 
-/** Covers only the calls our app makes: database functions, and simple reads. */
+/** Covers only the calls our app makes: database functions, simple reads and simple changes. */
 async function answerFromDatabase(request, response, name, searchParams) {
   const login = readLogin(request.headers.authorization);
 
@@ -87,6 +87,16 @@ async function answerFromDatabase(request, response, name, searchParams) {
         value === "is.null" ? `${column} is null` : `${column} = '${value.slice("eq.".length)}'`,
       );
     const where = filters.length > 0 ? ` where ${filters.join(" and ")}` : "";
+
+    if (request.method === "PATCH") {
+      const changes = Object.entries(await json(request));
+      const columns = changes.map(([column], index) => `${column} = $${index + 1}`).join(", ");
+      const values = changes.map(([, value]) => value);
+      await runAs(database, login, `update ${name} set ${columns}${where}`, values);
+      response.writeHead(204).end();
+      return;
+    }
+
     const order = searchParams.get("order")?.replaceAll(".asc", "");
     const sql = `select ${searchParams.get("select")} from ${name}${where}`;
     // PostgreSQL writes the JSON, as it does on Supabase, so dates look the same in the tests.

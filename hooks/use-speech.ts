@@ -1,19 +1,19 @@
 "use client";
 // From a tap on the microphone to the words. Every voice feature uses this one.
 
+import type { Phrases } from "@/shared/phrases/phrases";
 import { useState } from "react";
 import { useIsReady } from "@/hooks/use-is-ready";
 import { useRecorder } from "@/hooks/use-recorder";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 import { heardSpeechSchema } from "@/shared/schemas/voice";
 import { sendToApi } from "@/shared/send-to-api";
 
-const { voice } = phrases;
-
-type Problem = keyof typeof voice.problems;
+type Problem = keyof Phrases["voice"]["problems"];
 
 /** "onHeard" gets the words, ready for the feature to understand. The sound is already gone. */
 export function useSpeech(onHeard: (text: string) => void) {
+  const { voice } = usePhrases();
   const isReady = useIsReady();
   const [isHearing, setIsHearing] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -33,7 +33,7 @@ export function useSpeech(onHeard: (text: string) => void) {
     if ("data" in result) {
       onHeard(result.data.text);
     } else {
-      setProblem(isProblem(result.code) ? result.code : "failed");
+      setProblem(isProblem(result.code, voice) ? result.code : "failed");
     }
   }
 
@@ -55,13 +55,17 @@ export function useSpeech(onHeard: (text: string) => void) {
     isTooQuiet: recorder.isTooQuiet,
     levels: recorder.levels,
     problem: problem && voice.problems[problem],
-    status: getStatus(recorder.step, isHearing),
+    status: getStatus(recorder.step, isHearing, voice),
     startOrStop,
     cancel: recorder.cancel,
   };
 }
 
-function getStatus(step: "idle" | "asking" | "recording", isHearing: boolean) {
+function getStatus(
+  step: "idle" | "asking" | "recording",
+  isHearing: boolean,
+  voice: Phrases["voice"],
+) {
   if (isHearing) {
     return voice.hearing;
   }
@@ -69,6 +73,6 @@ function getStatus(step: "idle" | "asking" | "recording", isHearing: boolean) {
   return { idle: voice.start, asking: voice.askingPermission, recording: voice.stop }[step];
 }
 
-function isProblem(code: string): code is Problem {
+function isProblem(code: string, voice: Phrases["voice"]): code is Problem {
   return Object.hasOwn(voice.problems, code);
 }

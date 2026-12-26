@@ -3,7 +3,6 @@
 import { readFile } from "node:fs/promises";
 import { findPerson as findAskedPerson } from "@/server/ask/find-person";
 import { buildRecapDraft } from "@/server/recaps/build-recap-draft";
-import { findClearReadings } from "@/server/recaps/find-clear-readings";
 import { parseIntent } from "@/server/sarvam/intent-form";
 import { requestIntent } from "@/server/sarvam/request-intent";
 import { parseRecap, requestRecap } from "@/server/sarvam/request-recap";
@@ -57,7 +56,6 @@ async function listenAndRead(id: string, sound: File, version: string, hints: st
     languageCertainty: heard.language_probability,
     listenMilliseconds: listened.tookMilliseconds,
     numbers: heard.transcript.match(/\d+(\.\d+)?/g) ?? [],
-    clearReadings: findClearReadings(heard.transcript),
     medicineNames: medicineNames.filter((medicine) => heard.transcript.includes(medicine)),
     ...read,
   };
@@ -88,7 +86,7 @@ async function readRecap(name: string, id: string, text: string) {
   const { reply, tookMilliseconds } = await getSavedOrNewReply(name, () =>
     requestRecap({ text, about: findPerson(about), speaker }),
   );
-  const draft = buildRecapDraft(text, parseRecap(String(reply)));
+  const draft = buildRecapDraft(text, parseRecap(String(reply)).data ?? null);
 
   return { draft, expected, readMilliseconds: tookMilliseconds };
 }

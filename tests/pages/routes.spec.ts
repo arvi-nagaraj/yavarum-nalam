@@ -6,7 +6,6 @@ const { titles } = phrases;
 
 const comingSoonPages = {
   "/calls/new": titles.afterCall,
-  "/emergency": titles.emergency,
 };
 
 for (const [address, title] of Object.entries(comingSoonPages)) {
@@ -29,13 +28,24 @@ test("a wrong address says so", async ({ page }) => {
   await expect(page.getByText(phrases.states.notFoundTitle)).toBeVisible();
 });
 
-test("a typed question gets an answer", async ({ page }) => {
-  await signInAsPriya(page);
-  await page.goto("/ask");
-  await page.getByLabel(phrases.ask.fieldLabel).fill("What does Paati take for her knee?");
-  await page.getByRole("button", { name: phrases.ask.send, exact: true }).click();
-  await expect(page.getByText("Paracetamol 650 mg")).toBeVisible();
-});
+for (const address of ["/", "/welcome", "/nowhere"]) {
+  test(`${address} opens in the dark theme without a script warning`, async ({ page }) => {
+    const warnings: string[] = [];
+    page.on("console", (message) => {
+      if (message.text().includes("script tag")) {
+        warnings.push(message.text());
+      }
+    });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.goto(address);
+    await page.waitForLoadState("networkidle");
+
+    expect(warnings).toEqual([]);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.emulateMedia({ colorScheme: "light" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  });
+}
 
 test("the health check replies", async ({ request }) => {
   expect(await (await request.get("/api/health")).json()).toEqual({ data: { status: "ok" } });

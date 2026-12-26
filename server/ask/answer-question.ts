@@ -1,5 +1,7 @@
 // Answers one question: what is being asked, about whom, and what the records say.
 
+import { getRequestPhrases } from "@/server/language/request-language";
+import type { Phrases } from "@/shared/phrases/phrases";
 import {
   buildAdviceAnswer,
   buildMedicinesAnswer,
@@ -30,6 +32,7 @@ import type { AskAnswer, PreviousAnswer } from "@/shared/schemas/ask";
 const RECORD_QUESTIONS: Intent["type"][] = ["ask_medicines", "ask_prescriber", "ask_readings"];
 
 export async function answerQuestion(text: string, previous?: PreviousAnswer): Promise<AskAnswer> {
+  const phrases = await getRequestPhrases();
   const { speaker, people } = getSpeakerAndPeople(await requireFamily());
   const records = await getRecords(people);
   const items = listSavedItems(records);
@@ -47,16 +50,16 @@ export async function answerQuestion(text: string, previous?: PreviousAnswer): P
   });
 
   if (intent?.type === "ask_emergency") {
-    return buildEmergencyAnswer(findOnlyState(people));
+    return buildEmergencyAnswer(phrases, findOnlyState(people));
   }
 
   if (intent?.type === "ask_advice") {
-    return buildAdviceAnswer();
+    return buildAdviceAnswer(phrases);
   }
 
   // The other types are understood, but their answers aren't built yet.
   if (!intent || !asked || !RECORD_QUESTIONS.includes(intent.type)) {
-    return buildUnknownAnswer();
+    return buildUnknownAnswer(phrases);
   }
 
   const isAboutShown = asked.points_back && shownItems.length > 0;
@@ -72,12 +75,15 @@ export async function answerQuestion(text: string, previous?: PreviousAnswer): P
   const own = records.find((entry) => entry.person === person);
 
   if (!person || !own) {
-    return buildWhoAnswer(choices.map((choice) => getSpokenName(choice, speaker)));
+    return buildWhoAnswer(
+      choices.map((choice) => getSpokenName(choice, speaker)),
+      phrases,
+    );
   }
 
   const about = { id: person.id, name: getSpokenName(person, speaker) };
   const wanted = chooseRows(text, picked, asked, person.id);
-  const answer = findInRecords(intent.type, own, about, wanted, asked);
+  const answer = findInRecords(intent.type, own, about, wanted, asked, phrases);
 
   if (answer.kind === "message" || !answer.facts) {
     return answer;
@@ -88,6 +94,7 @@ export async function answerQuestion(text: string, previous?: PreviousAnswer): P
   return wordAnswer(plainAnswer, {
     question: text,
     facts,
+    phrases,
     medicineNames: items.filter(({ kind }) => kind === "medicine").map(({ name }) => name),
     hasMedicines: own.medicines.length > 0,
     hasResults: own.tests.length > 0,
@@ -100,14 +107,15 @@ function findInRecords(
   about: About,
   wanted: Wanted,
   asked: AskedItems,
+  phrases: Phrases,
 ) {
   if (type === "ask_readings") {
-    return buildResultsAnswer(about, tests, wanted, asked);
+    return buildResultsAnswer(about, tests, wanted, asked, phrases);
   }
 
   return type === "ask_prescriber"
-    ? buildPrescriberAnswer(about, medicines, wanted, asked)
-    : buildMedicinesAnswer(about, medicines, wanted, asked);
+    ? buildPrescriberAnswer(about, medicines, wanted, asked, phrases)
+    : buildMedicinesAnswer(about, medicines, wanted, asked, phrases);
 }
 
 /** Drops anything that isn't this person's. What was asked for by name is then "missing". */

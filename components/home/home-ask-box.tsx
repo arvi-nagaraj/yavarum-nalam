@@ -3,10 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { AskBox } from "@/components/ask/ask-box";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
 
 /** Opens Ask with the answer. */
 export function HomeAskBox() {
+  const phrases = usePhrases();
   const router = useRouter();
   const [isOpening, startOpening] = useTransition();
 

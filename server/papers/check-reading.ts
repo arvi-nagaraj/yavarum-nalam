@@ -5,15 +5,17 @@ import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { ApiError } from "@/server/api-error";
 import { callFunction } from "@/server/db/call-function";
 import { requireFamily } from "@/server/family/get-family";
-import { findPaper, type PaperRecord } from "@/server/papers/get-papers";
+import { findPaper, getDoctors, type PaperRecord } from "@/server/papers/get-papers";
 import { readFile } from "@/server/papers/paper-files";
 import { prepareReview } from "@/server/papers/prepare-review";
+import { understandPaper } from "@/server/papers/understand-paper";
 import { paperReplySchema } from "@/server/sarvam/paper-fields";
 import { checkPaperJob, submitPaper } from "@/server/sarvam/read-paper";
 import { getToday } from "@/shared/format-date";
+import type { PaperDraft } from "@/shared/schemas/paper";
 
 export async function checkReading({ recordId }: { recordId: string }) {
-  await requireFamily();
+  const { people } = await requireFamily();
   const paper = await findPaper(recordId);
 
   if (!paper) {
@@ -36,13 +38,17 @@ export async function checkReading({ recordId }: { recordId: string }) {
   }
 
   const reply = job.status === "done" ? paperReplySchema.safeParse(job.reply) : null;
+  let draft: PaperDraft | null = null;
+
+  if (job.status === "done" && reply?.success) {
+    const meaning = await understandPaper(reply.data, { people, doctors: await getDoctors() });
+    draft = prepareReview(reply.data, meaning, getToday(), job.isComplete);
+  }
+
   await callFunction(await createServerSupabase(), "finish_reading_paper", {
     record_id: paper.id,
     // Without a draft the paper is marked as unreadable, and can still be typed in.
-    draft:
-      job.status === "done" && reply?.success
-        ? prepareReview(reply.data, getToday(), job.isComplete)
-        : null,
+    draft,
   });
 
   return { isReading: false };

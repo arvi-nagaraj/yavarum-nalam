@@ -1,6 +1,7 @@
 // Lists what the family has saved, by name, so Sarvam can say which ones a question means.
 // Doses, values, dates and doctors stay out of the list: they are never sent with a question.
 
+import { phrases } from "@/shared/phrases/en";
 import { getReadings, type Reading } from "@/server/health/get-readings";
 import { getTestName } from "@/server/health/describe-reading";
 import { getMedicines, type PersonMedicine } from "@/server/medicines/get-medicines";
@@ -60,7 +61,7 @@ export function listSavedItems(records: PersonRecords<{ id: string }>[]): SavedI
       label: `T${index + 1}`,
       kind: "test" as const,
       personId,
-      name: getTestName(rows[0]),
+      name: getTestName(rows[0], phrases),
       purpose: null,
       rowIds: rows.map(({ id }) => id),
     })),

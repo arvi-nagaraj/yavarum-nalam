@@ -32,6 +32,7 @@ The web app is the main interface, on phone and laptop browsers. Everything can 
 ## Limits that shaped the design
 
 - **Reminders run on Supabase Cron.** Vercel’s free timer can start at any minute of its hour, so we don’t use it. Reminders go out at 7:00 AM and 6:00 PM, and a check every 5 minutes finishes anything left half done. A private “send now” button covers the demo.
+- **The app runs in Mumbai,** set in `vercel.json`, because the database is there too.
 - **Photos go straight from the browser to Supabase storage,** so large files never hit Vercel’s request size limit.
 - **One extraction per paper.** The same request returns the paper type and its medicines or lab values.
 - **The app checks whether a paper is ready.** The Extract overview mentions no callback. The browser checks every few seconds, and the 5-minute check finishes the paper if the person has left.
@@ -66,7 +67,7 @@ The card links family calls to the doctor visit. It lists confirmed health notes
 4. Zod checks the JSON. If it is invalid or unclear, the app asks the person to repeat or choose.
 5. For a question, the server runs a fixed database query. For a reading or appointment, it creates a draft to confirm.
 6. A checked phrase template in the person’s language is filled with the result.
-7. Sarvam words the answer in the asker’s language around blanks, and our code fills in the facts. The sentence appears with the saved records below it, and Bulbul will read it aloud.
+7. Sarvam words the answer in the person’s chosen language around blanks, and our code fills in the facts. The sentence appears with the saved records below it, and Bulbul reads it aloud. Reading starts by itself when the question was spoken.
 
 Besides the emergency request described below, the intents are `ask_medicines`, `ask_prescriber`, `ask_readings`, `ask_appointments`, `call_recap`, `log_reading`, `add_appointment`, `change_language` and `unknown`.
 
@@ -77,7 +78,7 @@ Two more types cover common questions. `ask_recent_news` answers “How is Paati
 1. The photo or PDF goes to private storage, and a draft record is created. The browser uploads it directly.
 2. The app submits one Document AI Extract job, which returns the paper type and its fields, and checks its status until it finishes. The uploader can correct the type.
 3. The confirm screen shows the photo beside each field. Fields with low confidence are highlighted.
-4. The app chooses whose record it is by matching the full name on the paper. The uploader checks that, corrects mistakes and confirms.
+4. Sarvam 105B explains the times, food, days and tests, and suggests whose record it is from the full name on the paper. The uploader checks that, corrects mistakes and confirms.
 5. Confirmed fields are saved to the medicine and reading tables.
 6. For a prescription, the server compares the medicines with earlier ones and creates the family update.
 
@@ -103,7 +104,7 @@ The tables, access rules and key queries are in [Database design](4-database.md)
 
 | Screen | What is on it |
 | --- | --- |
-| Landing | The problem, Google sign-in, Ask, how it works. The language choice comes back when a second language works |
+| Landing | The problem, Ask, how it works, a language list, and a way to Welcome, where people choose a language and sign in |
 | Start a family | List of members and an “Add family member” button with what you call them, their name on prescriptions, phone number and consent |
 | Current medicines | Photograph the prescriptions she has now, or choose who is near her and send them a link |
 | Home | Ready questions to ask, call nudge, next appointment, family news. On the first day: add a prescription, resend invites |

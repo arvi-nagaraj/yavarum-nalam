@@ -76,6 +76,9 @@ export const paperDraftSchema = z.object({
   /** Empty for a bill, or anything else we can't save. */
   type: z.enum(PAPER_TYPES).or(z.literal("")),
   patientName: z.string(),
+  /** Who and which saved doctor Sarvam thinks it could be. Null when it couldn't say. */
+  possiblePeople: z.array(z.string()).nullable().default(null),
+  possibleDoctors: z.array(z.string()).nullable().default(null),
   date: z.string(),
   detailsNeedCheck: z.boolean(),
   doctor: createDoctorSchema(anyLength),

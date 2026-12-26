@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import { loadPhrases } from "@/server/language/load-phrases";
+import { languageDetails } from "@/shared/languages";
 import { phrases } from "@/shared/phrases/en";
+import { fill } from "@/shared/phrases/fill";
+import { openInEnglish } from "@/tests/pages/open-in-language";
 import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
 import { addByTyping, startFamily } from "@/tests/pages/start-family";
 
@@ -15,7 +19,7 @@ async function makeInvite(page: Page) {
   await page.getByLabel(family.inviteWho).selectOption("Appa");
   await page.getByRole("button", { name: family.makeLink }).click();
 
-  return page.getByLabel(family.linkLabel("Appa")).inputValue();
+  return page.getByLabel(fill(family.linkLabel, { name: "Appa" })).inputValue();
 }
 
 test("talking makes a list to check, and nothing is saved before that", async ({ page }) => {
@@ -39,7 +43,7 @@ test("talking makes a list to check, and nothing is saved before that", async ({
 
   await names.nth(2).fill("Arjun");
   await page.getByLabel(setup.agree).check();
-  await page.getByRole("button", { name: setup.save(3) }).click();
+  await page.getByRole("button", { name: fill(setup.save, { count: 3 }) }).click();
 
   await expect(page).toHaveURL("/family");
   for (const name of ["Priya", "Appa", "Paati", "Arjun"]) {
@@ -51,7 +55,7 @@ test("saying more adds to the list, and keeps corrections", async ({ page }) => 
   await startFamily(page);
   await talk(page);
   await page.getByLabel(setup.personName).nth(2).fill("Arjun");
-  await page.getByRole("button", { name: setup.removePerson("Appa") }).click();
+  await page.getByRole("button", { name: fill(setup.removePerson, { name: "Appa" }) }).click();
   await page.getByRole("button", { name: setup.sayMore }).click();
   await talk(page);
 
@@ -113,14 +117,14 @@ test("nobody is added without their agreement, or with a wrong phone number", as
   await page.getByRole("button", { name: voice.typeInstead }).click();
   await page.getByLabel(setup.personName).fill("Appa");
   await page.getByLabel(setup.relation).selectOption(relations.father);
-  const saveButton = page.getByRole("button", { name: setup.save(1) });
+  const saveButton = page.getByRole("button", { name: setup.saveOne });
   await expect(saveButton).toBeDisabled();
 
   await page.getByLabel(setup.agree).check();
   await expect(saveButton).toBeEnabled();
   await page.getByText(setup.moreDetails).click();
   await page.getByLabel(setup.phone).fill("12345");
-  await page.getByRole("button", { name: setup.save(1) }).click();
+  await page.getByRole("button", { name: setup.saveOne }).click();
   await expect(page.getByText(setup.phoneProblem)).toBeVisible();
   await expect(page.getByLabel(setup.personName)).toHaveValue("Appa");
 });
@@ -130,14 +134,16 @@ test("an invite works once, on another phone, without an account", async ({ page
   await addByTyping(page, "Appa", "father");
   const link = await makeInvite(page);
 
-  const phone = await browser.newContext();
+  const phone = await openInEnglish(browser);
   const appaPage = await phone.newPage();
   const response = await appaPage.goto(link);
   expect(response?.headers()["cache-control"]).toContain("no-store");
   expect(response?.headers()["referrer-policy"]).toBe("strict-origin");
   // Opening it again changes nothing.
   await appaPage.reload();
-  await expect(appaPage.getByRole("heading", { name: join.title("Priya") })).toBeVisible();
+  await expect(
+    appaPage.getByRole("heading", { name: fill(join.title, { inviter: "Priya" }) }),
+  ).toBeVisible();
 
   await appaPage.getByRole("button", { name: join.withoutAccount }).click();
   await expect(appaPage).toHaveURL("/family");
@@ -156,7 +162,9 @@ test("an invite works once, on another phone, without an account", async ({ page
   await phone.close();
 
   await page.reload();
-  await expect(page.getByRole("option", { name: family.hasJoined("Appa") })).toBeAttached();
+  await expect(
+    page.getByRole("option", { name: fill(family.hasJoined, { name: "Appa" }) }),
+  ).toBeAttached();
 
   const stranger = await browser.newContext();
   const strangerPage = await stranger.newPage();
@@ -170,7 +178,7 @@ test("an invite can be joined with Google", async ({ page, browser }) => {
   await addByTyping(page, "Appa", "father");
   const link = await makeInvite(page);
 
-  const laptop = await browser.newContext();
+  const laptop = await openInEnglish(browser);
   const appaPage = await laptop.newPage();
   await appaPage.goto(link);
   await appaPage.getByRole("button", { name: join.withGoogle }).click();
@@ -179,6 +187,23 @@ test("an invite can be joined with Google", async ({ page, browser }) => {
     family.you,
   );
   await laptop.close();
+});
+
+test("someone invited chooses a language first", async ({ page, browser }) => {
+  const inTamil = loadPhrases("ta");
+  await startFamily(page);
+  await addByTyping(page, "Appa", "father");
+  const link = await makeInvite(page);
+
+  const phone = await browser.newContext();
+  const appaPage = await phone.newPage();
+  await appaPage.goto(link);
+  await appaPage.getByRole("radio", { name: languageDetails.ta.name }).check();
+  await appaPage.getByRole("button", { name: inTamil.welcome.continue }).click();
+  await appaPage.getByRole("button", { name: inTamil.join.withoutAccount }).click();
+  await expect(appaPage).toHaveURL("/family");
+  await expect(appaPage.getByRole("heading", { name: inTamil.titles.family })).toBeVisible();
+  await phone.close();
 });
 
 test("someone signed in without a family can join, and someone in one is told", async ({
@@ -195,7 +220,7 @@ test("someone signed in without a family can join, and someone in one is told", 
   const appaPage = await laptop.newPage();
   await signInAsPriya(appaPage);
   await appaPage.goto(link);
-  await appaPage.getByRole("button", { name: join.joinNow("Appa") }).click();
+  await appaPage.getByRole("button", { name: fill(join.joinNow, { name: "Appa" }) }).click();
   await expect(appaPage).toHaveURL("/family");
   await laptop.close();
 });

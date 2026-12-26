@@ -2,13 +2,12 @@
 // with the blanks, and our code fills them from the records.
 
 import { formatDate, getToday } from "@/shared/format-date";
-import { answerWords, type AnswerLanguage } from "@/shared/phrases/answer-words";
-import { phrases } from "@/shared/phrases/en";
+import { answerWords } from "@/shared/phrases/answer-words";
+import type { Language } from "@/shared/languages";
+import type { Phrases } from "@/shared/phrases/phrases";
 import type { Reading } from "@/server/health/get-readings";
 import type { PersonMedicine } from "@/server/medicines/get-medicines";
 import type { TimeOfDay } from "@/shared/schemas/paper";
-
-const { plain } = phrases.answers;
 
 // With more names than this, a sentence is hard to follow. The list below it has them all.
 const MOST_NAMES = 3;
@@ -30,11 +29,11 @@ export const BLANK_MEANINGS = {
 export type BlankName = keyof typeof BLANK_MEANINGS;
 
 export type AnswerFacts = {
-  blanks: Partial<Record<BlankName, (language: AnswerLanguage) => string>>;
+  blanks: Partial<Record<BlankName, (language: Language) => string>>;
   /** Without these, the sentence would not answer the question. */
   mustUse: BlankName[];
-  /** Our own English sentence. It guides Sarvam, and it is shown if Sarvam's can't be used. */
-  plainAnswer: string;
+  /** Our own sentence. The English one guides Sarvam, and the asker's is the one to fall back on. */
+  plain: keyof Phrases["answers"]["plain"];
   /** A question about "it" makes sense only when the answer has one medicine. */
   isOneMedicine: boolean;
   /**
@@ -64,17 +63,33 @@ export function createMedicineFacts(
       person: () => person,
       ...list.blank,
       ...(times.length > 0 && {
-        when: (language: AnswerLanguage) =>
+        when: (language: Language) =>
           describeWhen(times, hasSameFood ? first.food : null, language),
       }),
       ...(isOneMedicine && purpose && { purpose: () => purpose }),
       ...createSourceBlanks(medicines),
     },
     mustUse: timeOfDay ? [list.name, "when"] : [list.name],
-    plainAnswer: plain.takes(list.name, isOneMedicine && Boolean(purpose), times.length > 0),
+    plain: chooseTakes(list.name === "count", Boolean(isOneMedicine && purpose), times.length > 0),
     isOneMedicine,
     askDoctorAbout: [...new Set(withCaution.map(getFullName))],
   };
+}
+
+function chooseTakes(
+  isCount: boolean,
+  hasPurpose: boolean,
+  hasTimes: boolean,
+): AnswerFacts["plain"] {
+  if (isCount) {
+    return hasTimes ? "takesCountWhen" : "takesCount";
+  }
+
+  if (hasPurpose) {
+    return hasTimes ? "takesForWhen" : "takesFor";
+  }
+
+  return hasTimes ? "takesWhen" : "takes";
 }
 
 /** Null when a paper doesn't name its doctor, because then there is no one doctor to state. */
@@ -93,7 +108,7 @@ export function createPrescriberFacts(
   return {
     blanks: { person: () => person, ...list.blank, ...source },
     mustUse: ["doctor", list.name],
-    plainAnswer: plain.prescribed(list.name, source.date !== undefined),
+    plain: `prescribed${list.name === "count" ? "Count" : ""}${source.date ? "On" : ""}`,
     isOneMedicine: medicines.length === 1,
   };
 }
@@ -114,7 +129,7 @@ export function createResultFacts(
         date: (language) => formatDate(reading.measured_on, getToday(), language),
       },
       mustUse: ["test", "value", "date"],
-      plainAnswer: plain.result,
+      plain: "result",
       isOneMedicine: false,
     };
   }
@@ -127,7 +142,7 @@ export function createResultFacts(
   return {
     blanks: { person: () => person, ...list.blank },
     mustUse: [list.name],
-    plainAnswer: plain.results(list.name),
+    plain: list.name === "count" ? "resultsCount" : "results",
     isOneMedicine: false,
   };
 }
@@ -140,7 +155,7 @@ function createNameBlank(blankName: "medicines" | "tests", names: string[]) {
     ? { name: "count" as const, blank: { count: () => String(different.length) } }
     : {
         name: blankName,
-        blank: { [blankName]: (language: AnswerLanguage) => joinNames(different, language) },
+        blank: { [blankName]: (language: Language) => joinNames(different, language) },
       };
 }
 
@@ -160,7 +175,7 @@ function createSourceBlanks(medicines: PersonMedicine[]): AnswerFacts["blanks"] 
         language,
       ),
     ...(dates.length === 1 && {
-      date: (language: AnswerLanguage) => formatDate(dates[0], getToday(), language),
+      date: (language: Language) => formatDate(dates[0], getToday(), language),
     }),
   };
 }
@@ -169,7 +184,7 @@ function getFullName({ name, strength }: PersonMedicine) {
   return [name, strength].filter(Boolean).join(" ");
 }
 
-function describeWhen(times: TimeOfDay[], food: PersonMedicine["food"], language: AnswerLanguage) {
+function describeWhen(times: TimeOfDay[], food: PersonMedicine["food"], language: Language) {
   const words = answerWords[language];
   const foodText = words.food[food as keyof typeof words.food] ?? "";
   const timesText = joinNames(
@@ -181,13 +196,13 @@ function describeWhen(times: TimeOfDay[], food: PersonMedicine["food"], language
 }
 
 /** Our own words, added after the sentence. Empty when nothing on the list has a caution. */
-export function describeCautions({ askDoctorAbout = [] }: AnswerFacts, language: AnswerLanguage) {
+export function describeCautions({ askDoctorAbout = [] }: AnswerFacts, language: Language) {
   return askDoctorAbout.length > 0
     ? ` ${answerWords[language].askDoctorAbout(joinNames(askDoctorAbout, language))}`
     : "";
 }
 
 /** Only English gets an "and". Elsewhere its place depends on the words around it. */
-function joinNames(names: string[], language: AnswerLanguage) {
+function joinNames(names: string[], language: Language) {
   return language === "en" ? new Intl.ListFormat("en").format(names) : names.join(", ");
 }

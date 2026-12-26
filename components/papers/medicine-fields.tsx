@@ -1,10 +1,11 @@
+"use client";
+
 import { Choice } from "@/components/ui/choice";
 import { Field } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
-import { phrases } from "@/shared/phrases/en";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import { FOODS, TIMES_OF_DAY, type MedicineDetails } from "@/shared/schemas/paper";
-
-const { answers, check, medicines } = phrases;
 
 type MedicineFieldsProps = {
   medicine: MedicineDetails;
@@ -13,6 +14,7 @@ type MedicineFieldsProps = {
 };
 
 export function MedicineFields({ medicine, showsMissing, onChange }: MedicineFieldsProps) {
+  const { answers, check, medicines } = usePhrases();
   return (
     <>
       <Field
@@ -34,7 +36,9 @@ export function MedicineFields({ medicine, showsMissing, onChange }: MedicineFie
       <fieldset className="m-0 border-0 p-0">
         <legend className="body">{check.whenToTake}</legend>
         {medicine.timesWritten && (
-          <p className="body yn-muted">{check.paperTimes(medicine.timesWritten)}</p>
+          <p className="body yn-muted">
+            {fill(check.paperTimes, { times: medicine.timesWritten })}
+          </p>
         )}
         <div className="grid grid-cols-2 gap-x-3">
           {TIMES_OF_DAY.map((time) => (

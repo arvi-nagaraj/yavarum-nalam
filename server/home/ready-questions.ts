@@ -1,6 +1,9 @@
 // The questions on Home. Sarvam writes them from what is saved, once, and they are kept until the
 // family's medicines or tests change, so opening Home is quick and costs nothing.
 
+import { SCRIPTS } from "@/shared/scripts";
+import type { Language } from "@/shared/languages";
+import { getRequestLanguage } from "@/server/language/request-language";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
@@ -19,15 +22,18 @@ import {
 const MOST_SHOWN = 4;
 const LONGEST_QUESTION_LETTERS = 120;
 /** Raise it when the rules below change, so every family gets new questions. */
-const RULES_VERSION = 2;
+const RULES_VERSION = 3;
 
 const savedQuestionsSchema = z.array(z.object({ person_id: z.string(), text: z.string() }));
 type SavedQuestions = z.infer<typeof savedQuestionsSchema>;
 
 /** Null when they must be written again, because something was saved or removed since. */
-export async function findReadyQuestions(family: Family, items: SavedItem[]) {
+export async function findReadyQuestions(family: Family, items: SavedItem[], language: Language) {
   const supabase = await createServerSupabase();
-  const { data, error } = await supabase.from("ready_questions").select("made_from,questions");
+  const { data, error } = await supabase
+    .from("ready_questions")
+    .select("made_from,questions")
+    .eq("language", language);
 
   // Home still works without these, so a problem here must not stop the page.
   if (error) {
@@ -43,6 +49,7 @@ export async function findReadyQuestions(family: Family, items: SavedItem[]) {
 
 export async function writeReadyQuestions() {
   const family = await requireFamily();
+  const language = await getRequestLanguage();
   const items = listSavedItems(await getRecords(family.people));
 
   if (items.length === 0) {
@@ -62,12 +69,12 @@ export async function writeReadyQuestions() {
   }));
 
   const written = await trackAiRun({ pipeline: "home", model: READY_QUESTIONS_MODEL }, () =>
-    fillForm((problem) => requestReadyQuestions(request, problem), parseReadyQuestions),
+    fillForm((problem) => requestReadyQuestions(request, language, problem), parseReadyQuestions),
   );
   const questions = (written?.questions ?? []).flatMap((question) => {
     const person = people.find(({ label }) => label === question.person);
     const item = person?.items.find(({ label }) => label === question.item);
-    return person && item && isUsable(question, item)
+    return person && item && isUsable(question, item, language)
       ? { person_id: person.id, text: question.text.trim() }
       : [];
   });
@@ -75,7 +82,11 @@ export async function writeReadyQuestions() {
   if (questions.length > 0) {
     const { error } = await (
       await createServerSupabase()
-    ).rpc("save_ready_questions", { made_from: describeItems(items), questions });
+    ).rpc("save_ready_questions", {
+      made_from: describeItems(items),
+      questions,
+      question_language: language,
+    });
 
     if (error) {
       console.warn(`database save_ready_questions failed: ${error.code}`);
@@ -86,13 +97,18 @@ export async function writeReadyQuestions() {
 }
 
 /** It must be about the saved item it says, and hold no number that Sarvam added. */
-export function isUsable({ text }: WrittenQuestion, item: Pick<SavedItem, "name" | "kind">) {
+export function isUsable(
+  { text }: WrittenQuestion,
+  item: Pick<SavedItem, "name" | "kind">,
+  language: Language,
+) {
   const rest = text.toLowerCase().replaceAll(item.name.toLowerCase(), "");
 
   return (
     rest.length < text.length &&
     // Sarvam sometimes asks when a test is "taken", as if it were a medicine.
-    (item.kind === "medicine" || /\bresults?\b/.test(rest)) &&
+    (item.kind === "medicine" || language !== "en" || /\bresults?\b/.test(rest)) &&
+    SCRIPTS[language].test(rest.replace(NAME_PLACE, "")) &&
     !/\d/.test(rest) &&
     text.split(NAME_PLACE).length === 2 &&
     text.trim().endsWith("?") &&
