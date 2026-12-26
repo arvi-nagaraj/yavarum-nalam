@@ -26,7 +26,12 @@ test("Home asks ready and typed questions, and adds a paper", async ({ page }) =
 
   await page.goto("/home");
   // Her 60 days are over, so there is something to ask the doctor.
-  await expect(page.getByRole("heading", { name: home.askDoctorTitle })).toBeVisible();
+  await expect(page.getByRole("heading", { name: home.todayTitle })).toBeVisible();
+  await expect(
+    page.getByRole("link", {
+      name: fill(home.personMedicine, { person: "Paati", medicine: "Amlodipine" }),
+    }),
+  ).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("home.png"), fullPage: true });
 
   await page.getByRole("link", { name: "When does Paati take Amlodipine?" }).click();

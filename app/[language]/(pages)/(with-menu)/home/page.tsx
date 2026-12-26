@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AskHeader } from "@/components/home/ask-header";
+import { TodayList, type MedicineToAsk } from "@/components/home/today-list";
 import { AddPaper } from "@/components/papers/add-paper";
 import { describePaper, namePaper } from "@/components/papers/describe-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
@@ -17,6 +18,7 @@ import { getToday } from "@/shared/format-date";
 import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
 import { fill } from "@/shared/phrases/fill";
+import type { Phrases } from "@/shared/phrases/phrases";
 
 export const generateMetadata = createTitle("home");
 
@@ -33,7 +35,7 @@ export default function HomePage() {
 
 async function Today() {
   const phrases = await getPhrases();
-  const { home, papers } = phrases;
+  const { home, papers, titles } = phrases;
   const family = await getFamily();
 
   if (!family) {
@@ -61,43 +63,61 @@ async function Today() {
   const records = await getRecords(family.people);
   const questions = await findReadyQuestions(family, listSavedItems(records), phrases.language);
 
+  const toAsk = findMedicinesToAsk(records, today, phrases);
+  const hasTasks = toCheck.length > 0 || toAsk.length > 0;
+
+  const savedPapers = (
+    <section>
+      <h2 className="body-strong yn-muted">{titles.papers}</h2>
+      {saved.slice(0, MOST_PAPERS).map((paper) => {
+        const { title, detail } = describePaper(paper, doctors, today, phrases);
+        const person = family.people.find(({ id }) => id === paper.person_id);
+
+        return (
+          <RowLink
+            key={paper.id}
+            href={`/records/${paper.id}`}
+            title={
+              person
+                ? fill(home.personPaper, {
+                    person: person.name,
+                    paper: namePaper(paper.type, phrases),
+                  })
+                : title
+            }
+            detail={detail}
+          />
+        );
+      })}
+    </section>
+  );
+
   return (
     <>
       <AskHeader questions={questions} />
       <PageBody>
         <TwoColumns>
-          <div className="flex flex-col gap-6">
-            <UnsavedPapers papers={toCheck} today={today} />
-            <AskDoctor records={records} today={today} />
-            <section>
-              <h2 className="body-strong yn-muted">{home.newestTitle}</h2>
-              {saved.slice(0, MOST_PAPERS).map((paper) => {
-                const { title, detail } = describePaper(paper, doctors, today, phrases);
-                const person = family.people.find(({ id }) => id === paper.person_id);
-
-                return (
-                  <RowLink
-                    key={paper.id}
-                    href={`/records/${paper.id}`}
-                    title={
-                      person
-                        ? fill(home.personPaper, {
-                            person: person.name,
-                            paper: namePaper(paper.type, phrases),
-                          })
-                        : title
-                    }
-                    detail={detail}
-                  />
-                );
-              })}
-            </section>
-          </div>
-          <section className="flex flex-col gap-3">
-            <h2 className="body-strong yn-muted">{papers.addTitle}</h2>
-            {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
-            <AddPaper personId={family.me.id} />
-          </section>
+          {hasTasks ? (
+            <>
+              <TodayList papers={toCheck} medicines={toAsk} today={today} />
+              <div className="flex flex-col gap-6 laptop:gap-4">
+                {savedPapers}
+                <section className="flex flex-col gap-3">
+                  <h2 className="body-strong yn-muted laptop:hidden">{papers.addTitle}</h2>
+                  {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
+                  <AddPaper personId={family.me.id} isQuiet />
+                </section>
+              </div>
+            </>
+          ) : (
+            <>
+              {savedPapers}
+              <section className="flex flex-col gap-3">
+                <h2 className="body-strong yn-muted">{papers.addTitle}</h2>
+                <AddPaper personId={family.me.id} />
+              </section>
+            </>
+          )}
         </TwoColumns>
       </PageBody>
     </>
@@ -112,34 +132,16 @@ function PageBody({ children }: { children: ReactNode }) {
   );
 }
 
-type AskDoctorProps = { records: PersonRecords<FamilyMember>[]; today: string };
-
 /** Medicines that the newest prescription left out, or whose days are over, each with its reason. */
-async function AskDoctor({ records, today }: AskDoctorProps) {
-  const phrases = await getPhrases();
-  const { home } = phrases;
-  const toAsk = records.flatMap(({ person, medicines }) =>
+function findMedicinesToAsk(
+  records: PersonRecords<FamilyMember>[],
+  today: string,
+  phrases: Phrases,
+): MedicineToAsk[] {
+  return records.flatMap(({ person, medicines }) =>
     medicines.flatMap((medicine) => {
       const caution = getCaution(medicine, today, phrases);
       return caution ? [{ person, medicine, caution }] : [];
     }),
-  );
-
-  if (toAsk.length === 0) {
-    return null;
-  }
-
-  return (
-    <section>
-      <h2 className="body-strong yn-muted">{home.askDoctorTitle}</h2>
-      {toAsk.map(({ person, medicine, caution }) => (
-        <RowLink
-          key={medicine.id}
-          href={`/people/${person.id}/medicines`}
-          title={fill(home.personMedicine, { person: person.name, medicine: medicine.name })}
-          detail={caution}
-        />
-      ))}
-    </section>
   );
 }

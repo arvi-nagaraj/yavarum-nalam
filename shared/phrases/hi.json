@@ -199,9 +199,10 @@
     "startText": "आपके परिवार को इस पर मौजूद दवाएँ दिखाई देंगी।",
     "askTitle": "अपने परिवार के बारे में Nalam AI से पूछें",
     "writingQuestions": "Nalam AI पूछने के लिए सवाल ढूँढ रहा है",
-    "askDoctorTitle": "डॉक्टर से जाँच करें",
-    "personMedicine": "{person}, {medicine}",
-    "newestTitle": "ताज़ा पर्चे और रिपोर्ट",
+    "todayTitle": "आज आपके लिए",
+    "checkPaper": "{paper} की जाँच करें",
+    "checkPaperFrom": "{writer} से मिली {paper} की जाँच करें",
+    "personMedicine": "{person} की दवा {medicine}",
     "personPaper": "{person}, {paper}"
   },
   "person": {

@@ -107,6 +107,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Home has one “For you today” list, with saved papers beside it. Its new Tamil, Kannada and Hindi words need a speaker to check them |
 | Dec 26 | A PDF shows beside its details on a laptop. Pages with nothing saved show their message in the middle |
 | Dec 26 | Removing a paper asks in a dialog over the page, Listen is a speaker icon, and green headers line up with the page below on wide screens |
 | Dec 26 | Laptop screens use the width: two columns where both sides have something to say, and small tasks together in the middle. Back no longer shows the family after signing out |

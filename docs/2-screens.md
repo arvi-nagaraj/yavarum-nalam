@@ -22,6 +22,8 @@ The app has moved on from these pictures. The assistant is called Nalam AI, and 
 
 ![Screens 7 to 11: Home with a text box, listening, medicines answer, BP answer, nothing recorded](pictures/ask.png)
 
+Below the question box, Home has one list called “For you today”: papers to check, and medicines to ask the doctor about. Call reminders will go at the top of it. Saved papers are beside it on a laptop and under it on a phone. With nothing to do, saved papers take its place.
+
 ## Call and remember
 
 Screens 12 and 13. The reminder is on Home first (screen 7). Screen 12 shows the same reminder on Telegram, for someone who has connected it. After the call, Arjun says how she is and picks what to save.

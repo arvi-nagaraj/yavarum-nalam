@@ -199,9 +199,10 @@
     "startText": "அதுல இருக்கிற மருந்துகளை உங்க குடும்பம் பார்க்கலாம்.",
     "askTitle": "உங்க குடும்பத்தைப் பத்தி Nalam AI கிட்ட கேளுங்க",
     "writingQuestions": "என்ன கேக்கலாம்னு Nalam AI கேள்வி தேடிட்டு இருக்கு",
-    "askDoctorTitle": "டாக்டர்கிட்ட கேளுங்க",
-    "personMedicine": "{person}, {medicine}",
-    "newestTitle": "சமீபத்திய பிரிஸ்கிரிப்ஷன்கள் மற்றும் ரிப்போர்ட்கள்",
+    "todayTitle": "இன்னைக்கு நீங்க பார்க்க வேண்டியது",
+    "checkPaper": "{paper} சரியா இருக்கானு பாருங்க",
+    "checkPaperFrom": "{writer} கொடுத்த {paper} சரியா இருக்கானு பாருங்க",
+    "personMedicine": "{person}-க்கு {medicine}",
     "personPaper": "{person}, {paper}"
   },
   "person": {

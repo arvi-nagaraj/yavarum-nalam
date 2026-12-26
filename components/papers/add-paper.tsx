@@ -13,7 +13,13 @@ import { sendToApi } from "@/shared/send-to-api";
 
 type Problem = keyof Phrases["papers"]["problems"];
 
-export function AddPaper({ personId }: { personId: string }) {
+type AddPaperProps = {
+  personId: string;
+  /** On a laptop, for a page where adding is not the main thing to do. */
+  isQuiet?: boolean;
+};
+
+export function AddPaper({ personId, isQuiet = false }: AddPaperProps) {
   const { papers } = usePhrases();
   const router = useRouter();
   const isReady = useIsReady();
@@ -79,8 +85,13 @@ export function AddPaper({ personId }: { personId: string }) {
       </div>
       {/* A laptop has no camera to point at a paper, so a file is the main way there. */}
       <div className="hidden laptop:block">
-        <Button isWide disabled={!isReady} onClick={() => files.current?.click()}>
-          {papers.chooseFile}
+        <Button
+          look={isQuiet ? "second" : "main"}
+          isWide={!isQuiet}
+          disabled={!isReady}
+          onClick={() => files.current?.click()}
+        >
+          {isQuiet ? papers.addTitle : papers.chooseFile}
         </Button>
       </div>
       {problem && (
@@ -88,7 +99,9 @@ export function AddPaper({ personId }: { personId: string }) {
           {papers.problems[problem]}
         </p>
       )}
-      <p className="small yn-muted yn-center opacity-90">{papers.privacy}</p>
+      <p className={`small yn-muted yn-center opacity-90 ${isQuiet ? "laptop:hidden" : ""}`}>
+        {papers.privacy}
+      </p>
     </div>
   );
 }
