@@ -29,7 +29,7 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
   const { medicines: words } = phrases;
   const { person } = await findPersonForPage((await params).id);
   const medicines = await getMedicines(person.id);
-  const papersPage = `/people/${person.id}/papers`;
+  const recordsPage = `/people/${person.id}/records`;
   const today = getToday();
 
   if (medicines.length === 0) {
@@ -40,7 +40,7 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
           title={words.emptyTitle}
           text={fill(words.emptyText, { name: person.name })}
         >
-          <ButtonLink href={papersPage}>{words.add}</ButtonLink>
+          <ButtonLink href={recordsPage}>{words.add}</ButtonLink>
         </Message>
       </MiddleBlock>
     );
@@ -53,19 +53,14 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
           describeMedicine(medicine, medicines, today, phrases),
         )}
       />
-      <ButtonLink look="link" href={papersPage}>
+      <ButtonLink look="link" href={recordsPage}>
         {phrases.titles.papers}
       </ButtonLink>
-      <div className="yn-foot">
-        <div className="flex flex-col items-start">
-          <p className="body yn-muted">{words.mayBeIncomplete}</p>
-          {/* A laptop has it in its side menu. */}
-          <span className="laptop:hidden">
-            <ButtonLink look="link" icon="firstAid" href="/emergency">
-              {phrases.menu.emergency}
-            </ButtonLink>
-          </span>
-        </div>
+      {/* A laptop has it in its side menu. */}
+      <div className="yn-foot items-start laptop:hidden">
+        <ButtonLink look="link" icon="firstAid" href="/emergency">
+          {phrases.menu.emergency}
+        </ButtonLink>
       </div>
     </>
   );

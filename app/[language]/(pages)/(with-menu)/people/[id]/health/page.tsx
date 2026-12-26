@@ -31,14 +31,14 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
   const { family, person } = await findPersonForPage((await params).id);
   const [readings, calls] = await Promise.all([getReadings(person.id), getCalls(person.id)]);
   const notedCalls = calls.filter(({ note }) => note);
-  const papersPage = `/people/${person.id}/papers`;
+  const recordsPage = `/people/${person.id}/records`;
   const today = getToday();
 
   if (readings.length === 0 && notedCalls.length === 0) {
     return (
       <MiddleBlock>
         <Message centered="onLaptop" title={health.emptyTitle}>
-          <ButtonLink href={papersPage}>{health.add}</ButtonLink>
+          <ButtonLink href={recordsPage}>{health.add}</ButtonLink>
         </Message>
       </MiddleBlock>
     );
@@ -67,7 +67,7 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
         </section>
       )}
       <div className="yn-foot">
-        <ButtonLink look="link" href={papersPage}>
+        <ButtonLink look="link" href={recordsPage}>
           {health.add}
         </ButtonLink>
       </div>

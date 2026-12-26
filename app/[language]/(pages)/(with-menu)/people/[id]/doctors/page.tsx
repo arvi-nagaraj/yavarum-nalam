@@ -36,7 +36,7 @@ async function Doctors({ params }: Pick<DoctorsPageProps, "params">) {
           title={words.emptyTitle}
           text={fill(words.emptyText, { name: person.name })}
         >
-          <ButtonLink href={`/people/${person.id}/papers`}>{medicines.add}</ButtonLink>
+          <ButtonLink href={`/people/${person.id}/records`}>{medicines.add}</ButtonLink>
         </Message>
       </MiddleBlock>
     );

@@ -268,7 +268,7 @@ The demo script will be planned once the main story works. The sample family has
 - Nothing is saved as a fact until a person confirms it. The uploader confirms their own upload.
 - Every record belongs to a named family member.
 - Medicine and reading answers come from confirmed records, with the source and date.
-- If a record is missing, the app says it does not know. The medicine card shows when it was last updated and says it may be incomplete.
+- If a record is missing, the app says it does not know. Each prescription in the medicine list shows its doctor and date.
 - A medicine missing from a new prescription is described as “not listed”, never as “stopped”. It stays on the medicine card, marked “Not on the latest prescription. Ask Dr. Kumar.”, until the admin removes it. Only prescriptions from the same doctor are compared.
 - Health shows values, dates and sources only. It never calls a value good, bad, high or low.
 

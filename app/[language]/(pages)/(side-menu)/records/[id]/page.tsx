@@ -51,7 +51,7 @@ async function SavedPaper({ params }: Pick<PaperPageProps, "params">) {
 
   return (
     <>
-      <BackLink href={`/people/${paper.person_id}/papers`} aria-label={titles.papers} />
+      <BackLink href={`/people/${paper.person_id}/records`} aria-label={titles.papers} />
       {/* On a laptop the paper is on the right, beside its details and the way to remove it. */}
       <div className="flex flex-col gap-4 laptop:grid laptop:grid-cols-2 laptop:grid-rows-[auto_1fr] laptop:items-start laptop:gap-x-7">
         <div className="flex flex-col gap-4">

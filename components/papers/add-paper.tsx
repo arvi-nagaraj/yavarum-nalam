@@ -125,7 +125,7 @@ export function AddPaper({ personId, isQuiet = false }: AddPaperProps) {
           {papers.problems[problem]}
         </p>
       )}
-      <p className={`body yn-muted ${isQuiet ? "laptop:hidden" : "yn-center"}`}>{papers.privacy}</p>
+      {!isQuiet && <p className="body yn-muted yn-center">{papers.privacy}</p>}
     </div>
   );
 }

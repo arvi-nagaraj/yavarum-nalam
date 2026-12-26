@@ -6,7 +6,6 @@ import { BackLink } from "@/components/ui/back-link";
 import { Loading } from "@/components/ui/loading";
 import { MiddleBlock } from "@/components/ui/middle-block";
 import { ReadPage } from "@/components/ui/read-page";
-import { TwoColumns } from "@/components/ui/two-columns";
 import { RowLink } from "@/components/ui/row-link";
 import { findPersonForPage } from "@/server/family/find-person";
 import { getDoctors, getPapers } from "@/server/papers/get-papers";
@@ -16,7 +15,7 @@ import { getPhrases } from "@/server/language/get-phrases";
 
 export const generateMetadata = createTitle("papers");
 
-type PapersPageProps = PageProps<"/[language]/people/[id]/papers">;
+type PapersPageProps = PageProps<"/[language]/people/[id]/records">;
 
 export default function PapersPage({ params }: PapersPageProps) {
   return (
@@ -35,17 +34,13 @@ async function Papers({ params }: Pick<PapersPageProps, "params">) {
   const [{ toCheck, saved }, doctors] = await Promise.all([getPapers(person.id), getDoctors()]);
   const today = getToday();
 
-  const pageTop = (
-    <>
-      <BackLink href={`/people/${person.id}/medicines`}>{person.name}</BackLink>
-      <h1 className="title">{titles.papers}</h1>
-    </>
-  );
+  const backLink = <BackLink href={`/people/${person.id}/medicines`}>{person.name}</BackLink>;
 
   if (saved.length === 0) {
     return (
       <>
-        {pageTop}
+        {backLink}
+        <h1 className="title">{titles.papers}</h1>
         <MiddleBlock>
           <p className="body yn-muted laptop:text-center">{words.emptyText}</p>
           <AddPaper personId={person.id} />
@@ -57,14 +52,16 @@ async function Papers({ params }: Pick<PapersPageProps, "params">) {
 
   return (
     <>
-      {pageTop}
-      <TwoColumns>
-        <div className="flex flex-col gap-4">
-          <AddPaper personId={person.id} />
-          <UnsavedPapers papers={toCheck} today={today} />
+      {backLink}
+      <div className="flex w-full max-w-read-width flex-col gap-5">
+        <div className="yn-split flex-wrap">
+          <h1 className="title">{titles.papers}</h1>
+          <AddPaper personId={person.id} isQuiet />
         </div>
-        <section id="saved">
-          <h2 className="body-strong yn-muted">{words.savedTitle}</h2>
+        <UnsavedPapers papers={toCheck} today={today} />
+        <section>
+          {/* With nothing to check there is only one list, and the title already names it. */}
+          {toCheck.length > 0 && <h2 className="body-strong yn-muted">{words.savedTitle}</h2>}
           {saved.map((paper) => (
             <RowLink
               key={paper.id}
@@ -73,7 +70,7 @@ async function Papers({ params }: Pick<PapersPageProps, "params">) {
             />
           ))}
         </section>
-      </TwoColumns>
+      </div>
     </>
   );
 }

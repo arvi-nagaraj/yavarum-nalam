@@ -88,5 +88,5 @@ export async function removePaper(recordId: string) {
     return false;
   }
 
-  redirect(`/people/${paper.person_id}/papers`);
+  redirect(`/people/${paper.person_id}/records`);
 }

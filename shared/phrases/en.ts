@@ -216,7 +216,6 @@ export const phrases = {
     emptyTitle: "No medicines yet",
     emptyText: "Add {name}’s newest prescription to start the list.",
     add: "Add a prescription",
-    mayBeIncomplete: "May be incomplete.",
     for: "For {purpose}.",
     usedOn: "Used on: {place}.",
     unknownDoctor: "a doctor not named on the prescription",

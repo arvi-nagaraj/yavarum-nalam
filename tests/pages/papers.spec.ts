@@ -178,7 +178,7 @@ test("a bill is not saved as a prescription", async ({ page }) => {
     .getByRole("button", { name: fill(papers.removePaper, { paper: papers.names.unknown }) })
     .click();
   await page.getByRole("button", { name: papers.removeYes }).click();
-  await expect(page).toHaveURL(/\/papers$/);
+  await expect(page).toHaveURL(/\/records$/);
   await expect(page.getByText(papers.toCheckTitle)).toHaveCount(0);
 });
 
@@ -283,7 +283,7 @@ test("the family sees a saved paper, a stranger never does, and only the admin r
   await expect(page.getByRole("dialog")).toBeHidden();
   await remove.click();
   await page.getByRole("button", { name: papers.removeYes }).click();
-  await expect(page).toHaveURL(/\/papers$/);
+  await expect(page).toHaveURL(/\/records$/);
   await page.goto(personAddress);
   await expect(page.getByText(medicines.emptyTitle)).toBeVisible();
   expect((await page.request.get(fileAddress)).status()).toBe(404);
