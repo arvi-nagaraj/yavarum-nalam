@@ -5,6 +5,7 @@ import { createServer } from "node:http";
 import { json } from "node:stream/consumers";
 import { createFakeFamily } from "./fake-family.mjs";
 import { createFakeIntent } from "./fake-intent.mjs";
+import { createFakeQuestions } from "./fake-questions.mjs";
 import { answerPaperRequest } from "./fake-papers.mjs";
 
 const PORT = 3101;
@@ -34,11 +35,15 @@ const server = createServer(async (request, response) => {
   }
 
   const { messages, response_format: format } = await json(request);
-  const { spoken_text: text } = JSON.parse(messages.at(-1).content);
-  const createReply = format.json_schema.name === "family" ? createFakeFamily : createFakeIntent;
+  const input = JSON.parse(messages.at(-1).content);
+  const replies = {
+    family: () => createFakeFamily(input.spoken_text),
+    question: () => createFakeIntent(input.spoken_text, input),
+    ready_questions: () => createFakeQuestions(input.people),
+  };
 
   sendJson(response, {
-    choices: [{ message: { content: createReply(text) }, finish_reason: "stop" }],
+    choices: [{ message: { content: replies[format.json_schema.name]() }, finish_reason: "stop" }],
   });
 });
 

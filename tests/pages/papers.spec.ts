@@ -32,8 +32,6 @@ async function openPapersOfPaati(page: Page) {
   await addByTyping(page, "Paati", "grandmother");
   await page.goto("/home");
   await expect(page.getByRole("heading", { name: home.startTitle })).toBeVisible();
-  await page.getByRole("link", { name: "Paati" }).click();
-  await expect(page.getByRole("heading", { name: papers.addTitle })).toBeVisible();
 }
 
 const chooseWhose = (page: Page, name = "Paati") =>

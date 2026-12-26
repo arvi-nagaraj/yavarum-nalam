@@ -216,6 +216,7 @@ Voice itself has no field, because it is never stored.
 | `answers` | `asked_by`, `text`, `language`, `expires_at` | Lets the app read aloud only its own sentences; deleted after a day |
 | `telegram_links` | `person_id`, `token_hash`, `expires_at`, `used_at`, `chat_id`, `stopped_at` | Connects one person to one Telegram chat. Only the token’s hash is kept, and it lasts 15 minutes. A chat belongs to one person; a new link replaces the old one. stopped\_at is set when they block the bot. Kept out of `people` so the family cannot read anyone’s chat ID |
 | `telegram_inbox` | `update_id`, `person_id`, `kind`, `handled_at` | No `family_id`; stops a repeated message being handled twice. Also has file\_id (Telegram’s own ID for a voice note, never the sound), button\_reply, attempts and claimed\_until, so an unfinished message can be picked up again |
+| `ready_questions` | `family_id`, `made_from`, `questions`, `made_at` | The questions on Home, written by Sarvam from the names of saved medicines and tests. The family reads its own row; only `save_ready_questions` writes it. `made_from` is a hash that shows when they are out of date |
 | `ai_runs` | `family_id`, `person_id`, `pipeline`, `model`, `milliseconds`, `result`, `error_code` | Also counts daily use per person, per family and for the whole app; no health content |
 
 ## Who can read and change what
@@ -434,8 +435,9 @@ The other two claim functions follow the same pattern.
 | 1. Family | `families`, `people`, `invites`, `nudges` | Written in `supabase/migrations/20261226100000_family.sql` and tested. On the Supabase project since December 26, 2026 |
 | 2. AI limits | `ai_runs`, and `add_people` | Written in `supabase/migrations/20261226140000_ai_runs_and_add_people.sql` and tested. On the Supabase project since December 26, 2026 |
 | 3. Papers | `records`, `doctors`, `medicines`, `readings`, the view and the `papers` bucket | Written in `supabase/migrations/20261226180000_papers.sql` and on the Supabase project since December 26. `updates` comes with family news |
-| 4. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
-| 5. Visits | `appointments` | Later |
+| 4. Questions on Home | `ready_questions`, and `home` added to `ai_runs` | Written in `supabase/migrations/20261226200000_ready_questions.sql` and tested. On the Supabase project since December 26, 2026 |
+| 5. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
+| 6. Visits | `appointments` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 

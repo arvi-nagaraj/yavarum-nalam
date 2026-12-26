@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+import { phrases } from "@/shared/phrases/en";
+import { addByTyping, startFamily } from "@/tests/pages/start-family";
+
+const { answers, ask, check, home, papers } = phrases;
+
+test("Home asks ready and typed questions, and adds a paper", async ({ page }) => {
+  await startFamily(page);
+  await addByTyping(page, "Paati", "grandmother");
+  await page.goto("/home");
+  await expect(page.getByRole("button", { name: papers.chooseFile })).toBeEnabled();
+
+  const longAgo = new Date(Date.now() - 80 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  await page
+    .locator("input[type=file]:not([capture])")
+    .last()
+    .setInputFiles({
+      name: "paper.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(`%PDF-1.4 fake-paper: printed-1-paati-october ${longAgo}`),
+    });
+  await page.getByLabel(check.whose).selectOption({ label: "Paati" });
+  await page.getByRole("button", { name: check.save("Paati") }).click();
+  await expect(page).toHaveURL(/\/medicines$/);
+
+  await page.goto("/home");
+  // Her 60 days are over, so there is something to ask the doctor.
+  await expect(page.getByRole("heading", { name: home.askDoctorTitle })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("home.png"), fullPage: true });
+
+  await page.getByRole("link", { name: "When does Paati take Amlodipine?" }).click();
+  await expect(page.getByText("Amlodipine 2.5 mg")).toBeVisible();
+
+  await page.goBack();
+  await page
+    .getByRole("textbox", { name: ask.fieldLabel })
+    .fill("Which tablets does Paati take at night?");
+  await page.getByRole("button", { name: ask.send, exact: true }).click();
+  await expect(page.getByText(answers.medicinesForTitle("Paati", "night"))).toBeVisible();
+});

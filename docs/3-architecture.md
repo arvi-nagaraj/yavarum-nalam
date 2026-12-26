@@ -218,7 +218,7 @@ Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
 
 | Step | Component | Result |
 | --- | --- | --- |
-| 1 | Intent reader | A checked form: type, person, topic, period |
+| 1 | Intent reader | A checked form: type, person, topic, dates, and which saved medicines or tests are meant. Sarvam gets their names and purposes to pick from, never a dose, value or doctor. Our code drops any pick that is not that person’s |
 | 2 | Person finder | Matches one family member, in this order: what the speaker calls them (“Amma”), the name at home (“Paati”), the full name (“Akhila”). Asks if two fit |
 | 3 | Query for that type | Rows from confirmed records |
 | 4 | Answer builder | A sentence from the phrase file, the facts, and links to sources |
