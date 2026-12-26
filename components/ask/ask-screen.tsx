@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Header } from "@/components/ui/header";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
 import { usePhrases } from "@/hooks/use-phrases";
-import type { PreviousAnswer } from "@/shared/schemas/ask";
+import type { ListAnswer, PreviousAnswer } from "@/shared/schemas/ask";
 
 /** Equal room above and below. A short phone still keeps enough above for the sound bars. */
 const MIDDLE_OF_PAGE =
@@ -169,6 +169,13 @@ function findPreviousAnswer(turns: Turn[]): PreviousAnswer | undefined {
     return undefined;
   }
 
-  const rows = answer.kind === "medicines" ? answer.medicines : answer.results;
-  return { personId: answer.personId, rowIds: rows.map(({ id }) => id) };
+  return { personId: answer.personId, rowIds: listRows(answer).map(({ id }) => id) };
+}
+
+function listRows(answer: ListAnswer) {
+  if (answer.kind === "medicines") {
+    return answer.medicines;
+  }
+
+  return answer.kind === "results" ? answer.results : answer.notes;
 }

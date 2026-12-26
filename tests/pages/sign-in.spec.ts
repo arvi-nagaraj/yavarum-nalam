@@ -19,7 +19,7 @@ const pagesThatNeedLogin = [
   "/settings",
   "/people/sample/medicines",
   "/records/sample/check",
-  "/calls/new",
+  "/calls/sample-call",
 ];
 
 for (const address of pagesThatNeedLogin) {

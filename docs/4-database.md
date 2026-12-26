@@ -172,18 +172,25 @@ One row for each pair, such as “Arjun, about Paati”.
 | `calls_them` | text | No | What the owner calls them, such as “Amma”. Used for display. Empty means use their name at home |
 | `relation` | text | No | What they are to the owner, from a fixed list, such as `mother`. Used to find who “Mom” or “my son” is. Never shown |
 | `every_days` | number | No | Empty means “Never” |
-| `next_due` | date | No | Moves forward after a call |
 | `snoozed_until` | date | No | “Remind me tomorrow” |
+| `reminder` | text | No | Today’s reminder, as Sarvam wrote it. Only its owner can read it |
+| `reminder_made_from` | text | No | A hash of the facts and language behind it, which shows when it must be written again |
+
+Nothing stores when a call is due. It is the last call plus `every_days`, or `snoozed_until` if that is later. Someone never called is due at once.
 
 ### `calls`
 
 | Field | Type | Needed | Notes |
 | --- | --- | --- | --- |
 | `caller_id`, `about_id` | person | Yes |  |
-| `called_at` | time | Yes |  |
-| `nudge_id` | nudge | No | Empty if they called without a reminder |
+| `called_on` | date | Yes | The day in India, set by the database. One row a day for each pair, so a double tap can’t save two |
+| `note` | text | No | The caller’s own words, up to 1,000 letters, checked by them before saving. The whole family can read it |
+
+This replaces `recaps` for now: nothing is picked out of a note, because that missed too many problems in our tests.
 
 ### `recaps`
+
+Not built. Kept here in case readings are picked out of notes later.
 
 | Field | Type | Needed | Notes |
 | --- | --- | --- | --- |
@@ -235,7 +242,7 @@ Every table starts closed. This table lists everything that is then opened to si
 | `readings`, `health_notes` | Own family | Admin only: remove |
 | `recaps` | Confirmed ones, plus own drafts | Nothing; uses functions |
 | `appointments` | Own family | Add as themselves; the admin or whoever added it can change it |
-| `nudges` | Own rows | Own gap, snooze, what they call the person, and what that person is to them |
+| `nudges` | Own rows | Own gap, snooze, the reminder’s words, what they call the person, and what that person is to them |
 | `calls`, `updates` | Own family | Nothing; uses functions |
 | `deliveries` | Own rows | Nothing |
 | `answers`, `telegram_links`, `telegram_inbox`, `ai_runs` | Nobody | Server only |
@@ -272,7 +279,7 @@ create policy people_update_self on people for update to authenticated
 | `add_person` | Admin | Adds a member who has agreed, with a `nudges` row in each direction for everyone |
 | `add_people` | Admin | Adds everyone on a checked list, or nobody |
 | `start_ai_run`, `finish_ai_run` | Member | Checks today’s limits and notes a Sarvam call; then notes how it went |
-| `remove_person` | Admin | Ends their login, links and reminders. Their records stay |
+| `remove_person` | Admin | Ends their login, links and reminders. Their records and notes stay |
 | `create_invite` | Admin | Cancels the old link and saves a new one |
 | `peek_invite` | Anyone with the link | Returns names for the join screen; changes nothing |
 | `accept_invite` | Signed in, no family yet | Connects the login to the person and uses up the link |
@@ -282,7 +289,10 @@ create policy people_update_self on people for update to authenticated
 | `remove_paper` | Admin; the uploader before it is saved | Hides a paper and everything saved from it |
 | `confirm_prescription`, `confirm_report` | Uploader | Saves every fact and the family news together, and the full name if the person has none |
 | `confirm_recap` | Speaker | Saves the ticked notes and readings |
-| `add_reading`, `record_call` | Member | Saves one reading or call |
+| `add_reading` | Member | Saves one reading. Not built |
+| `record_call` | Member | Saves today’s call to someone else in the family, or gives back the one already saved |
+| `undo_call` | Caller | Removes today’s call if it has no note, for a tap by mistake |
+| `save_call_note` | Caller; admin | The caller writes, changes or removes the note. The admin can only remove it |
 | `take_appointment` | Member | Sets who is going, only if nobody is |
 | `save_doctor_phone` | Member; admin | A member adds a missing number. Only the admin changes a saved one |
 | `save_person_details` | Admin; the person themselves | Saves the year of birth, sex, blood group, allergies and conditions |
@@ -364,7 +374,6 @@ Brand and generic names, such as Telma and Telmisartan, are **not** matched. The
 | `readings (person_id, kind, measured_at)` | “How has her BP been?” |
 | `health_notes (person_id, problem_key, noted_on)` | Problems over time |
 | `appointments (family_id, starts_at)` | Next visit, morning reminder |
-| `nudges (next_due)` | Evening reminder |
 
 ## Files
 
@@ -444,8 +453,9 @@ The other two claim functions follow the same pattern.
 | 7. Demo families | `create_family` accepts a login without an account | Written in `supabase/migrations/20261226260000_demo_families.sql` and tested. On the Supabase project since December 26, 2026. Undo it after the demo |
 | 8. Nieces and nephews | Four more relations, and the two words that cover both | Written in `supabase/migrations/20261226280000_nieces_and_nephews.sql` and tested. On the Supabase project since December 26, 2026 |
 | 9. Languages | `language` on `ready_questions`, and `speech` added to `ai_runs` | Written in `supabase/migrations/20261227100000_languages.sql` and tested. On the Supabase project since December 26, 2026 |
-| 10. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
-| 11. Visits | `appointments` | Later |
+| 10. Calls | `calls`, its three functions, and the reminder’s words on `nudges` | Written in `supabase/migrations/20261227120000_calls.sql` and tested. On the Supabase project since December 26, 2026 |
+| 11. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
+| 12. Visits | `appointments`, `health_notes` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 

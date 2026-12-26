@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { DueCall } from "@/components/calls/due-call";
 import { AskHeader } from "@/components/home/ask-header";
 import { TodayList, type MedicineToAsk } from "@/components/home/today-list";
 import { AddPaper } from "@/components/papers/add-paper";
@@ -10,9 +11,12 @@ import { MiddleBlock } from "@/components/ui/middle-block";
 import { TwoColumns } from "@/components/ui/two-columns";
 import { RowLink } from "@/components/ui/row-link";
 import { getRecords, listSavedItems, type PersonRecords } from "@/server/ask/get-saved-items";
+import { getCallPlan } from "@/server/calls/get-calls";
+import { findSavedReminder } from "@/server/calls/reminder";
 import { getFamily, type FamilyMember } from "@/server/family/get-family";
 import { findReadyQuestions } from "@/server/home/ready-questions";
 import { getCaution } from "@/server/medicines/describe-medicine";
+import { getMedicines } from "@/server/medicines/get-medicines";
 import { getDoctors, getPapers } from "@/server/papers/get-papers";
 import { getToday } from "@/shared/format-date";
 import { createTitle } from "@/server/language/create-title";
@@ -24,16 +28,18 @@ export const generateMetadata = createTitle("home");
 
 const MOST_PAPERS = 3;
 
-// Call reminders, visits and family news come with their own features.
-export default function HomePage() {
+type HomePageProps = PageProps<"/[language]/home">;
+
+// Visits and family news come with their own features.
+export default function HomePage({ searchParams }: HomePageProps) {
   return (
     <Suspense fallback={<Loading />}>
-      <Today />
+      <Today searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Today() {
+async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
   const phrases = await getPhrases();
   const { home, papers, titles } = phrases;
   const family = await getFamily();
@@ -42,8 +48,41 @@ async function Today() {
     redirect("/setup");
   }
 
-  const [{ toCheck, saved }, doctors] = await Promise.all([getPapers(), getDoctors()]);
+  const [{ toCheck, saved }, doctors, plan, { note }] = await Promise.all([
+    getPapers(),
+    getDoctors(),
+    getCallPlan(family),
+    searchParams,
+  ]);
+  const { due } = plan;
+  const hasSavedNote = note === "saved";
+  const canChoose =
+    !plan.isPaused &&
+    plan.people.length > 0 &&
+    plan.people.every(({ everyDays }) => everyDays === null);
+  const hasCalls = due !== null || hasSavedNote || canChoose;
   const today = getToday();
+
+  const calls = (
+    <>
+      {hasSavedNote && (
+        <div role="status" className="border-b border-line py-3">
+          <p className="body">{phrases.calls.noteSaved}</p>
+        </div>
+      )}
+      {due && (
+        <DueCall
+          // A new person's reminder must not start with the last one's words.
+          key={due.person.id}
+          personId={due.person.id}
+          name={due.person.name}
+          phone={due.phone}
+          reminder={findSavedReminder(due, await getMedicines(due.person.id), phrases.language)}
+        />
+      )}
+      {canChoose && <RowLink href="/settings" title={phrases.calls.whoToCall} />}
+    </>
+  );
 
   if (saved.length === 0) {
     return (
@@ -54,6 +93,12 @@ async function Today() {
             <p className="body yn-muted">{home.startText}</p>
           </div>
           <AddPaper personId={family.me.id} />
+          {hasCalls && (
+            <section>
+              <h2 className="body-strong yn-muted">{home.todayTitle}</h2>
+              {calls}
+            </section>
+          )}
           <UnsavedPapers papers={toCheck} today={today} />
         </MiddleBlock>
       </PageBody>
@@ -64,7 +109,7 @@ async function Today() {
   const questions = await findReadyQuestions(family, listSavedItems(records), phrases.language);
 
   const toAsk = findMedicinesToAsk(records, today, phrases);
-  const hasTasks = toCheck.length > 0 || toAsk.length > 0;
+  const hasTasks = hasCalls || toCheck.length > 0 || toAsk.length > 0;
 
   const savedPapers = (
     <section>
@@ -99,7 +144,9 @@ async function Today() {
         <TwoColumns>
           {hasTasks ? (
             <>
-              <TodayList papers={toCheck} medicines={toAsk} today={today} />
+              <TodayList papers={toCheck} medicines={toAsk} today={today}>
+                {calls}
+              </TodayList>
               <div className="flex flex-col gap-6 laptop:gap-4">
                 {savedPapers}
                 <section className="flex flex-col gap-3">

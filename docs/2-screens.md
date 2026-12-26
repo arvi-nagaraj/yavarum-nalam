@@ -22,13 +22,20 @@ The app has moved on from these pictures. The assistant is called Nalam AI, and 
 
 ![Screens 7 to 11: Home with a text box, listening, medicines answer, BP answer, nothing recorded](pictures/ask.png)
 
-Below the question box, Home has one list called “For you today”: papers to check, and medicines to ask the doctor about. Call reminders will go at the top of it. Saved papers are beside it on a laptop and under it on a phone. With nothing to do, saved papers take its place.
+Below the question box, Home has one list called “For you today”: papers to check, and medicines to ask the doctor about. A call reminder goes at the top of it. Saved papers are beside it on a laptop and under it on a phone. With nothing to do, saved papers take its place.
 
 ## Call and remember
 
 Screens 12 and 13. The reminder is on Home first (screen 7). Screen 12 shows the same reminder on Telegram, for someone who has connected it. After the call, Arjun says how she is and picks what to save.
 
 ![Screens 12 and 13: Telegram reminder, then telling the app how she is](pictures/call.png)
+
+**This part has changed, and is drawn in [Call reminders](https://claude.ai/artifact/TwznpudEbBoi6aNyjAU6jB).** The app has version 3B, with icons only:
+
+1. Home asks “Who do you want to call?” until someone is chosen. Settings has a list for each person, from “Never” to “Every 2 weeks”, and “Pause all”. A calendar icon adds a repeating 6 PM event to the phone’s own calendar, which says only “Call Paati”.
+2. When a call is due, Home shows the person’s name, a reminder written by Sarvam, and three round icons: call, “I called”, and “Remind me tomorrow”. A laptop shows the names of the icons as tooltips, and the phone number in place of the call icon. Screen readers read the names.
+3. “I called” saves the call, with Undo. Then “How was the call?” takes a spoken or typed note, which is checked before it is saved. It can be skipped.
+4. The family reads notes on the person’s Health tab, and Ask uses them for “How has Paati been?”.
 
 ## Family and medicines
 

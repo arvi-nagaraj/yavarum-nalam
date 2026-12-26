@@ -1,0 +1,95 @@
+"use client";
+
+import { useEffect, useRef, useState, useTransition } from "react";
+import { Icon } from "@/components/ui/icon";
+import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
+import { recordCall, remindTomorrow } from "@/server/calls/call-actions";
+import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
+import { reminderSchema } from "@/shared/schemas/call";
+import { sendToApi } from "@/shared/send-to-api";
+
+type DueCallProps = {
+  personId: string;
+  name: string;
+  phone: string | null;
+  /** Null means it must be written, which happens while the rest of Home shows. */
+  reminder: string | null;
+};
+
+/** Who to call today, in Sarvam's own words. The buttons work before those words arrive. */
+export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
+  const { calls, language } = usePhrases();
+  const [written, setWritten] = useState(reminder);
+  const [hasFailed, setHasFailed] = useState(false);
+  const [isSaving, startSaving] = useTransition();
+  const hasAsked = useRef(false);
+
+  useEffect(() => {
+    // React may run this twice, and each time would use some of the day's limit.
+    if (written || hasAsked.current) {
+      return;
+    }
+
+    hasAsked.current = true;
+    void sendToApi("/api/reminders", {}, reminderSchema).then((result) =>
+      // The name and the buttons are enough without it, so a failure needs no message.
+      setWritten("data" in result ? result.data.reminder : ""),
+    );
+  });
+
+  function save(action: (personId: string) => Promise<boolean>) {
+    startSaving(async () => setHasFailed(await action(personId)));
+  }
+
+  const callLabel = fill(calls.call, { name });
+  const calledLabel = fill(calls.called, { name });
+
+  return (
+    <article className="flex flex-col gap-4 border-b border-line pt-3 pb-4 last:border-b-0">
+      <div className="yn-group" aria-live="polite">
+        <h3 className="fact wrap-anywhere">{name}</h3>
+        {written === null && <p className="body yn-muted">{calls.writing}</p>}
+        {written && (
+          <p className="body wrap-anywhere" lang={language}>
+            {written}
+          </p>
+        )}
+        {phone && <p className="body-strong number hidden laptop:block">{phone}</p>}
+        {hasFailed && <p className="body-strong">{calls.failed}</p>}
+      </div>
+      <div className="flex gap-5">
+        {phone && (
+          <a
+            href={`tel:${phone}`}
+            aria-label={callLabel}
+            title={callLabel}
+            className={`${ROUND_BUTTON_CLASSES.main} laptop:hidden!`}
+          >
+            <Icon name="call" />
+          </a>
+        )}
+        <button
+          type="button"
+          aria-label={calledLabel}
+          title={calledLabel}
+          disabled={isSaving}
+          onClick={() => save(recordCall)}
+          className={ROUND_BUTTON_CLASSES[phone ? "mainOnLaptop" : "main"]}
+        >
+          <Icon name="done" />
+        </button>
+        <button
+          type="button"
+          aria-label={calls.tomorrow}
+          title={calls.tomorrow}
+          disabled={isSaving}
+          onClick={() => save(remindTomorrow)}
+          className={ROUND_BUTTON_CLASSES.second}
+        >
+          <Icon name="later" />
+        </button>
+      </div>
+    </article>
+  );
+}

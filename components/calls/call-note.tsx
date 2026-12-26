@@ -1,0 +1,115 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { RemoveNote } from "@/components/calls/remove-note";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { MiddleBlock } from "@/components/ui/middle-block";
+import { VoiceRecorder } from "@/components/voice/voice-recorder";
+import { saveCallNote, undoCall } from "@/server/calls/call-actions";
+import { usePhrases } from "@/hooks/use-phrases";
+import { LONGEST_NOTE_LETTERS } from "@/shared/schemas/call";
+
+type CallNoteProps = {
+  callId: string;
+  savedNote: string | null;
+  canUndo: boolean;
+  /** Where to go afterwards. */
+  nextPage: string;
+};
+
+type Step = "talking" | "typing" | "checking";
+
+/** Say or type how the call was. What was heard is always checked before it is saved. */
+export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps) {
+  const { calls, check, titles } = usePhrases();
+  const [step, setStep] = useState<Step>(savedNote ? "typing" : "talking");
+  const [note, setNote] = useState(savedNote ?? "");
+  const [hasFailed, setHasFailed] = useState(false);
+  const [isSaving, startSaving] = useTransition();
+
+  function run(action: () => Promise<boolean>) {
+    startSaving(async () => setHasFailed(await action()));
+  }
+
+  const problem = (
+    <div aria-live="polite">{hasFailed && <p className="body-strong">{calls.failed}</p>}</div>
+  );
+
+  if (step === "talking") {
+    return (
+      <MiddleBlock>
+        <div className="flex flex-col gap-4 laptop:pb-5">
+          <div className="yn-split">
+            <p role="status" className="body yn-muted">
+              {calls.saved}
+            </p>
+            {canUndo && (
+              <Button look="link" disabled={isSaving} onClick={() => run(() => undoCall(callId))}>
+                {calls.undo}
+              </Button>
+            )}
+          </div>
+          {problem}
+          <h1 className="title">{calls.howWasIt}</h1>
+          <p className="body yn-muted">{calls.example}</p>
+        </div>
+        {/* The room above is for the sound bars, so they never cover the example. */}
+        <div className="mt-auto pt-[calc(var(--space-7)*1.5)] text-center laptop:pt-7">
+          <VoiceRecorder
+            onHeard={(text) => {
+              setNote(text);
+              setStep("checking");
+            }}
+            onTypeInstead={() => setStep("typing")}
+          >
+            <ButtonLink look="link" href="/home">
+              {calls.skip}
+            </ButtonLink>
+          </VoiceRecorder>
+        </div>
+      </MiddleBlock>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        run(() => saveCallNote(callId, note, nextPage));
+      }}
+      className="flex w-full max-w-read-width flex-1 flex-col gap-4 laptop:m-auto laptop:flex-none"
+    >
+      <button
+        type="button"
+        className="yn-back body cursor-pointer border-0 bg-transparent p-0"
+        onClick={() => setStep("talking")}
+        hidden={savedNote !== null}
+      >
+        <Icon name="back" size={20} />
+        {step === "checking" ? calls.sayAgain : calls.talkInstead}
+      </button>
+      <h1 className="title">{step === "checking" ? titles.checkPaper : calls.howWasIt}</h1>
+      <label className="flex flex-col gap-3">
+        <span className="body yn-muted">{calls.familySees}</span>
+        <textarea
+          value={note}
+          rows={5}
+          required
+          maxLength={LONGEST_NOTE_LETTERS}
+          onChange={(event) => setNote(event.target.value)}
+          className="body w-full resize-none rounded-md border border-control-line bg-surface-raised p-4 text-ink focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
+        />
+      </label>
+      {problem}
+      <Button type="submit" isWide disabled={isSaving}>
+        {isSaving ? check.saving : calls.saveNote}
+      </Button>
+      {savedNote && (
+        <div className="self-center">
+          <RemoveNote callId={callId} nextPage={nextPage} />
+        </div>
+      )}
+    </form>
+  );
+}

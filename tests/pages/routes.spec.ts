@@ -1,21 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { phrases } from "@/shared/phrases/en";
-import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
-
-const { titles } = phrases;
-
-const comingSoonPages = {
-  "/calls/new": titles.afterCall,
-};
-
-for (const [address, title] of Object.entries(comingSoonPages)) {
-  test(`${address} opens`, async ({ page }) => {
-    await signInAsPriya(page);
-    await page.goto(address);
-    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    await expect(page.getByText(phrases.states.comingSoonTitle)).toBeVisible();
-  });
-}
 
 test("the landing page opens", async ({ page }) => {
   await page.goto("/");

@@ -43,6 +43,8 @@ Sources: [Vercel scheduled jobs](https://vercel.com/docs/cron-jobs/quickstart), 
 
 ## How a nudge and recap work
 
+**What is built is simpler.** Home works out who is due when it opens, without a timer or Telegram. The note is saved in the caller’s own words, and nothing is picked out of it. See “Call reminder” in [Architecture](3-architecture.md). The steps below are the plan for Telegram.
+
 1. At 6:00 PM, Supabase Cron starts a job that finds calls that are due and events worth a call, and picks at most one nudge per person.
 2. The nudge is saved, which puts it on Home. It is then sent on Telegram to anyone who has connected it. Both have the same two buttons: “I called her” and “Remind me tomorrow”.
 3. The person calls as they normally would, outside the app.

@@ -95,9 +95,9 @@ One set of Next.js pages adapts to phone and laptop. Follow the [final screens](
 | `/join/[token]` | 6 Join | Invite summary | `invites/accept` |
 | `/auth/callback` | None; finishes Google sign-in | Nothing | None |
 | `/setup` | 3 Your family, 4 Current medicines | People | `people`, `invites`, `records` |
-| `/home` | 5 First day, 7 Home, 28 laptop | Due reminders, next visit, family news | `ask`, `calls`, `nudges/[id]/snooze` |
+| `/home` | 5 First day, 7 Home, 28 laptop | The call that is due | `questions`, `reminders`; `recordCall` and `remindTomorrow` actions |
 | `/ask` | 8 to 11, 29 laptop | The answer | `voice`, `ask`, `speech` |
-| `/calls/new` | 13 After the call | None | `calls`, `recaps`, `recaps/[id]/confirm` |
+| `/calls/[id]` | 13 After the call | One saved call, for its caller only | `voice`; `saveCallNote` and `undoCall` actions |
 | `/family` | 14 Family | People and one line each | `people`, `invites` |
 | `/people/[id]/medicines` | 15, 17, 27, 30 laptop | Current medicines | None |
 | `/people/[id]/health` | 18 Health | Readings, health notes | `readings` |
@@ -236,14 +236,23 @@ Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
 | `ask_prescriber` | Medicine and its doctor | Who gave her this tablet? |
 | `ask_readings` | Readings by kind and period | How has her BP been? |
 | `ask_appointments` | Next visits | When is her check-up? |
-| `ask_recent_news` | Latest notes, readings and calls | How is Paati? |
+| `ask_recent_news` | The 5 newest call notes | How is Paati? |
 | `ask_emergency` | The checked list for that state | She fell, who do I call? |
 | `ask_advice` | None; fixed reply with the doctor’s number | Can she take two? |
 | `log_reading`, `add_appointment`, `call_recap` | Opens a draft to confirm | Her BP is 140 over 90 |
 | `change_language` | Updates the person after they agree | Speak in Kannada |
 | `unknown` | None; lists what it can answer | What is the weather? |
 
+**“How is Paati?” works differently.** Sarvam gets the notes themselves, because they are what the family said and there are no blanks to fill. It answers in English from the notes only, and Mayura translates that. The notes always show below. If either step fails, a plain heading shows above them.
+
 “She” means the person in the previous question on that screen. With no previous question, the app asks. Every question goes to Sarvam, and only Sarvam decides whether it is an emergency. The numbers always come from our own list. If Sarvam can’t be reached or a limit is reached, the screen links to the emergency numbers.
+
+### Call reminder
+
+1. `server/calls/find-due-call.ts` works out who is due, from the last call and the chosen days. No timer is needed. At most one person a day, the longest wait first.
+2. Sarvam 105B writes the reminder in English from the person’s name, the days since the last call, the note from it and their current medicines. Mayura then translates it. Asked to write in Tamil, Kannada or Hindi directly, 105B changed a number and sometimes answered in English.
+3. The words are shown exactly as they come. Our code doesn’t check or change them, so the instructions must say what may be used. This was Aravindh’s decision on December 26.
+4. They are saved with a hash of the facts, so Sarvam is asked about once a day for each person who is due. If it fails, the name and icons still show.
 
 ### Paper reader
 
@@ -335,10 +344,8 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 | `POST /api/records/[id]/status` | Move the reading one step on; says if it is still reading | Uploader |
 | `GET /api/records/[id]/file` | The photo or PDF, never cached | Whoever may see the record |
 | `POST /api/readings` | Save a confirmed reading | Member |
-| `POST /api/calls` | Record that a call happened | Member |
-| `POST /api/recaps` | Words in; draft notes out | Member |
-| `POST /api/recaps/[id]/confirm` | Save the ticked notes | Speaker |
-| `POST /api/nudges/[id]/snooze` | Remind me tomorrow | Its owner |
+| `POST /api/reminders` | Write the words of today’s reminder | Self |
+| `GET /api/calendar/[personId]` | A repeating calendar event: a file, or Google Calendar on Android | Self |
 | `POST /api/appointments` | Add a visit | Member |
 | `PATCH /api/appointments/[id]` | Change or cancel | Admin or who added it |
 | `POST /api/appointments/[id]/take` | “I’ll take her” | Member |
@@ -506,7 +513,7 @@ Voice is processed and never stored. Only the text and the confirmed notes are k
 
 ### Indexes and changes
 
-- Index `family_id` on every table, `(person_id, kind, measured_at)` on readings, `(person_id, starts_at)` on appointments, and `next_due` on nudges.
+- Index `family_id` on every table, `(person_id, kind, measured_at)` on readings, and `(person_id, starts_at)` on appointments.
 - Every change is a numbered migration file in the repository. Nobody edits tables by hand in the dashboard.
 - TypeScript types are generated from the database, so a renamed field breaks the build and not the demo.
 

@@ -86,7 +86,7 @@ If it is not clear who the question is about, the app asks. If nothing is record
 
 ### 4. Call and remember
 
-**Starts from the reminder on Home. People who connected Telegram get the same reminder there.**
+**Starts from the reminder on Home. Telegram comes later, so steps 1, 4 and 6 are only partly built: see [Screens](2-screens.md#call-and-remember).**
 
 1. At 6 PM, a nudge appears on Arjun’s Home: “Five days since you heard Paati’s voice. Her knee was hurting.” He connected Telegram, so it arrives there too.
 2. He calls her the way he always does, outside the app.

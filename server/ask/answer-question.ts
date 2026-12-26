@@ -12,6 +12,7 @@ import {
   type Wanted,
 } from "@/server/ask/build-answer";
 import { buildResultsAnswer } from "@/server/ask/build-results-answer";
+import { buildNewsAnswer } from "@/server/ask/build-news-answer";
 import { findPerson } from "@/server/ask/find-person";
 import {
   getRecords,
@@ -29,11 +30,17 @@ import type { Intent } from "@/server/sarvam/intent-form";
 import type { AskedItems } from "@/server/sarvam/request-items";
 import type { AskAnswer, PreviousAnswer } from "@/shared/schemas/ask";
 
-const RECORD_QUESTIONS: Intent["type"][] = ["ask_medicines", "ask_prescriber", "ask_readings"];
+const RECORD_QUESTIONS: Intent["type"][] = [
+  "ask_medicines",
+  "ask_prescriber",
+  "ask_readings",
+  "ask_recent_news",
+];
 
 export async function answerQuestion(text: string, previous?: PreviousAnswer): Promise<AskAnswer> {
   const phrases = await getRequestPhrases();
-  const { speaker, people } = getSpeakerAndPeople(await requireFamily());
+  const family = await requireFamily();
+  const { speaker, people } = getSpeakerAndPeople(family);
   const records = await getRecords(people);
   const items = listSavedItems(records);
   const shownItems = items.filter(({ rowIds }) =>
@@ -82,6 +89,11 @@ export async function answerQuestion(text: string, previous?: PreviousAnswer): P
   }
 
   const about = { id: person.id, name: getSpokenName(person, speaker) };
+
+  if (intent.type === "ask_recent_news") {
+    return buildNewsAnswer(text, about, family.people, phrases);
+  }
+
   const wanted = chooseRows(text, picked, asked, person.id);
   const answer = findInRecords(intent.type, own, about, wanted, asked, phrases);
 

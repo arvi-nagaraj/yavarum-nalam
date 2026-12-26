@@ -1,6 +1,7 @@
 "use client";
 
 import { MedicineList } from "@/components/medicines/medicine-list";
+import { NoteRow } from "@/components/calls/note-row";
 import { Icon } from "@/components/ui/icon";
 import { Message } from "@/components/ui/message";
 import { ResultRow } from "@/components/ui/result-row";
@@ -31,9 +32,17 @@ export function AnswerView({ answer }: { answer: AskAnswer }) {
       <p className="title wrap-anywhere" lang={answer.language}>
         {answer.sentence}
       </p>
-      {answer.kind === "medicines" ? (
+      {answer.kind === "medicines" && (
         <MedicineList medicines={answer.medicines} headingLevel={3} />
-      ) : (
+      )}
+      {answer.kind === "notes" && (
+        <ul>
+          {answer.notes.map((note) => (
+            <NoteRow key={note.id} note={note} />
+          ))}
+        </ul>
+      )}
+      {answer.kind === "results" && (
         <ul>
           {answer.results.map(({ id, ...result }) => (
             <ResultRow key={id} {...result} />

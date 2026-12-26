@@ -9,6 +9,7 @@ import { createFakeIntent, createFakeItems } from "./fake-intent.mjs";
 import { createFakeMeaning } from "./fake-meaning.mjs";
 import { createFakeWording } from "./fake-wording.mjs";
 import { createFakeQuestions } from "./fake-questions.mjs";
+import { createFakeNews, createFakeReminder } from "./fake-calls.mjs";
 import { answerPaperRequest } from "./fake-papers.mjs";
 
 const PORT = 3101;
@@ -41,6 +42,12 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (request.url === "/translate") {
+    // The same words back, so a test can see that they came through here unchanged.
+    sendJson(response, { translated_text: (await json(request)).input });
+    return;
+  }
+
   if (request.url !== "/v2/chat/completions") {
     response.writeHead(404).end();
     return;
@@ -54,6 +61,8 @@ const server = createServer(async (request, response) => {
     asked_items: () => createFakeItems(input),
     answer_wording: () => createFakeWording(input),
     paper_meaning: () => createFakeMeaning(input),
+    call_reminder: () => createFakeReminder(input),
+    family_news: () => createFakeNews(input),
     ready_questions: () => createFakeQuestions(input.people),
   };
 

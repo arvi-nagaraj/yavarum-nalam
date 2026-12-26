@@ -11,6 +11,7 @@ const TOPIC_WORDS = /\b(?:for|at)\s+(?:(?:her|his|their|the)\s+)?([a-z]+)/i;
 const TIME_WORDS = /\b(morning|noon|evening|night)\b/i;
 const POINTING_WORDS = /\b(that|it)\b|அந்த/i;
 
+const NEWS_WORDS = /^how (is|has|are)\b/i;
 const EMERGENCY_WORDS = /\b(fell|unconscious|not breathing)\b|விழுந்/i;
 const SHE_OR_HE = /\b(she|he|her|his)\b|அவங்க/i;
 const RELATIONS = { paati: "grandmother", பாட்டி: "grandmother", appa: "father", அப்பா: "father" };
@@ -69,6 +70,10 @@ export function createFakeItems({
 function chooseType(question) {
   if (EMERGENCY_WORDS.test(question)) {
     return "ask_emergency";
+  }
+
+  if (NEWS_WORDS.test(question)) {
+    return "ask_recent_news";
   }
 
   if (ADVICE_WORDS.test(question)) {

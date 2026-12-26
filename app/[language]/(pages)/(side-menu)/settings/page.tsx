@@ -2,10 +2,12 @@ import { LanguageSelect } from "@/components/language/language-select";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/access/sign-out-button";
+import { CallChoices } from "@/components/calls/call-choices";
 import { BackLink } from "@/components/ui/back-link";
 import { Loading } from "@/components/ui/loading";
 import { ReadPage } from "@/components/ui/read-page";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
+import { getCallPlan } from "@/server/calls/get-calls";
 import { getFamily } from "@/server/family/get-family";
 import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
@@ -13,7 +15,6 @@ import { fill } from "@/shared/phrases/fill";
 
 export const generateMetadata = createTitle("settings");
 
-// Reminders come with their own feature.
 export default async function SettingsPage() {
   const { menu, titles } = await getPhrases();
   return (
@@ -36,13 +37,25 @@ async function SignedInPerson() {
     redirect("/");
   }
 
-  const me = (await getFamily())?.me;
+  const family = await getFamily();
+  const me = family?.me;
+  const plan = family && family.people.length > 1 ? await getCallPlan(family) : null;
   const name = me?.name ?? user.name ?? "";
   // Nobody can send the admin a new link.
   const warning = me?.isAdmin ? settings.adminSignOutWarning : settings.signOutWarning;
 
   return (
     <>
+      {plan && (
+        <CallChoices
+          people={plan.people.map(({ person, everyDays }) => ({
+            id: person.id,
+            name: person.name,
+            everyDays,
+          }))}
+          isPaused={plan.isPaused}
+        />
+      )}
       <p className="body">{fill(settings.signedInAs, { name })}</p>
       {user.isAnonymous && <p className="body yn-muted">{warning}</p>}
       <SignOutButton />

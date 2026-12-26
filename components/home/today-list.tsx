@@ -8,6 +8,7 @@ import type { PersonRecords } from "@/server/ask/get-saved-items";
 import type { FamilyMember } from "@/server/family/get-family";
 import type { PersonMedicine } from "@/server/medicines/get-medicines";
 import type { PaperDraft } from "@/shared/schemas/paper";
+import type { ReactNode } from "react";
 
 export type MedicineToAsk = {
   person: PersonRecords<FamilyMember>["person"];
@@ -16,10 +17,16 @@ export type MedicineToAsk = {
   caution: string;
 };
 
-type TodayListProps = { papers: PaperRecord[]; medicines: MedicineToAsk[]; today: string };
+type TodayListProps = {
+  papers: PaperRecord[];
+  medicines: MedicineToAsk[];
+  today: string;
+  /** What comes first, such as a call to make. */
+  children?: ReactNode;
+};
 
 /** Everything that waits for this person, in one list. */
-export async function TodayList({ papers, medicines, today }: TodayListProps) {
+export async function TodayList({ papers, medicines, today, children }: TodayListProps) {
   const phrases = await getPhrases();
   const { home, papers: words, language } = phrases;
   const draftNames = await getDraftNames(papers.map(({ id }) => id));
@@ -39,6 +46,7 @@ export async function TodayList({ papers, medicines, today }: TodayListProps) {
   return (
     <section>
       <h2 className="body-strong yn-muted">{home.todayTitle}</h2>
+      {children}
       {papers.map((paper) => (
         <RowLink
           key={paper.id}

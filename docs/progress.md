@@ -6,9 +6,9 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 ## Where we are
 
-**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask is a conversation: it answers from saved medicines and test results, in the language each person chose, and reads answers aloud. The whole app works in Tamil, Kannada, Hindi and English. Emergency numbers work. In demo mode, anyone can start a family without an account. Visits and calls aren't built, so nothing in the app links to them, and the landing page says reminders are coming soon.
+**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask is a conversation: it answers from saved medicines and test results, in the language each person chose, and reads answers aloud. The whole app works in Tamil, Kannada, Hindi and English. Emergency numbers work. In demo mode, anyone can start a family without an account. Call reminders on Home and notes after a call are live. Visits aren't built, so nothing in the app links to them.
 
-December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: fix the next questions in Ask, then try the live app on a real phone, then call reminders.**
+December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: fix the next questions in Ask, try the live app on a real phone, with call reminders and the calendar icon.**
 
 ## Day by day
 
@@ -17,7 +17,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
 | Dec 27 | A Tamil question gets a correct spoken answer | Partly done. Answers are shown and read aloud in the chosen language, whatever language was asked in. Speaking a question in Tamil has not been tried with the real Sarvam |
-| Dec 28 | Reminders and recaps, then Telegram | Not started |
+| Dec 28 | Reminders and recaps, then Telegram | Partly done. Reminders on Home and notes after a call are live. Telegram not started |
 | Dec 29 | Health, visits, sample family | Not started |
 | Dec 30 | Fixes, README, demo video, submission | Not started |
 
@@ -30,8 +30,8 @@ December 25's goal was for two people to join one family. It is built and passes
 | 1 | Family group and language | P0 | Partly | Start a family, add people by voice or typing, invite links, joining with or without Google, a demo mode without accounts, a details page for each person, and the family page. Every screen in four languages, chosen on Welcome, on the landing page, when joining, or in Settings. No screen to remove someone or disconnect a phone |
 | 2 | Prescriptions and medicine card | P0 | Partly | Photo or PDF, check screen, saving, medicine list and all papers. No nicknames, and no correcting a saved medicine: the admin removes the paper and adds it again |
 | 3 | Ask by voice | P0 | Partly | Spoken or typed questions, answered from the family's saved medicines, with a way to correct misheard words. It also answers about saved test results, says which doctor prescribed a medicine, and understands "that tablet" and "she" after an answer. Sarvam picks which saved medicines, tests and dates a question means, and writes the questions on Home. It also decides who is meant and whether it is an emergency: 68 of 75 test sentences right with the real Sarvam, 16 of 16 emergencies. Sarvam words the answer in the asker's language, and our code fills in every fact and checks the sentence. Earlier questions stay on screen, with next questions to tap. Answers are not read aloud yet |
-| 4 | Call reminders | P0 | Not started | A test script has sent one Telegram reminder and received the tap |
-| 5 | Voice recap after a call | P0 | Partly | Server code picks out drafts, but misses too many problems |
+| 4 | Call reminders | P0 | Partly | Who to call and how often, a reminder on Home written by Sarvam, and a repeating event for the phone's calendar. No Telegram. A test script has sent one Telegram reminder and received the tap |
+| 5 | Voice recap after a call | P0 | Partly | A spoken or typed note, checked before saving, on the Health tab and used by Ask. Server code that picks out problems exists but misses too many, so nothing uses it |
 | 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and 28 states and territories to choose from. Only numbers verified on government pages show. Nobody has phoned them |
 | 7 | Doctors | P1 | Partly | Each person’s doctors from their prescriptions, with a call button, and adding or changing a number. No joining of two spellings yet |
 | 8 | Your settings | P1 | Partly | Language, who is signed in, and sign out |
@@ -61,6 +61,8 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Known gaps
 
+- Call reminders: the calendar icon has not been tried on a real iPhone or Android phone. Ask's answer from call notes has only been tried with the stand-in for Sarvam.
+- The reminder is shown exactly as Sarvam writes it. In 4 made-up cases the English was right each time, and Mayura kept the facts in all 12 translations. It mixes in English words, such as “5 days”.
 - A name typed in English letters, such as “Paati”, may be spoken wrongly in a Tamil answer. It could be heard as “half”.
 - Aravindh tried the new way of understanding prescriptions with the real Sarvam on December 26. It has not been scored on the test papers. The new way of reading recaps has not been tried, and no screen uses it yet.
 - Sarvam sometimes words a next question in Ask badly. Aravindh chose to leave this as it is on December 26.
@@ -109,6 +111,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Call reminders on Home, notes after a call, notes on the Health tab and in Ask. `check` passes, and the screens were looked at on phone and laptop widths with the stand-ins. 167 unit and database tests pass; the browser tests were not run. Live |
 | Dec 26 | README written. Our own instruction made Sarvam read “1-0-1” as morning, noon and night. It is now exact, with worked steps. Medicines saved before this may have a wrong time, so compare them with the paper |
 | Dec 26 | Small fixes from a review: Visits tab hidden, sound bars clear of the example, next visit shown when checking, a button on a used invite, narrower test results |
 | Dec 26 | Demo video, recorded on the live app with made-up people: `docs/demo/yavarum-nalam-demo.mp4` |

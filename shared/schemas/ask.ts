@@ -7,7 +7,7 @@ export const LONGEST_QUESTION_LETTERS = 500;
 // the server looks everything up again.
 const previousAnswerSchema = z.object({
   personId: z.uuid(),
-  /** The medicines or test results that were on screen. */
+  /** The medicines, test results or notes that were on screen. */
   rowIds: z.array(z.uuid()).max(200),
 });
 
@@ -64,6 +64,21 @@ const resultsAnswerSchema = listAnswerSchema.extend({
   results: z.array(testResultSchema),
 });
 
+const callNoteSchema = z.object({
+  id: z.string(),
+  /** In the caller's own words. */
+  text: z.string(),
+  /** "Arjun, 26 December". */
+  source: z.string(),
+});
+
+export type CallNote = z.infer<typeof callNoteSchema>;
+
+const notesAnswerSchema = listAnswerSchema.extend({
+  kind: z.literal("notes"),
+  notes: z.array(callNoteSchema),
+});
+
 const messageAnswerSchema = z.object({
   kind: z.literal("message"),
   title: z.string(),
@@ -76,6 +91,7 @@ const messageAnswerSchema = z.object({
 export const askAnswerSchema = z.discriminatedUnion("kind", [
   medicinesAnswerSchema,
   resultsAnswerSchema,
+  notesAnswerSchema,
   messageAnswerSchema,
 ]);
 

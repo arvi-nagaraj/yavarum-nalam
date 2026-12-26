@@ -1,9 +1,11 @@
 import { Suspense } from "react";
+import { PersonNotes } from "@/components/calls/person-notes";
 import { ButtonLink } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
 import { MiddleBlock } from "@/components/ui/middle-block";
 import { ResultRow } from "@/components/ui/result-row";
+import { getCalls } from "@/server/calls/get-calls";
 import { findPersonForPage } from "@/server/family/find-person";
 import { describeReading } from "@/server/health/describe-reading";
 import { getReadings } from "@/server/health/get-readings";
@@ -27,15 +29,15 @@ export default function HealthPage({ params }: HealthPageProps) {
 async function Health({ params }: Pick<HealthPageProps, "params">) {
   const phrases = await getPhrases();
   const { health } = phrases;
-  const { person } = await findPersonForPage((await params).id);
-  const readings = await getReadings(person.id);
+  const { family, person } = await findPersonForPage((await params).id);
+  const [readings, calls] = await Promise.all([getReadings(person.id), getCalls(person.id)]);
+  const notedCalls = calls.filter(({ note }) => note);
   const papersPage = `/people/${person.id}/papers`;
   const today = getToday();
 
-  if (readings.length === 0) {
+  if (readings.length === 0 && notedCalls.length === 0) {
     return (
       <MiddleBlock>
-        {" "}
         <Message
           centered="onLaptop"
           title={health.emptyTitle}
@@ -49,13 +51,26 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
 
   return (
     <>
+      {notedCalls.length > 0 && (
+        <PersonNotes
+          calls={notedCalls}
+          family={family}
+          today={today}
+          page={`/people/${person.id}/health`}
+        />
+      )}
       {/* Narrow enough that a value is easy to match to its test. */}
-      <ul className="max-w-read-width">
-        {readings.map(([latest, before]) => {
-          const { id, ...result } = describeReading(latest, before, today, phrases);
-          return <ResultRow key={id} {...result} />;
-        })}
-      </ul>
+      {readings.length > 0 && (
+        <section className="max-w-read-width">
+          {notedCalls.length > 0 && <h2 className="body-strong yn-muted">{health.resultsTitle}</h2>}
+          <ul>
+            {readings.map(([latest, before]) => {
+              const { id, ...result } = describeReading(latest, before, today, phrases);
+              return <ResultRow key={id} {...result} />;
+            })}
+          </ul>
+        </section>
+      )}
       <div className="yn-foot">
         <ButtonLink look="link" href={papersPage}>
           {health.add}
