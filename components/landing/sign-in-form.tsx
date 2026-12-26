@@ -31,7 +31,6 @@ export function SignInForm({ problem, next }: SignInFormProps) {
           {isDemo ? signIn.startDemo : signIn.continueWithGoogle}
         </SubmitButton>
       </div>
-      {isDemo && <p className="body yn-muted">{signIn.demoNote}</p>}
     </form>
   );
 }

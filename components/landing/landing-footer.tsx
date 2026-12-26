@@ -10,7 +10,7 @@ const AUTHOR_LINKS = [
 export function LandingFooter() {
   return (
     <footer className="border-0 border-t border-solid border-line bg-surface-raised">
-      <div className="mx-auto flex max-w-page flex-col gap-7 px-5 pt-7 pb-6">
+      <div className="mx-auto flex max-w-page flex-col gap-6 px-5 pt-7 pb-6">
         <section className="flex flex-col gap-2">
           <h2 className="fact">{landing.authorTitle}</h2>
           <p className="body">{landing.authorText}</p>
@@ -22,7 +22,9 @@ export function LandingFooter() {
             ))}
           </div>
         </section>
-        <p className="small yn-muted">{landing.footer}</p>
+        <div className="border-0 border-t border-solid border-line pt-5">
+          <p className="small yn-muted">{landing.footer}</p>
+        </div>
       </div>
     </footer>
   );

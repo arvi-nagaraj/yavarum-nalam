@@ -25,7 +25,7 @@ export const phrases = {
     youAsk: "You ask",
     exampleQuestion: "“பாட்டி முட்டி வலிக்கு என்ன சாப்பிடுறாங்க?”",
     exampleQuestionInEnglish: "What does Paati take for her knee pain?",
-    prescriptionAnswers: "Her prescription answers",
+    weAnswer: "We answer",
     exampleAnswer: "பாட்டி முட்டி வலிக்கு Paracetamol சாப்பிடுறாங்க.",
     exampleMedicine: "Paracetamol 650 mg",
     exampleDetails: "Morning and night, after food. Dr. Kumar, 12 December.",
@@ -42,7 +42,7 @@ export const phrases = {
         text: "We remind you to call. You note how she is.",
       },
     ],
-    authorTitle: "About the author",
+    authorTitle: "Who made this",
     authorText:
       "I’m Aravindh. I built Yavarum Nalam to help families call home more, for the Sarvam Year-End Hackathon.",
     footer:
@@ -70,7 +70,6 @@ export const phrases = {
   signIn: {
     continueWithGoogle: "Continue with Google",
     startDemo: "Start the demo",
-    demoNote: "This is a demo. Please use made-up names and papers.",
     noConnection: "We couldn’t reach the sign-in service. Please try again in a few minutes.",
     failed: "We couldn’t sign you in. Please try again.",
   },
