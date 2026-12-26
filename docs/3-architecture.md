@@ -102,6 +102,7 @@ One set of Next.js pages adapts to phone and laptop. Follow the [final screens](
 | `/people/[id]/health` | 18 Health | Readings, health notes | `readings` |
 | `/people/[id]/visits` | 21 Visits, 22 Add a visit | Appointments, notes to tell the doctor | `appointments`, `take` |
 | `/people/[id]/doctors` | 23 Doctors | Doctors | `saveDoctorPhone` action |
+| `/people/[id]/details` | Not drawn yet | Details on `people` | `savePersonDetails` action |
 | `/people/[id]/papers` | 19 All papers, 24 Add papers | Records | `records` |
 | `/records/[id]/check` | 25, 26, 31 laptop | The draft | `records/[id]/status`, `confirm` |
 | `/emergency` | 20 Emergency numbers | The state list in code | None |

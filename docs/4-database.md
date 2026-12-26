@@ -37,6 +37,7 @@ This table has no `family_id`; its own `id` is the family.
 | `state` | text | No | Two letters, such as `TN`. Picks the emergency numbers |
 | `telegram_ok` | yes/no | Yes | Off until they tap Start in our bot; they can switch it off again |
 | `reminders_paused` | yes/no | Yes |  |
+| `birth_year`, `sex`, `blood_group`, `allergies`, `conditions` | number, text | No | Typed by the family on the Details page. A year, because an age goes out of date. Never sent to Sarvam and never used for advice |
 | `agreed_at` | time | No | When they, or the admin for them, agreed to records being kept |
 | `removed_at` | time | No | A removed person can no longer sign in |
 
@@ -284,6 +285,7 @@ create policy people_update_self on people for update to authenticated
 | `add_reading`, `record_call` | Member | Saves one reading or call |
 | `take_appointment` | Member | Sets who is going, only if nobody is |
 | `save_doctor_phone` | Member; admin | A member adds a missing number. Only the admin changes a saved one |
+| `save_person_details` | Admin; the person themselves | Saves the year of birth, sex, blood group, allergies and conditions |
 | `join_doctors` | Admin | Joins two spellings. Not built |
 | `create_telegram_link` | Signed-in person, for themselves | Cancels the old link and saves a new one |
 | `connect_telegram` | Server only | Saves the chat ID and uses up the link |
@@ -438,8 +440,9 @@ The other two claim functions follow the same pattern.
 | 3. Papers | `records`, `doctors`, `medicines`, `readings`, the view and the `papers` bucket | Written in `supabase/migrations/20261226180000_papers.sql` and on the Supabase project since December 26. `updates` comes with family news |
 | 4. Questions on Home | `ready_questions`, and `home` added to `ai_runs` | Written in `supabase/migrations/20261226200000_ready_questions.sql` and tested. On the Supabase project since December 26, 2026 |
 | 5. Doctor’s number | `save_doctor_phone` | Written in `supabase/migrations/20261226220000_doctor_phone.sql` and tested. On the Supabase project since December 26, 2026 |
-| 6. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
-| 7. Visits | `appointments` | Later |
+| 6. Person details | Five fields on `people`, and `save_person_details` | Written in `supabase/migrations/20261226240000_person_details.sql` and tested. On the Supabase project since December 26, 2026 |
+| 7. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
+| 8. Visits | `appointments` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 

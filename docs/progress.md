@@ -97,6 +97,9 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | A Details page for each person: year of birth, sex, blood group, allergies and conditions. Only kept, never used for advice or sent to Sarvam. Database file 6 is live |
+| Dec 26 | Home and Ask answers have one box to talk or type in, and the microphone comes first. “Check with the doctor” on Home gives the reason for each medicine |
+| Dec 26 | Fewer, smaller text sizes after a UX review: 28, 20, 18 and 16 on a phone, and 26, 18, 16 and 14 on a laptop. Medicines are grouped by prescription, so the doctor, date and any caution show once. An emergency answer has one large call button. Settings has a way back, and laptop pages keep the side menu. The online design system and final screens still show the old sizes |
 | Dec 26 | Sarvam decides who a question is about and what is an emergency. Our lists of family words, Tamil endings and emergency words are gone |
 | Dec 26 | Doctors tab: who prescribed, where they are, and a call button |
 | Dec 26 | Sarvam writes the questions on Home and picks what Ask should look up; the fixed word lists are gone |
