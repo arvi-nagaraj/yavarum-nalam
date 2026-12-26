@@ -6,7 +6,7 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 ## Where we are
 
-**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask answers from the saved medicines, and emergency numbers work. Visits, doctors and calls still say "Coming soon".
+**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask answers from the saved medicines, and emergency numbers work. Visits and calls still say "Coming soon".
 
 December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: try Ask in Tamil, then read answers aloud, then Vercel and a real phone.**
 
@@ -33,7 +33,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | 4 | Call reminders | P0 | Not started | A test script has sent one Telegram reminder and received the tap |
 | 5 | Voice recap after a call | P0 | Partly | Server code picks out drafts, but misses too many problems |
 | 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and a state to choose. The 104 numbers wait for a check |
-| 7 | Doctors | P1 | Not started | |
+| 7 | Doctors | P1 | Partly | Each person’s doctors from their prescriptions, with a call button, and adding or changing a number. No joining of two spellings yet |
 | 8 | Your settings | P1 | Partly | Shows who is signed in, and signs out |
 | 9 | Appointments and "I'll take her" | P1 | Not started | |
 | 10 | Visit card | P1 | Not started | |
@@ -97,6 +97,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Doctors tab: who prescribed, where they are, and a call button |
 | Dec 26 | Sarvam writes the questions on Home and picks what Ask should look up; the fixed word lists are gone |
 | Dec 26 | On a laptop, Ask is a yellow button on every page instead of a menu item |
 | Dec 26 | Home has ready questions, a question box, medicines to ask the doctor about, latest papers, and adding a paper |

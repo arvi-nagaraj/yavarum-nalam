@@ -101,7 +101,7 @@ One set of Next.js pages adapts to phone and laptop. Follow the [final screens](
 | `/people/[id]/medicines` | 15, 17, 27, 30 laptop | Current medicines | None |
 | `/people/[id]/health` | 18 Health | Readings, health notes | `readings` |
 | `/people/[id]/visits` | 21 Visits, 22 Add a visit | Appointments, notes to tell the doctor | `appointments`, `take` |
-| `/people/[id]/doctors` | 23 Doctors | Doctors | `doctors/[id]` |
+| `/people/[id]/doctors` | 23 Doctors | Doctors | `saveDoctorPhone` action |
 | `/people/[id]/papers` | 19 All papers, 24 Add papers | Records | `records` |
 | `/records/[id]/check` | 25, 26, 31 laptop | The draft | `records/[id]/status`, `confirm` |
 | `/emergency` | 20 Emergency numbers | The state list in code | None |
@@ -336,7 +336,6 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 | `POST /api/appointments` | Add a visit | Member |
 | `PATCH /api/appointments/[id]` | Change or cancel | Admin or who added it |
 | `POST /api/appointments/[id]/take` | “I’ll take her” | Member |
-| `PATCH /api/doctors/[id]` | Add a number, join two spellings | Member; joining is admin only |
 | `PATCH /api/settings` | Language, reminders, pause | Self |
 | `POST /api/telegram/connect` | Make a one-time link that opens our bot | Self |
 | `POST /api/telegram/webhook` | Messages from Telegram | Telegram, by secret header |

@@ -204,6 +204,23 @@ export const phrases = {
       lab: "Another test",
     },
   },
+  doctors: {
+    emptyTitle: "No doctors yet",
+    emptyText: (name: string) => `The doctors on ${name}’s prescriptions will show here.`,
+    call: "Call",
+    callDoctor: (name: string) => `Call ${name}`,
+    addNumber: "Add number",
+    addNumberFor: (name: string) => `Add number for ${name}`,
+    changeNumber: "Change number",
+    changeNumberFor: (name: string) => `Change number for ${name}`,
+    numberFor: (name: string) => `Phone number for ${name}`,
+    saveNumber: "Save number",
+    cancel: "Cancel",
+    problems: {
+      invalid_phone: "Please check the number. For a landline, start with the city code.",
+      failed: "We couldn’t save the number. Please try again.",
+    },
+  },
   papers: {
     types: { prescription: "Prescription", lab_report: "Lab report" },
     unknownType: "Paper",
