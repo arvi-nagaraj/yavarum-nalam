@@ -21,3 +21,6 @@ tests/data/voice/
 
 # Supabase command tool
 supabase/.temp/
+
+# your own family, for trying the app
+*.local.json

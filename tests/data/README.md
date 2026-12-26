@@ -41,3 +41,13 @@ The goals for each set are in `docs/3-architecture.md`, under "Measuring the AI"
 3. The questions as text, then the advice questions.
 4. The same questions as recordings.
 5. The recaps, then the handwritten papers and the bill.
+
+## Filling your own family
+
+`family-papers.local.json`, in the main folder, holds made-up papers for a father, a mother and "me", with no names. Dates count back from today.
+
+- `npm run db:fill` saves them in the family on the linked Supabase project, with photos that carry the names from the database. It also puts four more papers in `test-papers` on your desktop, to add yourself in the app.
+- `npm run db:clear` deletes the papers, photos, doctors, medicines, results and AI counts. The people stay.
+- `npm run db:clear -- --everyone` deletes the family too, and keeps its names in `test-family.local.json`, so `db:fill` can bring it back.
+
+Those photos and `test-family.local.json` hold real names, so the photos stay outside the project. Git ignores both `.local.json` files.

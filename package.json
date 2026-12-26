@@ -15,6 +15,8 @@
     "check:secrets": "next build && node --env-file-if-exists=.env.local scripts/check-secrets.mjs",
     "tokens": "node scripts/build-tokens.mjs",
     "setup:env": "node scripts/setup-env.mjs",
+    "db:fill": "node scripts/fill-database.mjs",
+    "db:clear": "node scripts/clear-database.mjs",
     "fake:sarvam": "node tests/fakes/run-fake-sarvam.mjs",
     "test": "vitest run && playwright test",
     "test:db": "vitest run tests/supabase --passWithNoTests",
