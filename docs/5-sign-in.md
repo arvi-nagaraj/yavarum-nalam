@@ -64,7 +64,7 @@ One setting, `SIGN_IN_MODE`, chooses how people sign in. Only `server/config.ts`
 
 ### Priya invites Appa
 
-1. She taps **Send invite** beside his name.
+1. On the family page she chooses his name under **Invite someone to join** and taps **Make a link**.
 2. The server makes a random 32-byte token, saves only its SHA-256 hash with a 7-day expiry, and cancels any earlier link.
 3. Her phone’s share menu opens with the message and link ready, so she can send it in any app. A laptop shows a copy button. Our Telegram bot cannot send it, because Appa has not tapped Start yet. The full link is shown once and cannot be read again.
 

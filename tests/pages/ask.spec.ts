@@ -12,7 +12,7 @@ test("emergency numbers are one tap away when Ask can't answer", async ({ page }
   await page.getByRole("button", { name: phrases.voice.typeInstead }).click();
   await page.getByLabel(phrases.ask.fieldLabel).fill("Paati fell down");
   await page.getByRole("button", { name: phrases.ask.send, exact: true }).click();
-  await page.getByRole("link", { name: phrases.family.emergency }).click();
+  await page.getByRole("link", { name: phrases.menu.emergency }).click();
   await expect(page.getByRole("link", { name: /112/ })).toBeVisible();
 });
 

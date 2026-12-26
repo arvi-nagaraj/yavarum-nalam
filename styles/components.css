@@ -39,6 +39,9 @@
 .yn-row span.yn-split{display:flex}
 .yn-caution{background:var(--caution);color:var(--on-caution);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
 .yn-caution .yn-btn{background:transparent;border-color:var(--caution-line);color:var(--on-caution);flex:none}
+.yn-people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-3)}
+.yn-person{flex:1;min-width:0;min-height:76px;padding:var(--space-3) var(--space-4);border:1px solid var(--line);border-radius:var(--radius-md);background:var(--surface-raised);display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);color:var(--ink);text-decoration:none}
+.yn-person:hover{border-color:var(--control-line)}
 .yn-field{display:grid;gap:var(--space-1)}
 .yn-field :is(input,select){width:100%;min-height:var(--tap-main);border:1px solid var(--control-line);border-radius:var(--radius-md);background:var(--surface-raised);color:var(--ink);padding:0 var(--space-4)}
 .yn-field[data-check] input{border:2px solid var(--caution-line);background:var(--caution);color:var(--on-caution)}
@@ -104,7 +107,8 @@
 .yn-side{flex:1 1 236px;background:var(--surface-raised);border-right:1px solid var(--line);padding:var(--space-5) var(--space-4);display:flex;flex-direction:column;gap:var(--space-2)}
 .yn-side a{min-height:var(--tap-main);padding:0 var(--space-4);border-radius:var(--radius-pill);display:flex;align-items:center;gap:var(--space-3);text-decoration:none;color:var(--ink-muted)}
 .yn-side a[aria-current]{background:var(--surface-tint);color:var(--action)}
-.yn-side a.yn-side-ask{background:var(--ask);color:var(--on-ask)}
+.yn-side a:is(.yn-side-ask,.yn-side-quiet){border:1px solid var(--control-line);margin-bottom:var(--space-3);color:var(--action)}
+.yn-side a.yn-side-ask{background:var(--ask);border-color:var(--ask);color:var(--on-ask)}
 .yn-side-name{display:flex;align-items:center;gap:var(--space-2);padding:0 var(--space-2);margin-bottom:var(--space-5);color:var(--ink);white-space:nowrap}
 .yn-side-name svg{color:var(--action);flex:none}
 .yn-content{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}
@@ -120,3 +124,4 @@
 .yn-row{min-height:60px;padding:var(--space-2) 0}
 .yn-side{position:sticky;top:0;height:100vh}
 }
+.yn-people{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-auto-rows:1fr}

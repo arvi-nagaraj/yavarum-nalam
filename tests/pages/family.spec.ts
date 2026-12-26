@@ -12,7 +12,8 @@ async function talk(page: Page) {
 }
 
 async function makeInvite(page: Page) {
-  await page.getByRole("button", { name: family.sendInvite }).first().click();
+  await page.getByLabel(family.inviteWho).selectOption("Appa");
+  await page.getByRole("button", { name: family.makeLink }).click();
 
   return page.getByLabel(family.linkLabel("Appa")).inputValue();
 }
@@ -145,17 +146,17 @@ test("an invite works once, on another phone, without an account", async ({ page
     family.you,
   );
   // Only the admin can invite or add people.
-  await expect(appaPage.getByRole("button", { name: family.sendInvite })).toHaveCount(0);
+  await expect(appaPage.getByRole("button", { name: family.makeLink })).toHaveCount(0);
   await expect(appaPage.getByRole("link", { name: family.addMember })).toHaveCount(0);
   await appaPage.goto("/setup?add=yes");
-  await expect(appaPage).toHaveURL("/family");
+  await expect(appaPage).toHaveURL("/home");
 
   await appaPage.goto("/settings");
   await expect(appaPage.getByText(settings.signOutWarning)).toBeVisible();
   await phone.close();
 
   await page.reload();
-  await expect(page.getByRole("listitem").filter({ hasText: "Appa" })).toContainText(family.joined);
+  await expect(page.getByRole("option", { name: family.hasJoined("Appa") })).toBeAttached();
 
   const stranger = await browser.newContext();
   const strangerPage = await stranger.newPage();

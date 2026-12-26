@@ -209,7 +209,8 @@ test("the family sees a saved paper, a stranger never does, and only the admin r
   const fileAddress = `/api/records/${recordId}/file`;
 
   await page.goto("/family");
-  await page.getByRole("button", { name: family.sendInvite }).click();
+  await page.getByLabel(family.inviteWho).selectOption("Paati");
+  await page.getByRole("button", { name: family.makeLink }).click();
   const link = await page.getByLabel(family.linkLabel("Paati")).inputValue();
   const paatiPage = await (await browser.newContext()).newPage();
   await paatiPage.goto(link);

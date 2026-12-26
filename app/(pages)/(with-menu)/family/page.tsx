@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { MemberRow } from "@/components/family/member-row";
+import { InviteSomeone } from "@/components/family/invite-someone";
+import { PersonCard } from "@/components/family/person-card";
 import { ButtonLink } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
-import { ReadPage } from "@/components/ui/read-page";
 import { getFamily } from "@/server/family/get-family";
+import { getPapers } from "@/server/papers/get-papers";
+import { formatDate, getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 
 const { family: words, menu, titles } = phrases;
@@ -13,47 +15,71 @@ export const metadata = { title: titles.family };
 
 export default function FamilyPage() {
   return (
-    <ReadPage>
-      <h1 className="title">{titles.family}</h1>
+    <div className="flex w-full max-w-page flex-1 flex-col gap-5 px-5 pt-7 pb-5 laptop:px-7">
+      <div className="yn-split min-h-tap-main">
+        <h1 className="title">{titles.family}</h1>
+        <Suspense>
+          <AddPerson />
+        </Suspense>
+      </div>
       <Suspense fallback={<Loading />}>
-        <Members />
+        <People />
       </Suspense>
-    </ReadPage>
+    </div>
   );
 }
 
-async function Members() {
+async function AddPerson() {
+  const family = await getFamily();
+
+  return family?.me.isAdmin ? (
+    <ButtonLink look="second" href="/setup?add=yes">
+      {words.addMember}
+    </ButtonLink>
+  ) : null;
+}
+
+async function People() {
   const family = await getFamily();
 
   if (!family) {
     redirect("/setup");
   }
 
+  const { saved } = await getPapers();
+  const today = getToday();
+  const others = family.people.filter(({ isMe }) => !isMe);
+
   return (
     <>
-      <ul>
-        {family.people.map((member) => (
-          <MemberRow key={member.id} member={member} canInvite={family.me.isAdmin} />
-        ))}
+      <ul className="yn-people">
+        {family.people.map((person) => {
+          // Papers come newest first.
+          const date = saved.find((paper) => paper.person_id === person.id)?.document_date;
+
+          return (
+            <PersonCard
+              key={person.id}
+              person={person}
+              lastPaper={date ? formatDate(date, today) : null}
+            />
+          );
+        })}
       </ul>
-      <div className="yn-split">
-        {/* A laptop has this in its side menu. */}
-        <span className="laptop:hidden">
-          <ButtonLink look="link" href="/settings">
-            {menu.settings}
-          </ButtonLink>
-        </span>
-        <ButtonLink look="link" href="/emergency">
-          {words.emergency}
-        </ButtonLink>
-      </div>
-      {family.me.isAdmin && (
-        <div className="yn-foot">
-          <ButtonLink look="second" isWide href="/setup?add=yes">
-            {words.addMember}
-          </ButtonLink>
+      {family.me.isAdmin && others.length > 0 && (
+        <div className="pt-5">
+          <InviteSomeone people={others} />
         </div>
       )}
+      {/* A laptop has these in its side menu. */}
+      <div className="mt-auto flex justify-between pt-5 laptop:hidden">
+        <ButtonLink look="link" href="/settings">
+          {menu.settings}
+        </ButtonLink>
+        <ButtonLink look="link" href="/emergency">
+          {menu.emergency}
+        </ButtonLink>
+      </div>
     </>
   );
 }

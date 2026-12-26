@@ -9,7 +9,7 @@ import { getMedicines } from "@/server/medicines/get-medicines";
 import { formatDate, getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 
-const { family, medicines: words, person: personWords, titles } = phrases;
+const { medicines: words, person: personWords, titles } = phrases;
 
 export const metadata = { title: titles.medicines };
 
@@ -62,7 +62,7 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
             {personWords.updated(formatDate(newestDate, today))} {words.mayBeIncomplete}
           </p>
           <ButtonLink look="link" href="/emergency">
-            {family.emergency}
+            {phrases.menu.emergency}
           </ButtonLink>
         </div>
       </div>

@@ -80,7 +80,7 @@ function FailedAnswer({ state, onTryAgain }: FailedAnswerProps) {
       )}
       {/* Without an answer, this is the way to an ambulance. */}
       <ButtonLink look="second" href="/emergency">
-        {phrases.family.emergency}
+        {phrases.menu.emergency}
       </ButtonLink>
     </>
   );

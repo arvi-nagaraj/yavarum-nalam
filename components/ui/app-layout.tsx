@@ -11,7 +11,7 @@ type AppLayoutProps = {
 };
 
 /**
- * The menu sits at the bottom on a phone and on the left on a laptop, with Ask in the corner.
+ * The menu sits at the bottom on a phone and on the left on a laptop.
  * Until the open page is known, Suspense shows the same menu with nothing marked.
  */
 export function AppLayout({ children, menu }: AppLayoutProps) {
@@ -26,13 +26,6 @@ export function AppLayout({ children, menu }: AppLayoutProps) {
       )}
       <div className="yn-content">
         <main className="flex flex-1 flex-col">{children}</main>
-        {menu === "full" && (
-          <div className="pointer-events-none sticky bottom-0 hidden justify-end px-7 py-5 *:pointer-events-auto laptop:flex">
-            <Suspense>
-              <Menu place="corner" />
-            </Suspense>
-          </div>
-        )}
         {menu === "full" && (
           <div className="sticky bottom-0 bg-surface pt-6 laptop:hidden">
             <Suspense fallback={<TabBar openSection={null} />}>

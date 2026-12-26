@@ -103,6 +103,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Family is a grid of cards with each person’s relation and latest paper. Invites are made in one place, and Ask is at the top of the side menu on a laptop, with Emergency numbers at the bottom |
 | Dec 26 | While something loads, our kolam draws itself |
 | Dec 26 | Shorter privacy lines. “Start a family” now says that we use Sarvam |
 | Dec 26 | Ask no longer says “closest” when the question names the medicine |
