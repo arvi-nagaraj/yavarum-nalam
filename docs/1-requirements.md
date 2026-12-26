@@ -300,6 +300,5 @@ The demo script will be planned once the main story works. The sample family has
 - **Fixing a confirmed upload:** members ask the admin.
 - **Changing or cancelling an appointment:** the admin or the person who added it.
 - **Checking the Kannada and Hindi wording:** later. Both stay labelled beta until then.
-- **Emergency numbers:** from a checked list for each state, never written by the AI.
-- **Still to confirm:** the 104 health line in Tamil Nadu and Karnataka, before launch.
+- **Emergency numbers:** from a [checked list](emergency-numbers.md) for each state, never written by the AI. A state with no verified ambulance number shows only 112.
 - **Later:** Tamil versions of the screens.

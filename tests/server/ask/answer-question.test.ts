@@ -349,7 +349,7 @@ describe("emergency", () => {
     vi.mocked(requestItems).mockRejectedValue(new ApiError("ai_unavailable"));
 
     expect(await answerQuestion("Paati looks very bad, who do I ring?")).toMatchObject({
-      phoneNumbers: [{ phoneNumber: "112" }, { phoneNumber: "108" }],
+      phoneNumbers: [{ phoneNumber: "112" }, { phoneNumber: "108" }, { phoneNumber: "104" }],
     });
   });
 

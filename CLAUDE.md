@@ -31,7 +31,7 @@ Read only the parts a task needs. Each file is long.
 4. **Never write "stopped".** Write "Not on the latest prescription. Ask Dr. Kumar."
 5. **Medicine names stay in English, exactly as printed,** in every language.
 6. **A person has three kinds of name.** `name` is what the family says ("Paati"), `full_name` is what a prescription says ("Akhila"), and `nudges.calls_them` is one person's own word ("Amma"). Show the viewer's own word, match papers by `full_name`, and never choose a person silently when two could fit.
-7. **Emergency numbers come from `shared/emergency.ts`,** never from a model. The 104 numbers for Tamil Nadu and Karnataka still need checking.
+7. **Emergency numbers come from `shared/emergency.ts`,** never from a model. Show only numbers marked Verified in `docs/emergency-numbers.md`.
 8. **Every table has row-level security on.** A test fails if a new table is added without it.
 9. **Use `getClaims()` on the server,** never `getSession()`. Never cache a signed-in page.
 10. **The Supabase secret key is used only** by the Telegram handler, the timed jobs and the sample-family copy.

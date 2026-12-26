@@ -32,7 +32,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | 3 | Ask by voice | P0 | Partly | Spoken or typed questions, answered from the family's saved medicines, with a way to correct misheard words. It also answers about saved test results, says which doctor prescribed a medicine, and understands "that tablet" and "she" after an answer. Sarvam picks which saved medicines, tests and dates a question means, and writes the questions on Home. It also decides who is meant and whether it is an emergency: 68 of 75 test sentences right with the real Sarvam, 16 of 16 emergencies. Sarvam words the answer in the asker's language, and our code fills in every fact and checks the sentence. Earlier questions stay on screen, with next questions to tap. Answers are not read aloud yet |
 | 4 | Call reminders | P0 | Not started | A test script has sent one Telegram reminder and received the tap |
 | 5 | Voice recap after a call | P0 | Partly | Server code picks out drafts, but misses too many problems |
-| 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and a state to choose. The 104 numbers wait for a check |
+| 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and 28 states and territories to choose from. Only numbers verified on government pages show. Nobody has phoned them |
 | 7 | Doctors | P1 | Partly | Each person’s doctors from their prescriptions, with a call button, and adding or changing a number. No joining of two spellings yet |
 | 8 | Your settings | P1 | Partly | Shows who is signed in, and signs out |
 | 9 | Appointments and "I'll take her" | P1 | Not started | |
@@ -55,7 +55,7 @@ December 25's goal was for two people to join one family. It is built and passes
 - [ ] Ask support@sarvam.ai how long Document AI keeps papers. One page says 45 days, and another says the workspace setting decides
 - [ ] Replace the Telegram bot token that was pasted in chat: `/revoke` in BotFather, then save the new one in `.env.local`. Tick this once done
 - [ ] Record the Tamil voice notes listed in [Sarvam test results](test-results.md#still-to-do), so Tamil voice can be tested
-- [ ] Check the 104 health advice numbers for Tamil Nadu and Karnataka. The emergency screen design shows 104, but the app leaves it out until then
+- [ ] Phone the emergency numbers for the states we will show in the demo
 - [ ] Raise the anonymous sign-in limit in Supabase from 30 to 200 an hour, before sharing the demo link
 - [ ] Check that GitHub secret scanning and push protection are on
 
@@ -103,6 +103,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Emergency numbers for 28 states and territories, each from a government page. The other eight show only 112 |
 | Dec 26 | Ask opens with the microphone in the middle and up to three questions to tap, the same ones as on Home. No more made-up example. “Your recording isn’t saved” is behind an “i” beside “Tap and talk”, and a small kolam draws itself while speech becomes words. “Hello” now gets a friendly reply and the same questions to tap |
 | Dec 26 | The Ask button in the side menu is yellow on every page, Home and Ask too. A question about a test on Home must ask for its result, after Sarvam asked when a sugar test is “taken” |
 | Dec 26 | Landing page: the kolam draws itself, a Tamil question is asked and answered as an animation, clearer words about photos, and a footer about the author |

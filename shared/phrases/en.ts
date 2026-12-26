@@ -451,11 +451,11 @@ export const phrases = {
   emergency: {
     anyEmergency: "Any emergency",
     ambulance: "Ambulance",
-    healthAdvice: "Health advice",
+    healthAdvice: "Health advice, not an ambulance",
     whichState: "Which state are they in?",
     otherState: "Not listed, or not sure",
     call: "Call",
     callNumber: (phoneNumber: string) => `Call ${phoneNumber}`,
-    checkedOn: "Numbers checked 24 December 2026",
+    checkedOn: "Numbers checked 26 December 2026",
   },
 } as const;

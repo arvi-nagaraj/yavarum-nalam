@@ -91,13 +91,9 @@ The numbers come from a small list in the code, one entry per state, each with i
 
 The state is where the person needing help is, not where the caller is. It is saved on each profile and can be switched on the screen. An unlisted state shows only 112.
 
-| State | Any emergency | Ambulance | Health advice |
-| --- | --- | --- | --- |
-| Tamil Nadu | 112 | 108 | 104 |
-| Kerala | 112 | 108 | 1056 |
-| Karnataka | 112 | 108 | 104 |
+The app lists 28 states and territories. Each shows 112, one ambulance number and, where one is verified, a health advice line. It leaves out everything not verified, and 102 where it is only transport for mothers and babies.
 
-Sources: [national helplines](https://india.gov.in/directory/helpline), [Tamil Nadu 104 and 108](https://citizenmatters.in/?p=20196), [Kerala, Ernakulam district](https://ernakulam.nic.in/helpline/), [Karnataka 104 and 108](https://www.deccanherald.com/content/334259/government-launch-helpline-emergency-medical.html). The Tamil Nadu and Karnataka sources are older news reports, so confirm both 104 lines before launch.
+The numbers, sources and gaps are in [Medical emergency numbers](emergency-numbers.md). A test fails if the app shows a number that page doesn’t mark as verified.
 
 ## Database tables
 
