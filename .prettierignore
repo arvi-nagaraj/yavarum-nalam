@@ -9,3 +9,6 @@ package-lock.json
 .next
 next-env.d.ts
 test-results
+
+# Installed skills stay exactly as their authors wrote them.
+.claude/skills/
