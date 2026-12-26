@@ -3,7 +3,7 @@ import { AddPaper } from "@/components/papers/add-paper";
 import { describePaper } from "@/components/papers/describe-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
 import { BackLink } from "@/components/ui/back-link";
-import { Message } from "@/components/ui/message";
+import { Loading } from "@/components/ui/loading";
 import { ReadPage } from "@/components/ui/read-page";
 import { RowLink } from "@/components/ui/row-link";
 import { findPersonForPage } from "@/server/family/find-person";
@@ -11,7 +11,7 @@ import { getDoctors, getPapers } from "@/server/papers/get-papers";
 import { getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 
-const { papers: words, states, titles } = phrases;
+const { papers: words, titles } = phrases;
 
 export const metadata = { title: titles.papers };
 
@@ -20,7 +20,7 @@ type PapersPageProps = PageProps<"/people/[id]/papers">;
 export default function PapersPage({ params }: PapersPageProps) {
   return (
     <ReadPage>
-      <Suspense fallback={<Message isWaiting title={states.loading} />}>
+      <Suspense fallback={<Loading />}>
         <Papers params={params} />
       </Suspense>
     </ReadPage>

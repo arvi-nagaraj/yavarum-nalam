@@ -2,12 +2,12 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { MemberRow } from "@/components/family/member-row";
 import { ButtonLink } from "@/components/ui/button";
-import { Message } from "@/components/ui/message";
+import { Loading } from "@/components/ui/loading";
 import { ReadPage } from "@/components/ui/read-page";
 import { getFamily } from "@/server/family/get-family";
 import { phrases } from "@/shared/phrases/en";
 
-const { family: words, menu, states, titles } = phrases;
+const { family: words, menu, titles } = phrases;
 
 export const metadata = { title: titles.family };
 
@@ -15,7 +15,7 @@ export default function FamilyPage() {
   return (
     <ReadPage>
       <h1 className="title">{titles.family}</h1>
-      <Suspense fallback={<Message isWaiting title={states.loading} />}>
+      <Suspense fallback={<Loading />}>
         <Members />
       </Suspense>
     </ReadPage>

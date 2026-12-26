@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/button";
+import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
 import { ResultRow } from "@/components/ui/result-row";
 import { findPersonForPage } from "@/server/family/find-person";
@@ -8,7 +9,7 @@ import { getReadings } from "@/server/health/get-readings";
 import { getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 
-const { health, states, titles } = phrases;
+const { health, titles } = phrases;
 
 export const metadata = { title: titles.health };
 
@@ -16,7 +17,7 @@ type HealthPageProps = PageProps<"/people/[id]/health">;
 
 export default function HealthPage({ params }: HealthPageProps) {
   return (
-    <Suspense fallback={<Message isWaiting title={states.loading} />}>
+    <Suspense fallback={<Loading />}>
       <Health params={params} />
     </Suspense>
   );

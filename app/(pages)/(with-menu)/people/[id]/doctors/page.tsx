@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import { DoctorRow } from "@/components/doctors/doctor-row";
 import { ButtonLink } from "@/components/ui/button";
+import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
 import { getPersonDoctors } from "@/server/doctors/get-person-doctors";
 import { findPersonForPage } from "@/server/family/find-person";
 import { phrases } from "@/shared/phrases/en";
 
-const { doctors: words, medicines, states, titles } = phrases;
+const { doctors: words, medicines, titles } = phrases;
 
 export const metadata = { title: titles.doctors };
 
@@ -14,7 +15,7 @@ type DoctorsPageProps = PageProps<"/people/[id]/doctors">;
 
 export default function DoctorsPage({ params }: DoctorsPageProps) {
   return (
-    <Suspense fallback={<Message isWaiting title={states.loading} />}>
+    <Suspense fallback={<Loading />}>
       <Doctors params={params} />
     </Suspense>
   );

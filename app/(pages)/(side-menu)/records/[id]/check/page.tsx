@@ -4,13 +4,13 @@ import { CheckPaper } from "@/components/papers/check-paper";
 import { PaperPhoto } from "@/components/papers/paper-photo";
 import { RemovePaper } from "@/components/papers/remove-paper";
 import { BackLink } from "@/components/ui/back-link";
-import { Message } from "@/components/ui/message";
+import { Loading } from "@/components/ui/loading";
 import { getFamily } from "@/server/family/get-family";
 import { findPaper, getDoctors, getPaperDraft } from "@/server/papers/get-papers";
 import { getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 
-const { check, states, titles } = phrases;
+const { check, titles } = phrases;
 
 export const metadata = { title: titles.checkPaper };
 
@@ -19,7 +19,7 @@ type CheckPaperPageProps = PageProps<"/records/[id]/check">;
 export default function CheckPaperPage({ params }: CheckPaperPageProps) {
   return (
     <div className="flex w-full max-w-page flex-1 flex-col gap-4 px-5 pt-7 pb-5 laptop:px-7">
-      <Suspense fallback={<Message isWaiting title={states.loading} />}>
+      <Suspense fallback={<Loading />}>
         <PaperToCheck params={params} />
       </Suspense>
     </div>

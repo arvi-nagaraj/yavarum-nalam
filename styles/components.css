@@ -94,10 +94,11 @@
 .yn-check .yn-caution span{display:inline}
 /* loading, empty, trouble */
 .yn-message{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-3)}
-.yn-dots{display:inline-flex;gap:var(--space-2);color:var(--action)}
-.yn-dots i{width:12px;height:12px;border-radius:var(--radius-pill);background:currentColor;opacity:.35}
-.yn-dots i:first-child{opacity:1}
-@media (prefers-reduced-motion:no-preference){.yn-dots i{animation:yn-dot 1.2s infinite}.yn-dots i:nth-child(2){animation-delay:.2s}.yn-dots i:nth-child(3){animation-delay:.4s}@keyframes yn-dot{0%,60%,100%{opacity:.35}30%{opacity:1}}}
+.yn-loading{flex:1;min-height:50vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-4);text-align:center}
+.yn-drawing{color:var(--action);flex:none}
+.yn-drawing path:first-child{opacity:.2}
+/* The line draws itself, then lifts away from where it began. A page that opens quickly shows nothing. */
+@media (prefers-reduced-motion:no-preference){.yn-loading{animation:yn-appear .3s .25s both}.yn-drawing path:last-child{stroke-dasharray:100;animation:yn-draw 2.8s ease-in-out infinite}@keyframes yn-appear{from{opacity:0}}@keyframes yn-draw{0%{stroke-dashoffset:100}50%,60%{stroke-dashoffset:0}100%{stroke-dashoffset:-100}}}
 /* laptop */
 .yn-app{min-height:100vh;display:flex;flex-wrap:wrap}
 .yn-side{flex:1 1 236px;background:var(--surface-raised);border-right:1px solid var(--line);padding:var(--space-5) var(--space-4);display:flex;flex-direction:column;gap:var(--space-2)}

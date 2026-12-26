@@ -2,20 +2,20 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AddPeople } from "@/components/family/add-people";
 import { StartFamilyForm } from "@/components/family/start-family-form";
-import { Message } from "@/components/ui/message";
+import { Loading } from "@/components/ui/loading";
 import { NarrowPage } from "@/components/ui/narrow-page";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
 import { getFamily } from "@/server/family/get-family";
 import { phrases } from "@/shared/phrases/en";
 
-const { setup, states, titles } = phrases;
+const { setup, titles } = phrases;
 
 export const metadata = { title: titles.setup };
 
 export default function SetupPage({ searchParams }: PageProps<"/setup">) {
   return (
     <NarrowPage>
-      <Suspense fallback={<Message isWaiting title={states.loading} />}>
+      <Suspense fallback={<Loading />}>
         <SetupStep searchParams={searchParams} />
       </Suspense>
     </NarrowPage>

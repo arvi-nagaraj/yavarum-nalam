@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { JoinChoices } from "@/components/join/join-choices";
 import { ButtonLink } from "@/components/ui/button";
 import { KolamMark } from "@/components/ui/kolam-mark";
+import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
 import { NarrowPage } from "@/components/ui/narrow-page";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
@@ -9,7 +10,7 @@ import { getFamily } from "@/server/family/get-family";
 import { peekInvite } from "@/server/family/peek-invite";
 import { phrases } from "@/shared/phrases/en";
 
-const { join, states, titles, signIn } = phrases;
+const { join, titles, signIn } = phrases;
 
 export const metadata = { title: titles.join, robots: { index: false } };
 
@@ -21,7 +22,7 @@ export default function JoinPage(props: JoinPageProps) {
       <span className="text-action">
         <KolamMark />
       </span>
-      <Suspense fallback={<Message isWaiting title={states.loading} />}>
+      <Suspense fallback={<Loading />}>
         <Invite {...props} />
       </Suspense>
     </NarrowPage>

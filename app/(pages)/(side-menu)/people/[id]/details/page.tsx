@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import { DetailsForm } from "@/components/people/details-form";
 import { BackLink } from "@/components/ui/back-link";
-import { Message } from "@/components/ui/message";
+import { Loading } from "@/components/ui/loading";
 import { ReadPage } from "@/components/ui/read-page";
 import { findPersonForPage } from "@/server/family/find-person";
 import { getPersonDetails } from "@/server/family/get-person-details";
 import { phrases } from "@/shared/phrases/en";
 import type { PersonDetails } from "@/shared/schemas/person-details";
 
-const { details: words, states, titles } = phrases;
+const { details: words, titles } = phrases;
 
 export const metadata = { title: titles.details };
 
@@ -17,7 +17,7 @@ type DetailsPageProps = PageProps<"/people/[id]/details">;
 export default function DetailsPage({ params }: DetailsPageProps) {
   return (
     <ReadPage>
-      <Suspense fallback={<Message isWaiting title={states.loading} />}>
+      <Suspense fallback={<Loading />}>
         <Details params={params} />
       </Suspense>
     </ReadPage>

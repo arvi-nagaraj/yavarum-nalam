@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AskScreen } from "@/components/ask/ask-screen";
-import { Message } from "@/components/ui/message";
+import { Loading } from "@/components/ui/loading";
 import { getFamily } from "@/server/family/get-family";
 import { phrases } from "@/shared/phrases/en";
 import { LONGEST_QUESTION_LETTERS } from "@/shared/schemas/ask";
@@ -12,13 +12,7 @@ type AskPageProps = PageProps<"/ask">;
 
 export default function AskPage({ searchParams }: AskPageProps) {
   return (
-    <Suspense
-      fallback={
-        <div className="p-5 laptop:px-7">
-          <Message isWaiting title={phrases.states.loading} />
-        </div>
-      }
-    >
+    <Suspense fallback={<Loading />}>
       <AskFamily searchParams={searchParams} />
     </Suspense>
   );

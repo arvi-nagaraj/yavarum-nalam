@@ -4,7 +4,7 @@ import { AskHeader } from "@/components/home/ask-header";
 import { AddPaper } from "@/components/papers/add-paper";
 import { describePaper } from "@/components/papers/describe-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
-import { Message } from "@/components/ui/message";
+import { Loading } from "@/components/ui/loading";
 import { RowLink } from "@/components/ui/row-link";
 import { getRecords, listSavedItems, type PersonRecords } from "@/server/ask/get-saved-items";
 import { getFamily, type FamilyMember } from "@/server/family/get-family";
@@ -14,7 +14,7 @@ import { getDoctors, getPapers } from "@/server/papers/get-papers";
 import { getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 
-const { home, papers, states, titles } = phrases;
+const { home, papers, titles } = phrases;
 
 export const metadata = { title: titles.home };
 
@@ -23,13 +23,7 @@ const MOST_PAPERS = 3;
 // Call reminders, visits and family news come with their own features.
 export default function HomePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-5 laptop:px-7">
-          <Message isWaiting title={states.loading} />
-        </div>
-      }
-    >
+    <Suspense fallback={<Loading />}>
       <Today />
     </Suspense>
   );

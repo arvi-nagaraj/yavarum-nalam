@@ -4,14 +4,14 @@ import { describePaper } from "@/components/papers/describe-paper";
 import { PaperPhoto } from "@/components/papers/paper-photo";
 import { RemovePaper } from "@/components/papers/remove-paper";
 import { BackLink } from "@/components/ui/back-link";
-import { Message } from "@/components/ui/message";
+import { Loading } from "@/components/ui/loading";
 import { ReadPage } from "@/components/ui/read-page";
 import { getFamily } from "@/server/family/get-family";
 import { findPaper, getDoctors } from "@/server/papers/get-papers";
 import { getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 
-const { papers, states, titles } = phrases;
+const { papers, titles } = phrases;
 
 export const metadata = { title: titles.paper };
 
@@ -20,7 +20,7 @@ type PaperPageProps = PageProps<"/records/[id]">;
 export default function PaperPage({ params }: PaperPageProps) {
   return (
     <ReadPage>
-      <Suspense fallback={<Message isWaiting title={states.loading} />}>
+      <Suspense fallback={<Loading />}>
         <SavedPaper params={params} />
       </Suspense>
     </ReadPage>

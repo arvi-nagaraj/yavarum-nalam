@@ -1,4 +1,4 @@
-import { phrases } from "@/shared/phrases/en";
+import { KolamMark } from "@/components/ui/kolam-mark";
 import type { ReactNode } from "react";
 
 type MessageProps = {
@@ -14,14 +14,8 @@ export function Message({ title, text, isWaiting, isPageTitle, children }: Messa
   const Heading = isPageTitle ? "h1" : "h2";
 
   return (
-    <div className="yn-message">
-      {isWaiting && (
-        <span className="yn-dots" role="status" aria-label={phrases.states.loading}>
-          <i />
-          <i />
-          <i />
-        </span>
-      )}
+    <div className="yn-message" role={isWaiting ? "status" : undefined}>
+      {isWaiting && <KolamMark isDrawing size={56} />}
       <Heading className={isPageTitle ? "title" : "fact"}>{title}</Heading>
       {text && <p className="body yn-muted">{text}</p>}
       {children}
