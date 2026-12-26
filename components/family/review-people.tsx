@@ -71,7 +71,7 @@ export function ReviewPeople({ people, onChange, onSayMore }: ReviewPeopleProps)
           </Button>
         </div>
       )}
-      <div className="yn-foot">
+      <div className="yn-foot laptop:mt-5!">
         {problem && (
           <p role="alert" className="body-strong">
             {problemTexts[problem]}
