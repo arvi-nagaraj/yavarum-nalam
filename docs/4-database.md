@@ -32,9 +32,9 @@ This table has no `family_id`; its own `id` is the family.
 | `full_name` | text | No | As on prescriptions, such as “Akhila”. Typed when adding the person, or filled from the first confirmed paper. Only the admin can change it later |
 | `role` | `admin`, `member` | Yes | Exactly one admin per family |
 | `user_id` | link to login | No | Empty for Paati; one login belongs to one person |
-| `phone` | text | No | With country code; one person per number |
+| `phone` | text | No | With country code; one person per number in a family. Two families may hold the same number, or a stranger could block it |
 | `language` | `ta`, `kn`, `hi`, `en` | Yes |  |
-| `state` | text | No | Picks the emergency numbers |
+| `state` | text | No | Two letters, such as `TN`. Picks the emergency numbers |
 | `telegram_ok` | yes/no | Yes | Off until they tap Start in our bot; they can switch it off again |
 | `reminders_paused` | yes/no | Yes |  |
 | `agreed_at` | time | No | When they, or the admin for them, agreed to records being kept |
@@ -44,7 +44,8 @@ This table has no `family_id`; its own `id` is the family.
 
 **Relationships have two sides.** For Appa, Paati is `mother`; for Paati, Appa is `son`. Each is `relation` on the speaker’s own row in `nudges`. The words, such as “Mom”, “Amma” and “அம்மா”, are matched to relations in `shared/family-words.ts`.
 
-- When Appa adds Paati and picks “mother”, the other side is saved as `child`. It becomes `son` or `daughter` when someone says which; the app never guesses. “My son” and “my daughter” both match `child`. The same goes for `grandchild` and `child_in_law`.
+- When Appa adds Paati and picks “mother”, the other side is saved as `child`. It becomes `son` or `daughter` when someone says which; the app never guesses. “My son” and “my daughter” both match `child`. Every relation has a word like this for its other side: `parent`, `child`, `grandparent`, `grandchild`, `spouse`, `sibling`, `parent_in_law`, `child_in_law` and `sibling_in_law`.
+- Between two members, such as Appa and Paati when Priya added both, it stays empty until one of them says.
 - If a word fits nobody, the app asks “Who is Mom?” once and saves the answer for that speaker only. If it fits two people, it asks every time.
 - A note is saved against the person, never the word. Each viewer sees their own word for that person, beside the caller’s exact words.
 
@@ -231,7 +232,7 @@ Every table starts closed. This table lists everything that is then opened to si
 | `readings`, `health_notes` | Own family | Admin only: remove |
 | `recaps` | Confirmed ones, plus own drafts | Nothing; uses functions |
 | `appointments` | Own family | Add as themselves; the admin or whoever added it can change it |
-| `nudges` | Own rows | Own gap, snooze and what they call the person |
+| `nudges` | Own rows | Own gap, snooze, what they call the person, and what that person is to them |
 | `calls`, `updates` | Own family | Nothing; uses functions |
 | `deliveries` | Own rows | Nothing |
 | `answers`, `telegram_links`, `telegram_inbox`, `ai_runs` | Nobody | Server only |
@@ -264,12 +265,13 @@ create policy people_update_self on people for update to authenticated
 | Function | Who | Does |
 | --- | --- | --- |
 | `my_person`, `my_family`, `is_admin` | Used by policies | Look up the signed-in person |
-| `create_family` | Signed in, no family yet | Creates the family and its admin |
-| `add_person`, `remove_person` | Admin | Adds or removes a member |
+| `create_family` | Signed in with an account, no family yet | Creates the family and its admin |
+| `add_person` | Admin | Adds a member who has agreed, with a `nudges` row in each direction for everyone |
+| `remove_person` | Admin | Ends their login, links and reminders. Their records stay |
 | `create_invite` | Admin | Cancels the old link and saves a new one |
 | `peek_invite` | Anyone with the link | Returns names for the join screen; changes nothing |
 | `accept_invite` | Signed in, no family yet | Connects the login to the person and uses up the link |
-| `disconnect_person` | Admin | Signs out a lost phone |
+| `disconnect_person` | Admin | Signs out a lost phone, and cancels any unused link |
 | `save_reading_result` | Uploader | Moves a paper through its states and stores the draft |
 | `confirm_prescription`, `confirm_report` | Uploader | Saves every fact and the family news together, and the full name if the person has none |
 | `confirm_recap` | Speaker | Saves the ticked notes and readings |
@@ -417,7 +419,18 @@ revoke execute on function claim_unfinished_papers(integer) from public, anon, a
 
 The other two claim functions follow the same pattern.
 
-## Tested so far
+## What is built
+
+| Part | Tables | Status |
+| --- | --- | --- |
+| 1. Family | `families`, `people`, `invites`, `nudges` | Written in `supabase/migrations/20261226100000_family.sql` and tested. On the Supabase project since December 26, 2026 |
+| 2. Papers | `records`, `doctors`, `medicines`, `readings`, `updates`, `ai_runs`, the view and the `papers` bucket | Next |
+| 3. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
+| 4. Visits | `appointments` | Later |
+
+`npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
+
+## Tried before the build
 
 Ten of the 18 tables, their access rules, five functions and the view were tried in a throwaway PostgreSQL database on December 24, 2026. All 41 checks pass, and so do 7 more for picking up unfinished papers. The timers themselves need a real Supabase project and are not tested yet. It was not a real Supabase project, so they run again there on December 25.
 

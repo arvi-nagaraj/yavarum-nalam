@@ -6,9 +6,9 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 ## Where we are
 
-**The app has all its page addresses, a landing page and real Google sign-in. It has no families or database tables yet.** Most pages say "Coming soon".
+**The app has all its page addresses, a landing page and real Google sign-in. The family tables are on Supabase, but no screen uses them yet.** Most pages say "Coming soon".
 
-December 25's goal was for two people to join one family. That is not met: sign-in works, but families are not built. **Next: the database tables, then creating a family and inviting a second person.**
+December 25's goal was for two people to join one family. That is not met: sign-in works, but families are not built. **Next: the screens to create a family and invite a second person.**
 
 ## Day by day
 
@@ -27,7 +27,7 @@ December 25's goal was for two people to join one family. That is not met: sign-
 
 | # | Feature | Priority | Status | What exists |
 | --- | --- | --- | --- | --- |
-| 1 | Family group and language | P0 | Partly | Google sign-in, and the language choice is saved. Words exist in English only |
+| 1 | Family group and language | P0 | Partly | Google sign-in, the language choice, and tested database functions to create a family, add people and invite them. No screens. Words exist in English only |
 | 2 | Prescriptions and medicine card | P0 | Partly | Server code reads a paper into a checked draft. No upload, screen or saving |
 | 3 | Ask by voice | P0 | Partly | Typed questions, answered from sample data on this computer only. No voice |
 | 4 | Call reminders | P0 | Not started | A test script has sent one Telegram reminder and received the tap |
@@ -60,7 +60,7 @@ December 25's goal was for two people to join one family. That is not met: sign-
 
 ## Known gaps
 
-- Run `npm run build` again. The code review changed sign-in and Ask after its last run.
+- On the real Supabase project, the tables, access and permissions were checked by reading them. Nobody has created a family or joined one there yet.
 - `/api/ask` doesn't check for a login yet. It refuses to run in production until it does.
 - Nothing has been tried on Vercel. Google sign-in there must be tested from `/family`, not only from `/welcome`.
 - The Hindi and Kannada emergency words need checking by someone who speaks each language.
@@ -74,14 +74,14 @@ December 25's goal was for two people to join one family. That is not met: sign-
 
 ## Last full check
 
-December 26. Browser tests ran on December 25, before relationships were added:
+December 26, after the family tables. The build and browser tests ran on a copy without `.env.local`:
 
 | Check | Result |
 | --- | --- |
 | `npm run check` | Passed |
-| `npm test` | 315 passed |
+| `npm test` | 358 passed, 43 of them for the database |
 | Browser tests, phone and laptop widths | 82 passed |
-| `npm run build` | Not run since the code review. Passed before it |
+| `npm run build` | Passed |
 | Real Google sign-in, on this computer | Worked before the code review; tried by Aravindh |
 
 ## Log
@@ -90,6 +90,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Family tables, access rules and seven functions, tested as two families with PGlite, then put on Supabase |
 | Dec 26 | Added four skills in `.claude/skills/`: plain screens, security, accessibility and debugging |
 | Dec 26 | All 38 screen designs checked for clutter and vague words. Seven were fixed online |
 | Dec 26 | Designs moved online, and the local copies were deleted. The colour source is now `styles/tokens.json` |

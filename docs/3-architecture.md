@@ -514,7 +514,7 @@ Time is short, so tests go where a mistake could hurt someone or break the demo:
 | Layer | Tool | Covers | Runs |
 | --- | --- | --- | --- |
 | Logic | Vitest | Comparer, times such as “1-0-1”, reminder choice, answer sentences | On every save |
-| Database | Vitest on a local Supabase | Privacy rules, functions, current medicines | Before each push |
+| Database | Vitest on PGlite, a small PostgreSQL inside the tests | Privacy rules, functions, current medicines | Before each push |
 | API | Vitest with a fake Sarvam | Bad input, wrong person, retries, repeated messages | Before each push |
 | AI quality | A script calling the real Sarvam | Questions, papers, recaps | On December 25, then after any prompt change |
 | Whole journey | Playwright, phone and laptop sizes | Join, add a paper, ask, recap | Before each release |
@@ -607,7 +607,7 @@ Full prompts and replies are saved only for the sample family, where all data is
 |  | Local | Preview | Live |
 | --- | --- | --- | --- |
 | Runs on | Laptop | Vercel, one per branch | Vercel |
-| Database | Local Supabase | Shared test project | Live project |
+| Database | PGlite in tests; the Supabase project when running the app | Shared test project | Live project |
 | Sarvam | Fake by default, real when asked | Real | Real |
 | Telegram | Saved sample messages | Test bot | Live bot |
 | Data | Sample family | Sample family | Sample family and real families |
