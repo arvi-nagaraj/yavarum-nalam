@@ -115,6 +115,7 @@ An anonymous login cannot be recovered after signing out, clearing the browser o
 - **`proxy.ts` renews the session** before a protected page opens, and passes the new cookies to both the page and the browser.
 - **The browser’s own Supabase client doesn’t know who is signed in,** because scripts cannot read the cookies. Signed-in data therefore goes through our server.
 - Signing out ends the session on that device only.
+- **Back must never show a family after signing out.** The browser remembers visited pages. So signing out loads a fresh page, other open tabs reload, and Back asks the server again. See `components/access/close-after-sign-out.tsx`.
 
 ## After Google
 

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CloseAfterSignOut } from "@/components/access/close-after-sign-out";
 import { Menu } from "@/components/ui/menu";
 import { SideNav } from "@/components/ui/side-nav";
 import { TabBar } from "@/components/ui/tab-bar";
@@ -17,6 +18,7 @@ type AppLayoutProps = {
 export function AppLayout({ children, menu }: AppLayoutProps) {
   return (
     <div className="yn-app">
+      <CloseAfterSignOut />
       {menu !== "none" && (
         <div className="hidden laptop:contents">
           <Suspense fallback={<SideNav openSection={null} />}>

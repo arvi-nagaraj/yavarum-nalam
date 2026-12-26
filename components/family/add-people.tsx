@@ -4,6 +4,7 @@ import { useState } from "react";
 import { addToList, createNewPerson, type NewPerson } from "@/components/family/new-person";
 import { ReviewPeople } from "@/components/family/review-people";
 import { Message } from "@/components/ui/message";
+import { TwoSides } from "@/components/ui/two-sides";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -53,13 +54,18 @@ export function AddPeople() {
 
   if (step === "talking") {
     return (
-      <>
-        <h1 className="title">{setup.talkTitle}</h1>
-        <p className="body yn-muted">{setup.talkExample}</p>
+      <TwoSides
+        about={
+          <>
+            <h1 className="title">{setup.talkTitle}</h1>
+            <p className="body yn-muted">{setup.talkExample}</p>
+          </>
+        }
+      >
         <div className="mt-auto">
           <VoiceRecorder onHeard={(text) => void makeList(text)} onTypeInstead={typeInstead} />
         </div>
-      </>
+      </TwoSides>
     );
   }
 

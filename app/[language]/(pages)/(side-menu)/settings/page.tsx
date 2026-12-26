@@ -1,12 +1,11 @@
 import { LanguageSelect } from "@/components/language/language-select";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { SignOutButton } from "@/components/access/sign-out-button";
 import { BackLink } from "@/components/ui/back-link";
 import { Loading } from "@/components/ui/loading";
 import { ReadPage } from "@/components/ui/read-page";
-import { SubmitButton } from "@/components/ui/submit-button";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
-import { signOut } from "@/server/access/sign-in-actions";
 import { getFamily } from "@/server/family/get-family";
 import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
@@ -46,9 +45,7 @@ async function SignedInPerson() {
     <>
       <p className="body">{fill(settings.signedInAs, { name })}</p>
       {user.isAnonymous && <p className="body yn-muted">{warning}</p>}
-      <form action={signOut}>
-        <SubmitButton look="second">{settings.signOut}</SubmitButton>
-      </form>
+      <SignOutButton />
     </>
   );
 }

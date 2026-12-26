@@ -45,69 +45,73 @@ export function DetailsForm({ personId, name, saved }: DetailsFormProps) {
       }}
       className="flex flex-col gap-4"
     >
-      <Field
-        label={words.birthYear}
-        value={birthYear}
-        inputMode="numeric"
-        maxLength={4}
-        autoComplete="off"
-        onChange={(event) => {
-          setResult(null);
-          setBirthYear(event.target.value);
-        }}
-      />
-      <SelectField
-        label={words.sex}
-        value={details.sex ?? ""}
-        onChange={(event) =>
-          change({ sex: SEXES.find((sex) => sex === event.target.value) ?? null })
-        }
-      >
-        <option value="">{words.notFilled}</option>
-        {SEXES.map((sex) => (
-          <option key={sex} value={sex}>
-            {words.sexes[sex]}
-          </option>
-        ))}
-      </SelectField>
-      <SelectField
-        label={words.bloodGroup}
-        value={details.blood_group ?? ""}
-        onChange={(event) =>
-          change({
-            blood_group: BLOOD_GROUPS.find((group) => group === event.target.value) ?? null,
-          })
-        }
-      >
-        <option value="">{words.notFilled}</option>
-        {BLOOD_GROUPS.map((group) => (
-          <option key={group} value={group}>
-            {group}
-          </option>
-        ))}
-      </SelectField>
-      <Field
-        label={words.allergies}
-        value={details.allergies ?? ""}
-        maxLength={LONGEST_DETAIL_LETTERS}
-        autoComplete="off"
-        onChange={(event) => change({ allergies: event.target.value })}
-      />
-      <Field
-        label={words.conditions}
-        value={details.conditions ?? ""}
-        maxLength={LONGEST_DETAIL_LETTERS}
-        autoComplete="off"
-        onChange={(event) => change({ conditions: event.target.value })}
-      />
+      <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-x-7">
+        <Field
+          label={words.birthYear}
+          value={birthYear}
+          inputMode="numeric"
+          maxLength={4}
+          autoComplete="off"
+          onChange={(event) => {
+            setResult(null);
+            setBirthYear(event.target.value);
+          }}
+        />
+        <SelectField
+          label={words.sex}
+          value={details.sex ?? ""}
+          onChange={(event) =>
+            change({ sex: SEXES.find((sex) => sex === event.target.value) ?? null })
+          }
+        >
+          <option value="">{words.notFilled}</option>
+          {SEXES.map((sex) => (
+            <option key={sex} value={sex}>
+              {words.sexes[sex]}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label={words.bloodGroup}
+          value={details.blood_group ?? ""}
+          onChange={(event) =>
+            change({
+              blood_group: BLOOD_GROUPS.find((group) => group === event.target.value) ?? null,
+            })
+          }
+        >
+          <option value="">{words.notFilled}</option>
+          {BLOOD_GROUPS.map((group) => (
+            <option key={group} value={group}>
+              {group}
+            </option>
+          ))}
+        </SelectField>
+        <Field
+          label={words.allergies}
+          value={details.allergies ?? ""}
+          maxLength={LONGEST_DETAIL_LETTERS}
+          autoComplete="off"
+          onChange={(event) => change({ allergies: event.target.value })}
+        />
+        <Field
+          label={words.conditions}
+          value={details.conditions ?? ""}
+          maxLength={LONGEST_DETAIL_LETTERS}
+          autoComplete="off"
+          onChange={(event) => change({ conditions: event.target.value })}
+        />
+      </div>
       <div aria-live="polite">
         {result && (
           <p className="body-strong">{result === "saved" ? words.saved : words.problems[result]}</p>
         )}
       </div>
-      <Button type="submit" isWide disabled={isSaving}>
-        {isSaving ? words.saving : fill(words.save, { name })}
-      </Button>
+      <div className="laptop:grid laptop:grid-cols-2 laptop:gap-x-7">
+        <Button type="submit" isWide disabled={isSaving}>
+          {isSaving ? words.saving : fill(words.save, { name })}
+        </Button>
+      </div>
     </form>
   );
 }

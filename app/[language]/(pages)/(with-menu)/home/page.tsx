@@ -5,6 +5,7 @@ import { AddPaper } from "@/components/papers/add-paper";
 import { describePaper, namePaper } from "@/components/papers/describe-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
 import { Loading } from "@/components/ui/loading";
+import { TwoColumns } from "@/components/ui/two-columns";
 import { RowLink } from "@/components/ui/row-link";
 import { getRecords, listSavedItems, type PersonRecords } from "@/server/ask/get-saved-items";
 import { getFamily, type FamilyMember } from "@/server/family/get-family";
@@ -44,10 +45,14 @@ async function Today() {
   if (saved.length === 0) {
     return (
       <PageBody>
-        <h1 className="title">{home.startTitle}</h1>
-        <p className="body yn-muted">{home.startText}</p>
-        <UnsavedPapers papers={toCheck} today={today} />
-        <AddPaper personId={family.me.id} />
+        <TwoColumns>
+          <div className="flex flex-col gap-6">
+            <h1 className="title">{home.startTitle}</h1>
+            <p className="body yn-muted">{home.startText}</p>
+            <UnsavedPapers papers={toCheck} today={today} />
+          </div>
+          <AddPaper personId={family.me.id} />
+        </TwoColumns>
       </PageBody>
     );
   }
@@ -59,36 +64,40 @@ async function Today() {
     <>
       <AskHeader questions={questions} />
       <PageBody>
-        <UnsavedPapers papers={toCheck} today={today} />
-        <AskDoctor records={records} today={today} />
-        <section>
-          <h2 className="body-strong yn-muted">{home.newestTitle}</h2>
-          {saved.slice(0, MOST_PAPERS).map((paper) => {
-            const { title, detail } = describePaper(paper, doctors, today, phrases);
-            const person = family.people.find(({ id }) => id === paper.person_id);
+        <TwoColumns>
+          <div className="flex flex-col gap-6">
+            <UnsavedPapers papers={toCheck} today={today} />
+            <AskDoctor records={records} today={today} />
+            <section>
+              <h2 className="body-strong yn-muted">{home.newestTitle}</h2>
+              {saved.slice(0, MOST_PAPERS).map((paper) => {
+                const { title, detail } = describePaper(paper, doctors, today, phrases);
+                const person = family.people.find(({ id }) => id === paper.person_id);
 
-            return (
-              <RowLink
-                key={paper.id}
-                href={`/records/${paper.id}`}
-                title={
-                  person
-                    ? fill(home.personPaper, {
-                        person: person.name,
-                        paper: namePaper(paper.type, phrases),
-                      })
-                    : title
-                }
-                detail={detail}
-              />
-            );
-          })}
-        </section>
-        <section className="flex flex-col gap-3">
-          <h2 className="body-strong yn-muted">{papers.addTitle}</h2>
-          {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
-          <AddPaper personId={family.me.id} />
-        </section>
+                return (
+                  <RowLink
+                    key={paper.id}
+                    href={`/records/${paper.id}`}
+                    title={
+                      person
+                        ? fill(home.personPaper, {
+                            person: person.name,
+                            paper: namePaper(paper.type, phrases),
+                          })
+                        : title
+                    }
+                    detail={detail}
+                  />
+                );
+              })}
+            </section>
+          </div>
+          <section className="flex flex-col gap-3">
+            <h2 className="body-strong yn-muted">{papers.addTitle}</h2>
+            {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
+            <AddPaper personId={family.me.id} />
+          </section>
+        </TwoColumns>
       </PageBody>
     </>
   );
@@ -96,7 +105,7 @@ async function Today() {
 
 function PageBody({ children }: { children: ReactNode }) {
   return (
-    <div className="flex w-full max-w-read-width flex-1 flex-col gap-6 px-5 pt-6 pb-7 laptop:px-7">
+    <div className="flex w-full max-w-page flex-1 flex-col gap-6 px-5 pt-6 pb-7 laptop:px-7">
       {children}
     </div>
   );

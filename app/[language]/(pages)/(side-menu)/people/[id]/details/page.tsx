@@ -15,7 +15,7 @@ type DetailsPageProps = PageProps<"/[language]/people/[id]/details">;
 
 export default function DetailsPage({ params }: DetailsPageProps) {
   return (
-    <ReadPage>
+    <ReadPage isWide>
       <Suspense fallback={<Loading />}>
         <Details params={params} />
       </Suspense>

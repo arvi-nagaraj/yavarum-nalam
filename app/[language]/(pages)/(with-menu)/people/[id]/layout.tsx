@@ -18,9 +18,7 @@ export default function PersonLayout({ children, params }: PersonLayoutProps) {
       }
     >
       <PersonHeader params={params} />
-      <div className="flex w-full max-w-read-width flex-1 flex-col gap-4 p-5 laptop:px-7">
-        {children}
-      </div>
+      <div className="flex w-full max-w-page flex-1 flex-col gap-4 p-5 laptop:px-7">{children}</div>
     </Suspense>
   );
 }

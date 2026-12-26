@@ -66,6 +66,7 @@ async function openGoogle(next: FormDataEntryValue | null) {
   redirect(error ? getSignInPath({ problem: "sign-in" }) : data.url);
 }
 
+/** The button then loads a fresh page. See components/access/sign-out-button.tsx. */
 export async function signOut() {
   const supabase = await createServerSupabase();
   // "local" leaves the person signed in on their other phones and laptops.
@@ -77,6 +78,4 @@ export async function signOut() {
     .getAll()
     .filter(({ name }) => name.startsWith("sb-"))
     .forEach(({ name }) => cookieStore.delete(name));
-
-  redirect("/");
 }

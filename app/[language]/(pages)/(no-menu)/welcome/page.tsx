@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { FocusPage } from "@/components/ui/focus-page";
 import { Loading } from "@/components/ui/loading";
 import { WelcomeForm } from "@/components/welcome/welcome-form";
 import { startDemo, startGoogleSignIn } from "@/server/access/sign-in-actions";
@@ -15,11 +16,11 @@ type WelcomePageProps = PageProps<"/[language]/welcome">;
 export default function WelcomePage({ searchParams }: WelcomePageProps) {
   return (
     <div className="yn-green flex flex-1 flex-col">
-      <div className="mx-auto flex w-full max-w-phone-width flex-1 flex-col gap-4 px-5 pt-7 pb-5">
+      <FocusPage>
         <Suspense fallback={<Loading />}>
           <Welcome searchParams={searchParams} />
         </Suspense>
-      </div>
+      </FocusPage>
     </div>
   );
 }

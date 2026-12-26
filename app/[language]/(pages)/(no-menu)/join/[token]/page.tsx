@@ -10,7 +10,8 @@ import { ButtonLink } from "@/components/ui/button";
 import { KolamMark } from "@/components/ui/kolam-mark";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
-import { NarrowPage } from "@/components/ui/narrow-page";
+import { TwoSides } from "@/components/ui/two-sides";
+import { FocusPage } from "@/components/ui/focus-page";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
 import { getFamily } from "@/server/family/get-family";
 import { peekInvite } from "@/server/family/peek-invite";
@@ -23,14 +24,14 @@ type JoinPageProps = PageProps<"/[language]/join/[token]">;
 
 export default function JoinPage(props: JoinPageProps) {
   return (
-    <NarrowPage>
+    <FocusPage>
       <span className="text-action">
         <KolamMark />
       </span>
       <Suspense fallback={<Loading />}>
         <Invite {...props} />
       </Suspense>
-    </NarrowPage>
+    </FocusPage>
   );
 }
 
@@ -58,18 +59,24 @@ async function Invite({ params, searchParams }: JoinPageProps) {
         words={getWelcomeWords(({ welcome }) => welcome.continue)}
         startLanguage={language}
         action={chooseInviteLanguage.bind(null, token)}
+        buttonLook="main"
       />
     );
   }
 
   return (
-    <>
-      <h1 className="title">{fill(join.title, { inviter: invite.inviter })}</h1>
-      {invite.others.length > 0 && (
-        <p className="body yn-muted">
-          {fill(join.with, { names: joinNames(invite.others, language) })}
-        </p>
-      )}
+    <TwoSides
+      about={
+        <>
+          <h1 className="title">{fill(join.title, { inviter: invite.inviter })}</h1>
+          {invite.others.length > 0 && (
+            <p className="body yn-muted">
+              {fill(join.with, { names: joinNames(invite.others, language) })}
+            </p>
+          )}
+        </>
+      }
+    >
       <ul>
         {[
           join.promises[0],
@@ -93,6 +100,6 @@ async function Invite({ params, searchParams }: JoinPageProps) {
           isSignedIn={(await getSignedInUser()) !== null}
         />
       </div>
-    </>
+    </TwoSides>
   );
 }

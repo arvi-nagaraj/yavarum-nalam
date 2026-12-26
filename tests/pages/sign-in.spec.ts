@@ -4,6 +4,7 @@ import { languageDetails } from "@/shared/languages";
 import { phrases } from "@/shared/phrases/en";
 import { fill } from "@/shared/phrases/fill";
 import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
+import { addByTyping, startFamily } from "@/tests/pages/start-family";
 
 const { settings, setup, signIn, welcome } = phrases;
 const { en: english, ta: tamil } = languageDetails;
@@ -47,6 +48,44 @@ test("signing in shows the person's name, and signing out ends it", async ({ pag
   await expect(page).toHaveURL("/");
   await page.goto("/setup");
   await expect(page).toHaveURL(/\/welcome/);
+});
+
+for (const way of ["in another tab", "by losing the cookies"]) {
+  test(`Back never shows the family after signing out ${way}`, async ({ page, context }) => {
+    const paatiOnScreen = page.getByText("Paati").filter({ visible: true });
+    await startFamily(page);
+    await addByTyping(page, "Paati", "grandmother");
+    await page.goto("/family");
+    await page.getByRole("link", { name: "Paati" }).click();
+    await expect(page).toHaveURL(/\/medicines$/);
+
+    if (way === "in another tab") {
+      const otherTab = await context.newPage();
+      await otherTab.goto("/settings");
+      await otherTab.getByRole("button", { name: settings.signOut }).click();
+      await expect(otherTab).toHaveURL("/");
+      // The first tab closes the family's page by itself.
+      await expect(page).toHaveURL(/\/welcome/);
+    } else {
+      await context.clearCookies();
+    }
+
+    await page.goBack();
+    await expect(page).toHaveURL(/\/welcome/);
+    await expect(paatiOnScreen).toHaveCount(0);
+  });
+}
+
+test("signing out leaves nothing about the family in the tab", async ({ page }) => {
+  // The landing page has its own "Paati", so this needs another name.
+  await startFamily(page);
+  await addByTyping(page, "Meenakshi", "grandmother");
+  await page.goto("/family");
+  await page.locator('a[href="/settings"]:visible').first().click();
+  await page.getByRole("button", { name: settings.signOut }).click();
+  await expect(page).toHaveURL("/");
+
+  await expect.poll(() => page.content()).not.toContain("Meenakshi");
 });
 
 test("signing in returns to the page they wanted", async ({ page }) => {

@@ -46,21 +46,23 @@ export function ReviewPeople({ people, onChange, onSayMore }: ReviewPeopleProps)
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-1 flex-col gap-4">
-      {people.map((person, index) => (
-        <PersonFields
-          key={person.id}
-          person={person}
-          number={index + 1}
-          onChange={(change) => changePerson(person.id, change)}
-          onRemove={
-            people.length > 1
-              ? () => onChange(people.filter(({ id }) => id !== person.id))
-              : undefined
-          }
-        />
-      ))}
+      <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-x-7">
+        {people.map((person, index) => (
+          <PersonFields
+            key={person.id}
+            person={person}
+            number={index + 1}
+            onChange={(change) => changePerson(person.id, change)}
+            onRemove={
+              people.length > 1
+                ? () => onChange(people.filter(({ id }) => id !== person.id))
+                : undefined
+            }
+          />
+        ))}
+      </div>
       {people.length < MOST_NEW_PEOPLE && (
-        <div className="flex flex-col items-start *:text-left">
+        <div className="flex flex-col items-start *:text-left laptop:flex-row laptop:gap-5">
           <Button look="link" onClick={() => onChange([...people, createNewPerson()])}>
             {setup.addAnother}
           </Button>
@@ -70,26 +72,28 @@ export function ReviewPeople({ people, onChange, onSayMore }: ReviewPeopleProps)
         </div>
       )}
       <div className="yn-foot">
-        <Choice
-          type="checkbox"
-          required
-          checked={hasAgreed}
-          onChange={(event) => setHasAgreed(event.target.checked)}
-        >
-          {setup.agree}
-        </Choice>
         {problem && (
           <p role="alert" className="body-strong">
             {problemTexts[problem]}
           </p>
         )}
-        <Button type="submit" isWide disabled={!hasAgreed || isSaving}>
-          {isSaving
-            ? setup.saving
-            : people.length === 1
-              ? setup.saveOne
-              : fill(setup.save, { count: people.length })}
-        </Button>
+        <div className="flex flex-col gap-3 laptop:grid laptop:grid-cols-2 laptop:items-center laptop:gap-x-7">
+          <Choice
+            type="checkbox"
+            required
+            checked={hasAgreed}
+            onChange={(event) => setHasAgreed(event.target.checked)}
+          >
+            {setup.agree}
+          </Choice>
+          <Button type="submit" isWide disabled={!hasAgreed || isSaving}>
+            {isSaving
+              ? setup.saving
+              : people.length === 1
+                ? setup.saveOne
+                : fill(setup.save, { count: people.length })}
+          </Button>
+        </div>
       </div>
     </form>
   );
