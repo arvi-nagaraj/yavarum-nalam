@@ -107,6 +107,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Demo video, recorded on the live app with made-up people: `docs/demo/yavarum-nalam-demo.mp4` |
 | Dec 26 | Home has one “For you today” list, with saved papers beside it. Its new Tamil, Kannada and Hindi words need a speaker to check them |
 | Dec 26 | A PDF shows beside its details on a laptop. Pages with nothing saved show their message in the middle |
 | Dec 26 | Removing a paper asks in a dialog over the page, Listen is a speaker icon, and green headers line up with the page below on wide screens |
