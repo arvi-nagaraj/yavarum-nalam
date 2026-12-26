@@ -10,7 +10,7 @@ import { requestIntent } from "@/server/sarvam/request-intent";
 import { parseRecap, requestRecap } from "@/server/sarvam/request-recap";
 import { requestTranscript } from "@/server/sarvam/request-transcript";
 import { getSavedOrNewReply } from "@/tests/ai/get-saved-or-new-reply";
-import { findPerson, medicineNames, people, today } from "@/tests/ai/test-family";
+import { findPerson, medicineNames, people, savedItems, today } from "@/tests/ai/test-family";
 import questions from "@/tests/data/questions.json";
 import recaps from "@/tests/data/recaps.json";
 
@@ -69,7 +69,7 @@ async function readQuestion(name: string, id: string, text: string) {
   const { expected, speaker: speakerName, previousPerson } = findSentence(id, questions);
   const speaker = findPerson(speakerName);
   const { reply, tookMilliseconds } = await getSavedOrNewReply(name, () =>
-    requestIntent({ text, speaker, people, today }),
+    requestIntent({ text, speaker, people, items: savedItems, shownItems: [], today }),
   );
   const intent = parseIntent(String(reply)).data ?? null;
   const person = resolvePerson(text, { speaker, people, previousPerson }).person?.name ?? null;

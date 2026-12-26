@@ -11,7 +11,10 @@ const DOCTOR_WORD = /^(dr|doctor|டாக்டர்)$/i;
 
 type Family<Member> = { speaker: Person; people: Member[]; previousPerson?: string | null };
 
-/** Gives the one person meant, or null with the people to choose from. */
+/**
+ * Gives the one person meant, or null with the people to choose from. "isNobodyNamed" is true when
+ * the text has no name, family word, "she" or "he" at all.
+ */
 export function resolvePerson<Member extends Person>(
   text: string,
   { speaker, people, previousPerson }: Family<Member>,
@@ -41,17 +44,22 @@ export function resolvePerson<Member extends Person>(
 
   // "Amma" from someone who calls nobody Amma: only they know who it is.
   if (hasUnknownFamilyWord) {
-    return { person: null, choices: people };
+    return { person: null, choices: people, isNobodyNamed: false };
   }
 
   if (candidates.length === 0 && previousPerson && words.some(isSheOrHe)) {
     const previous = people.filter((person) => person.name === previousPerson);
-    return { person: previous.length === 1 ? previous[0] : null, choices: people };
+    return {
+      person: previous.length === 1 ? previous[0] : null,
+      choices: people,
+      isNobodyNamed: false,
+    };
   }
 
   return {
     person: candidates.length === 1 ? candidates[0] : null,
     choices: candidates.length > 1 ? candidates : people,
+    isNobodyNamed: candidates.length === 0 && !words.some(isSheOrHe),
   };
 }
 

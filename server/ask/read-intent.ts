@@ -3,12 +3,25 @@
 import { trackAiRun } from "@/server/ai-runs/track-ai-run";
 import { fillForm } from "@/server/sarvam/fill-form";
 import { parseIntent, type Intent } from "@/server/sarvam/intent-form";
-import { INTENT_MODEL, requestIntent } from "@/server/sarvam/request-intent";
+import { INTENT_MODEL, requestIntent, type Question } from "@/server/sarvam/request-intent";
 import { getToday } from "@/shared/format-date";
-import type { Person } from "@/server/db/types";
 
-export async function readIntent(text: string, speaker: Person, people: Person[]): Promise<Intent> {
-  const question = { text, speaker, people, today: getToday() };
+export const UNKNOWN_INTENT: Intent = {
+  type: "unknown",
+  person: null,
+  topic: null,
+  points_back: false,
+  scope: "all",
+  items: [],
+  time_of_day: null,
+  period: null,
+  from_date: null,
+  to_date: null,
+  sure: false,
+};
+
+export async function readIntent(details: Omit<Question, "today">): Promise<Intent> {
+  const question = { ...details, today: getToday() };
   const intent = await trackAiRun({ pipeline: "ask", model: INTENT_MODEL }, () =>
     fillForm(
       (problem) => requestIntent(question, problem),
@@ -16,5 +29,5 @@ export async function readIntent(text: string, speaker: Person, people: Person[]
     ),
   );
 
-  return intent ?? { type: "unknown", person: null, topic: null, period: null, sure: false };
+  return intent ?? UNKNOWN_INTENT;
 }

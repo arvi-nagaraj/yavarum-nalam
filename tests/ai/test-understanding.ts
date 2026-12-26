@@ -1,11 +1,10 @@
 // Sends the questions and advice questions to Sarvam 105B as text, and scores them.
 
-import { findDoctorName, findLanguage } from "@/server/ask/find-doctor-or-language";
 import { resolvePerson } from "@/server/ask/resolve-person";
 import { parseIntent } from "@/server/sarvam/intent-form";
 import { requestIntent } from "@/server/sarvam/request-intent";
 import { getSavedOrNewReply } from "@/tests/ai/get-saved-or-new-reply";
-import { findPerson, people, today } from "@/tests/ai/test-family";
+import { findPerson, people, savedItems, today } from "@/tests/ai/test-family";
 import adviceQuestions from "@/tests/data/advice-questions.json";
 import questions from "@/tests/data/questions.json";
 
@@ -49,24 +48,14 @@ async function scoreQuestion({
 }: Question) {
   const speaker = findPerson(speakerName);
   const { reply, tookMilliseconds } = await getSavedOrNewReply(id, () =>
-    requestIntent({ text, speaker, people, today }),
+    requestIntent({ text, speaker, people, items: savedItems, shownItems: [], today }),
   );
   const intent = parseIntent(String(reply)).data ?? null;
 
   // As in the app: our own check decides who is meant, whatever Sarvam says.
   const person = resolvePerson(text, { speaker, people, previousPerson }).person?.name ?? null;
-  const topic = findOwnTopic(intent?.type, text) ?? intent?.topic;
   const isAlsoRight = intent !== null && intent.type === ALSO_RIGHT[id];
   const isRight = isAlsoRight || (intent?.type === expected.type && person === expected.person);
 
-  return { id, text, isRight, expected, got: intent, person, topic, tookMilliseconds };
-}
-
-function findOwnTopic(type: string | undefined, text: string) {
-  if (type === "change_language") {
-    return findLanguage(text);
-  }
-
-  const isAppointment = type === "ask_appointments" || type === "add_appointment";
-  return isAppointment ? findDoctorName(text, ["Dr. Kumar"]) : null;
+  return { id, text, isRight, expected, got: intent, person, tookMilliseconds };
 }

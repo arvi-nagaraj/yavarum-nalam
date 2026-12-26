@@ -164,7 +164,13 @@ export const phrases = {
   },
   home: {
     startTitle: "Start with one prescription",
-    startText: "Then the whole family can see what they take. Whose is it?",
+    startText: "Then the whole family can see what they take.",
+    askTitle: "Ask about your family",
+    writingQuestions: "Finding questions to ask",
+    typeQuestion: "Or type a question",
+    askDoctorTitle: "To ask the doctor",
+    newestTitle: "Latest papers",
+    personPaper: (person: string, paper: string) => `${person}, ${paper.toLowerCase()}`,
   },
   person: { back: "Family", updated: (date: string) => `Updated ${date}.` },
   medicines: {
@@ -329,6 +335,10 @@ export const phrases = {
     fieldLabel: "Type a question",
     fieldLabelAgain: "Ask something else",
     send: "Ask",
+    youCouldSay: "You could say",
+    example: (person: string) => `“What does ${person} take at night?”`,
+    changeWords: "Change the words",
+    talkInstead: "Talk instead",
     youAsked: "You asked",
     quote: (question: string) => `“${question}”`,
     looking: "Looking in the family’s records",
@@ -343,6 +353,20 @@ export const phrases = {
     medicinesForTitle: (person: string, topic: string) => `${person}’s medicines for “${topic}”`,
     noMatchTitle: (person: string, topic: string) =>
       `I couldn’t match “${topic}”. Here are all of ${person}’s medicines.`,
+    resultsTitle: (person: string) => `${person}’s test results`,
+    resultsForTitle: (person: string, topic: string) => `${person}’s results for “${topic}”`,
+    noResultMatchTitle: (person: string, topic: string) =>
+      `I couldn’t match “${topic}”. Here are all of ${person}’s test results.`,
+    thatMedicine: "that medicine",
+    thatTest: "that test",
+    thatTime: "that time",
+    noResultThenTitle: (period: string) => `I have nothing from “${period}”. These are the latest.`,
+    noResultsText: (person: string) => `Nobody has saved a test result for ${person} yet.`,
+    closestTitle: (topic: string) => `The closest I found for “${topic}”`,
+    prescriberTitle: (person: string) => `Who prescribed ${person}’s medicines`,
+    notFoundTitle: (topic: string) => `I couldn’t find “${topic}”`,
+    notFoundText: (person: string) =>
+      `I don’t see it in ${person}’s saved medicines, so I won’t guess the doctor.`,
     times: {
       morning: "morning",
       noon: "noon",
@@ -362,7 +386,8 @@ export const phrases = {
     emergencyText: (state: string) => `These numbers are for ${state}.`,
     emergencyTextNoState: "This number works anywhere in India.",
     unknownTitle: "I can’t answer that yet",
-    unknownText: "You can ask what medicines someone in the family takes.",
+    unknownText:
+      "You can ask about someone’s medicines, who prescribed them, or their test results.",
   },
   emergency: {
     anyEmergency: "Any emergency",

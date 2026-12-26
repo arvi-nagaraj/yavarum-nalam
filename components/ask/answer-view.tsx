@@ -1,5 +1,6 @@
 import { MedicineRow } from "@/components/ui/medicine-row";
 import { Message } from "@/components/ui/message";
+import { ResultRow } from "@/components/ui/result-row";
 import { phrases } from "@/shared/phrases/en";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
@@ -17,6 +18,19 @@ export function AnswerView({ answer }: { answer: AskAnswer }) {
     );
   }
 
+  if (answer.kind === "results") {
+    return (
+      <section>
+        <h2 className="body-strong yn-muted">{answer.title}</h2>
+        <ul>
+          {answer.results.map(({ id, ...result }) => (
+            <ResultRow key={id} {...result} />
+          ))}
+        </ul>
+      </section>
+    );
+  }
+
   return (
     <div className="grid gap-5 laptop:grid-cols-2 laptop:gap-7">
       <section>
@@ -27,16 +41,18 @@ export function AnswerView({ answer }: { answer: AskAnswer }) {
           ))}
         </ul>
       </section>
-      <section className="yn-group">
-        <h2 className="body-strong yn-muted">{phrases.ask.sourcesTitle}</h2>
-        <ul>
-          {answer.sources.map((source) => (
-            <li key={source} className="body">
-              {source}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {answer.sources.length > 0 && (
+        <section className="yn-group">
+          <h2 className="body-strong yn-muted">{phrases.ask.sourcesTitle}</h2>
+          <ul>
+            {answer.sources.map((source) => (
+              <li key={source} className="body">
+                {source}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

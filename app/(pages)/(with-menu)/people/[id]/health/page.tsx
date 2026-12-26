@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
+import { ResultRow } from "@/components/ui/result-row";
 import { findPersonForPage } from "@/server/family/find-person";
-import { getReadings, type Reading } from "@/server/health/get-readings";
-import { formatDate, getToday } from "@/shared/format-date";
+import { describeReading } from "@/server/health/describe-reading";
+import { getReadings } from "@/server/health/get-readings";
+import { getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 
 const { health, states, titles } = phrases;
@@ -37,21 +39,10 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
   return (
     <>
       <ul>
-        {readings.map(({ latest, before, labName }) => (
-          <li key={latest.id} className="yn-row block! min-h-0!">
-            <p className="fact wrap-anywhere">
-              {getTestName(latest)} {formatValue(latest)}
-            </p>
-            <p className="body yn-muted">
-              {[formatDate(latest.measured_on, today), labName].filter(Boolean).join(", ")}
-            </p>
-            {before && (
-              <p className="body yn-muted">
-                {health.before(formatValue(before), formatDate(before.measured_on, today))}
-              </p>
-            )}
-          </li>
-        ))}
+        {readings.map(([latest, before]) => {
+          const { id, ...result } = describeReading(latest, before, today);
+          return <ResultRow key={id} {...result} />;
+        })}
       </ul>
       <div className="yn-foot">
         <ButtonLink look="link" href={papersPage}>
@@ -60,12 +51,4 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
       </div>
     </>
   );
-}
-
-function getTestName({ kind, label }: Reading) {
-  return kind === "lab" ? label : health.kinds[kind];
-}
-
-function formatValue({ value_written: value, unit }: Reading) {
-  return [value, unit].filter(Boolean).join(" ");
 }

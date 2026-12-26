@@ -1,0 +1,226 @@
+[
+  {
+    "id": "match-01",
+    "text": "பாட்டி thyroid report எப்படி இருந்துச்சு?",
+    "shown": [],
+    "expected": {
+      "type": "ask_readings",
+      "items": [
+        "T3"
+      ]
+    },
+    "person": "Paati"
+  },
+  {
+    "id": "match-02",
+    "text": "அப்பாவோட கிட்னி டெஸ்ட் ரிசல்ட் என்ன?",
+    "shown": [],
+    "expected": {
+      "type": "ask_readings",
+      "items": [
+        "T6"
+      ]
+    },
+    "person": "Appa"
+  },
+  {
+    "id": "match-03",
+    "text": "What was Paati's sugar in October?",
+    "shown": [],
+    "expected": {
+      "type": "ask_readings",
+      "items": [
+        "T1",
+        "T2"
+      ],
+      "from_date": "2026-10-01",
+      "to_date": "2026-10-31"
+    },
+    "person": "Paati"
+  },
+  {
+    "id": "match-04",
+    "text": "அப்பா சுகருக்கு என்ன மாத்திரை சாப்பிடறாங்க?",
+    "shown": [],
+    "expected": {
+      "type": "ask_medicines",
+      "items": [
+        "M4"
+      ]
+    },
+    "person": "Appa"
+  },
+  {
+    "id": "match-05",
+    "text": "அந்த மாத்திரையை prescribe பண்ண doctor name?",
+    "shown": [
+      "M3"
+    ],
+    "expected": {
+      "type": "ask_prescriber",
+      "items": [
+        "M3"
+      ]
+    },
+    "person": "Paati"
+  },
+  {
+    "id": "match-06",
+    "text": "Which doctor gave Appa the calcium tablet?",
+    "shown": [],
+    "expected": {
+      "type": "ask_prescriber",
+      "items": [
+        "M5"
+      ]
+    },
+    "person": "Appa"
+  },
+  {
+    "id": "match-07",
+    "text": "Which doctor gave Paati the insulin?",
+    "shown": [
+      "M1"
+    ],
+    "expected": {
+      "type": "ask_prescriber",
+      "items": []
+    },
+    "person": "Paati"
+  },
+  {
+    "id": "match-08",
+    "text": "பாட்டி காலையில என்ன மாத்திரை சாப்பிடணும்?",
+    "shown": [],
+    "expected": {
+      "type": "ask_medicines",
+      "items": [
+        "M1",
+        "M2",
+        "M3"
+      ],
+      "time_of_day": "morning"
+    },
+    "person": "Paati"
+  },
+  {
+    "id": "match-09",
+    "text": "And in September?",
+    "shown": [
+      "T1",
+      "T2"
+    ],
+    "expected": {
+      "type": "ask_readings",
+      "items": [
+        "T1",
+        "T2"
+      ],
+      "from_date": "2026-09-01",
+      "to_date": "2026-09-30"
+    },
+    "person": "Paati"
+  },
+  {
+    "id": "match-10",
+    "text": "Show all of Appa's test results",
+    "shown": [],
+    "expected": {
+      "type": "ask_readings",
+      "items": [
+        "T5",
+        "T6",
+        "T7"
+      ]
+    },
+    "person": "Appa"
+  },
+  {
+    "id": "match-11",
+    "text": "பாட்டியோட ரத்தத்துல ஹீமோகுளோபின் எவ்வளவு?",
+    "shown": [],
+    "expected": {
+      "type": "ask_readings",
+      "items": [
+        "T4"
+      ]
+    },
+    "person": "Paati"
+  },
+  {
+    "id": "match-12",
+    "text": "What does Paati take for her pressure?",
+    "shown": [],
+    "expected": {
+      "type": "ask_medicines",
+      "items": [
+        "M1"
+      ]
+    },
+    "person": "Paati"
+  },
+  {
+    "id": "match-13",
+    "text": "What was Paati's kidney test result?",
+    "shown": [],
+    "expected": {
+      "type": "ask_readings",
+      "items": []
+    },
+    "person": "Paati"
+  },
+  {
+    "id": "match-14",
+    "text": "பாட்டிக்கு கொழுப்பு மாத்திரை எந்த doctor குடுத்தாங்க?",
+    "shown": [
+      "M1"
+    ],
+    "person": "Paati",
+    "expected": {
+      "type": "ask_prescriber",
+      "items": [
+        "M3"
+      ]
+    }
+  },
+  {
+    "id": "match-15",
+    "text": "Who prescribed the antibiotic for Appa?",
+    "shown": [
+      "M4"
+    ],
+    "person": "Appa",
+    "expected": {
+      "type": "ask_prescriber",
+      "items": []
+    }
+  },
+  {
+    "id": "match-16",
+    "text": "அப்பாவோட மூணு மாச சுகர் average எவ்வளவு?",
+    "shown": [],
+    "person": "Appa",
+    "expected": {
+      "type": "ask_readings",
+      "items": [
+        "T5"
+      ]
+    }
+  },
+  {
+    "id": "match-17",
+    "text": "What was it last month?",
+    "shown": [
+      "T4"
+    ],
+    "person": "Paati",
+    "expected": {
+      "type": "ask_readings",
+      "items": [
+        "T4"
+      ],
+      "from_date": "2026-11-01",
+      "to_date": "2026-11-30"
+    }
+  }
+]

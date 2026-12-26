@@ -11,40 +11,98 @@ import type { PersonMedicine } from "@/server/medicines/get-medicines";
 import type { Intent } from "@/server/sarvam/intent-form";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
-const { answers } = phrases;
+const { answers, medicines: words } = phrases;
 
-// Sarvam sometimes puts "night" in the period, and "today" asks for the same list as "now".
-const TIME_OF_DAY = /morning|noon|evening|night/i;
-const NOW = /^(now|today|currently)$/i;
+export type About = { id: string; name: string };
+/** The rows a question means. "Missing" is something asked for by name that isn't saved. */
+export type Wanted = { scope: Intent["scope"]; rowIds: string[] };
 
 export function buildMedicinesAnswer(
-  personName: string,
+  person: About,
   medicines: PersonMedicine[],
-  { topic, period }: Pick<Intent, "topic" | "period">,
+  { scope, rowIds }: Wanted,
+  { topic, time_of_day: timeOfDay, to_date: toDate }: Intent,
 ): AskAnswer {
   if (medicines.length === 0) {
-    return buildMessage(answers.nothingTitle, answers.nothingText(personName));
+    return buildMessage(answers.nothingTitle, answers.nothingText(person.name));
   }
 
-  const timeOfDay = period && TIME_OF_DAY.exec(period)?.[0];
-
-  // Only the current list is known, so a question about another time gets that list, and is told so.
-  if (period && !timeOfDay && !NOW.test(period)) {
-    return listMedicines(answers.medicinesNowTitle(personName), medicines);
+  // Only the current list is known, so a question about the past gets that list, and is told so.
+  if (toDate && toDate < getToday()) {
+    return listMedicines(person.id, answers.medicinesNowTitle(person.name), medicines);
   }
 
-  const wanted = topic ?? timeOfDay;
+  const picked = scope === "all" ? medicines : medicines.filter(({ id }) => rowIds.includes(id));
+  const matches = timeOfDay ? picked.filter(({ times }) => times.includes(timeOfDay)) : picked;
+  const asked = topic ?? timeOfDay;
 
-  if (!wanted) {
-    return listMedicines(answers.medicinesTitle(personName), medicines);
+  // Something we can't match is not proof that nothing is recorded, so everything is shown.
+  if (matches.length === 0) {
+    const title = answers.noMatchTitle(person.name, asked ?? answers.thatMedicine);
+    return listMedicines(person.id, title, medicines);
   }
 
-  const matches = findMatches(medicines, wanted);
+  if (scope === "all" || !topic) {
+    const isEverything = matches.length === medicines.length;
+    const title =
+      asked && !isEverything
+        ? answers.medicinesForTitle(person.name, asked)
+        : answers.medicinesTitle(person.name);
+    return listMedicines(person.id, title, matches);
+  }
 
-  // A topic we can't match is not proof that nothing is recorded, so everything is shown.
-  return matches.length > 0
-    ? listMedicines(answers.medicinesForTitle(personName, wanted), matches)
-    : listMedicines(answers.noMatchTitle(personName, wanted), medicines);
+  const labels = matches.map(({ name, purpose }) => `${name} ${purpose ?? ""}`);
+  const title = getMatchTitle(topic, labels, answers.medicinesForTitle(person.name, topic));
+  return listMedicines(person.id, title, matches);
+}
+
+/**
+ * Sarvam matches by meaning, so "thyroid" can find "TSH". When the words themselves don't match,
+ * the title says that this is the closest, and a wrong match can't pass for what was asked.
+ */
+export function getMatchTitle(topic: string, labels: (string | null)[], exactTitle: string) {
+  const topicWords = topic.toLowerCase().match(/[\p{L}\p{M}\d]+/gu) ?? [];
+  const isExact = labels.every((label) =>
+    topicWords.some((word) => label?.toLowerCase().includes(word)),
+  );
+  return isExact ? exactTitle : answers.closestTitle(topic);
+}
+
+/** Which doctor each medicine is from. It names a doctor only for a medicine that was matched. */
+export function buildPrescriberAnswer(
+  person: About,
+  medicines: PersonMedicine[],
+  { scope, rowIds }: Wanted,
+  { topic }: Intent,
+): AskAnswer {
+  if (medicines.length === 0) {
+    return buildMessage(answers.nothingTitle, answers.nothingText(person.name));
+  }
+
+  const matches = scope === "all" ? medicines : medicines.filter(({ id }) => rowIds.includes(id));
+
+  // The name of a doctor for the wrong medicine is worse than no answer.
+  if (matches.length === 0) {
+    return buildMessage(
+      answers.notFoundTitle(topic ?? answers.thatMedicine),
+      answers.notFoundText(person.name),
+    );
+  }
+
+  const today = getToday();
+  const labels = matches.map(({ name, purpose }) => `${name} ${purpose ?? ""}`);
+  const exactTitle = answers.prescriberTitle(person.name);
+
+  return {
+    kind: "medicines",
+    title: scope === "some" && topic ? getMatchTitle(topic, labels, exactTitle) : exactTitle,
+    personId: person.id,
+    medicines: matches.map((medicine) => ({
+      ...describeMedicine(medicine, medicines, today),
+      answerLine: describeSource(medicine, today),
+    })),
+    sources: [],
+  };
 }
 
 export function buildWhoAnswer(names: string[]): AskAnswer {
@@ -59,56 +117,39 @@ export function buildUnknownAnswer(): AskAnswer {
   return buildMessage(answers.unknownTitle, answers.unknownText);
 }
 
-function buildMessage(title: string, text: string): AskAnswer {
+export function buildMessage(title: string, text: string): AskAnswer {
   return { kind: "message", title, text, phoneNumbers: [] };
 }
 
-function listMedicines(title: string, medicines: PersonMedicine[]): AskAnswer {
+function listMedicines(personId: string, title: string, medicines: PersonMedicine[]): AskAnswer {
   const today = getToday();
-  const sources = medicines.map((medicine) =>
-    phrases.ask.source(
-      medicine.doctor_name ?? phrases.medicines.unknownDoctor,
-      formatDate(medicine.document_date, today),
-    ),
-  );
 
   return {
     kind: "medicines",
     title,
+    personId,
     medicines: medicines.map((medicine) => ({
-      id: medicine.id,
-      name: [medicine.name, medicine.strength].filter(Boolean).join(" "),
-      when: describeMedicineTimes(medicine),
-      otherDoctors: getOtherDoctors(medicine, medicines),
-      caution: getCaution(medicine, today),
+      ...describeMedicine(medicine, medicines, today),
+      answerLine: medicine.purpose
+        ? `${describeMedicineTimes(medicine)}. ${words.for(medicine.purpose)}`
+        : describeMedicineTimes(medicine),
     })),
-    sources: [...new Set(sources)],
+    sources: [...new Set(medicines.map((medicine) => describeSource(medicine, today)))],
   };
 }
 
-/** Empty unless every part of the topic is matched, so a title never claims too much. */
-function findMatches(medicines: PersonMedicine[], topic: string) {
-  const matchesByPart = topic
-    .toLowerCase()
-    .split(/,|&|\/|\band\b|\bor\b|மற்றும்/)
-    .filter((part) => part.trim() !== "")
-    .map((part) => medicines.filter((medicine) => isAbout(medicine, part)));
-
-  return matchesByPart.every((matches) => matches.length > 0)
-    ? medicines.filter((medicine) => matchesByPart.some((matches) => matches.includes(medicine)))
-    : [];
+function describeMedicine(medicine: PersonMedicine, all: PersonMedicine[], today: string) {
+  return {
+    id: medicine.id,
+    name: [medicine.name, medicine.strength].filter(Boolean).join(" "),
+    otherDoctors: getOtherDoctors(medicine, all),
+    caution: getCaution(medicine, today),
+  };
 }
 
-function isAbout(medicine: PersonMedicine, topic: string) {
-  const topicWords = splitWords(topic);
-  const labels = [medicine.name, medicine.purpose, ...medicine.times];
-
-  // Whole words only, so "BPH" doesn't match "BP".
-  return labels.some(
-    (label) => label && splitWords(label.toLowerCase()).every((word) => topicWords.includes(word)),
+function describeSource(medicine: PersonMedicine, today: string) {
+  return phrases.ask.source(
+    medicine.doctor_name ?? words.unknownDoctor,
+    formatDate(medicine.document_date, today),
   );
-}
-
-function splitWords(text: string): string[] {
-  return text.match(/[\p{L}\p{M}\d]+/gu) ?? [];
 }

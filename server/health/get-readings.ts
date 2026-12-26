@@ -1,4 +1,4 @@
-// Reads one person's test results, with the one before each. It never says if a value is good.
+// Reads one person's test results. It never says if a value is good.
 
 import { z } from "zod";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
@@ -18,8 +18,9 @@ const readingsSchema = z.array(
   }),
 );
 
-export type Reading = z.infer<typeof readingsSchema>[number];
+export type Reading = z.infer<typeof readingsSchema>[number] & { lab_name: string | null };
 
+/** One group for each test, newest first inside it. */
 export async function getReadings(personId: string) {
   const supabase = await createServerSupabase();
   const [{ data, error }, { saved }] = await Promise.all([
@@ -30,17 +31,16 @@ export async function getReadings(personId: string) {
     getPapers(personId),
   ]);
   const readings = readingsSchema.parse(checkRead(data, error));
-  const findLab = (recordId: string) =>
-    saved.find((paper) => paper.id === recordId)?.lab_name ?? null;
 
-  return groupReadings(readings).map(([latest, before]) => ({
-    latest,
-    before: before ?? null,
-    labName: findLab(latest.record_id),
-  }));
+  return groupReadings(
+    readings.map((reading) => ({
+      ...reading,
+      lab_name: saved.find((paper) => paper.id === reading.record_id)?.lab_name ?? null,
+    })),
+  );
 }
 
-/** One group for each test, newest first inside it. Tests we don't know are grouped by name. */
+/** Tests we don't know are grouped by the name on the paper. */
 export function groupReadings(readings: Reading[]) {
   const newestFirst = readings.toSorted(
     (first, second) =>
