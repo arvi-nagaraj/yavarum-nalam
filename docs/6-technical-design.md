@@ -175,7 +175,7 @@ These results can change the design, so they come before any other code. Scores 
 - [x] Extract 5–10 made-up prescriptions, handwritten and printed, and 2 made-up lab reports, and note which fields fail
 - [ ] Transcribe Tamil questions containing medicine names, recorded on an iPhone and an Android phone
 - [x] Get reliable JSON from Sarvam 105B for 20 sample requests
-- [ ] Choose a clear Bulbul voice for Tamil
+- [x] Choose a clear Bulbul voice for Tamil: Thenmozhi, chosen by Aravindh on December 26
 - [x] Tap Start in our Telegram test bot, get a message with buttons, send a voice note back, and transcribe it. Telegram voice notes are OGG with Opus, so check that Saaras accepts them as they are
 
 The [chat API reference](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2.md) does not confirm tool calling or structured output for Sarvam 105B, although the [hackathon page](https://www.sarvam.ai/year-end-hackathon) mentions tool calling. This design avoids depending on either. If the JSON is unreliable, use a Token Factory model for this step.

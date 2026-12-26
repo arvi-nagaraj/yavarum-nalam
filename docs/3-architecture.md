@@ -371,7 +371,7 @@ There are six pipelines. Each has the same shape: a model produces a draft, code
 | Word an answer | Sarvam 105B | The question, our plain English sentence, the names of the blanks, and questions the records can answer | One sentence with blanks in the chosen language, two next questions | `check-wording.ts` refuses any fact, denial or judgement of its own. One try, 6 seconds, then our own sentence |
 | Read a paper | Document AI Extract | One photo or PDF, our field list | Fields with confidence and position | Confidence rules, then the person |
 | Understand a paper | Sarvam 105B | The words for times, food, days and tests, the names on the paper, and the family’s full names and doctors | Times of day, food, days, kind of test, and who it could be | Nothing for words that aren’t on the paper, then the person |
-| Speak | Bulbul (`bulbul:v3`, voice Ishita) | Our finished sentence, language | Audio | Text is already on screen |
+| Speak | Bulbul (`bulbul:v4-flash`; Thenmozhi for Tamil, Ishita medical for the rest) | Our finished sentence, language | Audio | Text is already on screen |
 | Translate a recap | Mayura | A confirmed recap | The recap in another language | Labelled as translated; the original stays one tap away |
 
 ### The voice kit

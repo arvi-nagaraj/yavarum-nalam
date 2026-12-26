@@ -117,7 +117,7 @@ Five real voice notes, sent through Telegram. Each was sent to Saaras once witho
 ## Still to do
 
 - [ ] Voice in Tamil: send the Tamil sentences in `tests/data/read-aloud.md` to the test bot, with `question-04` for a medicine name, then test again
-- [ ] Spoken answers: test Bulbul, and choose a clear Tamil voice
+- [x] Spoken answers: Aravindh compared 10 Bulbul samples on December 26, and chose Thenmozhi for Tamil and Ishita medical for the rest
 - [ ] Copy a few prescriptions by hand, photograph them, and test those
 - [ ] Check the "impossible value" limits in `server/recaps/is-possible-reading.ts`
 - [x] Send the previous person from the Ask screen, so "she" works in a second question

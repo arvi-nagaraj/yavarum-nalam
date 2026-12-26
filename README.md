@@ -73,14 +73,14 @@ This is a lookup, not a search through documents (RAG), because a wrong medicine
 
 ## How we use Sarvam
 
-| Product                           | What it does here                                                                                                                                                    | Where in the code                             |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Saaras v4**, speech to text     | Hears questions, and people describing their family. It is given the family's and medicines' names as hints                                                          | `server/sarvam/request-transcript.ts`         |
-| **Document AI**, Extract          | Reads photos and PDFs of prescriptions and lab reports                                                                                                               | `server/sarvam/read-paper.ts`                 |
-| **Sarvam 105B**, language model   | Lists family members from speech, explains the notes on a prescription, sorts questions, words answers, suggests questions for Home, and writes the reminder to call | `server/sarvam/`                              |
-| **Sarvam 105B**, before a release | Translates the app's own words into Tamil, Kannada and Hindi. We correct the ones that sound wrong                                                                   | `scripts/sarvam/translate-phrases.ts`         |
-| **Mayura**                        | Translates the call reminder and the answer to “How is Paati?” into everyday Tamil, Kannada or Hindi                                                                 | `server/sarvam/request-spoken-translation.ts` |
-| **Bulbul v3**, text to speech     | Reads answers aloud, and speaks the greetings                                                                                                                        | `server/sarvam/request-speech.ts`             |
+| Product                             | What it does here                                                                                                                                                    | Where in the code                             |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| **Saaras v4**, speech to text       | Hears questions, and people describing their family. It is given the family's and medicines' names as hints                                                          | `server/sarvam/request-transcript.ts`         |
+| **Document AI**, Extract            | Reads photos and PDFs of prescriptions and lab reports                                                                                                               | `server/sarvam/read-paper.ts`                 |
+| **Sarvam 105B**, language model     | Lists family members from speech, explains the notes on a prescription, sorts questions, words answers, suggests questions for Home, and writes the reminder to call | `server/sarvam/`                              |
+| **Sarvam 105B**, before a release   | Translates the app's own words into Tamil, Kannada and Hindi. We correct the ones that sound wrong                                                                   | `scripts/sarvam/translate-phrases.ts`         |
+| **Mayura**                          | Translates the call reminder and the answer to “How is Paati?” into everyday Tamil, Kannada or Hindi                                                                 | `server/sarvam/request-spoken-translation.ts` |
+| **Bulbul v4 Flash**, text to speech | Reads answers aloud, and speaks the greetings                                                                                                                        | `server/sarvam/request-speech.ts`             |
 
 - Only `server/sarvam/` calls Sarvam. It adds the key, a time limit and retries.
 - Sarvam 105B must reply in a fixed JSON form, and our code checks every reply.

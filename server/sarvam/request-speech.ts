@@ -4,11 +4,15 @@ import { z } from "zod";
 import { sendToSarvam } from "@/server/sarvam/send-request";
 import type { Language } from "@/shared/languages";
 
-export const SPEECH_MODEL = "bulbul:v3";
-/** One voice that speaks all four languages, so the app always sounds like the same person. */
-const VOICE = "ishita";
-/** A little slower than usual, for older listeners. */
-const PACE = 0.9;
+export const SPEECH_MODEL = "bulbul:v4-flash";
+
+/** Chosen by ear. The Tamil voice was made for Tamil. */
+const VOICES: Record<Language, string> = {
+  en: "ishita_en_medical",
+  ta: "thenmozhi_ta_customer",
+  kn: "ishita_en_medical",
+  hi: "ishita_en_medical",
+};
 
 const speechReplySchema = z.object({ audios: z.array(z.string()).min(1) });
 
@@ -21,8 +25,8 @@ export async function requestSpeech(text: string, language: Language) {
       model: SPEECH_MODEL,
       text,
       language_code: `${language}-IN`,
-      speaker: VOICE,
-      pace: PACE,
+      speaker: VOICES[language],
+      speech_sample_rate: 24_000,
       // Reads dates and "5 mg" as words.
       enable_preprocessing: true,
       output_audio_codec: "mp3",
