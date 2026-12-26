@@ -88,7 +88,7 @@ export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskS
 
   return (
     <>
-      <Header title={ask.title} />
+      <Header title={ask.title} note={lastTurn ? undefined : ask.introduction} />
       <div className="flex flex-1 flex-col gap-6 px-5 pt-5 pb-7 laptop:px-7 laptop:pt-6">
         <div aria-live="polite" className="mx-auto flex w-full max-w-read-width flex-col gap-7">
           {turns.map((turn, index) => (

@@ -4,6 +4,11 @@ import type { PaperRecord, SavedDoctor } from "@/server/papers/get-papers";
 
 const { papers } = phrases;
 
+/** The word for it inside a sentence, such as "Remove this prescription". */
+export function namePaper(type: PaperRecord["type"] | "" | undefined) {
+  return papers.names[type || "unknown"];
+}
+
 /** "Dr. Kumar, 12 December" for a saved paper. */
 export function describePaper(paper: PaperRecord, doctors: SavedDoctor[], today: string) {
   const doctor = doctors.find(({ id }) => id === paper.doctor_id);

@@ -18,7 +18,8 @@ export function SideNav({ openSection }: { openSection: string | null }) {
         aria-current={markCurrent(askLink, openSection)}
       >
         <Icon name={askLink.icon} />
-        {askLink.label}
+        {/* A phone's menu has no room for the full name. */}
+        {phrases.ask.title}
       </Link>
       {[homeLink, familyLink].map((link) => (
         <Link
@@ -31,7 +32,11 @@ export function SideNav({ openSection }: { openSection: string | null }) {
           {link.label}
         </Link>
       ))}
-      <Link href="/emergency" className="body-strong mt-auto">
+      <Link
+        href="/emergency"
+        className="body-strong mt-auto"
+        aria-current={openSection === "emergency" ? "page" : undefined}
+      >
         {phrases.menu.emergency}
       </Link>
       <Link

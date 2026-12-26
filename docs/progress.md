@@ -103,6 +103,11 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Screens say “prescription”, “report” or “document”. The word “paper” is only used in the code |
+| Dec 26 | Papers waiting to be checked are named by what was read, such as “Prescription from Dr. Kumar” |
+| Dec 26 | On the check screen, a medicine, test result or date can't be left empty. The box that is missing says so |
+| Dec 26 | The assistant has a name, Nalam AI, wherever the AI works: Ask, voice, reading papers, adding people, and the landing page |
+| Dec 26 | Emergency page moved into the menu, with 112 large beside the chosen state's numbers, and no back link |
 | Dec 26 | Emergency numbers for 28 states and territories, each from a government page. The other eight show only 112 |
 | Dec 26 | Ask opens with the microphone in the middle and up to three questions to tap, the same ones as on Home. No more made-up example. “Your recording isn’t saved” is behind an “i” beside “Tap and talk”, and a small kolam draws itself while speech becomes words. “Hello” now gets a friendly reply and the same questions to tap |
 | Dec 26 | The Ask button in the side menu is yellow on every page, Home and Ask too. A question about a test on Home must ask for its result, after Sarvam asked when a sugar test is “taken” |

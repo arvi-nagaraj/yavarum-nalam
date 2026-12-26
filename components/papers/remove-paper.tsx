@@ -7,7 +7,13 @@ import { phrases } from "@/shared/phrases/en";
 
 const { papers } = phrases;
 
-export function RemovePaper({ recordId }: { recordId: string }) {
+type RemovePaperProps = {
+  recordId: string;
+  /** "prescription", "report" or "document". */
+  name: string;
+};
+
+export function RemovePaper({ recordId, name }: RemovePaperProps) {
   const [isAsking, setIsAsking] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
   const [isRemoving, startRemoving] = useTransition();
@@ -21,14 +27,14 @@ export function RemovePaper({ recordId }: { recordId: string }) {
   if (!isAsking) {
     return (
       <Button look="link" onClick={() => setIsAsking(true)}>
-        {papers.removePaper}
+        {papers.removePaper(name)}
       </Button>
     );
   }
 
   return (
-    <div className="yn-note" role="group" aria-label={papers.removePaper}>
-      <p className="body-strong">{papers.removeQuestion}</p>
+    <div className="yn-note" role="group" aria-label={papers.removePaper(name)}>
+      <p className="body-strong">{papers.removeQuestion(name)}</p>
       {hasFailed && (
         <p role="alert" className="body">
           {papers.removeFailed}

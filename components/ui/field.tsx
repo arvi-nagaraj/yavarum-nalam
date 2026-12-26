@@ -1,10 +1,30 @@
-import type { ComponentProps } from "react";
+import { useId, type ComponentProps } from "react";
 
-export function Field({ label, ...inputProps }: ComponentProps<"input"> & { label: string }) {
+type FieldProps = ComponentProps<"input"> & {
+  label: string;
+  /** What is missing or wrong. Null when nothing is. */
+  problem?: string | null;
+};
+
+export function Field({ label, problem, ...inputProps }: FieldProps) {
+  const problemId = useId();
+
   return (
-    <label className="yn-field body">
-      {label}
-      <input className="body-strong" {...inputProps} />
-    </label>
+    <div className="yn-group">
+      <label className="yn-field body" data-check={problem ? "" : undefined}>
+        {label}
+        <input
+          className="body-strong"
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problem ? problemId : undefined}
+          {...inputProps}
+        />
+      </label>
+      {problem && (
+        <p id={problemId} className="body-strong">
+          {problem}
+        </p>
+      )}
+    </div>
   );
 }

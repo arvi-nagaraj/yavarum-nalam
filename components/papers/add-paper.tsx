@@ -83,7 +83,7 @@ export function AddPaper({ personId }: { personId: string }) {
           {papers.problems[problem]}
         </p>
       )}
-      <p className="small yn-muted yn-center">{papers.privacy}</p>
+      <p className="small yn-muted yn-center opacity-90">{papers.privacy}</p>
     </div>
   );
 }

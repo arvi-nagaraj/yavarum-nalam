@@ -1,18 +1,20 @@
+import { namePaper } from "@/components/papers/describe-paper";
 import { SelectField } from "@/components/ui/select-field";
 import { couldBeSameName, removeTitle } from "@/shared/compare-names";
 import { phrases } from "@/shared/phrases/en";
-import type { PersonChoice } from "@/components/papers/paper-review";
+import type { PaperReview, PersonChoice } from "@/components/papers/paper-review";
 
 const { check } = phrases;
 
 type WhosePaperProps = {
+  type: PaperReview["type"];
   patientName: string;
   people: PersonChoice[];
   personId: string;
   onChoose: (personId: string) => void;
 };
 
-export function WhosePaper({ patientName, people, personId, onChoose }: WhosePaperProps) {
+export function WhosePaper({ type, patientName, people, personId, onChoose }: WhosePaperProps) {
   const person = people.find(({ id }) => id === personId);
   const nameOnPaper = removeTitle(patientName);
   const isOtherName =
@@ -34,7 +36,9 @@ export function WhosePaper({ patientName, people, personId, onChoose }: WhosePap
           </option>
         ))}
       </SelectField>
-      {patientName && <p className="body yn-muted">{check.paperSays(patientName)}</p>}
+      {patientName && (
+        <p className="body yn-muted">{check.paperSays(namePaper(type), patientName)}</p>
+      )}
       {isOtherName && (
         <div role="alert" className="yn-caution body-strong">
           {check.otherName(person.name, person.fullName ?? "")}

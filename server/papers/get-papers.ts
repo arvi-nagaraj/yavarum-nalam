@@ -47,6 +47,23 @@ export async function getPaperDraft(recordId: string) {
   return row?.draft ?? null;
 }
 
+const draftNamesSchema = z.array(
+  z.object({
+    id: z.string(),
+    // An odd draft must not stop Home from opening, so it only goes unnamed.
+    draft: paperDraftSchema.pick({ type: true, doctor: true }).nullable().catch(null),
+  }),
+);
+
+/** What was read as the type and the writer of each paper still to check. Nobody has confirmed it. */
+export async function getDraftNames(recordIds: string[]) {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("records").select("id,draft").in("id", recordIds);
+  const rows = draftNamesSchema.parse(checkRead(data, error));
+
+  return new Map(rows.map(({ id, draft }) => [id, draft]));
+}
+
 /** Newest first: papers still to check, then saved ones by the date on them. */
 export async function getPapers(personId?: string) {
   const supabase = await createServerSupabase();

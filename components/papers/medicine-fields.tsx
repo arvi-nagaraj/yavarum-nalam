@@ -8,14 +8,16 @@ const { answers, check, medicines } = phrases;
 
 type MedicineFieldsProps = {
   medicine: MedicineDetails;
+  showsMissing: boolean;
   onChange: (change: Partial<MedicineDetails>) => void;
 };
 
-export function MedicineFields({ medicine, onChange }: MedicineFieldsProps) {
+export function MedicineFields({ medicine, showsMissing, onChange }: MedicineFieldsProps) {
   return (
     <>
       <Field
         label={check.medicineName}
+        problem={showsMissing && !medicine.name.trim() ? check.missing.medicineName : null}
         value={medicine.name}
         maxLength={120}
         autoComplete="off"

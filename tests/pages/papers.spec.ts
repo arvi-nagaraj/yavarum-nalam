@@ -135,11 +135,18 @@ test("a paper that can't be read can be typed in", async ({ page }) => {
   await page
     .getByRole("button", { name: new RegExp(`^${check.editItem(check.noDoctor)}`) })
     .click();
-  await page.getByLabel(check.date).fill(daysAgo(3));
+  await page.getByLabel(check.date, { exact: true }).fill(daysAgo(3));
   await page.getByLabel(check.doctorName, { exact: true }).fill("Dr. Meena");
   await page.getByRole("button", { name: check.done, exact: true }).click();
   await page.getByRole("button", { name: check.addMedicine, exact: true }).click();
+  // An empty one can't be left in the list, by either button.
+  await page.getByRole("button", { name: check.done, exact: true }).click();
+  await expect(page.getByLabel(check.medicineName)).toBeFocused();
+  await page.getByRole("button", { name: check.addMedicine, exact: true }).click();
+  await expect(page.getByLabel(check.medicineName)).toHaveCount(1);
+  await expect(page.getByText(check.missing.medicineName)).toBeVisible();
   await page.getByLabel(check.medicineName).fill("Calcium");
+  await expect(page.getByText(check.missing.medicineName)).toBeHidden();
   await page.getByRole("button", { name: check.done, exact: true }).click();
   await save(page);
 
@@ -152,7 +159,7 @@ test("a bill is not saved as a prescription", async ({ page }) => {
   await expect(page.getByText(check.notAPaper)).toBeVisible();
   await expect(page.getByRole("button", { name: check.first.type })).toBeDisabled();
 
-  await page.getByRole("button", { name: papers.removePaper }).click();
+  await page.getByRole("button", { name: papers.removePaper(papers.names.unknown) }).click();
   await page.getByRole("button", { name: papers.removeYes }).click();
   await expect(page).toHaveURL(/\/papers$/);
   await expect(page.getByText(papers.toCheckTitle)).toHaveCount(0);
@@ -196,6 +203,12 @@ test("trouble reading keeps the photo, and it can be read later", async ({ page 
   await page.unroute("**/status");
   await page.getByRole("link", { name: papers.continueReading }).click();
   await expect(page.getByRole("heading", { name: check.title })).toBeVisible();
+
+  // Once read, it is named on Home by what the paper says.
+  await page.goto("/home");
+  const name = papers.from(papers.types.prescription, "Dr. Kumar");
+  await expect(page.getByRole("link", { name })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("to-check.png") });
 });
 
 test("the family sees a saved paper, a stranger never does, and only the admin removes it", async ({
@@ -231,14 +244,16 @@ test("the family sees a saved paper, a stranger never does, and only the admin r
 
   await paatiPage.goto(`/records/${recordId}`);
   await expect(paatiPage.getByRole("heading", { name: papers.types.prescription })).toBeVisible();
-  await expect(paatiPage.getByRole("button", { name: papers.removePaper })).toHaveCount(0);
+  await expect(
+    paatiPage.getByRole("button", { name: papers.removePaper(papers.names.prescription) }),
+  ).toHaveCount(0);
   expect((await paatiPage.request.get(fileAddress)).status()).toBe(200);
   expect((await strangerPage.request.get(fileAddress)).status()).toBe(404);
   await strangerPage.goto(personAddress);
   await expect(strangerPage.getByRole("listitem").filter({ hasText: "Amlodipine" })).toHaveCount(0);
 
   await page.goto(`/records/${recordId}`);
-  await page.getByRole("button", { name: papers.removePaper }).click();
+  await page.getByRole("button", { name: papers.removePaper(papers.names.prescription) }).click();
   await page.getByRole("button", { name: papers.removeYes }).click();
   await expect(page).toHaveURL(/\/papers$/);
   await page.goto(personAddress);

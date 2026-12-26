@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { namePaper } from "@/components/papers/describe-paper";
 import { DetailsFields } from "@/components/papers/details-fields";
 import { MedicineFields } from "@/components/papers/medicine-fields";
 import {
+  DETAILS_ROW,
   createMedicine,
   createResult,
   findNextStep,
@@ -12,6 +14,7 @@ import {
   isDateValid,
   isMedicineFilled,
   isResultFilled,
+  isRowFilled,
   prepareToSave,
   startReview,
   type PaperReview,
@@ -33,8 +36,6 @@ import type { SavedDoctor } from "@/server/papers/get-papers";
 
 const { check, papers } = phrases;
 
-const DETAILS = "details";
-
 type ReviewPaperProps = {
   recordId: string;
   /** Null when Sarvam couldn't read the paper, or someone chose to type it in. */
@@ -48,12 +49,36 @@ type ReviewPaperProps = {
 export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewPaperProps) {
   const [review, setReview] = useState(() => startReview(draft, people));
   const [openRow, setOpenRow] = useState<string | null>(null);
+  // Counts the taps, so each one moves to the missing box again.
+  const [missingTaps, setMissingTaps] = useState(0);
+  const element = useRef<HTMLDivElement>(null);
   const [problem, setProblem] = useState<keyof typeof check.problems | null>(null);
   const [isSaving, startSaving] = useTransition();
 
   const isReport = review.type === "lab_report";
   const nextStep = findNextStep(review, doctors, today);
   const personName = people.find(({ id }) => id === review.personId)?.name ?? "";
+
+  const hardToRead = check.hardToRead(namePaper(review.type));
+  const showsMissing = missingTaps > 0;
+
+  useEffect(() => {
+    if (missingTaps > 0) {
+      element.current?.querySelector<HTMLElement>("[aria-invalid]")?.focus();
+    }
+  }, [missingTaps]);
+
+  /** A row with something missing stays open, so an empty one is never left in the list. */
+  function moveToRow(rowId: string | null) {
+    if (openRow && !isRowFilled(review, openRow, today)) {
+      setMissingTaps(missingTaps + 1);
+      return false;
+    }
+
+    setMissingTaps(0);
+    setOpenRow(rowId);
+    return true;
+  }
 
   function change(changes: Partial<PaperReview>) {
     setProblem(null);
@@ -78,18 +103,23 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
 
   function addMedicine() {
     const medicine = createMedicine();
-    change({ medicines: [...review.medicines, medicine] });
-    setOpenRow(medicine.id);
+
+    if (moveToRow(medicine.id)) {
+      change({ medicines: [...review.medicines, medicine] });
+    }
   }
 
   function addResult() {
     const result = createResult();
-    change({ results: [...review.results, result] });
-    setOpenRow(result.id);
+
+    if (moveToRow(result.id)) {
+      change({ results: [...review.results, result] });
+    }
   }
 
   function removeRow(changes: Partial<PaperReview>) {
     change(changes);
+    setMissingTaps(0);
     setOpenRow(null);
   }
 
@@ -101,8 +131,11 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4">
-      <h1 className="title">{draft ? check.title : check.typeTitle}</h1>
+    <div ref={element} className="flex flex-1 flex-col gap-4">
+      <div className="yn-group">
+        <h1 className="title">{draft ? check.title : check.typeTitle}</h1>
+        {draft && <p className="body yn-muted">{check.readByAi(namePaper(draft.type))}</p>}
+      </div>
       {draft?.shouldAskForClearerPhoto && (
         <div className="yn-caution body-strong">{check.clearerPhoto}</div>
       )}
@@ -126,6 +159,7 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
       {review.type !== "" && (
         <>
           <WhosePaper
+            type={review.type}
             patientName={review.patientName}
             people={people}
             personId={review.personId}
@@ -135,20 +169,26 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
             <EditableRow
               title={describeWriter(review, today)}
               detail={isReport ? "" : describeClinic(review)}
-              isOpen={openRow === DETAILS}
-              onOpen={() => setOpenRow(DETAILS)}
+              isOpen={openRow === DETAILS_ROW}
+              onOpen={() => moveToRow(DETAILS_ROW)}
               onDone={() => {
-                change({ detailsNeedCheck: !isDateValid(review.date, today) });
-                setOpenRow(null);
+                if (moveToRow(null)) {
+                  change({ detailsNeedCheck: false });
+                }
               }}
-              warning={review.detailsNeedCheck ? check.hardToRead : null}
+              warning={review.detailsNeedCheck ? hardToRead : null}
               onConfirm={
                 isDateValid(review.date, today)
                   ? () => change({ detailsNeedCheck: false })
                   : undefined
               }
             >
-              <DetailsFields review={review} today={today} onChange={change} />
+              <DetailsFields
+                review={review}
+                today={today}
+                showsMissing={showsMissing}
+                onChange={change}
+              />
             </EditableRow>
             {!isReport && <SameDoctor review={review} doctors={doctors} onChange={change} />}
             {!isReport &&
@@ -161,17 +201,18 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
                   }
                   detail={describeMedicine(medicine)}
                   isOpen={openRow === medicine.id}
-                  onOpen={() => setOpenRow(medicine.id)}
+                  onOpen={() => moveToRow(medicine.id)}
                   onDone={() => {
-                    changeMedicine(medicine.id, { needsCheck: !isMedicineFilled(medicine) });
-                    setOpenRow(null);
+                    if (moveToRow(null)) {
+                      changeMedicine(medicine.id, { needsCheck: false });
+                    }
                   }}
                   onRemove={() =>
                     removeRow({
                       medicines: review.medicines.filter(({ id }) => id !== medicine.id),
                     })
                   }
-                  warning={medicine.needsCheck ? check.hardToRead : null}
+                  warning={medicine.needsCheck ? hardToRead : null}
                   onConfirm={
                     isMedicineFilled(medicine)
                       ? () => changeMedicine(medicine.id, { needsCheck: false })
@@ -180,6 +221,7 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
                 >
                   <MedicineFields
                     medicine={medicine}
+                    showsMissing={showsMissing}
                     onChange={(changes) => changeMedicine(medicine.id, changes)}
                   />
                 </EditableRow>
@@ -192,10 +234,11 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
                   detail={[result.value, result.unit].filter(Boolean).join(" ")}
                   isDetailMain
                   isOpen={openRow === result.id}
-                  onOpen={() => setOpenRow(result.id)}
+                  onOpen={() => moveToRow(result.id)}
                   onDone={() => {
-                    changeResult(result.id, { needsCheck: !isResultFilled(result) });
-                    setOpenRow(null);
+                    if (moveToRow(null)) {
+                      changeResult(result.id, { needsCheck: false });
+                    }
                   }}
                   onRemove={() =>
                     removeRow({ results: review.results.filter(({ id }) => id !== result.id) })
@@ -209,6 +252,7 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
                 >
                   <ResultFields
                     result={result}
+                    showsMissing={showsMissing}
                     onChange={(changes) => changeResult(result.id, changes)}
                   />
                 </EditableRow>
@@ -314,5 +358,5 @@ function describeResultWarning(result: ReviewResult) {
     return null;
   }
 
-  return result.kind === "" ? check.sugarKind : check.hardToRead;
+  return result.kind === "" ? check.sugarKind : check.hardToRead(papers.names.lab_report);
 }

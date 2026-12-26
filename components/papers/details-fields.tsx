@@ -1,4 +1,5 @@
 import { Field } from "@/components/ui/field";
+import { isDateValid } from "@/components/papers/paper-review";
 import { phrases } from "@/shared/phrases/en";
 import type { PaperReview } from "@/components/papers/paper-review";
 import type { DoctorDetails } from "@/shared/schemas/paper";
@@ -8,11 +9,12 @@ const { check } = phrases;
 type DetailsFieldsProps = {
   review: PaperReview;
   today: string;
+  showsMissing: boolean;
   onChange: (change: Partial<PaperReview>) => void;
 };
 
 /** The date and who wrote the paper: a doctor for a prescription, or a lab for a report. */
-export function DetailsFields({ review, today, onChange }: DetailsFieldsProps) {
+export function DetailsFields({ review, today, showsMissing, onChange }: DetailsFieldsProps) {
   const { doctor } = review;
   const createDoctorField = (key: keyof DoctorDetails, label: string, longest: number) => (
     <Field
@@ -28,6 +30,7 @@ export function DetailsFields({ review, today, onChange }: DetailsFieldsProps) {
     <>
       <Field
         label={check.date}
+        problem={showsMissing ? describeDateProblem(review.date, today) : null}
         type="date"
         value={review.date}
         max={today}
@@ -46,4 +49,12 @@ export function DetailsFields({ review, today, onChange }: DetailsFieldsProps) {
       )}
     </>
   );
+}
+
+function describeDateProblem(date: string, today: string) {
+  if (isDateValid(date, today)) {
+    return null;
+  }
+
+  return date === "" ? check.missing.date : check.problems.invalid_date;
 }

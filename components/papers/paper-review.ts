@@ -148,6 +148,21 @@ function findUncheckedResult(results: ReviewResult[]) {
   return results.length === 0 ? check.first.results : null;
 }
 
+/** The row for the date and the doctor or lab. The other rows go by the id of what they hold. */
+export const DETAILS_ROW = "details";
+
+/** Only what saving needs. A strength or a time may truly not be on the paper. */
+export function isRowFilled(review: PaperReview, rowId: string, today: string) {
+  if (rowId === DETAILS_ROW) {
+    return isDateValid(review.date, today);
+  }
+
+  const medicine = review.medicines.find(({ id }) => id === rowId);
+  const result = review.results.find(({ id }) => id === rowId);
+
+  return (!medicine || isMedicineFilled(medicine)) && (!result || isResultFilled(result));
+}
+
 export function isMedicineFilled(medicine: MedicineDetails) {
   return medicine.name.trim() !== "";
 }

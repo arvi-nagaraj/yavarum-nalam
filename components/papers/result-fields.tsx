@@ -7,14 +7,16 @@ const { check, health } = phrases;
 
 type ResultFieldsProps = {
   result: ResultDetails;
+  showsMissing: boolean;
   onChange: (change: Partial<ResultDetails>) => void;
 };
 
-export function ResultFields({ result, onChange }: ResultFieldsProps) {
+export function ResultFields({ result, showsMissing, onChange }: ResultFieldsProps) {
   return (
     <>
       <Field
         label={check.testName}
+        problem={showsMissing && !result.label.trim() ? check.missing.testName : null}
         value={result.label}
         maxLength={120}
         autoComplete="off"
@@ -23,6 +25,7 @@ export function ResultFields({ result, onChange }: ResultFieldsProps) {
       <div className="grid grid-cols-2 gap-3">
         <Field
           label={check.value}
+          problem={showsMissing && !result.value.trim() ? check.missing.value : null}
           value={result.value}
           maxLength={60}
           autoComplete="off"
@@ -38,6 +41,7 @@ export function ResultFields({ result, onChange }: ResultFieldsProps) {
       </div>
       <SelectField
         label={check.kind}
+        problem={showsMissing && result.kind === "" ? check.sugarKind : null}
         value={result.kind}
         onChange={(event) => onChange({ kind: event.target.value as ResultDetails["kind"] })}
       >
