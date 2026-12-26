@@ -47,13 +47,12 @@ async function SavedPaper({ params }: Pick<PaperPageProps, "params">) {
   }
 
   const { title, detail } = describePaper(paper, await getDoctors(), getToday(), phrases);
-  const isPdf = paper.file_type === "application/pdf";
   const person = family.people.find(({ id }) => id === paper.person_id);
 
   return (
     <>
       <BackLink href={`/people/${paper.person_id}/papers`}>{titles.papers}</BackLink>
-      {/* On a laptop the photo is on the right, beside its details and the way to remove it. */}
+      {/* On a laptop the paper is on the right, beside its details and the way to remove it. */}
       <div className="flex flex-col gap-4 laptop:grid laptop:grid-cols-2 laptop:grid-rows-[auto_1fr] laptop:items-start laptop:gap-x-7">
         <div className="flex flex-col gap-4">
           <h1 className="title">{title}</h1>
@@ -64,7 +63,7 @@ async function SavedPaper({ params }: Pick<PaperPageProps, "params">) {
             )}
           </div>
         </div>
-        <div className={isPdf ? "" : "laptop:col-start-2 laptop:row-span-2 laptop:row-start-1"}>
+        <div className="laptop:col-start-2 laptop:row-span-2 laptop:row-start-1">
           <PaperPhoto paper={paper} isWhole />
         </div>
         {family.me.isAdmin && (

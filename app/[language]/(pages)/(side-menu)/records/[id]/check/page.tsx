@@ -47,17 +47,11 @@ async function PaperToCheck({ params }: Pick<CheckPaperPageProps, "params">) {
 
   const [draft, doctors] = await Promise.all([getPaperDraft(paper.id), getDoctors()]);
 
-  // A PDF opens on its own page, so only a photo needs a place beside the form.
-  const isPdf = paper.file_type === "application/pdf";
-  const columns = isPdf
-    ? "max-w-[calc(var(--read-width)-var(--space-7)*2)]"
-    : "laptop:grid-cols-2 laptop:gap-7";
-
   return (
     <>
       <BackLink href={`/people/${paper.person_id}/papers`}>{titles.papers}</BackLink>
-      <div className={`grid flex-1 content-start gap-5 ${columns}`}>
-        <div className={isPdf ? "" : "self-start laptop:sticky laptop:top-5"}>
+      <div className="grid flex-1 content-start gap-5 laptop:grid-cols-2 laptop:gap-7">
+        <div className="self-start laptop:sticky laptop:top-5">
           <PaperPhoto paper={paper} />
         </div>
         <div className="flex flex-col gap-4">

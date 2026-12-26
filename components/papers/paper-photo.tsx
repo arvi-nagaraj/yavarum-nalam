@@ -1,19 +1,29 @@
 "use client";
 
 import Image from "next/image";
+import { useIsLaptop } from "@/hooks/use-is-laptop";
 import { usePhrases } from "@/hooks/use-phrases";
 import type { PaperRecord } from "@/server/papers/get-papers";
 
 type PaperPhotoProps = { paper: Pick<PaperRecord, "id" | "file_type">; isWhole?: boolean };
 
-/** The paper itself. On a phone only its top shows, and a tap opens all of it. */
+/** The paper itself. A phone shows the top of a photo, or a link to a PDF. A tap opens all of it. */
 export function PaperPhoto({ paper, isWhole = false }: PaperPhotoProps) {
   const { papers } = usePhrases();
+  const isLaptop = useIsLaptop();
   const address = `/api/records/${paper.id}/file`;
   const isPdf = paper.file_type === "application/pdf";
 
   return (
     <div className="flex flex-col gap-1">
+      {/* A phone can't show a PDF inside a page, and may download it instead. */}
+      {isPdf && isLaptop && (
+        <iframe
+          src={`${address}#toolbar=0&navpanes=0&view=FitH`}
+          title={papers.photo}
+          className="h-[calc(100dvh-var(--space-7)*3.5)] w-full rounded-md border border-line"
+        />
+      )}
       {!isPdf && (
         <div
           className={

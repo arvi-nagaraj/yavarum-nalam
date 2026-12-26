@@ -288,3 +288,26 @@ test("the family sees a saved paper, a stranger never does, and only the admin r
   await expect(page.getByText(medicines.emptyTitle)).toBeVisible();
   expect((await page.request.get(fileAddress)).status()).toBe(404);
 });
+
+test("a PDF shows beside the form on a laptop, and a phone never loads it", async ({ page }, {
+  project,
+}) => {
+  const loadedFiles: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/file")) {
+      loadedFiles.push(request.url());
+    }
+  });
+  await openPapersOfPaati(page);
+  await addPaper(page, "printed-1-paati-october");
+  await expect(page.getByRole("heading", { name: check.title })).toBeVisible();
+  await expect(page.getByRole("link", { name: papers.openPdf })).toBeVisible();
+
+  if (project.name === "laptop") {
+    await expect(page.getByTitle(papers.photo)).toBeVisible();
+    await expect.poll(() => loadedFiles.length).toBeGreaterThan(0);
+  } else {
+    await expect(page.getByTitle(papers.photo)).toHaveCount(0);
+    expect(loadedFiles).toEqual([]);
+  }
+});
