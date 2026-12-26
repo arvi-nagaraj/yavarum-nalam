@@ -8,7 +8,14 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 **Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask is a conversation: it answers from saved medicines and test results, in the language each person chose, and reads answers aloud. The whole app works in Tamil, Kannada, Hindi and English. Emergency numbers work. In demo mode, anyone can start a family without an account. Call reminders on Home and notes after a call are live. Visits aren't built, so nothing in the app links to them.
 
-December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: fix the next questions in Ask, try the live app on a real phone, with call reminders and the calendar icon.**
+December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet.
+
+### Start here on December 27
+
+1. Run the browser tests: `npx playwright test`. On December 26 they failed at sign-in, because `.env.local` was in demo mode. `playwright.config.ts` now sets `SIGN_IN_MODE` itself, but nobody has seen that work. Some may also need changes for the new icons and the sign-out question.
+2. Look at three late changes in a browser, on phone and laptop widths: the bin beside the open-photo icon, on the check page and on a saved prescription, and the space above “Waiting for you to check”.
+3. Plan the sample family, and show Aravindh the plan before building.
+4. Try the live app on a real phone, with call reminders and the calendar icon.
 
 ## Day by day
 
@@ -18,8 +25,8 @@ December 25's goal was for two people to join one family. It is built and passes
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
 | Dec 27 | A Tamil question gets a correct spoken answer | Partly done. Answers are shown and read aloud in the chosen language, whatever language was asked in. Speaking a question in Tamil has not been tried with the real Sarvam |
 | Dec 28 | Reminders and recaps, then Telegram | Partly done. Reminders on Home and notes after a call are live. Telegram not started |
-| Dec 29 | Health, visits, sample family | Not started |
-| Dec 30 | Fixes, README, demo video, submission | Not started |
+| Dec 29 | Health, visits, sample family | Partly done. Health shows test results and notes from calls. Visits and the sample family are not started |
+| Dec 30 | Fixes, README, demo video, submission | Partly done. The README and a demo video exist |
 
 ## Features
 
@@ -29,12 +36,12 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- | --- | --- |
 | 1 | Family group and language | P0 | Partly | Start a family, add people by voice or typing, invite links, joining with or without Google, a demo mode without accounts, a details page for each person, and the family page. Every screen in four languages, chosen on Welcome, on the landing page, when joining, or in Settings. No screen to remove someone or disconnect a phone |
 | 2 | Prescriptions and medicine card | P0 | Partly | Photo or PDF, check screen, saving, medicine list and all papers. No nicknames, and no correcting a saved medicine: the admin removes the paper and adds it again |
-| 3 | Ask by voice | P0 | Partly | Spoken or typed questions, answered from the family's saved medicines, with a way to correct misheard words. It also answers about saved test results, says which doctor prescribed a medicine, and understands "that tablet" and "she" after an answer. Sarvam picks which saved medicines, tests and dates a question means, and writes the questions on Home. It also decides who is meant and whether it is an emergency: 68 of 75 test sentences right with the real Sarvam, 16 of 16 emergencies. Sarvam words the answer in the asker's language, and our code fills in every fact and checks the sentence. Earlier questions stay on screen, with next questions to tap. Answers are not read aloud yet |
+| 3 | Ask by voice | P0 | Partly | Spoken or typed questions, answered from the family's saved medicines, with a way to correct misheard words. It also answers about saved test results, says which doctor prescribed a medicine, and understands "that tablet" and "she" after an answer. Sarvam picks which saved medicines, tests and dates a question means, and writes the questions on Home. It also decides who is meant and whether it is an emergency: 68 of 75 test sentences right with the real Sarvam, 16 of 16 emergencies. Sarvam words the answer in the asker's language, and our code fills in every fact and checks the sentence. Earlier questions stay on screen, with next questions to tap. Answers are read aloud |
 | 4 | Call reminders | P0 | Partly | Who to call and how often, a reminder on Home written by Sarvam, and a repeating event for the phone's calendar. No Telegram. A test script has sent one Telegram reminder and received the tap |
 | 5 | Voice recap after a call | P0 | Partly | A spoken or typed note, checked before saving, on the Health tab and used by Ask. Server code that picks out problems exists but misses too many, so nothing uses it |
 | 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and 28 states and territories to choose from. Only numbers verified on government pages show. Nobody has phoned them |
 | 7 | Doctors | P1 | Partly | Each person’s doctors from their prescriptions, with a call button, and adding or changing a number. No joining of two spellings yet |
-| 8 | Your settings | P1 | Partly | Language, who is signed in, and sign out |
+| 8 | Your settings | P1 | Partly | Language, who is signed in, who to be reminded to call, and sign out, which asks first in demo mode |
 | 9 | Appointments and "I'll take her" | P1 | Not started | |
 | 10 | Visit card | P1 | Not started | |
 | 11 | After-visit update | P1 | Not started | |
@@ -51,6 +58,7 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Waiting on Aravindh
 
+- [ ] Remove the lab report that is waiting to be checked, and upload it again, because it keeps its old reading. If a report with Haemoglobin was saved before December 27, check its label under Health
 - [ ] Read the Tamil on every screen, and put better words in `shared/phrases/corrections.json`
 - [ ] Ask support@sarvam.ai to turn on "No retention" for Model APIs and Document AI. Sarvam’s guide shows a Model APIs setting, but Aravindh’s Data policy page doesn’t have it. The guide says data is kept with no end date until a period is set, and that Document AI keeps papers for 45 days. Do this before any real family joins
 - [x] Raise the anonymous sign-in limit in Supabase from 30 to 200 an hour
@@ -61,10 +69,12 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Known gaps
 
+- On a phone, an icon has no tooltip, so a new person must know it or try it. Nobody of seventy has tried the new icons yet.
+- An old link that ends in `/papers` shows “We couldn’t find that page”. The page is now at `/records`.
 - Call reminders: the calendar icon has not been tried on a real iPhone or Android phone. Ask's answer from call notes has only been tried with the stand-in for Sarvam.
 - The reminder is shown exactly as Sarvam writes it. In 4 made-up cases the English was right each time, and Mayura kept the facts in all 12 translations. It mixes in English words, such as “5 days”.
 - A name typed in English letters, such as “Paati”, may be spoken wrongly in a Tamil answer. It could be heard as “half”.
-- Aravindh tried the new way of understanding prescriptions with the real Sarvam on December 26. It has not been scored on the test papers. The new way of reading recaps has not been tried, and no screen uses it yet.
+- Aravindh tried the new way of understanding prescriptions with the real Sarvam on December 26. It was then changed and scored on the test papers: 66 of 73 right. Six of the seven misses are blanks for a person to fill in. The other gave times for “once daily morning and night”, which contradicts itself. The new way of reading recaps has not been tried, and no screen uses it yet.
 - Sarvam sometimes words a next question in Ask badly. Aravindh chose to leave this as it is on December 26.
 - `test-wording` with the real Sarvam: 10 of 12 sentences passed our check, and the other 2 showed our own. Changes made after that run, for “what is it for” and for Tamil and Hindi verbs, are not tested with the real Sarvam yet.
 - The Tamil question and answer on the landing page, and the Tamil, Kannada and Hindi words in `shared/phrases/answer-words.ts`, need checking by someone who speaks them.
@@ -93,7 +103,9 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Last full check
 
-December 26, after the four languages. The build and browser tests ran on copies without `.env.local`:
+Late on December 26, after the new icons and the fix for lab reports: `npm run check`, `npm run check:secrets`, which builds the app, and 345 unit and database tests passed. **The browser tests did not pass**, for the reason given under “Start here”. A walk through every page with the stand-ins worked on phone and laptop widths.
+
+The last time everything passed was earlier that day, after the four languages. The build and browser tests ran on copies without `.env.local`:
 
 | Check | Result |
 | --- | --- |
@@ -111,6 +123,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Describing a family no longer splits one person in two. “I have a father, his name is …” had become an invented “Dad” and a second person. A son’s or brother’s wife is now a daughter-in-law or sister-in-law, not “wife”. The final wording got 10 of 10 made-up descriptions right with the real Sarvam, in four languages. A burst of 42 calls at once made Sarvam refuse most of them |
 | Dec 26 | More icons in place of words on every screen: add, remove, open, undo, cancel, share and details. The next visit shows as “29 December” |
 | Dec 26 | Sarvam is asked only about what is on the document, and compares one name at a time. Before, a report without medicines was matched to everyone, and Haemoglobin was sometimes sorted as HbA1c. Real Sarvam: 66 of 73 right, up from 57. Reports saved before this may have a wrong kind of test. 345 unit and database tests pass; the browser tests have not finished |
 | Dec 26 | The page with someone’s prescriptions and reports is now at `/people/[id]/records`, not `/papers`. On a laptop it is one list, with the add button beside the title |

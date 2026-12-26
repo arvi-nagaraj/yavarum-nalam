@@ -28,6 +28,26 @@ export type SpokenPhrase = z.infer<typeof spokenPhraseSchema>;
 
 const EXAMPLES: { text: string; phrases: SpokenPhrase[] }[] = [
   {
+    text: "I have an uncle. His name is Prakash, and we call him Mama. My sister is a nurse, she is called Asha. My son Vimal and his wife Nila.",
+    phrases: [
+      {
+        exactWords: "I have an uncle. His name is Prakash, and we call him Mama",
+        people: [{ homeWord: "Mama", ownName: "Prakash", relation: "uncle" }],
+      },
+      {
+        exactWords: "My sister is a nurse, she is called Asha",
+        people: [{ homeWord: null, ownName: "Asha", relation: "sister" }],
+      },
+      {
+        exactWords: "My son Vimal and his wife Nila",
+        people: [
+          { homeWord: null, ownName: "Vimal", relation: "son" },
+          { homeWord: null, ownName: "Nila", relation: "daughter_in_law" },
+        ],
+      },
+    ],
+  },
+  {
     text: "There's my mother-in-law Kamala, we just say Athai. And my son.",
     phrases: [
       {
@@ -85,15 +105,21 @@ export async function requestFamily(text: string, speakerName: string, problem?:
     "The text may be in Tamil, Kannada, Hindi, English or a mix.",
     `Go through it to the end, phrase by phrase, and miss nobody. Leave out ${speakerName}.`,
     "",
-    "exactWords: copy the phrase from the text, without changing a letter.",
-    "people: everyone in that phrase, one by one. Each name and each family word is a person,",
-    "unless a name and a family word are for the same person. Then keep both names together.",
-    'homeWord: the word the family calls them by, such as "Appa", "Paati" or a pet name. An',
-    'English word such as "wife" or "brother" is not a home word. Null if there is none.',
+    "exactWords: copy the phrase from the text, without changing a letter. A phrase holds",
+    "everything said about the same person, even across a comma or a full stop. Words such as",
+    '"his name is", "she is called" or "we call him" go on about the person just before them, so',
+    "they stay in that person's phrase, and add no new person.",
+    "people: everyone in that phrase, one by one. A family word and the name that goes with it are",
+    "one person: keep them together. Names or family words in a list are different people.",
+    'homeWord: the word the family calls them by, such as "Appa", "Paati" or a pet name. It must',
+    'be in the text. Never put a word there that was not said, such as "Dad" for "father". An',
+    'English word such as "father", "wife" or "brother" is not a home word. Null if there is none.',
     "ownName: their own name. Null if it isn't said.",
-    "Write homeWord and ownName in English letters, even when the text uses Indian letters.",
+    "Always write homeWord and ownName in English letters. Spell Indian letters by their sound.",
     `relation: what they are to ${speakerName}. Null if it isn't said, or isn't clear.`,
     'Words such as "children" or "kids" do not say son or daughter, so relation is null.',
+    `It is always to ${speakerName}, not to someone else in the text. A son's wife is a`,
+    "daughter-in-law. A brother's wife is a sister-in-law. A sister's husband is a brother-in-law.",
     "Never work out a relation from a name.",
     "A brother's or sister's child is a niece or nephew, never a grandchild.",
     "Never guess a name or a relation.",
