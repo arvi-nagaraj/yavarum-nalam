@@ -6,7 +6,7 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 ## Where we are
 
-**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask is a conversation: it answers from saved medicines and test results, in the language each person chose, and reads answers aloud. The whole app works in Tamil, Kannada, Hindi and English. Emergency numbers work. In demo mode, anyone can start a family without an account. Visits and calls still say "Coming soon".
+**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask is a conversation: it answers from saved medicines and test results, in the language each person chose, and reads answers aloud. The whole app works in Tamil, Kannada, Hindi and English. Emergency numbers work. In demo mode, anyone can start a family without an account. Visits and calls aren't built, so nothing in the app links to them, and the landing page says reminders are coming soon.
 
 December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: fix the next questions in Ask, then try the live app on a real phone, then call reminders.**
 
@@ -79,7 +79,9 @@ December 25's goal was for two people to join one family. It is built and passes
 - Database file 3 is on Supabase, and its tables, rules and permissions were checked by reading them. Uploading made-up papers works there.
 - A paper left half read carries on only when someone opens it. The 5-minute check needs the app to be online.
 - A long PDF could use many credits, because pages are not counted. Papers are limited to 4 MB, and 10 a day for each person.
-- The next visit written on a prescription is not saved yet, because Visits isn't built.
+- The next visit written on a prescription is not saved yet, because Visits isn't built. The check screen shows it and asks the person to note it down.
+- Sarvam 105B can still get a medicine time wrong or leave it blank. In 17 tries with made-up lists, every pattern of 0s and 1s was right on lists of up to 6 medicines. Longer lists had 4 blanks, and “2-0-1” was wrong once. Blank times are marked for checking; wrong ones are not.
+- Once, “Paati fell down” had no answer for over 45 seconds on the live app. The next try took 2 seconds. The cause isn't known.
 - The app is live at yavarum-nalam.vercel.app, in demo mode. Starting a family by voice works there. Ask, prescriptions, reading aloud, invites and a real phone have not been tried on it yet. Google sign-in there must be tested from `/family`, not only from `/`.
 - The Hindi and Kannada emergency words need checking by someone who speaks each language.
 - Security review of sign-in, Ask and the database, with the `security-and-hardening` skill. Aravindh chose to do it once the database is built.
@@ -107,6 +109,8 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | README written. Our own instruction made Sarvam read “1-0-1” as morning, noon and night. It is now exact, with worked steps. Medicines saved before this may have a wrong time, so compare them with the paper |
+| Dec 26 | Small fixes from a review: Visits tab hidden, sound bars clear of the example, next visit shown when checking, a button on a used invite, narrower test results |
 | Dec 26 | Demo video, recorded on the live app with made-up people: `docs/demo/yavarum-nalam-demo.mp4` |
 | Dec 26 | Home has one “For you today” list, with saved papers beside it. Its new Tamil, Kannada and Hindi words need a speaker to check them |
 | Dec 26 | A PDF shows beside its details on a laptop. Pages with nothing saved show their message in the middle |

@@ -32,10 +32,10 @@ function createReview(changes: Partial<PaperReview> = {}): PaperReview {
 
 it("suggests a person only when exactly one fits", () => {
   const suggest = (possiblePeople: string[] | null) =>
-    startReview({ ...createReview(), shouldAskForClearerPhoto: false, possiblePeople }, [
-      PAATI,
-      PRIYA,
-    ]).personId;
+    startReview(
+      { ...createReview(), nextVisit: "", shouldAskForClearerPhoto: false, possiblePeople },
+      [PAATI, PRIYA],
+    ).personId;
 
   expect(suggest(["paati"])).toBe("paati");
   expect(suggest(["paati", "priya"])).toBe("");

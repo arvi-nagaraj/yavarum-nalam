@@ -22,6 +22,7 @@ export function prepareReview(
     patientName: paper.patientName ?? "",
     possiblePeople: meaning.possiblePeople,
     date: paper.date ?? "",
+    nextVisit: paper.nextVisitWritten ?? "",
     detailsNeedCheck:
       paper.dateNeedsCheck || isUnclear(`doctor.${writer}`) || !paper.doctor?.[writer],
     doctor: {

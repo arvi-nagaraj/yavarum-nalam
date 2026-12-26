@@ -31,8 +31,8 @@ const PAPER: PaperReply = {
 
 const MEANING = {
   medicines: [
-    { row: 1, times: ["night"], food: "before", days: 5 },
-    { row: 0, times: ["morning"], food: "after", days: 7 },
+    { row: 1, timesWritten: null, amounts: null, times: ["night"], food: "before", days: 5 },
+    { row: 0, timesWritten: null, amounts: null, times: ["morning"], food: "after", days: 7 },
   ],
   tests: [{ row: 0, kind: "sugar_fasting" }],
   samePeople: ["P1", "P9"],

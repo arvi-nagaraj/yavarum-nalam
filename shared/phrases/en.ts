@@ -51,7 +51,7 @@ export const phrases = {
       },
       {
         title: "Call home",
-        text: "We remind you to call. You note how she is.",
+        text: "Coming soon: reminders to call, and a place to note how she is.",
       },
     ],
     authorTitle: "Who made this",
@@ -323,6 +323,7 @@ export const phrases = {
   },
   check: {
     title: "Is this right?",
+    nextVisit: "Next visit: {date}. The app doesn’t save visits yet, so please note it down.",
     readByAi: "Nalam AI read this {paper}. Please correct anything it got wrong.",
     typeTitle: "Type in the details",
     unreadable:

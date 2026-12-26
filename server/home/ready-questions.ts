@@ -22,7 +22,7 @@ import {
 const MOST_SHOWN = 4;
 const LONGEST_QUESTION_LETTERS = 120;
 /** Raise it when the rules below change, so every family gets new questions. */
-const RULES_VERSION = 3;
+const RULES_VERSION = 4;
 
 const savedQuestionsSchema = z.array(z.object({ person_id: z.string(), text: z.string() }));
 type SavedQuestions = z.infer<typeof savedQuestionsSchema>;

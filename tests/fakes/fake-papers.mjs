@@ -54,6 +54,7 @@ function createReply({ id, date }) {
     date: date ? date.split("-").reverse().join("/") : expected.dateWritten,
     // The real one gives a report's lab as the hospital.
     doctor: expected.doctor ?? { name: expected.askedForBy, hospital: expected.labName },
+    next_visit: expected.nextVisit ?? null,
     medicines: (expected.medicines ?? []).map((medicine) => ({
       name: medicine.name,
       strength: medicine.strength,

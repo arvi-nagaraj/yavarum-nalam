@@ -80,6 +80,8 @@ export const paperDraftSchema = z.object({
   possiblePeople: z.array(z.string()).nullable().default(null),
   possibleDoctors: z.array(z.string()).nullable().default(null),
   date: z.string(),
+  /** As written on the paper. Only shown, because visits can't be saved yet. */
+  nextVisit: z.string().default(""),
   detailsNeedCheck: z.boolean(),
   doctor: createDoctorSchema(anyLength),
   medicines: z.array(createMedicineSchema(anyLength).extend(mustCheck)),

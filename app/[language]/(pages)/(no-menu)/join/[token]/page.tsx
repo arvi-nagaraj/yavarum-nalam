@@ -37,7 +37,7 @@ export default function JoinPage(props: JoinPageProps) {
 }
 
 async function Invite({ params, searchParams }: JoinPageProps) {
-  const { join, signIn, language } = await getPhrases();
+  const { join, signIn, states, language } = await getPhrases();
   const [{ token }, { problem }] = await Promise.all([params, searchParams]);
 
   if (await getFamily()) {
@@ -55,12 +55,11 @@ async function Invite({ params, searchParams }: JoinPageProps) {
   if (!invite) {
     return (
       <MiddleBlock>
-        <Message
-          isPageTitle
-          centered="onLaptop"
-          title={join.invalidTitle}
-          text={join.invalidText}
-        />
+        <Message isPageTitle centered="onLaptop" title={join.invalidTitle} text={join.invalidText}>
+          <ButtonLink look="second" href="/">
+            {states.goHome}
+          </ButtonLink>
+        </Message>
       </MiddleBlock>
     );
   }

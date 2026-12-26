@@ -59,7 +59,8 @@ export function AddPeople() {
           <h1 className="title">{setup.talkTitle}</h1>
           <p className="body yn-muted">{setup.talkExample}</p>
         </div>
-        <div className="mt-auto">
+        {/* The room above is for the sound bars, so they never cover the example. */}
+        <div className="mt-auto pt-[calc(var(--space-7)*1.5)] laptop:pt-7">
           <VoiceRecorder onHeard={(text) => void makeList(text)} onTypeInstead={typeInstead} />
         </div>
       </MiddleBlock>

@@ -49,7 +49,8 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
 
   return (
     <>
-      <ul>
+      {/* Narrow enough that a value is easy to match to its test. */}
+      <ul className="max-w-read-width">
         {readings.map(([latest, before]) => {
           const { id, ...result } = describeReading(latest, before, today, phrases);
           return <ResultRow key={id} {...result} />;

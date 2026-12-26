@@ -265,6 +265,9 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
           <Button look="link" onClick={isReport ? addResult : addMedicine}>
             {isReport ? check.addResult : check.addMedicine}
           </Button>
+          {draft?.nextVisit && !isReport && (
+            <p className="body">{fill(check.nextVisit, { date: draft.nextVisit })}</p>
+          )}
         </>
       )}
       <div className="yn-foot">

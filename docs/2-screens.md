@@ -38,6 +38,8 @@ Screens 14–20. Tapping a person opens their medicines, with Health beside it f
 
 ## Visits and doctors
 
+**Visits isn't built yet, so its tab is hidden.** Until then, the check screen shows the next visit written on a prescription and asks the person to note it down.
+
 Screens 21–27. A visit is added and someone offers to go. Afterwards, prescriptions and reports are photographed, checked and saved.
 
 ![Screens 21 to 27: visits, add a visit, doctors, add papers, check a prescription, check a report, medicines after the visit](pictures/visits.png)

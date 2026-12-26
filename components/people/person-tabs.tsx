@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePhrases } from "@/hooks/use-phrases";
 
-const TABS = ["medicines", "health", "visits", "doctors"] as const;
+// Visits joins these when it is built.
+const TABS = ["medicines", "health", "doctors"] as const;
 
 export function PersonTabs({ personId, name }: { personId: string; name: string }) {
   const phrases = usePhrases();

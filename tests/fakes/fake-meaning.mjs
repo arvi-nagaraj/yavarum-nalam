@@ -11,6 +11,8 @@ export function createFakeMeaning({ medicines: rows, tests, patient, people, doc
   return JSON.stringify({
     medicines: rows.map(({ row, times, food, days }) => ({
       row,
+      timesWritten: times,
+      amounts: null,
       times: medicines.find(({ timesWritten }) => timesWritten === times)?.times ?? [],
       food: food?.split(" ")[0] ?? null,
       days: medicines.find(({ daysWritten }) => daysWritten === days)?.days ?? null,

@@ -40,6 +40,7 @@ const EMPTY_DRAFT: PaperDraft = {
   possiblePeople: null,
   possibleDoctors: null,
   date: "",
+  nextVisit: "",
   detailsNeedCheck: true,
   doctor: { name: "", specialty: "", hospital: "", address: "", phone: "" },
   medicines: [],
