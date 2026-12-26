@@ -10,6 +10,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { KolamMark } from "@/components/ui/kolam-mark";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
+import { MiddleBlock } from "@/components/ui/middle-block";
 import { TwoSides } from "@/components/ui/two-sides";
 import { FocusPage } from "@/components/ui/focus-page";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
@@ -41,16 +42,27 @@ async function Invite({ params, searchParams }: JoinPageProps) {
 
   if (await getFamily()) {
     return (
-      <Message isPageTitle title={join.alreadyTitle}>
-        <ButtonLink href="/family">{join.goToFamily}</ButtonLink>
-      </Message>
+      <MiddleBlock>
+        <Message isPageTitle centered="onLaptop" title={join.alreadyTitle}>
+          <ButtonLink href="/family">{join.goToFamily}</ButtonLink>
+        </Message>
+      </MiddleBlock>
     );
   }
 
   const invite = await peekInvite(token);
 
   if (!invite) {
-    return <Message isPageTitle title={join.invalidTitle} text={join.invalidText} />;
+    return (
+      <MiddleBlock>
+        <Message
+          isPageTitle
+          centered="onLaptop"
+          title={join.invalidTitle}
+          text={join.invalidText}
+        />
+      </MiddleBlock>
+    );
   }
 
   if (!(await getSavedLanguage())) {

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
+import { MiddleBlock } from "@/components/ui/middle-block";
 import { ResultRow } from "@/components/ui/result-row";
 import { findPersonForPage } from "@/server/family/find-person";
 import { describeReading } from "@/server/health/describe-reading";
@@ -33,9 +34,16 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
 
   if (readings.length === 0) {
     return (
-      <Message title={health.emptyTitle} text={fill(health.emptyText, { name: person.name })}>
-        <ButtonLink href={papersPage}>{health.add}</ButtonLink>
-      </Message>
+      <MiddleBlock>
+        {" "}
+        <Message
+          centered="onLaptop"
+          title={health.emptyTitle}
+          text={fill(health.emptyText, { name: person.name })}
+        >
+          <ButtonLink href={papersPage}>{health.add}</ButtonLink>
+        </Message>
+      </MiddleBlock>
     );
   }
 

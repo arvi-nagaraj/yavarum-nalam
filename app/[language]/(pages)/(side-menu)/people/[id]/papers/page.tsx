@@ -4,6 +4,7 @@ import { describePaper } from "@/components/papers/describe-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
 import { BackLink } from "@/components/ui/back-link";
 import { Loading } from "@/components/ui/loading";
+import { MiddleBlock } from "@/components/ui/middle-block";
 import { ReadPage } from "@/components/ui/read-page";
 import { TwoColumns } from "@/components/ui/two-columns";
 import { RowLink } from "@/components/ui/row-link";
@@ -34,10 +35,29 @@ async function Papers({ params }: Pick<PapersPageProps, "params">) {
   const [{ toCheck, saved }, doctors] = await Promise.all([getPapers(person.id), getDoctors()]);
   const today = getToday();
 
-  return (
+  const pageTop = (
     <>
       <BackLink href={`/people/${person.id}/medicines`}>{person.name}</BackLink>
       <h1 className="title">{titles.papers}</h1>
+    </>
+  );
+
+  if (saved.length === 0) {
+    return (
+      <>
+        {pageTop}
+        <MiddleBlock>
+          <p className="body yn-muted laptop:text-center">{words.emptyText}</p>
+          <AddPaper personId={person.id} />
+          <UnsavedPapers papers={toCheck} today={today} />
+        </MiddleBlock>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {pageTop}
       <TwoColumns>
         <div className="flex flex-col gap-4">
           <AddPaper personId={person.id} />
@@ -45,7 +65,6 @@ async function Papers({ params }: Pick<PapersPageProps, "params">) {
         </div>
         <section id="saved">
           <h2 className="body-strong yn-muted">{words.savedTitle}</h2>
-          {saved.length === 0 && <p className="body yn-muted">{words.emptyText}</p>}
           {saved.map((paper) => (
             <RowLink
               key={paper.id}

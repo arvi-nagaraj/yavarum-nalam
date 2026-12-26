@@ -47,7 +47,7 @@ export function AddPaper({ personId }: { personId: string }) {
   }
 
   if (isAdding) {
-    return <Message isWaiting isCentered title={papers.adding} />;
+    return <Message isWaiting centered="always" title={papers.adding} />;
   }
 
   return (

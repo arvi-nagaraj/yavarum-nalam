@@ -3,6 +3,7 @@ import { MedicineList } from "@/components/medicines/medicine-list";
 import { ButtonLink } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
+import { MiddleBlock } from "@/components/ui/middle-block";
 import { findPersonForPage } from "@/server/family/find-person";
 import { describeMedicine } from "@/server/medicines/describe-medicine";
 import { getMedicines } from "@/server/medicines/get-medicines";
@@ -33,9 +34,16 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
 
   if (medicines.length === 0) {
     return (
-      <Message title={words.emptyTitle} text={fill(words.emptyText, { name: person.name })}>
-        <ButtonLink href={papersPage}>{words.add}</ButtonLink>
-      </Message>
+      <MiddleBlock>
+        {" "}
+        <Message
+          centered="onLaptop"
+          title={words.emptyTitle}
+          text={fill(words.emptyText, { name: person.name })}
+        >
+          <ButtonLink href={papersPage}>{words.add}</ButtonLink>
+        </Message>
+      </MiddleBlock>
     );
   }
 

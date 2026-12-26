@@ -3,6 +3,7 @@ import { DoctorRow } from "@/components/doctors/doctor-row";
 import { ButtonLink } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
+import { MiddleBlock } from "@/components/ui/middle-block";
 import { getPersonDoctors } from "@/server/doctors/get-person-doctors";
 import { findPersonForPage } from "@/server/family/find-person";
 import { createTitle } from "@/server/language/create-title";
@@ -28,9 +29,16 @@ async function Doctors({ params }: Pick<DoctorsPageProps, "params">) {
 
   if (doctors.length === 0) {
     return (
-      <Message title={words.emptyTitle} text={fill(words.emptyText, { name: person.name })}>
-        <ButtonLink href={`/people/${person.id}/papers`}>{medicines.add}</ButtonLink>
-      </Message>
+      <MiddleBlock>
+        {" "}
+        <Message
+          centered="onLaptop"
+          title={words.emptyTitle}
+          text={fill(words.emptyText, { name: person.name })}
+        >
+          <ButtonLink href={`/people/${person.id}/papers`}>{medicines.add}</ButtonLink>
+        </Message>
+      </MiddleBlock>
     );
   }
 
