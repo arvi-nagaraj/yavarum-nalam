@@ -5,6 +5,7 @@ import { AddPaper } from "@/components/papers/add-paper";
 import { describePaper, namePaper } from "@/components/papers/describe-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
 import { Loading } from "@/components/ui/loading";
+import { MiddleBlock } from "@/components/ui/middle-block";
 import { TwoColumns } from "@/components/ui/two-columns";
 import { RowLink } from "@/components/ui/row-link";
 import { getRecords, listSavedItems, type PersonRecords } from "@/server/ask/get-saved-items";
@@ -45,14 +46,14 @@ async function Today() {
   if (saved.length === 0) {
     return (
       <PageBody>
-        <TwoColumns>
-          <div className="flex flex-col gap-6">
+        <MiddleBlock>
+          <div className="flex flex-col gap-3 laptop:text-center">
             <h1 className="title">{home.startTitle}</h1>
             <p className="body yn-muted">{home.startText}</p>
-            <UnsavedPapers papers={toCheck} today={today} />
           </div>
           <AddPaper personId={family.me.id} />
-        </TwoColumns>
+          <UnsavedPapers papers={toCheck} today={today} />
+        </MiddleBlock>
       </PageBody>
     );
   }

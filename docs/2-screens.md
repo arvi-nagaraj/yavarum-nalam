@@ -44,7 +44,7 @@ Screens 21–27. A visit is added and someone offers to go. Afterwards, prescrip
 
 Pictures 28–31. These are the same screens on a wider page: the menu moves to the left, and details sit beside the list. Screens not drawn here follow the same pattern.
 
-Pages without a menu, such as Welcome, Start a family and an invite, put what to know on the left and what to do on the right (`TwoSides`). Home, all papers, details and doctors use two columns. On a phone the same parts sit one after the other.
+A small task sits together in the middle of a laptop page (`MiddleBlock`): Welcome, “Who is in your family?” and Home before the first prescription. Start a family and an invite have more to read, so what to know is on the left and what to do on the right (`TwoSides`). Home, all papers, details and doctors use two columns. On a phone the same parts sit one after the other.
 
 ![Laptop views of Home, Ask, Medicines and Check a prescription](pictures/laptop.png)
 

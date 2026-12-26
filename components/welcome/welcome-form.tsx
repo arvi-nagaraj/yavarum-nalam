@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Choice } from "@/components/ui/choice";
 import { SubmitButton } from "@/components/ui/submit-button";
-import { TwoSides } from "@/components/ui/two-sides";
+import { MiddleBlock } from "@/components/ui/middle-block";
 import { languageDetails, LANGUAGES, languageSchema, type Language } from "@/shared/languages";
 
 export type WelcomeWords = {
@@ -45,20 +45,15 @@ export function WelcomeForm({
 
   return (
     <form action={action} lang={language} className="flex flex-1 flex-col gap-4">
-      <TwoSides
-        about={
-          <>
-            {problem && (
-              <p role="alert" className="body-strong">
-                {problem}
-              </p>
-            )}
-            <h1 id={questionId} className="title">
-              {question}
-            </h1>
-          </>
-        }
-      >
+      <MiddleBlock>
+        {problem && (
+          <p role="alert" className="body-strong">
+            {problem}
+          </p>
+        )}
+        <h1 id={questionId} className="title">
+          {question}
+        </h1>
         <fieldset aria-labelledby={questionId} className="m-0 border-0 p-0">
           {LANGUAGES.map((choice) => {
             const { greeting, name, isBeta } = languageDetails[choice];
@@ -91,7 +86,7 @@ export function WelcomeForm({
           </SubmitButton>
           <p className="small yn-muted yn-center">{changeLater}</p>
         </div>
-      </TwoSides>
+      </MiddleBlock>
     </form>
   );
 }

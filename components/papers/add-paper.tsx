@@ -69,15 +69,20 @@ export function AddPaper({ personId }: { personId: string }) {
         aria-label={papers.chooseFile}
         onChange={(event) => add(event.currentTarget)}
       />
-      {/* A laptop has no camera to point at a paper. */}
-      <div className="flex flex-col laptop:hidden">
+      <div className="flex flex-col gap-3 laptop:hidden">
         <Button isWide disabled={!isReady} onClick={() => camera.current?.click()}>
           {papers.takePhoto}
         </Button>
+        <Button look="second" isWide disabled={!isReady} onClick={() => files.current?.click()}>
+          {papers.chooseFile}
+        </Button>
       </div>
-      <Button look="second" isWide disabled={!isReady} onClick={() => files.current?.click()}>
-        {papers.chooseFile}
-      </Button>
+      {/* A laptop has no camera to point at a paper, so a file is the main way there. */}
+      <div className="hidden laptop:block">
+        <Button isWide disabled={!isReady} onClick={() => files.current?.click()}>
+          {papers.chooseFile}
+        </Button>
+      </div>
       {problem && (
         <p role="alert" className="body-strong">
           {papers.problems[problem]}

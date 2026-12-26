@@ -74,20 +74,20 @@ async function Invite({ params, searchParams }: JoinPageProps) {
               {fill(join.with, { names: joinNames(invite.others, language) })}
             </p>
           )}
+          <ul>
+            {[
+              join.promises[0],
+              fill(join.onlyAdmin, { inviter: invite.inviter }),
+              join.promises[1],
+            ].map((promise) => (
+              <li key={promise} className="body border-0 border-b border-solid border-line py-3">
+                {promise}
+              </li>
+            ))}
+          </ul>
         </>
       }
     >
-      <ul>
-        {[
-          join.promises[0],
-          fill(join.onlyAdmin, { inviter: invite.inviter }),
-          join.promises[1],
-        ].map((promise) => (
-          <li key={promise} className="body border-0 border-b border-solid border-line py-3">
-            {promise}
-          </li>
-        ))}
-      </ul>
       <div className="yn-foot">
         {problem && (
           <p role="alert" className="body-strong">
