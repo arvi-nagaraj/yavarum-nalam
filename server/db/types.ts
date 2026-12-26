@@ -6,6 +6,8 @@ export type Person = {
   role: string;
   state?: string;
   callsThem?: Record<string, string | undefined>;
+  /** What each person is to this one, by name: { Paati: "mother" }. The other side has its own. */
+  relations?: Record<string, string | undefined>;
 };
 
 export type TimeOfDay = "morning" | "noon" | "evening" | "night" | "as_needed";

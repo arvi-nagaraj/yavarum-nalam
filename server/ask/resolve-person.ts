@@ -61,7 +61,9 @@ function findByName(word: string, speaker: Person, people: Person[]) {
 }
 
 function splitWords(text: string) {
-  return text.match(/[\p{L}\p{M}]+/gu) ?? [];
+  // "Mother-in-law" stays one word, so she isn't taken for the speaker's mother.
+  const joinedText = text.replace(/[\s-]+in[\s-]+law\b/gi, "-in-law");
+  return joinedText.match(/[\p{L}\p{M}]+(-in-law)?/gu) ?? [];
 }
 
 function isSheOrHe(word: string) {

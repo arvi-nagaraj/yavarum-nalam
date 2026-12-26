@@ -77,6 +77,52 @@ describe("resolvePerson", () => {
     expect(resolvePerson(text, { speaker, people: others }).person).toBe(appa);
   });
 
+  describe("relations", () => {
+    const mother = { name: "Lakshmi", fullName: "Lakshmi S", role: "member" };
+    const son = { name: "Karthik", fullName: "Karthik S", role: "admin" };
+    const other = { name: "Vikram", fullName: "Vikram S", role: "member" };
+    const find = (text: string, speaker: Person, others: Person[]) =>
+      resolvePerson(text, { speaker, people: [speaker, ...others] }).person?.name ?? null;
+
+    it.each(["Mom is fine", "My mother is fine", "Amma is fine", "அம்மாவுக்கு காய்ச்சல்"])(
+      "finds the speaker's mother in: %s",
+      (text) => {
+        expect(find(text, { ...son, relations: { Lakshmi: "mother" } }, [mother])).toBe("Lakshmi");
+        expect(find(text, mother, [son])).toBeNull();
+      },
+    );
+
+    it.each(["My son is fine", "மகன் நல்லா இருக்கான்", "மகனுக்கு காய்ச்சல்"])(
+      "finds the speaker's son in: %s",
+      (text) => {
+        for (const relation of ["son", "child"]) {
+          expect(find(text, { ...mother, relations: { Karthik: relation } }, [son])).toBe(
+            "Karthik",
+          );
+        }
+      },
+    );
+
+    it("asks which son when there are two", () => {
+      const speaker = { ...mother, relations: { Karthik: "son", Vikram: "son" } };
+      expect(find("My son is fine", speaker, [son, other])).toBeNull();
+    });
+
+    it("does not take a mother-in-law for the mother", () => {
+      const speaker = { ...son, relations: { Lakshmi: "mother" } };
+      expect(find("My mother-in-law is fine", speaker, [mother])).toBeNull();
+      expect(find("My mother in law is fine", speaker, [mother])).toBeNull();
+    });
+
+    it("asks when Mom is the family's name for someone else's mother", () => {
+      const mom = { ...mother, name: "Mom" };
+      const grandchild = { ...other, relations: { Mom: "grandmother" } };
+
+      expect(find("What does Mom take?", grandchild, [mom])).toBeNull();
+      expect(find("What does Grandma take?", grandchild, [mom])).toBe("Mom");
+    });
+  });
+
   it("does not match an initial", () => {
     const family = [arjun, { ...appa, fullName: "A Kumar" }, { ...paati, fullName: "R. Akhila" }];
     const find = (text: string) => resolvePerson(text, { speaker: arjun, people: family }).person;

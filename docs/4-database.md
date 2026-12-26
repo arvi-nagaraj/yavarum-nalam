@@ -30,7 +30,6 @@ This table has no `family_id`; its own `id` is the family.
 | --- | --- | --- | --- |
 | `name` | text | Yes | The name used at home, such as “Paati”. 1 to 60 letters. Used for anyone who has not chosen their own |
 | `full_name` | text | No | As on prescriptions, such as “Akhila”. Typed when adding the person, or filled from the first confirmed paper. Only the admin can change it later |
-| `relationship` | text | No | Such as “Appa’s mother”. For the family to read; not used for matching |
 | `role` | `admin`, `member` | Yes | Exactly one admin per family |
 | `user_id` | link to login | No | Empty for Paati; one login belongs to one person |
 | `phone` | text | No | With country code; one person per number |
@@ -42,6 +41,12 @@ This table has no `family_id`; its own `id` is the family.
 | `removed_at` | time | No | A removed person can no longer sign in |
 
 **Three kinds of name.** Paati is `name`, what the family says at home. Akhila is `full_name`, what a prescription says. Appa calls her “Amma”, which is `calls_them` on his own row in `nudges`. Each person sees their own word for someone, or `name` if they have none.
+
+**Relationships have two sides.** For Appa, Paati is `mother`; for Paati, Appa is `son`. Each is `relation` on the speaker’s own row in `nudges`. The words, such as “Mom”, “Amma” and “அம்மா”, are matched to relations in `shared/family-words.ts`.
+
+- When Appa adds Paati and picks “mother”, the other side is saved as `child`. It becomes `son` or `daughter` when someone says which; the app never guesses. “My son” and “my daughter” both match `child`. The same goes for `grandchild` and `child_in_law`.
+- If a word fits nobody, the app asks “Who is Mom?” once and saves the answer for that speaker only. If it fits two people, it asks every time.
+- A note is saved against the person, never the word. Each viewer sees their own word for that person, beside the caller’s exact words.
 
 **Matching a paper to a person.** Code compares the name on the paper with every `full_name` in the family, ignoring Mrs., initials, capitals and spaces.
 
@@ -161,7 +166,8 @@ One row for each pair, such as “Arjun, about Paati”.
 | Field | Type | Needed | Notes |
 | --- | --- | --- | --- |
 | `owner_id`, `about_id` | person | Yes | Unique pair; cannot be the same person |
-| `calls_them` | text | No | What the owner calls them, such as “Amma”. Empty means use their name at home |
+| `calls_them` | text | No | What the owner calls them, such as “Amma”. Used for display. Empty means use their name at home |
+| `relation` | text | No | What they are to the owner, from a fixed list, such as `mother`. Used to find who “Mom” or “my son” is. Never shown |
 | `every_days` | number | No | Empty means “Never” |
 | `next_due` | date | No | Moves forward after a call |
 | `snoozed_until` | date | No | “Remind me tomorrow” |

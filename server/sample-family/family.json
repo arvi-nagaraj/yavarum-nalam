@@ -6,13 +6,15 @@
       "name": "Priya",
       "fullName": "Priya R",
       "role": "admin",
-      "language": "en"
+      "language": "en",
+      "relations": { "Appa": "father", "Paati": "grandmother" }
     },
     {
       "name": "Arjun",
       "fullName": "Arjun R",
       "role": "member",
-      "language": "en"
+      "language": "en",
+      "relations": { "Appa": "father", "Paati": "grandmother" }
     },
     {
       "name": "Appa",
@@ -21,7 +23,8 @@
       "language": "ta",
       "callsThem": {
         "Paati": "Amma"
-      }
+      },
+      "relations": { "Paati": "mother" }
     },
     {
       "name": "Paati",

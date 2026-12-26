@@ -1,7 +1,10 @@
 // Finds who a question is about. Returns everyone who fits, so nobody is chosen silently.
 
 import { readFamilyWord } from "@/server/ask/match-name";
+import { FAMILY_WORDS } from "@/shared/family-words";
 import type { Person } from "@/server/db/types";
+
+const PARENTS = ["mother", "father"];
 
 export function findPeople(spokenName: string | null, speaker: Person, people: Person[]) {
   if (!spokenName) {
@@ -11,11 +14,21 @@ export function findPeople(spokenName: string | null, speaker: Person, people: P
   const wanted = getStandardName(spokenName);
   const isWanted = (name: string | undefined) =>
     name !== undefined && getStandardName(name) === wanted;
+  const wantedRelations = findRelations(wanted);
+  const isRelated = (person: Person) =>
+    wantedRelations.includes(speaker.relations?.[person.name] ?? "");
 
-  // The order matters: the speaker's own word, then the name at home, then the full name.
+  // Someone can be "Mom" to one person and "Paati" to another, even when the family's name for
+  // them is "Mom". So the name alone doesn't make them the speaker's mother.
+  const isSomeoneElsesParent = (person: Person) =>
+    wantedRelations.some((relation) => PARENTS.includes(relation)) &&
+    speaker.relations?.[person.name] !== undefined &&
+    !isRelated(person);
+
+  // The order matters: the speaker's own word or relation, the name at home, then the full name.
   const nameChecks = [
-    (person: Person) => isWanted(speaker.callsThem?.[person.name]),
-    (person: Person) => isWanted(person.name),
+    (person: Person) => isWanted(speaker.callsThem?.[person.name]) || isRelated(person),
+    (person: Person) => isWanted(person.name) && !isSomeoneElsesParent(person),
     (person: Person) => isWanted(person.fullName) || isWanted(getGivenName(person)),
   ];
 
@@ -37,6 +50,10 @@ export function getSpokenName(person: Person, speaker: Person) {
 /** "Akhila" for "R Akhila", because a lone letter would match words such as "a". */
 export function getGivenName({ fullName }: Person) {
   return fullName.split(/[\s.]+/).find((part) => part.length > 1) ?? fullName;
+}
+
+function findRelations(standardName: string) {
+  return FAMILY_WORDS.find(({ english }) => english[0] === standardName)?.relations ?? [];
 }
 
 /** "Dad" and "father", or "Patti" and "பாட்டி", are the same word. */
