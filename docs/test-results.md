@@ -80,7 +80,7 @@ Five real voice notes, sent through Telegram. Each was sent to Saaras once witho
    - Add 401 (Document AI) and 403 (chat and speech) for a rejected key. Never retry them.
    - Change the retry row to once.
    - Correct the cost of papers.
-5. Tell families that Document AI lists an 8-day retention period, before they upload real papers.
+5. Tell families how long Sarvam keeps their papers, before they upload real ones. Its page now says 45 days, not the 8 noted here before. Confirm with Sarvam support.
 
 ## Still to do
 

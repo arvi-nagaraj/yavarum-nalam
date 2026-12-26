@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: December 25, 2026, night. Submit by midday on December 30.
+Last updated: December 26, 2026. Submit by midday on December 30.
 
 This page says what is built, what comes next and what is waiting. The plan is in [Technical design](6-technical-design.md), and Sarvam scores are in [Sarvam test results](test-results.md).
 
@@ -46,34 +46,41 @@ December 25's goal was for two people to join one family. That is not met: sign-
 ## Decisions waiting for Aravindh
 
 - [ ] The five plan changes in [Sarvam test results](test-results.md#proposed-plan-changes-not-decided-yet). The one about recaps matters most, because it changes how feature 5 is built
+- [ ] The landing page opening. The design starts with “The small white one, after breakfast.” The suggestion is to keep it, and add a plain line under it saying what the app does
+- [ ] Whether to update the landing page and Ask in the app to match the new designs. They still use older words
 
 ## Waiting on Aravindh
 
+- [ ] In Sarvam, open Settings → Workspace → Data policy and set Model APIs to "No retention". Until a period is chosen, Sarvam's page says data is kept with no end date. Do this before any real family joins
+- [ ] Ask support@sarvam.ai how long Document AI keeps papers. One page says 45 days, and another says the workspace setting decides
 - [ ] Replace the Telegram bot token that was pasted in chat: `/revoke` in BotFather, then save the new one in `.env.local`. Tick this once done
 - [ ] Record the Tamil voice notes listed in [Sarvam test results](test-results.md#still-to-do), so Tamil voice can be tested
-- [ ] Check the 104 health advice numbers for Tamil Nadu and Karnataka
+- [ ] Check the 104 health advice numbers for Tamil Nadu and Karnataka. The emergency screen design shows 104, but the app leaves it out until then
 - [ ] Check that GitHub secret scanning and push protection are on
 
 ## Known gaps
 
-- Run the browser tests and `npm run build` again. The code review changed sign-in and Ask after their last run.
+- Run `npm run build` again. The code review changed sign-in and Ask after its last run.
 - `/api/ask` doesn't check for a login yet. It refuses to run in production until it does.
 - Nothing has been tried on Vercel. Google sign-in there must be tested from `/family`, not only from `/welcome`.
 - The Hindi and Kannada emergency words need checking by someone who speaks each language.
 - The live Ask screen says "Something went wrong" while Ask is refused. It should say "Coming soon".
 - When the database exists, delete `server/sample-family/sample-records.ts`, and give each medicine in an answer its row ID, so the same medicine from two doctors shows twice.
+- Security review of sign-in, Ask and the database, with the `security-and-hardening` skill. Aravindh chose to do it once the database is built.
+- The Hindi and Kannada family words, such as “Mom”, are not in the list yet.
+- The pictures in `docs/pictures/` show the old designs.
 - The secret check before a release, `check:secrets`, has never been run.
 - `CLAUDE.md` mentions three rules files in `.claude/rules/`, but they don't exist.
 
 ## Last full check
 
-December 25, after the code review:
+December 26. Browser tests ran on December 25, before relationships were added:
 
 | Check | Result |
 | --- | --- |
 | `npm run check` | Passed |
-| `npm test` | 303 passed |
-| Browser tests, phone and laptop widths | Not run since the code review. 80 passed before it |
+| `npm test` | 315 passed |
+| Browser tests, phone and laptop widths | 82 passed |
 | `npm run build` | Not run since the code review. Passed before it |
 | Real Google sign-in, on this computer | Worked before the code review; tried by Aravindh |
 
@@ -83,6 +90,11 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Added four skills in `.claude/skills/`: plain screens, security, accessibility and debugging |
+| Dec 26 | All 38 screen designs checked for clutter and vague words. Seven were fixed online |
+| Dec 26 | Designs moved online, and the local copies were deleted. The colour source is now `styles/tokens.json` |
+| Dec 26 | Ask finds people by relationship: “Mom” or “my son” depends on who is speaking. The screens to choose it are not built |
+| Dec 25 | Every question now goes to Sarvam. If it has emergency words, 112 shows at once and stays above the answer |
 | Dec 25 | Code review by four reviewers, and fixes: sample data moved out of tests and refused on the live app, invented readings blocked, unclear paper fields marked, more emergency words, one function for all Sarvam calls |
 | Dec 25 | Google sign-in, language choice, protected pages, sign out |
 | Dec 25 | Script that prepares `.env.local` without showing values |
