@@ -1,9 +1,9 @@
-// Runs before every page: renews the session, and sends signed-out people to the welcome page.
+// Runs before every page: renews the session, and sends signed-out people to the landing page.
 
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseWithCookies } from "@/server/access/create-server-supabase";
-import { getWelcomePath } from "@/server/access/get-welcome-path";
+import { getSignInPath } from "@/server/access/get-sign-in-path";
 import { needsLogin } from "@/server/access/page-access";
 
 export async function guardPage(request: NextRequest) {
@@ -33,10 +33,10 @@ export async function guardPage(request: NextRequest) {
   if (!data) {
     // Their login may still be good when Supabase can't be reached, so say what went wrong.
     const problem = isAuthRetryableFetchError(error) ? "connection" : undefined;
-    const welcomePath = getWelcomePath({ problem, next: `${pathname}${search}` });
+    const signInPath = getSignInPath({ problem, next: `${pathname}${search}` });
 
     const renewedCookies = response.cookies.getAll();
-    response = NextResponse.redirect(new URL(welcomePath, request.url));
+    response = NextResponse.redirect(new URL(signInPath, request.url));
     renewedCookies.forEach((cookie) => response.cookies.set(cookie));
   }
 

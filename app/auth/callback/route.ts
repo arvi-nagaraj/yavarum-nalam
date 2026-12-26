@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { INVITE_COOKIE } from "@/server/access/invite-cookie";
-import { getWelcomePath } from "@/server/access/get-welcome-path";
+import { getSignInPath } from "@/server/access/get-sign-in-path";
 import { findSafePath } from "@/server/access/page-access";
 import { acceptInvite, getJoinPath } from "@/server/family/accept-invite";
 import type { NextRequest } from "next/server";
@@ -16,7 +16,7 @@ export async function GET({ nextUrl }: NextRequest) {
   const inviteToken = cookieStore.get(INVITE_COOKIE)?.value;
   const failedPath = inviteToken
     ? getJoinPath(inviteToken, "sign-in")
-    : getWelcomePath({ problem: "sign-in", next });
+    : getSignInPath({ problem: "sign-in", next });
 
   // Cancelling at Google comes back without a code.
   if (!code) {

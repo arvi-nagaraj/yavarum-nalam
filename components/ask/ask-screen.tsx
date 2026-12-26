@@ -17,7 +17,7 @@ const { ask, states } = phrases;
 type AskState =
   | { step: "empty" }
   | { step: "waiting" }
-  | { step: "failed"; requestId: string | null }
+  | { step: "failed"; code: string; requestId: string | null }
   | { step: "answered"; answer: AskAnswer };
 
 export function AskScreen() {
@@ -43,7 +43,7 @@ export function AskScreen() {
       setTypedText((currentText) => (currentText.trim() === nextQuestion ? "" : currentText));
       setState({ step: "answered", answer: result.answer });
     } else {
-      setState({ step: "failed", requestId: result.requestId });
+      setState({ step: "failed", ...result });
     }
   }
 
@@ -68,7 +68,10 @@ export function AskScreen() {
           {showsEmergencyFirst && <AnswerView answer={buildEmergencyAnswer()} />}
           {state.step === "waiting" && <Message isWaiting title={ask.looking} />}
           {state.step === "answered" && <AnswerView answer={state.answer} />}
-          {state.step === "failed" && (
+          {state.step === "failed" && state.code === "limit_reached" && (
+            <Message title={ask.limitTitle} text={ask.limitText} />
+          )}
+          {state.step === "failed" && state.code !== "limit_reached" && (
             <Message title={states.errorTitle} text={states.errorText}>
               {state.requestId && (
                 <p className="small yn-muted">{states.requestId(state.requestId)}</p>

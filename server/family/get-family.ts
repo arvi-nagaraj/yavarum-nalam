@@ -1,5 +1,6 @@
 // Reads the signed-in person's family. The database's own rules decide which rows come back.
 
+import { cache } from "react";
 import { z } from "zod";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
@@ -9,12 +10,18 @@ const peopleSchema = z.array(
   z.object({
     id: z.string(),
     name: z.string(),
+    full_name: z.string().nullable(),
     role: z.enum(["admin", "member"]),
+    state: z.string().nullable(),
     user_id: z.string().nullable(),
   }),
 );
 const ownWordsSchema = z.array(
-  z.object({ about_id: z.string(), calls_them: z.string().nullable() }),
+  z.object({
+    about_id: z.string(),
+    calls_them: z.string().nullable(),
+    relation: z.string().nullable(),
+  }),
 );
 const invitesSchema = z.array(z.object({ person_id: z.string(), expires_at: z.string() }));
 
@@ -22,6 +29,14 @@ export type FamilyMember = {
   id: string;
   /** The word the signed-in person uses, or the family's name for them. */
   name: string;
+  /** What the whole family calls them. */
+  familyName: string;
+  /** What they are to the signed-in person, such as "grandmother". */
+  relation: string | null;
+  /** Where they live, such as "TN". */
+  state: string | null;
+  /** The name on their prescriptions. */
+  fullName: string | null;
   isAdmin: boolean;
   isMe: boolean;
   hasJoined: boolean;
@@ -31,8 +46,8 @@ export type FamilyMember = {
 
 export type Family = { me: FamilyMember; people: FamilyMember[] };
 
-/** Null when nobody is signed in, or their login has no family yet. */
-export async function getFamily(): Promise<Family | null> {
+/** Null when nobody is signed in, or their login has no family yet. Read once for each page. */
+export const getFamily = cache(async (): Promise<Family | null> => {
   const user = await getSignedInUser();
 
   if (!user) {
@@ -43,11 +58,11 @@ export async function getFamily(): Promise<Family | null> {
   const [people, ownWords, invites] = await Promise.all([
     supabase
       .from("people")
-      .select("id,name,role,user_id")
+      .select("id,name,full_name,role,state,user_id")
       .is("removed_at", null)
       .order("created_at")
       .order("name"),
-    supabase.from("nudges").select("about_id,calls_them"),
+    supabase.from("nudges").select("about_id,calls_them,relation"),
     supabase
       .from("invites")
       .select("person_id,expires_at")
@@ -62,20 +77,28 @@ export async function getFamily(): Promise<Family | null> {
 
   const wordRows = ownWordsSchema.parse(ownWords.data);
   const inviteRows = invitesSchema.parse(invites.data);
-  const members = peopleSchema.parse(people.data).map((person) => ({
-    id: person.id,
-    name: wordRows.find((row) => row.about_id === person.id)?.calls_them ?? person.name,
-    isAdmin: person.role === "admin",
-    isMe: person.user_id === user.id,
-    hasJoined: person.user_id !== null,
-    hasLiveInvite: inviteRows.some(
-      (invite) => invite.person_id === person.id && new Date(invite.expires_at) > new Date(),
-    ),
-  }));
+  const members = peopleSchema.parse(people.data).map((person) => {
+    const ownWord = wordRows.find((row) => row.about_id === person.id);
+
+    return {
+      id: person.id,
+      name: ownWord?.calls_them ?? person.name,
+      familyName: person.name,
+      relation: ownWord?.relation ?? null,
+      state: person.state,
+      fullName: person.full_name,
+      isAdmin: person.role === "admin",
+      isMe: person.user_id === user.id,
+      hasJoined: person.user_id !== null,
+      hasLiveInvite: inviteRows.some(
+        (invite) => invite.person_id === person.id && new Date(invite.expires_at) > new Date(),
+      ),
+    };
+  });
   const me = members.find((member) => member.isMe);
 
   return me ? { me, people: members } : null;
-}
+});
 
 /** For API routes. Pages send people to the right screen instead. */
 export async function requireFamily() {

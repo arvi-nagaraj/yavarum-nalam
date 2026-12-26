@@ -44,7 +44,7 @@ There are no passwords, so there is none to forget, reset or steal. The admin mu
 
 ### Priya starts a family
 
-1. She picks a language and taps **Continue with Google**.
+1. She taps **Continue with Google** on the landing page. There is no language question, because only English exists so far.
 2. Google returns her to `/auth/callback`, and the server saves the session in secure cookies.
 3. She has no family yet, so she goes to setup.
 4. `create_family` makes the family and makes her its admin.
@@ -102,25 +102,24 @@ An anonymous login cannot be recovered after signing out, clearing the browser o
 - **`proxy.ts` renews the session** before a protected page opens, and passes the new cookies to both the page and the browser.
 - **The browser’s own Supabase client doesn’t know who is signed in,** because scripts cannot read the cookies. Signed-in data therefore goes through our server.
 - Signing out ends the session on that device only.
-- The chosen language is kept in its own cookie for a year, so it is remembered before anyone signs in.
 
 ## After Google
 
 - `/auth/callback` swaps the code from Google for a session, then opens the page the person first wanted, or `/setup`.
 - That page must be one of our own protected pages. Any other address, including another website, becomes `/setup`.
-- If they cancel, or the code fails, they return to `/welcome` with “We couldn’t sign you in. Please try again.” Trying again still opens the page they first wanted.
-- If Supabase cannot be reached, a signed-in person is told so on `/welcome`. Their login is kept.
+- If they cancel, or the code fails, they return to `/` with “We couldn’t sign you in. Please try again.” Trying again still opens the page they first wanted.
+- If Supabase cannot be reached, a signed-in person is told so on `/`. Their login is kept.
 
 ## Checking every request
 
-1. **Verify the session.** `proxy.ts` does this before a protected page opens, and sends signed-out people to `/welcome`. Any page or route that reads someone’s data checks again itself. The server uses `getClaims()`, which checks the token’s signature. It never trusts `getSession()`, which reads the cookie without checking it.
+1. **Verify the session.** `proxy.ts` does this before a protected page opens, and sends signed-out people to `/`. Any page or route that reads someone’s data checks again itself. The server uses `getClaims()`, which checks the token’s signature. It never trusts `getSession()`, which reads the cookie without checking it.
 2. **Load the person** linked to that login. None means setup, or “ask for a new link”.
 3. **Check the role** for admin actions, to give a clear message early.
 4. **Run the query as that person.** The database checks the family and role again. This is the check that counts.
 
 | Address | Needs |
 | --- | --- |
-| `/`, `/welcome`, `/auth/callback`, `/join/[token]`, `/emergency` | Nothing |
+| `/`, `/auth/callback`, `/join/[token]`, `/emergency` | Nothing |
 | `/setup` | A login |
 | `/home`, `/ask`, `/people/...`, `/records/...`, `/calls/...`, `/family`, `/settings` | A login linked to a person. Until Home and the others are built, only `/family` checks for the person |
 | Inviting, adding or disconnecting people | The admin |
@@ -210,7 +209,7 @@ Used, expired and wrong links all give the same message, so nobody can learn whi
 
 **Already pass in the browser tests,** with a stand-in for Supabase
 
-- [x] Signed-out people are sent to `/welcome`, and open pages stay open
+- [x] Signed-out people are sent to `/`, and open pages stay open
 - [x] An outside “next” address is refused
 - [x] A cancelled or failed sign-in shows the message, and trying again works
 - [x] A changed session cookie is refused, and an old session is renewed

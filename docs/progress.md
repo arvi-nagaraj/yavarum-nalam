@@ -6,17 +6,17 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 ## Where we are
 
-**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** Home, papers, visits and the rest still say "Coming soon".
+**Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask answers from the saved medicines, and emergency numbers work. Visits, doctors and calls still say "Coming soon".
 
-December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: Aravindh tries it, then Vercel and a real phone, then a photo becomes a medicine card.**
+December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: Ask by voice, then Vercel and a real phone.**
 
 ## Day by day
 
 | Day | Goal | Status |
 | --- | --- | --- |
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
-| Dec 26 | A photo becomes a confirmed medicine card | Not started; reading papers with Sarvam is ready |
-| Dec 27 | A Tamil question gets a correct spoken answer | Not started; typed Ask works with sample data |
+| Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
+| Dec 27 | A Tamil question gets a correct spoken answer | Not started; typed Ask works with saved medicines |
 | Dec 28 | Reminders and recaps, then Telegram | Not started |
 | Dec 29 | Health, visits, sample family | Not started |
 | Dec 30 | Fixes, README, demo video, submission | Not started |
@@ -28,18 +28,18 @@ December 25's goal was for two people to join one family. It is built and passes
 | # | Feature | Priority | Status | What exists |
 | --- | --- | --- | --- | --- |
 | 1 | Family group and language | P0 | Partly | Start a family, add people by voice or typing, invite links, joining with or without Google, and the family page. Words exist in English only. No screen to remove someone or disconnect a phone |
-| 2 | Prescriptions and medicine card | P0 | Partly | Server code reads a paper into a checked draft. No upload, screen or saving |
-| 3 | Ask by voice | P0 | Partly | Typed questions, answered from sample data on this computer only. The shared voice recorder is built, but Ask doesn't use it yet |
+| 2 | Prescriptions and medicine card | P0 | Partly | Photo or PDF, check screen, saving, medicine list and all papers. No nicknames, and no correcting a saved medicine: the admin removes the paper and adds it again |
+| 3 | Ask by voice | P0 | Partly | Typed questions, answered from the family's saved medicines. The shared voice recorder is built, but Ask doesn't use it yet |
 | 4 | Call reminders | P0 | Not started | A test script has sent one Telegram reminder and received the tap |
 | 5 | Voice recap after a call | P0 | Partly | Server code picks out drafts, but misses too many problems |
-| 6 | Emergency numbers | P0 | Partly | The numbers are in the code. The page is not built |
+| 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and a state to choose. The 104 numbers wait for a check |
 | 7 | Doctors | P1 | Not started | |
 | 8 | Your settings | P1 | Partly | Shows who is signed in, and signs out |
 | 9 | Appointments and "I'll take her" | P1 | Not started | |
 | 10 | Visit card | P1 | Not started | |
 | 11 | After-visit update | P1 | Not started | |
 | 12 | Sample family | P1 | Not started | Never cut this one |
-| 13 | Reports and health tracking | P1 | Partly | Server code reads lab reports into a draft |
+| 13 | Reports and health tracking | P1 | Partly | Lab reports are checked and saved, and Health shows the latest of each test with the one before. No spoken readings or problems yet |
 | 14 | Prescription photo through Telegram | P2 | Not started | |
 | 15 | Voice notes through Telegram | P1 | Not started | Sarvam accepts Telegram's voice format as it is |
 
@@ -63,11 +63,16 @@ December 25's goal was for two people to join one family. It is built and passes
 - On the real Supabase project, the tables, access and permissions were checked by reading them. One real recording became a list there. Joining has not been tried.
 - Adding a family by voice has not been checked in Tamil. Kannada and Hindi names can't be compared with what was said yet, so they rely on the person checking.
 - The microphone has only been used in Chrome on a laptop, never on a phone or in Safari.
-- `/api/ask` doesn't check for a login yet. It refuses to run in production until it does.
-- Nothing has been tried on Vercel. Google sign-in there must be tested from `/family`, not only from `/welcome`.
+- Some tests still describe the language screen, the old Ask, the old "finished courses" list and the old emergency page, so `check`, `test` and `build` fail until they are updated.
+- “Try a sample family” is off the landing page until the sample family is built.
+- `db:fill` and `db:clear` work on the live database, because there is only one. Before other families join, give testing its own Supabase project.
+- Nobody can set which state a person lives in yet, so Ask shows only 112. The emergency page lets people choose the state.
+- Database file 3 is on Supabase, and its tables, rules and permissions were checked by reading them. Uploading made-up papers works there.
+- A paper left half read carries on only when someone opens it. The 5-minute check needs the app to be online.
+- A long PDF could use many credits, because pages are not counted. Papers are limited to 4 MB, and 10 a day for each person.
+- The next visit written on a prescription is not saved yet, because Visits isn't built.
+- Nothing has been tried on Vercel. Google sign-in there must be tested from `/family`, not only from `/`.
 - The Hindi and Kannada emergency words need checking by someone who speaks each language.
-- The live Ask screen says "Something went wrong" while Ask is refused. It should say "Coming soon".
-- When the database exists, delete `server/sample-family/sample-records.ts`, and give each medicine in an answer its row ID, so the same medicine from two doctors shows twice.
 - Security review of sign-in, Ask and the database, with the `security-and-hardening` skill. Aravindh chose to do it once the database is built.
 - The Hindi and Kannada family words, such as “Mom”, are not in the list yet.
 - The pictures in `docs/pictures/` show the old designs.
@@ -76,13 +81,13 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Last full check
 
-December 26, after the family screens and voice. The build and browser tests ran on a copy without `.env.local`:
+December 26, after prescriptions and lab reports. The build and browser tests ran on a copy without `.env.local`:
 
 | Check | Result |
 | --- | --- |
 | `npm run check` | Passed |
-| `npm test` | 386 passed, 52 of them for the database |
-| Browser tests, phone and laptop widths | 104 passed, with pretend Sarvam, Supabase and microphone |
+| `npm test` | 369 passed and 9 failed, and 2 test files could not run, because they describe the old behaviour. All 452 passed before the safety fixes |
+| Browser tests, phone and laptop widths | Not run since the safety fixes. Before them, 108 passed, with pretend Sarvam, Supabase and microphone |
 | `npm run build` | Passed |
 | Real Google sign-in, on this computer | Worked before the code review; tried by Aravindh |
 
@@ -92,6 +97,10 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | `npm run db:fill` and `npm run db:clear`, to fill your own family with made-up papers and empty it again |
+| Dec 26 | Removed the language screen. People sign in from the landing page |
+| Dec 26 | Three safety fixes from the design audit: Ask uses the family's own medicines, real emergency numbers, and no medicine is hidden when its days are over |
+| Dec 26 | Prescriptions and lab reports: photo or PDF, reading, checking, saving, medicine list, Health and all papers |
 | Dec 26 | Family screens, invite links and joining, and a voice kit every feature can share. The second database file, with daily AI limits, is on Supabase |
 | Dec 26 | Family tables, access rules and seven functions, tested as two families with PGlite, then put on Supabase |
 | Dec 26 | Added four skills in `.claude/skills/`: plain screens, security, accessibility and debugging |

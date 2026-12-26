@@ -78,13 +78,12 @@ One row for each uploaded prescription or report.
 | Field | Type | Needed | Notes |
 | --- | --- | --- | --- |
 | `person_id` | person | Yes | Can be corrected when confirming |
+| `file_type` | `image/jpeg`, `application/pdf` | Yes |  |
 | `type` | `prescription`, `lab_report`, `other` | When confirmed |  |
 | `status` | `uploaded`, `reading`, `ready`, `confirmed`, `failed` | Yes |  |
-| `file_path` | text | Yes | Place in private storage |
 | `job_id` | text | No | Document AI job |
-| `attempts`, `claimed_until` | number, time | Yes, no | For the 5-minute check. After 12 tries, about an hour, the paper is marked failed |
+| `attempts`, `claimed_until` | number, time | Yes, no | Not built yet. For the 5-minute check. After 12 tries, about an hour, the paper is marked failed |
 | `draft` | JSON | No | What the AI read; cleared once confirmed |
-| `error_code` | text | No | Why reading failed |
 | `doctor_id` | doctor | For a confirmed prescription | “Unknown doctor” is a valid choice |
 | `lab_name` | text | No |  |
 | `document_date` | date | When confirmed | The date on the paper, not the upload date |
@@ -97,7 +96,6 @@ One row for each uploaded prescription or report.
 | Field | Type | Needed | Notes |
 | --- | --- | --- | --- |
 | `name` | text | Yes | As printed |
-| `name_key` | text | Yes | Simplified name, to suggest a match |
 | `specialty`, `hospital`, `address`, `phone` | text | No | From the paper, or added later |
 
 Two doctors may share a name, so the app asks before joining them.
@@ -118,9 +116,11 @@ One row for each medicine on a confirmed prescription.
 | `days` | number | No | How long it was prescribed for |
 | `ends_on` | date | No | Worked out from the date and days |
 | `purpose` | text | No | Such as “BP” |
-| `purpose_confirmed` | yes/no | Yes | Ask uses only confirmed purposes |
-| `nickname` | text | No | “The small white one” |
-| `edited_by`, `edited_at` | person, time | No | When the admin corrects it |
+| `used_on` | text | No | Such as “both eyes” |
+| `position` | number | Yes | Its place on the paper |
+| `purpose_confirmed` | yes/no | Yes | Not built yet. Only purposes written on the paper are saved, and a person has checked them |
+| `nickname` | text | No | Not built yet. “The small white one” |
+| `edited_by`, `edited_at` | person, time | No | Not built yet. When the admin corrects it |
 | `removed_at` | time | No |  |
 
 The nickname and confirmed purpose are **copied forward** when the same medicine appears on a new prescription, so the family types them once.
@@ -134,11 +134,12 @@ The nickname and confirmed purpose are **copied forward** when the same medicine
 | `person_id` | person | Yes |  |
 | `kind` | `bp`, `sugar_fasting`, `sugar_after_food`, `sugar_random`, `hba1c`, `weight`, `lab` | Yes |  |
 | `label` | text | For `lab` | The test name, such as “Cholesterol” |
-| `value` | number | Yes | For BP, the upper number |
-| `value2` | number | Only for BP | The lower number |
-| `unit` | text | Yes | As printed |
-| `measured_at` | time | Yes |  |
-| `source` | `paper`, `call`, `voice`, `typed` | Yes |  |
+| `value_written` | text | Yes | As printed, because some results are words, such as “Negative” |
+| `value`, `value2` | number | For BP | Not built yet. The upper and lower numbers |
+| `unit` | text | No | As printed |
+| `measured_on` | date | Yes | Papers and calls give a day, not a time |
+| `position` | number | Yes | Its place on the paper |
+| `source` | `paper`, `call`, `voice`, `typed` | Yes | Not built yet. All readings come from papers so far |
 | `record_id`, `recap_id` | record, recap | No | Where it came from |
 | `confirmed_by` | person | Yes |  |
 | `removed_at` | time | No |  |
@@ -274,7 +275,9 @@ create policy people_update_self on people for update to authenticated
 | `peek_invite` | Anyone with the link | Returns names for the join screen; changes nothing |
 | `accept_invite` | Signed in, no family yet | Connects the login to the person and uses up the link |
 | `disconnect_person` | Admin | Signs out a lost phone, and cancels any unused link |
-| `save_reading_result` | Uploader | Moves a paper through its states and stores the draft |
+| `add_paper` | Member | Checks today’s limits, which count papers, and creates the record |
+| `start_reading_paper`, `finish_reading_paper` | Uploader | Move a paper through its states and store the draft |
+| `remove_paper` | Admin; the uploader before it is saved | Hides a paper and everything saved from it |
 | `confirm_prescription`, `confirm_report` | Uploader | Saves every fact and the family news together, and the full name if the person has none |
 | `confirm_recap` | Speaker | Saves the ticked notes and readings |
 | `add_reading`, `record_call` | Member | Saves one reading or call |
@@ -290,7 +293,10 @@ The three lookup functions, `my_person`, `my_family` and `is_admin`, live in a `
 
 ## Current medicines
 
-One view, `current_medicines`, feeds the screens, Ask and the visit card.
+One view, `newest_medicines`, feeds the screens, Ask and the visit card. The real one is in `supabase/migrations/20261226180000_papers.sql`, and differs from this first version in two ways:
+
+- A medicine whose days are over stays in it, and in the main list, with “The 60 days on this prescription ended on 2 December. Ask Dr. Kumar.” The paper gives a supply. Only a doctor can say that a medicine has finished.
+- Two papers that name no doctor are kept apart, because they may come from different doctors.
 
 ```sql
 create view current_medicines with (security_invoker = true) as
@@ -358,7 +364,7 @@ Brand and generic names, such as Telma and Telmisartan, are **not** matched. The
 
 ## Files
 
-The private `papers` bucket stores files as `family_id / record_id`. Storage rules check that the first part is the person’s own family. Only JPG, PNG and PDF up to 10 MB are accepted.
+The private `papers` bucket stores files as `family_id / record_id`. A file can be opened by whoever may see its record. Only the uploader can add one, and only the uploader (before saving) or the admin can remove it. Only JPEG and PDF up to 4 MB are accepted.
 
 ## Background jobs
 
@@ -427,7 +433,7 @@ The other two claim functions follow the same pattern.
 | --- | --- | --- |
 | 1. Family | `families`, `people`, `invites`, `nudges` | Written in `supabase/migrations/20261226100000_family.sql` and tested. On the Supabase project since December 26, 2026 |
 | 2. AI limits | `ai_runs`, and `add_people` | Written in `supabase/migrations/20261226140000_ai_runs_and_add_people.sql` and tested. On the Supabase project since December 26, 2026 |
-| 3. Papers | `records`, `doctors`, `medicines`, `readings`, `updates`, the view and the `papers` bucket | Next |
+| 3. Papers | `records`, `doctors`, `medicines`, `readings`, the view and the `papers` bucket | Written in `supabase/migrations/20261226180000_papers.sql` and on the Supabase project since December 26. `updates` comes with family news |
 | 4. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
 | 5. Visits | `appointments` | Later |
 

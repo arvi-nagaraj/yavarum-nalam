@@ -30,7 +30,7 @@ async function SignedInPerson() {
   const user = await getSignedInUser();
 
   if (!user) {
-    redirect("/welcome");
+    redirect("/");
   }
 
   const name = (await getFamily())?.me.name ?? user.name ?? "";

@@ -6,7 +6,11 @@ import type { Person } from "@/server/db/types";
 
 const PARENTS = ["mother", "father"];
 
-export function findPeople(spokenName: string | null, speaker: Person, people: Person[]) {
+export function findPeople<Member extends Person>(
+  spokenName: string | null,
+  speaker: Person,
+  people: Member[],
+) {
   if (!spokenName) {
     return [];
   }

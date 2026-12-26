@@ -4,7 +4,7 @@
 
 import { createServer } from "node:http";
 import { generateKeyPairSync, randomUUID, sign } from "node:crypto";
-import { json } from "node:stream/consumers";
+import { buffer, json } from "node:stream/consumers";
 import { callAs, createLogin, createTestDatabase, runAs } from "../supabase/test-database.ts";
 
 const PORT = 3102;
@@ -16,6 +16,7 @@ const { publicKey, privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256
 const database = await createTestDatabase();
 /** Which login each sign-in code and refresh token belongs to. */
 const loginsByCode = new Map();
+const storedFiles = new Map();
 
 const server = createServer(async (request, response) => {
   const { pathname, searchParams } = new URL(request.url, ADDRESS);
@@ -49,6 +50,12 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (pathname.startsWith("/storage/v1/object/")) {
+    const path = decodeURIComponent(pathname.slice("/storage/v1/object/".length));
+    await answerFromStorage(request, response, path);
+    return;
+  }
+
   if (pathname.startsWith("/rest/v1/")) {
     await answerFromDatabase(request, response, pathname.slice("/rest/v1/".length), searchParams);
     return;
@@ -75,15 +82,69 @@ async function answerFromDatabase(request, response, name, searchParams) {
     }
 
     const filters = [...searchParams]
-      .filter(([, value]) => value === "is.null")
-      .map(([column]) => `${column} is null`);
+      .filter(([, value]) => value === "is.null" || value.startsWith("eq."))
+      .map(([column, value]) =>
+        value === "is.null" ? `${column} is null` : `${column} = '${value.slice("eq.".length)}'`,
+      );
     const where = filters.length > 0 ? ` where ${filters.join(" and ")}` : "";
     const order = searchParams.get("order")?.replaceAll(".asc", "");
     const sql = `select ${searchParams.get("select")} from ${name}${where}`;
-    const { rows } = await runAs(database, login, order ? `${sql} order by ${order}` : sql);
-    sendJson(response, 200, rows);
+    // PostgreSQL writes the JSON, as it does on Supabase, so dates look the same in the tests.
+    const { rows } = await runAs(
+      database,
+      login,
+      `select coalesce(jsonb_agg(row), '[]') as list
+       from (${order ? `${sql} order by ${order}` : sql}) as row`,
+    );
+    sendJson(response, 200, rows[0].list);
   } catch (error) {
     sendJson(response, 400, { code: error.code, message: error.message });
+  }
+}
+
+/** The files stay in memory, and our own storage rules decide who may add, read or remove one. */
+async function answerFromStorage(request, response, path) {
+  const login = readLogin(request.headers.authorization);
+  const name = path.replace(/^papers\//, "");
+
+  try {
+    if (request.method === "POST") {
+      const form = await new Response(await buffer(request), {
+        headers: { "Content-Type": request.headers["content-type"] },
+      }).formData();
+      const file = [...form.values()].find((value) => typeof value !== "string");
+      await runAs(
+        database,
+        login,
+        "insert into storage.objects (bucket_id, name) values ('papers', $1)",
+        [name],
+      );
+      storedFiles.set(name, Buffer.from(await file.arrayBuffer()));
+      sendJson(response, 200, { Key: path, Id: randomUUID() });
+      return;
+    }
+
+    if (request.method === "DELETE") {
+      const { prefixes } = await json(request);
+      const { rows } = await runAs(
+        database,
+        login,
+        "delete from storage.objects where name = any($1) returning name",
+        [prefixes],
+      );
+      sendJson(response, 200, rows);
+      return;
+    }
+
+    const { rows } = await runAs(
+      database,
+      login,
+      "select name from storage.objects where name = $1",
+      [name],
+    );
+    response.writeHead(rows.length > 0 ? 200 : 400).end(storedFiles.get(rows[0]?.name));
+  } catch (error) {
+    sendJson(response, 403, { statusCode: "403", error: error.code, message: error.message });
   }
 }
 

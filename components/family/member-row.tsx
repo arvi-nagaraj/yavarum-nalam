@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { InviteLink } from "@/components/family/invite-link";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,12 @@ export function MemberRow({ member, canInvite }: { member: FamilyMember; canInvi
     <li className="border-0 border-b border-solid border-line py-3 last:border-b-0">
       <div className="yn-split min-h-tap-main">
         <div className="min-w-0">
-          <p className="voice wrap-anywhere">{member.name}</p>
+          <Link
+            href={`/people/${member.id}/medicines`}
+            className="voice yn-link min-h-0! wrap-anywhere"
+          >
+            {member.name}
+          </Link>
           <p className="body yn-muted">{getStatus(member)}</p>
         </div>
         {canInvite && !member.isMe && !link && (

@@ -55,6 +55,12 @@ const EMERGENCY_STATES: Record<string, { name: string; numbers: EmergencyNumber[
   },
 };
 
+/** The states whose own numbers are known. */
+export const LISTED_STATES = Object.entries(EMERGENCY_STATES).map(([code, { name }]) => ({
+  code,
+  name,
+}));
+
 /** An unknown state gets only 112, which works everywhere. */
 export function findEmergencyNumbers(stateCode: string | undefined) {
   const state = stateCode ? EMERGENCY_STATES[stateCode] : undefined;

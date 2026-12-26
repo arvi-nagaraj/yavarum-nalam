@@ -50,7 +50,7 @@ We plan for 10 active families, about 40 people. We assume a busy day for one fa
 | One sample family | 3 | 20 |
 | The whole app | 150 | 1,500 |
 
-The database counts each kind of use separately, in `start_ai_run`: `voice` (a recording) and `family` (finding people in words) each have the questions-a-day limits. A day starts at midnight in India.
+The database counts each kind of use separately, in `start_ai_run`: `voice` (a recording), `family` (finding people in words) and `ask` (sorting a question) each have the questions-a-day limits. A day starts at midnight in India.
 
 When a limit is reached, ready questions, saved medicines and emergency numbers still work, because they need no AI. The developer gets an alert at half of the whole-app limit.
 
@@ -90,8 +90,8 @@ One set of Next.js pages adapts to phone and laptop. Follow the [final screens](
 
 | Address | Screens | Reads | Calls |
 | --- | --- | --- | --- |
-| `/` | 1 Landing | Nothing | None |
-| `/welcome`, `/join/[token]` | 2 Language, 6 Join | Invite summary | `invites/accept` |
+| `/` | 1 Landing, with Google sign-in | Nothing | None |
+| `/join/[token]` | 6 Join | Invite summary | `invites/accept` |
 | `/auth/callback` | None; finishes Google sign-in | Nothing | None |
 | `/setup` | 3 Your family, 4 Current medicines | People | `people`, `invites`, `records` |
 | `/home` | 5 First day, 7 Home, 28 laptop | Due reminders, next visit, family news | `ask`, `calls`, `nudges/[id]/snooze` |
@@ -121,8 +121,8 @@ Screen 12 is the Telegram conversation, not a page.
 | Component | Behaviour | If it fails |
 | --- | --- | --- |
 | Recorder | Stops at 30 seconds; records in whichever format the browser supports | Microphone refused: shows the typing box |
-| Uploader | Shrinks large photos, then uploads directly to private storage | Keeps the photo on screen and offers “Try again” |
-| Paper status | Checks every 5 seconds while a paper is being read | After 2 minutes, says it will be ready later and lets the person leave |
+| Uploader | Shrinks large photos, then sends them through our server to private storage | Keeps the photo on screen and offers “Try again” |
+| Paper status | Checks every 3 seconds while a paper is being read | After 2 minutes, says it will be ready later and lets the person leave |
 | Player | Plays the spoken answer after a tap; phones often block sound that starts by itself | The answer is always on screen |
 | Call button | Opens the dialer on a phone; shows the number with a copy button on a laptop | The number is always visible |
 
@@ -243,9 +243,10 @@ Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
 
 A paper moves through fixed states: `uploaded`, `reading`, `ready`, `confirmed`, or `failed`.
 
-- **Start:** creates the record, sends the file to Document AI, stores the job ID and moves to `reading`.
+- **Add:** creates the record and stores the file. The browser first shrinks a photo to 2,200 pixels, which also removes its location. Only JPEG and PDF up to 4 MB are accepted, because Vercel limits an upload to 4.5 MB.
+- **Start:** the first status check sends the file to Document AI, with the record's ID as the key, so a repeat is never paid for twice. It stores the job ID and moves to `reading`.
 - **Status:** the browser’s check asks Document AI for progress. When the job finishes, the result is saved once as a draft. A second check at the same moment changes nothing.
-- **Come back later:** the 5-minute check finishes the paper even if nobody opens the app. Opening it checks at once.
+- **Come back later:** opening the paper carries on where it stopped. The 5-minute check, which finishes it when nobody opens the app, comes once the app is online.
 - **Confirm:** one database function saves the doctor, medicines or readings, marks the paper confirmed, and creates the family news. Either all of it is saved or none.
 
 ### Medicine comparer
@@ -324,9 +325,9 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 | `POST /api/family/draft` | Words about a family in; people to check out. Saves nothing | Member |
 | `POST /api/ask` | Text or a ready question in; answer, sources or draft out | Member |
 | `POST /api/speak` | An answer ID in; audio out | Member |
-| `POST /api/records` | Start reading an uploaded paper | Member |
-| `GET /api/records/[id]/status` | Progress, or the draft | Uploader |
-| `POST /api/records/[id]/confirm` | Save the checked paper | Uploader |
+| `POST /api/records` | Store a photo or PDF | Member |
+| `POST /api/records/[id]/status` | Move the reading one step on; says if it is still reading | Uploader |
+| `GET /api/records/[id]/file` | The photo or PDF, never cached | Whoever may see the record |
 | `POST /api/readings` | Save a confirmed reading | Member |
 | `POST /api/calls` | Record that a call happened | Member |
 | `POST /api/recaps` | Words in; draft notes out | Member |
@@ -480,13 +481,13 @@ Every field, access rule, function and index is in [Database design](4-database.
 | Calls and visits | `nudges`, `calls`, `recaps`, `appointments` |
 | News and system | `updates`, `deliveries`, `answers`, `telegram_links`, `telegram_inbox`, `ai_runs` |
 
-One view, `current_medicines`, feeds the screens, Ask and the visit card, so they can never disagree. Steps that must happen fully or not at all, such as confirming a paper or accepting an invite, run as database functions.
+One view, `newest_medicines`, feeds the screens, Ask and the visit card, so they can never disagree. Steps that must happen fully or not at all, such as confirming a paper or accepting an invite, run as database functions.
 
 ### Files
 
 | Bucket | Path | Who can open it |
 | --- | --- | --- |
-| `papers`, private | family / person / record | The family, through a link that lasts 10 minutes |
+| `papers`, private | family / record | The family, through our own `/api/records/[id]/file`, which asks the database each time |
 
 Voice is processed and never stored. Only the text and the confirmed notes are kept.
 

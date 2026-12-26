@@ -4,10 +4,8 @@ import { ApiError } from "@/server/api-error";
 import type { z } from "zod";
 
 type RouteSettings<Input, Output> = {
-  /** Runs before the input is read, for rules such as "not in production". */
-  checkAccess?: () => void;
   /** Reads the request as JSON, unless a route takes something else, such as a recording. */
-  readInput?: (request: Request) => Promise<unknown>;
+  readInput?: (request: Request, parameters: Record<string, string>) => Promise<unknown>;
   schema: z.ZodType<Input>;
   work: (input: Input) => Promise<Output>;
 };
@@ -15,7 +13,10 @@ type RouteSettings<Input, Output> = {
 export function createApiRoute<Input, Output>(settings: RouteSettings<Input, Output>) {
   const readInput = settings.readInput ?? ((request: Request) => request.json());
 
-  return async function handleRequest(request: Request) {
+  return async function handleRequest(
+    request: Request,
+    context?: { params: Promise<Record<string, string>> },
+  ) {
     const requestId = crypto.randomUUID();
     const startedAt = Date.now();
     const { pathname } = new URL(request.url);
@@ -23,8 +24,9 @@ export function createApiRoute<Input, Output>(settings: RouteSettings<Input, Out
       console.info(`${requestId} ${pathname} ${Date.now() - startedAt}ms ${result}`);
 
     try {
-      settings.checkAccess?.();
-      const input = settings.schema.safeParse(await readInput(request).catch(() => null));
+      const input = settings.schema.safeParse(
+        await readInput(request, (await context?.params) ?? {}).catch(() => null),
+      );
 
       if (!input.success) {
         throw new ApiError("invalid_request");

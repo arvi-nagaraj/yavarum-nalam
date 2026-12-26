@@ -1,0 +1,113 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+import { shrinkPhoto } from "@/components/papers/shrink-photo";
+import { Button } from "@/components/ui/button";
+import { Message } from "@/components/ui/message";
+import { useIsReady } from "@/hooks/use-is-ready";
+import { phrases } from "@/shared/phrases/en";
+import { addedPaperSchema, LARGEST_PAPER_BYTES } from "@/shared/schemas/paper";
+import { sendToApi } from "@/shared/send-to-api";
+
+const { papers } = phrases;
+
+type Problem = keyof typeof papers.problems;
+
+export function AddPaper({ personId }: { personId: string }) {
+  const router = useRouter();
+  const isReady = useIsReady();
+  const camera = useRef<HTMLInputElement>(null);
+  const files = useRef<HTMLInputElement>(null);
+  // Ends by itself once the next page is open. Next.js keeps this page, so it may be shown again.
+  const [isAdding, startAdding] = useTransition();
+  const [problem, setProblem] = useState<Problem | null>(null);
+
+  function add(input: HTMLInputElement) {
+    const chosen = input.files?.[0];
+    // Choosing the same file again must still count as a change.
+    input.value = "";
+
+    if (!chosen) {
+      return;
+    }
+
+    setProblem(null);
+    startAdding(async () => {
+      const result = await sendPaper(chosen, personId);
+
+      startAdding(() => {
+        if (typeof result === "string") {
+          setProblem(result);
+        } else {
+          router.push(`/records/${result.recordId}/check`);
+        }
+      });
+    });
+  }
+
+  if (isAdding) {
+    return <Message isWaiting title={papers.adding} />;
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <input
+        ref={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        hidden
+        aria-label={papers.takePhoto}
+        onChange={(event) => add(event.currentTarget)}
+      />
+      <input
+        ref={files}
+        type="file"
+        accept="image/*,application/pdf"
+        hidden
+        aria-label={papers.chooseFile}
+        onChange={(event) => add(event.currentTarget)}
+      />
+      {/* A laptop has no camera to point at a paper. */}
+      <div className="flex flex-col laptop:hidden">
+        <Button isWide disabled={!isReady} onClick={() => camera.current?.click()}>
+          {papers.takePhoto}
+        </Button>
+      </div>
+      <Button look="second" isWide disabled={!isReady} onClick={() => files.current?.click()}>
+        {papers.chooseFile}
+      </Button>
+      {problem && (
+        <p role="alert" className="body-strong">
+          {papers.problems[problem]}
+        </p>
+      )}
+      <p className="small yn-muted yn-center">{papers.privacy}</p>
+    </div>
+  );
+}
+
+async function sendPaper(chosen: File, personId: string) {
+  const isPdf = chosen.type === "application/pdf";
+  const file = isPdf ? chosen : await shrinkPhoto(chosen);
+
+  if (!file) {
+    return "unreadable_file";
+  }
+
+  if (file.size > LARGEST_PAPER_BYTES) {
+    return "too_large";
+  }
+
+  const form = new FormData();
+  form.set("file", file);
+  form.set("personId", personId);
+  const result = await sendToApi("/api/records", form, addedPaperSchema);
+
+  if ("data" in result) {
+    return result.data;
+  }
+
+  return result.code === "limit_reached" ? "limit_reached" : "failed";
+}

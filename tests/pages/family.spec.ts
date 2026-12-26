@@ -212,4 +212,9 @@ test("a new family member can be added later", async ({ page }) => {
   await addByTyping(page, "Paati", "grandmother");
   await expect(page.getByRole("heading", { name: titles.family })).toBeVisible();
   await expect(page.getByRole("listitem")).toHaveCount(3);
+
+  // The page starts fresh each time, without the person added before.
+  await page.getByRole("link", { name: family.addMember }).click();
+  await addByTyping(page, "Arjun", "brother");
+  await expect(page.getByRole("listitem")).toHaveCount(4);
 });

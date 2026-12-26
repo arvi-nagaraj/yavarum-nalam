@@ -9,12 +9,15 @@ const SHE_OR_HE_IN_TAMIL = /^[அஇ]வ(ங்க|ர|ன|ள(?!வு))/;
 const SHE_OR_HE_IN_ENGLISH = /^(she|her|hers|he|him|his)$/i;
 const DOCTOR_WORD = /^(dr|doctor|டாக்டர்)$/i;
 
-type Family = { speaker: Person; people: Person[]; previousPerson?: string | null };
+type Family<Member> = { speaker: Person; people: Member[]; previousPerson?: string | null };
 
 /** Gives the one person meant, or null with the people to choose from. */
-export function resolvePerson(text: string, { speaker, people, previousPerson }: Family) {
+export function resolvePerson<Member extends Person>(
+  text: string,
+  { speaker, people, previousPerson }: Family<Member>,
+) {
   const words = splitWords(text);
-  const named = new Set<Person>();
+  const named = new Set<Member>();
   let hasUnknownFamilyWord = false;
 
   for (const [index, word] of words.entries()) {
@@ -52,7 +55,7 @@ export function resolvePerson(text: string, { speaker, people, previousPerson }:
   };
 }
 
-function findByName(word: string, speaker: Person, people: Person[]) {
+function findByName<Member extends Person>(word: string, speaker: Person, people: Member[]) {
   return people.filter((person) => {
     const names = [speaker.callsThem?.[person.name], person.name, getGivenName(person)];
     // Family words were compared exactly before this, so "பாதி" (half) isn't taken for "Paati".

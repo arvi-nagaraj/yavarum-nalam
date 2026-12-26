@@ -5,14 +5,7 @@ import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
 const { titles } = phrases;
 
 const comingSoonPages = {
-  "/home": titles.home,
   "/calls/new": titles.afterCall,
-  "/people/sample/medicines": titles.medicines,
-  "/people/sample/health": titles.health,
-  "/people/sample/visits": titles.visits,
-  "/people/sample/doctors": titles.doctors,
-  "/people/sample/papers": titles.papers,
-  "/records/sample/check": titles.checkPaper,
   "/emergency": titles.emergency,
 };
 

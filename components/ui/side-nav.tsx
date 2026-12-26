@@ -11,7 +11,7 @@ export function SideNav({ openSection }: { openSection: string | null }) {
         <KolamMark />
         <span className="lead font-serif! font-normal!">{phrases.app.name}</span>
       </div>
-      {[askLink, homeLink, familyLink].map((link) => (
+      {[homeLink, askLink, familyLink].map((link) => (
         <Link
           key={link.href}
           href={link.href}

@@ -4,28 +4,13 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
-import { getWelcomePath } from "@/server/access/get-welcome-path";
+import { getSignInPath } from "@/server/access/get-sign-in-path";
 import { INVITE_COOKIE } from "@/server/access/invite-cookie";
-import { LANGUAGE_COOKIE } from "@/server/access/language-cookie";
 import { isProduction } from "@/server/config";
-import { languageSchema } from "@/shared/languages";
 
-const ONE_YEAR_SECONDS = 365 * 24 * 60 * 60;
 const TEN_MINUTES_SECONDS = 10 * 60;
 
 export async function startGoogleSignIn(form: FormData) {
-  const language = languageSchema.safeParse(form.get("language"));
-
-  // Saved before leaving for Google, so the choice is still there if they cancel.
-  if (language.success) {
-    (await cookies()).set(LANGUAGE_COOKIE, language.data, {
-      httpOnly: true,
-      secure: isProduction(),
-      sameSite: "lax",
-      maxAge: ONE_YEAR_SECONDS,
-    });
-  }
-
   // Someone who starts here is not answering an older invite.
   (await cookies()).delete(INVITE_COOKIE);
 
@@ -49,7 +34,7 @@ async function openGoogle(next: FormDataEntryValue | null) {
   const ourSite = (await headers()).get("origin");
 
   if (!ourSite) {
-    redirect(getWelcomePath({ problem: "sign-in" }));
+    redirect(getSignInPath({ problem: "sign-in" }));
   }
 
   const callback = new URL("/auth/callback", ourSite);
@@ -64,7 +49,7 @@ async function openGoogle(next: FormDataEntryValue | null) {
     options: { redirectTo: callback.href },
   });
 
-  redirect(error ? getWelcomePath({ problem: "sign-in" }) : data.url);
+  redirect(error ? getSignInPath({ problem: "sign-in" }) : data.url);
 }
 
 export async function signOut() {

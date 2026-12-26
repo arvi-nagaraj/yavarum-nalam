@@ -83,7 +83,7 @@ Two more types cover common questions. `ask_recent_news` answers “How is Paati
 
 **What a medicine is for.** Prescriptions often leave out the reason, yet “What is Paati taking for cholesterol?” depends on it. The app suggests a usual purpose for each medicine, and the uploader confirms, changes or clears it. An unconfirmed purpose is never used in an answer.
 
-**What counts as current.** A medicine is current if it is on the latest confirmed prescription from that doctor and its stated duration has not ended. If a newer prescription leaves it out, it stays visible, marked “Not on the latest prescription”, and spoken answers say so too. Answers always include the prescription date.
+**What counts as current.** A medicine is current if it is on the latest confirmed prescription from that doctor. When its stated days are over it stays in the list, with a line that says so and names the doctor to ask. If a newer prescription leaves it out, it stays visible, marked “Not on the latest prescription”, and spoken answers say so too. Answers always include the prescription date.
 
 ## How emergency numbers work
 
@@ -107,8 +107,7 @@ The tables, access rules and key queries are in [Database design](4-database.md)
 
 | Screen | What is on it |
 | --- | --- |
-| Landing | The problem, Ask, how it works |
-| Welcome | Language choice, Google sign-in |
+| Landing | The problem, Google sign-in, Ask, how it works. The language choice comes back when a second language works |
 | Start a family | List of members and an “Add family member” button with what you call them, their name on prescriptions, phone number and consent |
 | Current medicines | Photograph the prescriptions she has now, or choose who is near her and send them a link |
 | Home | Ready questions to ask, call nudge, next appointment, family news. On the first day: add a prescription, resend invites |

@@ -5,6 +5,8 @@ import { describeFamily } from "@/server/sarvam/describe-family";
 import { intentSchema } from "@/server/sarvam/intent-form";
 import type { Person } from "@/server/db/types";
 
+export const INTENT_MODEL = "sarvam-105b";
+
 type Question = { text: string; speaker: Person; people: Person[]; today: string };
 
 export async function requestIntent(question: Question, problem?: string) {

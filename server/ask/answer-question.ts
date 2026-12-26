@@ -8,12 +8,10 @@ import {
 } from "@/server/ask/build-answer";
 import { getSpokenName } from "@/server/ask/find-people";
 import { readIntent } from "@/server/ask/read-intent";
+import { getSpeakerAndPeople } from "@/server/ask/get-speaker-and-people";
 import { resolvePerson } from "@/server/ask/resolve-person";
-import {
-  getCurrentMedicines,
-  getCurrentPerson,
-  getFamilyPeople,
-} from "@/server/sample-family/sample-records";
+import { requireFamily } from "@/server/family/get-family";
+import { getMedicines } from "@/server/medicines/get-medicines";
 import { buildEmergencyAnswer } from "@/shared/emergency-answer";
 import { hasEmergencyWords } from "@/shared/emergency-words";
 import type { Person } from "@/server/db/types";
@@ -29,11 +27,11 @@ const EMERGENCY_INTENT: Intent = {
 };
 
 export async function answerQuestion(question: string): Promise<AskAnswer> {
-  const [speaker, people] = await Promise.all([getCurrentPerson(), getFamilyPeople()]);
+  const { speaker, people } = getSpeakerAndPeople(await requireFamily());
 
   const hasWords = hasEmergencyWords(question);
   const intent = await readIntent(question, speaker, people).catch((error: unknown) => {
-    // When Sarvam is down, the words alone are enough to show the numbers.
+    // When Sarvam is down or today's limit is reached, the words alone are enough to show the numbers.
     if (hasWords) {
       return EMERGENCY_INTENT;
     }
@@ -56,7 +54,7 @@ export async function answerQuestion(question: string): Promise<AskAnswer> {
         return buildWhoAnswer(choices.map((choice) => getSpokenName(choice, speaker)));
       }
 
-      const medicines = await getCurrentMedicines(person);
+      const medicines = await getMedicines(person.id);
       return buildMedicinesAnswer(getSpokenName(person, speaker), medicines, intent);
     }
     // The other types are understood, but their answers aren't built yet.

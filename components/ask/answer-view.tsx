@@ -22,8 +22,8 @@ export function AnswerView({ answer }: { answer: AskAnswer }) {
       <section>
         <h2 className="body-strong yn-muted">{answer.title}</h2>
         <ul>
-          {answer.medicines.map((medicine) => (
-            <MedicineRow key={medicine.name} {...medicine} />
+          {answer.medicines.map(({ id, ...medicine }) => (
+            <MedicineRow key={id} {...medicine} />
           ))}
         </ul>
       </section>

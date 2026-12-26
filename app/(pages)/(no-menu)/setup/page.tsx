@@ -27,7 +27,7 @@ async function SetupStep({ searchParams }: Pick<PageProps<"/setup">, "searchPara
   const user = await getSignedInUser();
 
   if (!user) {
-    redirect("/welcome");
+    redirect("/");
   }
 
   const family = await getFamily();
@@ -45,7 +45,7 @@ async function SetupStep({ searchParams }: Pick<PageProps<"/setup">, "searchPara
   const isFirstTime = family.people.length === 1;
 
   if (!family.me.isAdmin || !(isFirstTime || isAddingMore)) {
-    redirect("/family");
+    redirect("/home");
   }
 
   return <AddPeople />;

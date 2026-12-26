@@ -9,7 +9,7 @@ import { getFamily } from "@/server/family/get-family";
 import { peekInvite } from "@/server/family/peek-invite";
 import { phrases } from "@/shared/phrases/en";
 
-const { join, states, titles, welcome } = phrases;
+const { join, states, titles, signIn } = phrases;
 
 export const metadata = { title: titles.join, robots: { index: false } };
 
@@ -61,7 +61,7 @@ async function Invite({ params, searchParams }: JoinPageProps) {
       <div className="yn-foot">
         {problem && (
           <p role="alert" className="body-strong">
-            {problem === "sign-in" ? welcome.signInFailed : join.failed}
+            {problem === "sign-in" ? signIn.failed : join.failed}
           </p>
         )}
         <JoinChoices

@@ -1,0 +1,71 @@
+import { Button } from "@/components/ui/button";
+import { phrases } from "@/shared/phrases/en";
+import type { ReactNode } from "react";
+
+const { check } = phrases;
+
+type EditableRowProps = {
+  title: string;
+  detail: string;
+  isOpen: boolean;
+  onOpen: () => void;
+  onDone: () => void;
+  /** Missing when it can't be removed. */
+  onRemove?: () => void;
+  /** Shown while a person still has to compare this with the paper. */
+  warning: string | null;
+  /** Missing when something must be filled in first. */
+  onConfirm?: () => void;
+  /** The boxes to edit. */
+  children: ReactNode;
+};
+
+/** One thing read from a paper: shown as a line, and as boxes once someone taps Edit. */
+export function EditableRow(props: EditableRowProps) {
+  const { title, detail, isOpen, onOpen, onDone, onRemove, warning, onConfirm, children } = props;
+
+  return (
+    <div className="yn-check" role="group" aria-label={title}>
+      <div className="yn-split">
+        <div className="min-w-0 wrap-anywhere">
+          <p className="fact">{title}</p>
+          {!isOpen && detail && <p className="body yn-muted">{detail}</p>}
+        </div>
+        {!isOpen && (
+          <Button look="link" aria-label={check.editItem(title)} onClick={onOpen}>
+            {check.edit}
+          </Button>
+        )}
+      </div>
+      {isOpen && (
+        <div className="flex flex-col gap-3 pt-3">
+          {children}
+          <div className="yn-split">
+            <Button look="second" onClick={onDone}>
+              {check.done}
+            </Button>
+            {onRemove && (
+              <Button look="link" aria-label={check.removeItem(title)} onClick={onRemove}>
+                {check.remove}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+      {!isOpen && warning && (
+        <div className="yn-caution body-strong">
+          <span>{warning}</span>
+          {onConfirm && (
+            <button
+              type="button"
+              className="yn-btn yn-btn--compact body-strong"
+              onClick={onConfirm}
+            >
+              {check.itsRight}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

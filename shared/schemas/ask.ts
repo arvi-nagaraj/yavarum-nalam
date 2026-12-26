@@ -10,7 +10,13 @@ const medicinesAnswerSchema = z.object({
   kind: z.literal("medicines"),
   title: z.string(),
   medicines: z.array(
-    z.object({ name: z.string(), when: z.string(), caution: z.string().nullable() }),
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      when: z.string(),
+      otherDoctors: z.string().nullable(),
+      caution: z.string().nullable(),
+    }),
   ),
   sources: z.array(z.string()),
 });

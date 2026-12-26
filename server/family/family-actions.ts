@@ -3,15 +3,12 @@
 
 import { createHash, randomBytes } from "node:crypto";
 import { refresh } from "next/cache";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
-import { LANGUAGE_COOKIE } from "@/server/access/language-cookie";
 import { callFunction } from "@/server/db/call-function";
 import { getJoinPath } from "@/server/family/accept-invite";
 import { tidyPhoneNumber } from "@/server/family/tidy-phone-number";
-import { languageSchema } from "@/shared/languages";
 import { phrases } from "@/shared/phrases/en";
 import { LONGEST_NAME_LETTERS, newPeopleSchema, type NewPeople } from "@/shared/schemas/family";
 
@@ -27,13 +24,11 @@ export async function startFamily(_previousProblem: string | null, form: FormDat
   }
 
   const { name } = details.data;
-  const language = languageSchema.safeParse((await cookies()).get(LANGUAGE_COOKIE)?.value);
 
   try {
     await callFunction(await createServerSupabase(), "create_family", {
       family_name: phrases.setup.familyName(name),
       person_name: name,
-      person_language: language.data ?? "en",
     });
   } catch {
     return "failed";

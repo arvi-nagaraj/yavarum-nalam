@@ -1,9 +1,12 @@
 const STATUS_BY_CODE = {
   invalid_request: 400,
+  invalid_date: 400,
   not_signed_in: 401,
-  not_available: 403,
   not_allowed: 403,
   no_family: 403,
+  paper_not_found: 404,
+  person_not_found: 404,
+  already_saved: 409,
   nothing_heard: 422,
   limit_reached: 429,
   server_error: 500,

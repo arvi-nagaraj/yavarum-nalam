@@ -1,8 +1,8 @@
-import { ComingSoon } from "@/components/ui/coming-soon";
+import { Message } from "@/components/ui/message";
 import { phrases } from "@/shared/phrases/en";
 
 export const metadata = { title: phrases.titles.visits };
 
 export default function VisitsPage() {
-  return <ComingSoon title={phrases.titles.visits} />;
+  return <Message title={phrases.states.comingSoonTitle} text={phrases.states.comingSoonText} />;
 }

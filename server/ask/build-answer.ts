@@ -1,7 +1,13 @@
 // Fills our own sentences with facts from the records. No model writes anything here.
 
+import {
+  describeMedicineTimes,
+  getCaution,
+  getOtherDoctors,
+} from "@/server/medicines/describe-medicine";
+import { formatDate, getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
-import type { Medicine } from "@/server/db/types";
+import type { PersonMedicine } from "@/server/medicines/get-medicines";
 import type { Intent } from "@/server/sarvam/intent-form";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
@@ -13,7 +19,7 @@ const NOW = /^(now|today|currently)$/i;
 
 export function buildMedicinesAnswer(
   personName: string,
-  medicines: Medicine[],
+  medicines: PersonMedicine[],
   { topic, period }: Pick<Intent, "topic" | "period">,
 ): AskAnswer {
   if (medicines.length === 0) {
@@ -57,25 +63,31 @@ function buildMessage(title: string, text: string): AskAnswer {
   return { kind: "message", title, text, phoneNumbers: [] };
 }
 
-function listMedicines(title: string, medicines: Medicine[]): AskAnswer {
-  const sources = medicines.map(({ doctor, prescriptionDate }) =>
-    phrases.ask.source(doctor, formatDate(prescriptionDate)),
+function listMedicines(title: string, medicines: PersonMedicine[]): AskAnswer {
+  const today = getToday();
+  const sources = medicines.map((medicine) =>
+    phrases.ask.source(
+      medicine.doctor_name ?? phrases.medicines.unknownDoctor,
+      formatDate(medicine.document_date, today),
+    ),
   );
 
   return {
     kind: "medicines",
     title,
     medicines: medicines.map((medicine) => ({
-      name: `${medicine.name} ${medicine.strength}`,
-      when: describeTimes(medicine),
-      caution: medicine.onLatestPrescription ? null : answers.notOnLatest(medicine.doctor),
+      id: medicine.id,
+      name: [medicine.name, medicine.strength].filter(Boolean).join(" "),
+      when: describeMedicineTimes(medicine),
+      otherDoctors: getOtherDoctors(medicine, medicines),
+      caution: getCaution(medicine, today),
     })),
     sources: [...new Set(sources)],
   };
 }
 
 /** Empty unless every part of the topic is matched, so a title never claims too much. */
-function findMatches(medicines: Medicine[], topic: string) {
+function findMatches(medicines: PersonMedicine[], topic: string) {
   const matchesByPart = topic
     .toLowerCase()
     .split(/,|&|\/|\band\b|\bor\b|மற்றும்/)
@@ -87,11 +99,9 @@ function findMatches(medicines: Medicine[], topic: string) {
     : [];
 }
 
-function isAbout(medicine: Medicine, topic: string) {
+function isAbout(medicine: PersonMedicine, topic: string) {
   const topicWords = splitWords(topic);
-  // An unconfirmed purpose is only a suggestion, so it must never decide an answer.
-  const purpose = medicine.purposeConfirmed ? medicine.purpose : null;
-  const labels = [medicine.name, purpose, ...medicine.times];
+  const labels = [medicine.name, medicine.purpose, ...medicine.times];
 
   // Whole words only, so "BPH" doesn't match "BP".
   return labels.some(
@@ -101,27 +111,4 @@ function isAbout(medicine: Medicine, topic: string) {
 
 function splitWords(text: string): string[] {
   return text.match(/[\p{L}\p{M}\d]+/gu) ?? [];
-}
-
-function describeTimes({ times, food }: Medicine) {
-  if (times.length === 0) {
-    return answers.noTime;
-  }
-
-  const words = new Intl.ListFormat("en-IN").format(times.map((time) => answers.times[time]));
-  const meal = times.length === 1 ? answers.meals[times[0]] : answers.anyMeal;
-
-  return answers.when(words.charAt(0).toUpperCase() + words.slice(1), food, meal);
-}
-
-/** The year is shown only when it isn't this year, so an old prescription looks old. */
-function formatDate(date: string) {
-  const isThisYear = new Date(date).getFullYear() === new Date().getFullYear();
-
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: isThisYear ? undefined : "numeric",
-    timeZone: "Asia/Kolkata",
-  }).format(new Date(date));
 }
