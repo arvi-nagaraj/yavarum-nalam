@@ -53,7 +53,7 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
           describeMedicine(medicine, medicines, today, phrases),
         )}
       />
-      <ButtonLink look="link" href={recordsPage}>
+      <ButtonLink look="link" icon="file" href={recordsPage}>
         {phrases.titles.papers}
       </ButtonLink>
       {/* A laptop has it in its side menu. */}

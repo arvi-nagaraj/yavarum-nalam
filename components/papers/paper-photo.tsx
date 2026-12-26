@@ -1,14 +1,21 @@
 "use client";
 
 import Image from "next/image";
+import { Icon } from "@/components/ui/icon";
+import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { useIsLaptop } from "@/hooks/use-is-laptop";
 import { usePhrases } from "@/hooks/use-phrases";
+import type { ReactNode } from "react";
 import type { PaperRecord } from "@/server/papers/get-papers";
 
-type PaperPhotoProps = { paper: Pick<PaperRecord, "id" | "file_type">; isWhole?: boolean };
+type PaperPhotoProps = {
+  paper: Pick<PaperRecord, "id" | "file_type">;
+  isWhole?: boolean;
+  children?: ReactNode;
+};
 
-/** The paper itself. A phone shows the top of a photo, or a link to a PDF. A tap opens all of it. */
-export function PaperPhoto({ paper, isWhole = false }: PaperPhotoProps) {
+/** The paper itself, with anything else to do with it beside the way to open it. A phone shows the top of a photo, or a link to a PDF. A tap opens all of it. */
+export function PaperPhoto({ paper, isWhole = false, children }: PaperPhotoProps) {
   const { papers } = usePhrases();
   const isLaptop = useIsLaptop();
   const address = `/api/records/${paper.id}/file`;
@@ -43,9 +50,31 @@ export function PaperPhoto({ paper, isWhole = false }: PaperPhotoProps) {
           />
         </div>
       )}
-      <a className="yn-link body-strong self-start" href={address} target="_blank" rel="noreferrer">
-        {isPdf ? papers.openPdf : papers.openPhoto}
-      </a>
+      <div className="yn-split">
+        {isPdf && !isLaptop ? (
+          // Nothing else on a phone shows that there is a document, so this keeps its words.
+          <a
+            className="yn-link body-strong gap-2 self-start"
+            href={address}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Icon name="file" size={22} />
+            {papers.openPdf}
+          </a>
+        ) : (
+          <a
+            className={ROUND_BUTTON_CLASSES.plain}
+            aria-label={isPdf ? papers.openPdf : papers.openPhoto}
+            href={address}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Icon name="expand" />
+          </a>
+        )}
+        {children}
+      </div>
     </div>
   );
 }

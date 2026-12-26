@@ -52,7 +52,9 @@ async function PaperToCheck({ params }: Pick<CheckPaperPageProps, "params">) {
       <BackLink href={`/people/${paper.person_id}/records`} aria-label={titles.papers} />
       <div className="grid flex-1 content-start gap-5 laptop:grid-cols-2 laptop:gap-7">
         <div className="self-start laptop:sticky laptop:top-5">
-          <PaperPhoto paper={paper} />
+          <PaperPhoto paper={paper}>
+            <RemovePaper recordId={paper.id} name={namePaper(draft?.type, phrases)} />
+          </PaperPhoto>
         </div>
         <div className="flex flex-col gap-4">
           {paper.status === "failed" && <p className="body-strong">{check.unreadable}</p>}
@@ -66,9 +68,6 @@ async function PaperToCheck({ params }: Pick<CheckPaperPageProps, "params">) {
             doctors={doctors}
             today={getToday()}
           />
-          <div className="mt-5 border-t border-line pt-3">
-            <RemovePaper recordId={paper.id} name={namePaper(draft?.type, phrases)} />
-          </div>
         </div>
       </div>
     </>

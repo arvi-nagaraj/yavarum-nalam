@@ -3,8 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { Icon } from "@/components/ui/icon";
-import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
+import { IconButton } from "@/components/ui/icon-button";
 import { saveDoctorPhone, type DoctorPhoneProblem } from "@/server/doctors/doctor-actions";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -31,14 +30,12 @@ export function DoctorPhone({ doctorId, name, phone }: DoctorPhoneProps) {
     return (
       <div className="flex items-center gap-1">
         <p className="body">{phone}</p>
-        <button
-          type="button"
-          aria-label={fill(doctors.changeNumberFor, { name })}
+        <IconButton
+          icon="change"
+          look="plain"
+          label={fill(doctors.changeNumberFor, { name })}
           onClick={() => setIsEditing(true)}
-          className={ROUND_BUTTON_CLASSES.plain}
-        >
-          <Icon name="change" />
-        </button>
+        />
       </div>
     );
   }
@@ -77,9 +74,7 @@ export function DoctorPhone({ doctorId, name, phone }: DoctorPhoneProps) {
         <Button type="submit" disabled={isSaving}>
           {doctors.saveNumber}
         </Button>
-        <Button look="link" onClick={() => setIsEditing(false)}>
-          {doctors.cancel}
-        </Button>
+        <IconButton icon="close" label={doctors.cancel} onClick={() => setIsEditing(false)} />
       </div>
     </form>
   );

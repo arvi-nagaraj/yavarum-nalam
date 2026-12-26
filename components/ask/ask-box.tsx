@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { KolamMark } from "@/components/ui/kolam-mark";
 import { ICON_TIP, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { useSpeech } from "@/hooks/use-speech";
@@ -82,9 +82,7 @@ export function AskBox(props: AskBoxProps) {
         )}
       </div>
       {speech.isRecording && (
-        <Button look="link" onClick={speech.cancel}>
-          {voice.cancel}
-        </Button>
+        <IconButton icon="close" label={voice.cancel} onClick={speech.cancel} />
       )}
       <div aria-live="polite">
         {speech.isTooQuiet && <p className="body">{voice.tooQuiet}</p>}

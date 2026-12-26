@@ -27,10 +27,11 @@ import { ResultFields } from "@/components/papers/result-fields";
 import { WhosePaper } from "@/components/papers/whose-paper";
 import { Button } from "@/components/ui/button";
 import { EditableRow } from "@/components/ui/editable-row";
+import { IconButton } from "@/components/ui/icon-button";
 import { SelectField } from "@/components/ui/select-field";
 import { savePaper } from "@/server/papers/paper-actions";
 import { describeDays, describeTimes } from "@/shared/describe-times";
-import { formatDate } from "@/shared/format-date";
+import { formatDate, formatWrittenDate } from "@/shared/format-date";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
 import { PAPER_TYPES, type PaperDraft } from "@/shared/schemas/paper";
@@ -262,11 +263,17 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
                 </EditableRow>
               ))}
           </div>
-          <Button look="link" onClick={isReport ? addResult : addMedicine}>
-            {isReport ? check.addResult : check.addMedicine}
-          </Button>
+          <IconButton
+            icon="add"
+            label={isReport ? check.addResult : check.addMedicine}
+            onClick={isReport ? addResult : addMedicine}
+          />
           {draft?.nextVisit && !isReport && (
-            <p className="body">{fill(check.nextVisit, { date: draft.nextVisit })}</p>
+            <p className="body">
+              {fill(check.nextVisit, {
+                date: formatWrittenDate(draft.nextVisit, today, phrases.language),
+              })}
+            </p>
           )}
         </>
       )}

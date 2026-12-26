@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { QuestionDialog } from "@/components/ui/question-dialog";
 import { saveCallNote } from "@/server/calls/call-actions";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -14,9 +15,13 @@ export function RemoveNote({ callId, nextPage }: { callId: string; nextPage: str
 
   return (
     <>
-      <Button look="link" onClick={() => dialog.current?.showModal()}>
-        {calls.removeNote}
-      </Button>
+      <IconButton
+        icon="remove"
+        look="plain"
+        label={calls.removeNote}
+        isTipOnLeft
+        onClick={() => dialog.current?.showModal()}
+      />
       <QuestionDialog element={dialog} question={calls.removeQuestion}>
         {hasFailed && (
           <p role="alert" className="body">

@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { PersonTabs } from "@/components/people/person-tabs";
 import { BackLink } from "@/components/ui/back-link";
-import { ButtonLink } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Loading } from "@/components/ui/loading";
+import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { findPersonForPage } from "@/server/family/find-person";
 import { getPhrases } from "@/server/language/get-phrases";
 
@@ -33,9 +35,13 @@ async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
       <div className="flex w-full max-w-page flex-col px-5 laptop:px-7">
         <div className="yn-split">
           <BackLink href="/family" aria-label={phrases.menu.family} />
-          <ButtonLink look="link" href={`/people/${person.id}/details`}>
-            {phrases.titles.details}
-          </ButtonLink>
+          <Link
+            href={`/people/${person.id}/details`}
+            aria-label={phrases.titles.details}
+            className={`${ROUND_BUTTON_CLASSES.onHeader} ${TIP_ON_LEFT}`}
+          >
+            <Icon name="details" />
+          </Link>
         </div>
         <h1 className="title wrap-anywhere">{person.name}</h1>
         {person.fullName && person.fullName !== person.name && (

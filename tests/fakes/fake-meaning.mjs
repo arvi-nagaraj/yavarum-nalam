@@ -7,7 +7,10 @@ const papers = JSON.parse(readFileSync(new URL("../data/papers.json", import.met
 const medicines = papers.flatMap(({ expected }) => expected.medicines ?? []);
 const results = papers.flatMap(({ expected }) => expected.results ?? []);
 
-export function createFakeMeaning({ medicines: rows, tests, patient, people, doctor, doctors }) {
+export function createFakeMeaning(paper) {
+  // Only the parts that are on the paper are asked about.
+  const { medicines: rows = [], tests = [], people = [], doctors = [], patient, doctor } = paper;
+
   return JSON.stringify({
     medicines: rows.map(({ row, times, food, days }) => ({
       row,
@@ -19,21 +22,25 @@ export function createFakeMeaning({ medicines: rows, tests, patient, people, doc
     })),
     tests: tests.map(({ row, name }) => ({
       row,
+      nameWritten: name,
+      whatItMeasures: null,
       kind: results.find(({ test }) => test === name)?.kind ?? null,
     })),
-    samePeople: findSameNames(people, patient),
-    sameDoctors: findSameNames(doctors, doctor.name),
+    people: compareNames(people, patient),
+    doctors: compareNames(doctors, doctor?.name),
   });
 }
 
-function findSameNames(rows, nameOnPaper) {
+function compareNames(rows, nameOnPaper) {
   const simplify = (name) =>
     name
       .toLowerCase()
       .replace(/^(mrs|mr|ms|dr)\b\.?/, "")
       .replace(/[ .]/g, "");
 
-  return rows
-    .filter(({ name }) => nameOnPaper && simplify(name) === simplify(nameOnPaper))
-    .map(({ label }) => label);
+  return rows.map(({ label, name }) => ({
+    label,
+    name,
+    isSameName: Boolean(nameOnPaper) && simplify(name) === simplify(nameOnPaper),
+  }));
 }

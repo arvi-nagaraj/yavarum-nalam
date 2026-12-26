@@ -44,7 +44,9 @@ async function Papers({ params }: Pick<PapersPageProps, "params">) {
         <MiddleBlock>
           <p className="body yn-muted laptop:text-center">{words.emptyText}</p>
           <AddPaper personId={person.id} />
-          <UnsavedPapers papers={toCheck} today={today} />
+          <div className="pt-5 empty:hidden">
+            <UnsavedPapers papers={toCheck} today={today} />
+          </div>
         </MiddleBlock>
       </>
     );
@@ -56,7 +58,7 @@ async function Papers({ params }: Pick<PapersPageProps, "params">) {
       <div className="flex w-full max-w-read-width flex-col gap-5">
         <div className="yn-split flex-wrap">
           <h1 className="title">{titles.papers}</h1>
-          <AddPaper personId={person.id} isQuiet />
+          <AddPaper personId={person.id} isQuiet isAtRightEdge />
         </div>
         <UnsavedPapers papers={toCheck} today={today} />
         <section>

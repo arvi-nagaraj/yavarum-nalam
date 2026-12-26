@@ -69,9 +69,13 @@ export async function runTest() {
   tests.forEach((test, row) =>
     compare(`hard: ${hardWords.written.tests[row].name}`, test.kind, got.tests[row]?.kind),
   );
-  compare("hard: patient", samePeople, got.samePeople);
-  compare("hard: doctor", sameDoctors, got.sameDoctors);
+  compare("hard: patient", samePeople, listSame(got.people));
+  compare("hard: doctor", sameDoctors, listSame(got.doctors));
 
   console.info(`${total - wrong.length} of ${total} right. Hard words took ${tookMilliseconds} ms`);
   console.info(JSON.stringify(wrong, null, 1));
+}
+
+function listSame(answers: { label: string; isSameName: boolean }[]) {
+  return answers.filter(({ isSameName }) => isSameName).map(({ label }) => label);
 }

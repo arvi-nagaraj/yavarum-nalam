@@ -83,9 +83,9 @@ async function People() {
       )}
       {/* A laptop has these in its side menu. */}
       <div className="mt-auto flex justify-between pt-5 laptop:hidden">
-        <ButtonLink look="link" icon="settings" href="/settings">
-          {menu.settings}
-        </ButtonLink>
+        <Link href="/settings" aria-label={menu.settings} className={ROUND_BUTTON_CLASSES.plain}>
+          <Icon name="settings" />
+        </Link>
         <ButtonLink look="link" icon="firstAid" href="/emergency">
           {menu.emergency}
         </ButtonLink>

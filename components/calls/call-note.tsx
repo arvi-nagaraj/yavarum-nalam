@@ -3,9 +3,8 @@
 import { useState, useTransition } from "react";
 import { RemoveNote } from "@/components/calls/remove-note";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { MiddleBlock } from "@/components/ui/middle-block";
-import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
 import { saveCallNote, undoCall } from "@/server/calls/call-actions";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -46,9 +45,14 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
               {calls.saved}
             </p>
             {canUndo && (
-              <Button look="link" disabled={isSaving} onClick={() => run(() => undoCall(callId))}>
-                {calls.undo}
-              </Button>
+              <IconButton
+                icon="undo"
+                look="plain"
+                label={calls.undo}
+                isTipOnLeft
+                disabled={isSaving}
+                onClick={() => run(() => undoCall(callId))}
+              />
             )}
           </div>
           {problem}
@@ -96,14 +100,11 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
       {problem}
       <div className="flex items-center gap-4">
         {!savedNote && (
-          <button
-            type="button"
-            aria-label={step === "checking" ? calls.sayAgain : calls.talkInstead}
+          <IconButton
+            icon="ask"
+            label={step === "checking" ? calls.sayAgain : calls.talkInstead}
             onClick={() => setStep("talking")}
-            className={ROUND_BUTTON_CLASSES.second}
-          >
-            <Icon name="ask" />
-          </button>
+          />
         )}
         <Button type="submit" isWide disabled={isSaving}>
           {isSaving ? check.saving : calls.saveNote}

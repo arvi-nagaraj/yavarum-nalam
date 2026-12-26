@@ -52,8 +52,8 @@ async function SavedPaper({ params }: Pick<PaperPageProps, "params">) {
   return (
     <>
       <BackLink href={`/people/${paper.person_id}/records`} aria-label={titles.papers} />
-      {/* On a laptop the paper is on the right, beside its details and the way to remove it. */}
-      <div className="flex flex-col gap-4 laptop:grid laptop:grid-cols-2 laptop:grid-rows-[auto_1fr] laptop:items-start laptop:gap-x-7">
+      {/* On a laptop the paper is on the right, beside its details. */}
+      <div className="flex flex-col gap-4 laptop:grid laptop:grid-cols-2 laptop:items-start laptop:gap-x-7">
         <div className="flex flex-col gap-4">
           <h1 className="title">{title}</h1>
           <div>
@@ -63,14 +63,13 @@ async function SavedPaper({ params }: Pick<PaperPageProps, "params">) {
             )}
           </div>
         </div>
-        <div className="laptop:col-start-2 laptop:row-span-2 laptop:row-start-1">
-          <PaperPhoto paper={paper} isWhole />
+        <div className="laptop:col-start-2">
+          <PaperPhoto paper={paper} isWhole>
+            {family.me.isAdmin && (
+              <RemovePaper recordId={paper.id} name={namePaper(paper.type, phrases)} />
+            )}
+          </PaperPhoto>
         </div>
-        {family.me.isAdmin && (
-          <div className="laptop:col-start-1">
-            <RemovePaper recordId={paper.id} name={namePaper(paper.type, phrases)} />
-          </div>
-        )}
       </div>
     </>
   );

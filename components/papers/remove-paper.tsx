@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { QuestionDialog } from "@/components/ui/question-dialog";
 import { removePaper } from "@/server/papers/paper-actions";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -27,9 +28,13 @@ export function RemovePaper({ recordId, name }: RemovePaperProps) {
 
   return (
     <>
-      <Button look="link" onClick={() => dialog.current?.showModal()}>
-        {fill(papers.removePaper, { paper: name })}
-      </Button>
+      <IconButton
+        icon="remove"
+        look="plain"
+        label={fill(papers.removePaper, { paper: name })}
+        isTipOnLeft
+        onClick={() => dialog.current?.showModal()}
+      />
       <QuestionDialog element={dialog} question={fill(papers.removeQuestion, { paper: name })}>
         {hasFailed && (
           <p role="alert" className="body">

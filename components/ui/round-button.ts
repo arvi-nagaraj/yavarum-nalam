@@ -14,6 +14,8 @@ export const ROUND_BUTTON_CLASSES = {
   second: `${ROUND} ${QUIET}`,
   /** Second on a phone, where calling comes first. A laptop can't call. */
   mainOnLaptop: `${ROUND} ${QUIET} laptop:border-action laptop:bg-action laptop:text-on-action`,
+  onHeader:
+    "yn-icon-tip flex size-(--tap-min) flex-none items-center justify-center rounded-pill text-on-header",
   /** Beside the one thing it changes, where a circle would be too much. */
   plain:
     "yn-icon-tip flex size-(--tap-min) flex-none cursor-pointer items-center justify-center rounded-pill border-0 bg-transparent p-0 text-action",

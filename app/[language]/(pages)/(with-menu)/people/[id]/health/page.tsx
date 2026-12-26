@@ -1,11 +1,14 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { PersonNotes } from "@/components/calls/person-notes";
 import { ButtonLink } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
 import { MiddleBlock } from "@/components/ui/middle-block";
 import { ResultRow } from "@/components/ui/result-row";
 import { getCalls } from "@/server/calls/get-calls";
+import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { findPersonForPage } from "@/server/family/find-person";
 import { describeReading } from "@/server/health/describe-reading";
 import { getReadings } from "@/server/health/get-readings";
@@ -66,11 +69,9 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
           </ul>
         </section>
       )}
-      <div className="yn-foot">
-        <ButtonLink look="link" href={recordsPage}>
-          {health.add}
-        </ButtonLink>
-      </div>
+      <Link href={recordsPage} aria-label={health.add} className={ROUND_BUTTON_CLASSES.second}>
+        <Icon name="add" />
+      </Link>
     </>
   );
 }

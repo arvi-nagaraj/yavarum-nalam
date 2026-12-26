@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { shrinkPhoto } from "@/components/papers/shrink-photo";
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { Message } from "@/components/ui/message";
-import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { useIsReady } from "@/hooks/use-is-ready";
 import { usePhrases } from "@/hooks/use-phrases";
 import { addedPaperSchema, LARGEST_PAPER_BYTES } from "@/shared/schemas/paper";
@@ -17,11 +16,12 @@ type Problem = keyof Phrases["papers"]["problems"];
 
 type AddPaperProps = {
   personId: string;
-  /** For a page where adding is not the main thing to do. A phone then shows only icons. */
+  /** For a page where adding is not the main thing to do. It then shows only icons. */
   isQuiet?: boolean;
+  isAtRightEdge?: boolean;
 };
 
-export function AddPaper({ personId, isQuiet = false }: AddPaperProps) {
+export function AddPaper({ personId, isQuiet = false, isAtRightEdge = false }: AddPaperProps) {
   const { papers } = usePhrases();
   const router = useRouter();
   const isReady = useIsReady();
@@ -79,46 +79,52 @@ export function AddPaper({ personId, isQuiet = false }: AddPaperProps) {
       />
       {isQuiet && (
         <div className="flex gap-5 laptop:hidden">
-          <button
-            type="button"
-            aria-label={papers.takePhoto}
+          <IconButton
+            icon="camera"
+            look="main"
+            label={papers.takePhoto}
             disabled={!isReady}
             onClick={() => camera.current?.click()}
-            className={ROUND_BUTTON_CLASSES.main}
-          >
-            <Icon name="camera" />
-          </button>
-          <button
-            type="button"
-            aria-label={papers.chooseFile}
+          />
+          <IconButton
+            icon="file"
+            label={papers.chooseFile}
             disabled={!isReady}
             onClick={() => files.current?.click()}
-            className={ROUND_BUTTON_CLASSES.second}
-          >
-            <Icon name="file" />
-          </button>
+          />
         </div>
       )}
       {!isQuiet && (
         <div className="flex flex-col gap-3 laptop:hidden">
-          <Button isWide disabled={!isReady} onClick={() => camera.current?.click()}>
+          <Button icon="camera" isWide disabled={!isReady} onClick={() => camera.current?.click()}>
             {papers.takePhoto}
           </Button>
-          <Button look="second" isWide disabled={!isReady} onClick={() => files.current?.click()}>
+          <Button
+            icon="file"
+            look="second"
+            isWide
+            disabled={!isReady}
+            onClick={() => files.current?.click()}
+          >
             {papers.chooseFile}
           </Button>
         </div>
       )}
       {/* A laptop has no camera to point at a paper, so a file is the main way there. */}
       <div className="hidden laptop:block">
-        <Button
-          look={isQuiet ? "second" : "main"}
-          isWide={!isQuiet}
-          disabled={!isReady}
-          onClick={() => files.current?.click()}
-        >
-          {isQuiet ? papers.addTitle : papers.chooseFile}
-        </Button>
+        {isQuiet ? (
+          <IconButton
+            icon="add"
+            label={papers.addTitle}
+            isTipOnLeft={isAtRightEdge}
+            disabled={!isReady}
+            onClick={() => files.current?.click()}
+          />
+        ) : (
+          <Button icon="file" isWide disabled={!isReady} onClick={() => files.current?.click()}>
+            {papers.chooseFile}
+          </Button>
+        )}
       </div>
       {problem && (
         <p role="alert" className="body-strong yn-center">

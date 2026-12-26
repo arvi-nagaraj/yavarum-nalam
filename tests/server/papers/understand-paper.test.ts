@@ -34,9 +34,13 @@ const MEANING = {
     { row: 1, timesWritten: null, amounts: null, times: ["night"], food: "before", days: 5 },
     { row: 0, timesWritten: null, amounts: null, times: ["morning"], food: "after", days: 7 },
   ],
-  tests: [{ row: 0, kind: "sugar_fasting" }],
-  samePeople: ["P1", "P9"],
-  sameDoctors: ["D1"],
+  tests: [{ row: 0, nameWritten: "FBS", whatItMeasures: null, kind: "sugar_fasting" }],
+  people: [
+    { label: "P1", name: "Akhila R", isSameName: true },
+    { label: "P2", name: "Ramesh K", isSameName: false },
+    { label: "P9", name: "Nobody", isSameName: true },
+  ],
+  doctors: [{ label: "D1", name: "Dr. Kumar", isSameName: true }],
 };
 
 const reply = (meaning: object) =>

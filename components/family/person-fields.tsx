@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Icon } from "@/components/ui/icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { SelectField } from "@/components/ui/select-field";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -81,13 +81,13 @@ export function PersonFields({ person, number, onChange, onRemove }: PersonField
           </div>
         </details>
         {onRemove && (
-          <Button
-            look="link"
-            aria-label={fill(setup.removePerson, { name: title })}
+          <IconButton
+            icon="remove"
+            look="plain"
+            label={fill(setup.removePerson, { name: title })}
+            isTipOnLeft
             onClick={onRemove}
-          >
-            {setup.remove}
-          </Button>
+          />
         )}
       </div>
     </fieldset>

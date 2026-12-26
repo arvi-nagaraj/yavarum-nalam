@@ -59,9 +59,9 @@ export async function understandPaper(
     testKinds: written.tests.map(
       ({ row, name }) => (name && meaning?.tests.find((test) => test.row === row)?.kind) || "",
     ),
-    possiblePeople: meaning && findLabelled("P", people, written.patient, meaning.samePeople),
+    possiblePeople: meaning && findLabelled("P", people, written.patient, meaning.people),
     possibleDoctors:
-      meaning && findLabelled("D", family.doctors, written.doctor.name, meaning.sameDoctors),
+      meaning && findLabelled("D", family.doctors, written.doctor.name, meaning.doctors),
   };
 }
 
@@ -90,8 +90,10 @@ function findLabelled(
   letter: string,
   rows: { id: string }[],
   nameOnPaper: string | null,
-  labels: string[],
+  answers: { label: string; isSameName: boolean }[],
 ) {
+  const labels = answers.flatMap(({ label, isSameName }) => (isSameName ? [label] : []));
+
   // Without a name on the paper, a match could only be a guess.
   return nameOnPaper?.trim()
     ? rows.filter((_row, index) => labels.includes(`${letter}${index + 1}`)).map(({ id }) => id)

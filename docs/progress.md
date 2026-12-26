@@ -111,6 +111,8 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | More icons in place of words on every screen: add, remove, open, undo, cancel, share and details. The next visit shows as “29 December” |
+| Dec 26 | Sarvam is asked only about what is on the document, and compares one name at a time. Before, a report without medicines was matched to everyone, and Haemoglobin was sometimes sorted as HbA1c. Real Sarvam: 66 of 73 right, up from 57. Reports saved before this may have a wrong kind of test. 345 unit and database tests pass; the browser tests have not finished |
 | Dec 26 | The page with someone’s prescriptions and reports is now at `/people/[id]/records`, not `/papers`. On a laptop it is one list, with the add button beside the title |
 | Dec 26 | “May be incomplete” is gone from the Medicines page, because it confused more than it helped |
 | Dec 26 | Plainer screens after a review of every page: icons in place of repeated words, one tooltip style for laptops, and less text. Signing out of the demo asks first, making an invite link says it stops the old one, and a document that can’t be read says so in its title. `check` passes, and the screens were looked at on phone and laptop widths with the stand-ins. The tests were not run |

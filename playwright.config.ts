@@ -33,6 +33,8 @@ export default defineConfig({
       // These win over .env.local, so tests never reach the real Sarvam or Supabase.
       env: {
         SARVAM_MODE: "fake",
+        // The stand-in signs in with Google, whatever .env.local says.
+        SIGN_IN_MODE: "google",
         NEXT_PUBLIC_SUPABASE_URL: FAKE_SUPABASE_URL,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "no-key",
       },

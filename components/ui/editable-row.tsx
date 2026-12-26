@@ -1,8 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
+import { IconButton } from "@/components/ui/icon-button";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
 import type { ReactNode } from "react";
@@ -39,14 +38,13 @@ export function EditableRow(props: EditableRowProps) {
           {!isOpen && detail && <p className={isDetailMain ? "fact" : "body yn-muted"}>{detail}</p>}
         </div>
         {!isOpen && (
-          <button
-            type="button"
-            aria-label={fill(check.editItem, { name: title })}
+          <IconButton
+            icon="change"
+            look="plain"
+            label={fill(check.editItem, { name: title })}
+            isTipOnLeft
             onClick={onOpen}
-            className={`${ROUND_BUTTON_CLASSES.plain} ${TIP_ON_LEFT}`}
-          >
-            <Icon name="change" />
-          </button>
+          />
         )}
       </div>
       {isOpen && (
@@ -57,13 +55,13 @@ export function EditableRow(props: EditableRowProps) {
               {check.done}
             </Button>
             {onRemove && (
-              <Button
-                look="link"
-                aria-label={fill(check.removeItem, { name: title })}
+              <IconButton
+                icon="remove"
+                look="plain"
+                label={fill(check.removeItem, { name: title })}
+                isTipOnLeft
                 onClick={onRemove}
-              >
-                {check.remove}
-              </Button>
+              />
             )}
           </div>
         </div>

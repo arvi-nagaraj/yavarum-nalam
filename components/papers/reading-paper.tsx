@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, ButtonLink } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { Message } from "@/components/ui/message";
 import { usePaperReading } from "@/hooks/use-paper-reading";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -33,10 +34,10 @@ export function ReadingPaper({ recordId, onFinished, onTypeInstead }: ReadingPap
       title={isSlow ? papers.readingTitle : papers.readingStoppedTitle}
       text={isSlow ? papers.readingSlow : papers.readingStopped}
     >
-      <Button onClick={tryAgain}>{states.tryAgain}</Button>
-      <Button look="link" onClick={onTypeInstead}>
-        {papers.typeInstead}
-      </Button>
+      <div className="flex items-center gap-4">
+        <Button onClick={tryAgain}>{states.tryAgain}</Button>
+        <IconButton icon="keyboard" label={papers.typeInstead} onClick={onTypeInstead} />
+      </div>
     </Message>
   );
 }
