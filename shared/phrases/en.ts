@@ -95,11 +95,13 @@ export const phrases = {
     nameLabel: "What does your family call you?",
     familyName: "{name}’s family",
     start: "Start a family",
-    everyoneSees: "Everyone you add can see the family’s records.",
-    usesSarvam:
-      "Nalam AI reads prescriptions and reports, and understands speech. It uses Sarvam, an Indian AI service.",
-    invitedTitle: "Were you invited?",
-    invitedText: "Open the link you were sent instead.",
+    invitedTitle: "Already invited?",
+    invitedText: "Open the invite link your family sent you. You don’t need to start a new family.",
+    familySeesTitle: "The whole family sees everything",
+    familySeesText: "Everyone who joins can see all the medicines, reports and notes.",
+    sarvamTitle: "Sarvam’s AI reads and listens",
+    sarvamText:
+      "Your photos, voice and questions are sent to Sarvam. We don’t keep your voice recordings.",
     talkTitle: "Who is in your family?",
     talkExample: "“My father, we call him Appa. My grandmother, Paati. And my brother Arjun.”",
     making: "Nalam AI is making the list",
@@ -119,7 +121,8 @@ export const phrases = {
     removePerson: "Remove {name}",
     addAnother: "Add another family member",
     sayMore: "Say more",
-    agree: "I’ve asked them, and they said yes to keeping their health records here",
+    agree:
+      "I’ve asked them. They agree to keep their health records here, where the whole family can see them",
     save: "Add {count} people",
     saveOne: "Add 1 person",
     saving: "Adding",
@@ -160,7 +163,7 @@ export const phrases = {
     cancel: "Cancel",
     typeInstead: "Type instead",
     privacyLabel: "About your recording",
-    privacy: "Your recording isn’t saved.",
+    privacy: "We don’t keep your recording.",
     tooQuiet: "We can’t hear you. Come closer to the phone.",
     quote: "“{text}”",
     problems: {

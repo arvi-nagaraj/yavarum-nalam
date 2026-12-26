@@ -9,7 +9,6 @@
     "titles.join": "உங்க குடும்பத்துல சேருங்க",
     "titles.health": "ஹெல்த்",
     "titles.visits": "விசிட்",
-    "setup.usesSarvam": "Nalam AI பிரிஸ்கிரிப்ஷனையும் ரிப்போர்ட்டையும் படிக்கும், நீங்க பேசுறதையும் புரிஞ்சுக்கும். இதுக்கு Sarvam-ங்கிற இந்திய AI சேவையை பயன்படுத்துது.",
     "setup.relation": "என்ன உறவு",
     "relations.aunt": "அத்தை / சித்தி / பெரியம்மா",
     "relations.uncle": "மாமா / சித்தப்பா / பெரியப்பா",
@@ -102,7 +101,18 @@
     "setup.choose": "தேர்வு",
     "check.choose": "தேர்வு",
     "search.landingTitle": "உங்க குடும்பத்தோட மருந்துகளும் ரிப்போர்ட்டுகளும் ஒரே இடத்துல",
-    "search.emergencyTitle": "இந்தியாவுல மாநிலம் வாரியா அவசர எண்கள்"
+    "search.emergencyTitle": "இந்தியாவுல மாநிலம் வாரியா அவசர எண்கள்",
+    "welcome.beta": "beta",
+    "setup.invitedTitle": "அழைப்பு வந்திருக்கா?",
+    "setup.invitedText": "குடும்பம் அனுப்பின லிங்க்கைத் திறங்க. புதுசா தொடங்க வேண்டாம்.",
+    "setup.familySeesTitle": "எல்லாரும் பார்க்கலாம்",
+    "setup.familySeesText": "சேர்ற எல்லாரும் மருந்து, ரிப்போர்ட், குறிப்பு எல்லாம் பார்க்கலாம்.",
+    "setup.sarvamTitle": "Sarvam AI படிக்கும், கேட்கும்",
+    "setup.sarvamText": "போட்டோ, குரல், கேள்விகள் Sarvam-க்கு போகும். குரல் பதிவை நாங்க வச்சுக்க மாட்டோம்.",
+    "setup.agree": "அவங்ககிட்ட கேட்டுட்டேன். ஹெல்த் ரெக்கார்ட்ஸ் இங்க இருக்கவும், குடும்பமே பார்க்கவும் சம்மதிச்சாங்க",
+    "voice.privacy": "உங்க குரல் பதிவை நாங்க வச்சுக்க மாட்டோம்.",
+    "setup.start": "குடும்பத்தை தொடங்குங்க",
+    "setup.nameLabel": "வீட்டுல உங்களை என்ன கூப்பிடுவாங்க?"
   },
   "hi": {
     "landing.title": "“छोटी सफ़ेद वाली, नाश्ते के बाद।”",
@@ -111,8 +121,6 @@
     "landing.habitsTitle": "आपको बस ये दो काम करने हैं",
     "landing.habits.0.title": "पर्चे और रिपोर्ट की फ़ोटो लें",
     "landing.habits.1.text": "हम आपको कॉल करने की याद दिलाते हैं। आप लिख लें कि वे कैसे हैं।",
-    "setup.everyoneSees": "आप जिन्हें भी जोड़ेंगे, वे सब परिवार के रिकॉर्ड देख सकेंगे।",
-    "setup.invitedText": "तो आपको जो लिंक भेजा गया था, उसे खोलें।",
     "setup.relation": "आपसे रिश्ता",
     "setup.saving": "जोड़ रहे हैं",
     "relations.grandmother": "दादी / नानी",
@@ -128,7 +136,6 @@
     "relations.sister_in_law": "भाभी / ननद / साली",
     "relations.brother_in_law": "जीजा / देवर / साला",
     "voice.hearing": "आपने जो कहा, Nalam AI उसे लिख रहा है",
-    "voice.privacy": "आपकी रिकॉर्डिंग सेव नहीं की जाती।",
     "voice.problems.failed": "हम उसे लिख नहीं पाए। फिर से कोशिश करें, या टाइप करें।",
     "family.lastPaper": "सबसे नया {date} का",
     "family.linkText": "यह एक बार काम करता है, 7 दिनों तक। पुराना लिंक अब काम नहीं करेगा।",
@@ -175,7 +182,16 @@
     "check.paperSays": "{paper} पर नाम: {name}",
     "papers.removePaper": "यह {paper} हटाएँ",
     "check.hardToRead": "{paper} देखकर चेक करें",
-    "titles.visits": "विज़िट"
+    "titles.visits": "विज़िट",
+    "welcome.beta": "beta",
+    "setup.invitedTitle": "क्या आपको बुलावा मिला है?",
+    "setup.invitedText": "परिवार का भेजा लिंक खोलें। नया परिवार शुरू न करें।",
+    "setup.familySeesTitle": "पूरा परिवार सब देख सकता है",
+    "setup.sarvamTitle": "Sarvam का AI पढ़ता और सुनता है",
+    "setup.sarvamText": "फ़ोटो, आवाज़ और सवाल Sarvam को जाते हैं। आवाज़ की रिकॉर्डिंग हम नहीं रखते।",
+    "voice.privacy": "हम आपकी रिकॉर्डिंग नहीं रखते।",
+    "setup.familySeesText": "जुड़ने वाले सभी लोग दवाएं, रिपोर्ट और नोट्स देख सकते हैं।",
+    "setup.agree": "मैंने उनसे पूछा है। वे यहाँ हेल्थ रिकॉर्ड रखने और पूरे परिवार को दिखाने के लिए राज़ी हैं"
   },
   "kn": {
     "landing.introduction": "ಪಾಟಿ ತಮ್ಮ ಮಾತ್ರೆಯನ್ನ ಗುರುತಿಸೋದು ಹೀಗೆ. ಇವತ್ತು ರಾತ್ರಿ ಡಾಕ್ಟರ್ ಕೇಳಿದ್ರೆ, ಅದರ ಹೆಸರು ನಿಮಗೆ ಹೇಳೋಕೆ ಆಗುತ್ತಾ?",
@@ -194,7 +210,6 @@
     "relations.daughter_in_law": "ಸೊಸೆ",
     "relations.sister_in_law": "ಅತ್ತಿಗೆ / ನಾದಿನಿ",
     "relations.brother_in_law": "ಭಾವ / ಮೈದುನ",
-    "voice.privacy": "ನಿಮ್ಮ ರೆಕಾರ್ಡಿಂಗ್ ಅನ್ನು ಸೇವ್ ಮಾಡುವುದಿಲ್ಲ.",
     "family.lastPaper": "ಇತ್ತೀಚಿನದು {date}",
     "family.linkText": "ಇದು ಒಮ್ಮೆ ಮಾತ್ರ ಕೆಲಸ ಮಾಡುತ್ತದೆ, 7 ದಿನಗಳವರೆಗೆ. ಹಳೆಯ ಲಿಂಕ್ ಇನ್ನು ಕೆಲಸ ಮಾಡುವುದಿಲ್ಲ.",
     "join.with": "{names} ಜೊತೆ.",
@@ -239,6 +254,14 @@
     "titles.medicines": "ಔಷಧಿ",
     "titles.visits": "ಭೇಟಿ",
     "titles.doctors": "ಡಾಕ್ಟರ್",
-    "home.askTitle": "ನಿಮ್ಮ ಕುಟುಂಬದ ಬಗ್ಗೆ Nalam AI ಹತ್ತಿರ ಕೇಳಿ"
+    "home.askTitle": "ನಿಮ್ಮ ಕುಟುಂಬದ ಬಗ್ಗೆ Nalam AI ಹತ್ತಿರ ಕೇಳಿ",
+    "welcome.beta": "beta",
+    "setup.invitedTitle": "ಆಹ್ವಾನ ಬಂದಿದೆಯೇ?",
+    "setup.familySeesTitle": "ಎಲ್ಲರೂ ನೋಡಬಹುದು",
+    "setup.sarvamTitle": "Sarvam AI ಓದುತ್ತದೆ, ಕೇಳುತ್ತದೆ",
+    "setup.sarvamText": "ಫೋಟೋ, ಧ್ವನಿ, ಪ್ರಶ್ನೆಗಳು Sarvam ಗೆ ಹೋಗುತ್ತವೆ. ಧ್ವನಿ ರೆಕಾರ್ಡಿಂಗ್ ಅನ್ನು ನಾವು ಇಟ್ಟುಕೊಳ್ಳುವುದಿಲ್ಲ.",
+    "setup.agree": "ಅವರನ್ನು ಕೇಳಿದ್ದೇನೆ. ಆರೋಗ್ಯ ದಾಖಲೆಗಳನ್ನು ಇಲ್ಲಿ ಇಡಲು, ಇಡೀ ಕುಟುಂಬ ನೋಡಲು ಒಪ್ಪಿದ್ದಾರೆ",
+    "setup.invitedText": "ಕುಟುಂಬ ಕಳುಹಿಸಿದ ಲಿಂಕ್ ತೆರೆಯಿರಿ. ಹೊಸದಾಗಿ ಪ್ರಾರಂಭಿಸಬೇಕಿಲ್ಲ.",
+    "setup.familySeesText": "ಸೇರುವ ಎಲ್ಲರೂ ಔಷಧಿ, ವರದಿ, ಟಿಪ್ಪಣಿಗಳನ್ನು ನೋಡಬಹುದು."
   }
 }

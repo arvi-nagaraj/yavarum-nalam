@@ -107,6 +107,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Before starting a family, people read who sees the records and what is sent to Sarvam, above the button. The tick box says the whole family can see them, and the microphone note says “We don’t keep your recording”. “beta” stays in English |
 | Dec 26 | Shared links show a picture, title and description. Google gets a sitemap with two pages, the landing page and emergency numbers, and Welcome is hidden from search. `npm run share-picture` draws the picture again |
 | Dec 26 | The browser tab and the iPhone home screen show our small kolam, light on green. `npm run icons` draws them again if the kolam or its colours change |
 | Dec 26 | Describing a family finds everyone. Before, “குழந்தைங்க பேர் … and …” could lose the children. Real names said beside “Appa” or “Amma” are now kept for matching prescriptions. Tried 27 times with the real Sarvam and made-up families: nobody missed, two extra cards to remove |
