@@ -82,7 +82,7 @@ The interface hides buttons a person cannot use, but the database is what refuse
 
 ## 3. User interface
 
-One set of Next.js pages adapts to phone and laptop. Follow the [final screens](design/screens/) for layout and the [design system](design/README.md) for how everything looks; if they differ, the design system wins. Pictures of every screen are in [Screens](2-screens.md).
+One set of Next.js pages adapts to phone and laptop. Follow the [final screens](https://claude.ai/artifact/9uFLnZqwxgnK1PDHxfom16) for layout and the [design system](https://claude.ai/artifact/WJzrcsr7Lyv6QwvK241sUH) for how everything looks; if they differ, the design system wins. Pictures of every screen are in [Screens](2-screens.md).
 
 ### Pages and what they call
 
@@ -232,7 +232,7 @@ Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
 | `change_language` | Updates the person after they agree | Speak in Kannada |
 | `unknown` | None; lists what it can answer | What is the weather? |
 
-“She” means the person in the previous question on that screen. With no previous question, the app asks. Emergency words are also matched by plain code, so that path works when the AI is down.
+“She” means the person in the previous question on that screen. With no previous question, the app asks. Every question goes to Sarvam. Emergency words are also matched by plain code, on the screen and on the server: 112 shows at once and stays above whatever answer follows. If Sarvam misses the emergency or is down, the server still gives the numbers.
 
 ### Paper reader
 

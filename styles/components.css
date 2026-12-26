@@ -36,7 +36,7 @@
 .yn-row svg.yn-go{color:var(--action);flex:none}
 .yn-row span{display:block}
 .yn-row span.yn-split{display:flex}
-.yn-when{color:var(--action)}
+.yn-when{color:var(--ink-muted)}
 .yn-caution{background:var(--caution);color:var(--on-caution);border-radius:var(--radius-sm);padding:var(--space-2) var(--space-3);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3)}
 .yn-caution .yn-btn{background:transparent;border-color:var(--caution-line);color:var(--on-caution);flex:none}
 .yn-field{display:grid;gap:var(--space-1)}
@@ -55,7 +55,7 @@
 .yn-wave .yn-label{color:var(--ink)}
 .yn-bubble{align-self:flex-start;max-width:300px;background:var(--surface-raised);border:1px solid var(--line);border-radius:var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--space-1);padding:var(--space-3) var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)}
 .yn-bubble--me{align-self:flex-end;background:var(--surface-tint);border-radius:var(--radius-lg) var(--radius-lg) var(--space-1) var(--radius-lg)}
-.yn-number{color:var(--action);width:84px;flex:none}
+.yn-number{color:var(--ink);width:84px;flex:none}
 /* layout */
 .yn :is(.hero,.display,.title,.yn-caution,.yn-center){text-wrap:balance}
 .yn :is(.hero,.display,.title,.voice):is([lang=ta],[lang=kn],[lang=hi]){line-height:1.5}

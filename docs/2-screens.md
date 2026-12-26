@@ -1,6 +1,6 @@
 # Screens
 
-These are the final designs, built from the [design system](design/README.md). The app has 26 screens. Pictures 1–31 include Paati’s Medicines before and after a visit, and four laptop views. Pictures 32–34 show waiting and trouble. [Open the final screens](design/screens/) to tap through them. If a picture and the screens differ, the screens are newer.
+These are the final designs, built from the [design system](https://claude.ai/artifact/WJzrcsr7Lyv6QwvK241sUH). The app has 26 screens. Pictures 1–31 include Paati’s Medicines before and after a visit, and four laptop views. Pictures 32–34 show waiting and trouble. [Open the final screens](https://claude.ai/artifact/9uFLnZqwxgnK1PDHxfom16) to tap through them. If a picture and the screens differ, the screens are newer.
 
 ## Landing page
 
@@ -71,5 +71,5 @@ Pictures 32–34 show the app finding an answer, reading a paper, and not hearin
 - **Connecting Telegram** happens outside our app: “Get them on Telegram too” opens our bot, and the person taps Start. Until then, Your settings shows “Get them on Telegram too” in place of the ticked box on screen 16.
 - **Sending an invite, or “Ask Appa”,** opens the phone’s own share menu, so the family can use any app. A laptop shows a copy button.
 - **Correcting a saved medicine** and **Disconnect** are for the admin only: links inside the open medicine, and on a member’s profile. Both ask “Are you sure?” first.
-- **What you call someone** is changed in Your settings: tap a name in the reminder list, such as changing “Paati” to “Amma” for yourself.
+- **What you call someone** is changed in Your settings: tap a name in the reminder list, such as changing “Paati” to “Amma” for yourself. What they are to you, such as “mother”, is changed there too.
 - **Tamil versions** of the screens come later.

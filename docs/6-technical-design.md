@@ -6,7 +6,7 @@ One Next.js app does everything: AI turns speech and photos into structured draf
 
 | Part | Choice |
 | --- | --- |
-| App | Next.js App Router, TypeScript, Tailwind, on Vercel. Colours, type and components come from the [design system](design/README.md) |
+| App | Next.js App Router, TypeScript, Tailwind, on Vercel. Colours, type and components come from the [design system](https://claude.ai/artifact/WJzrcsr7Lyv6QwvK241sUH) |
 | Database, sign-in (Supabase Auth) and photo storage | Supabase, with row-level security by family |
 | Speech to text | Saaras (`saaras:v4`) |
 | Text to speech | Bulbul (`bulbul:v4-flash`) |
