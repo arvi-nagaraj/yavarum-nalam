@@ -111,6 +111,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | A medicine list names the doctor once: when the days are over, it says “Ask the doctor”, because the name is just above |
 | Dec 26 | Call reminders on Home, notes after a call, notes on the Health tab and in Ask. `check` passes, and the screens were looked at on phone and laptop widths with the stand-ins. 167 unit and database tests pass; the browser tests were not run. Live |
 | Dec 26 | README written. Our own instruction made Sarvam read “1-0-1” as morning, noon and night. It is now exact, with worked steps. Medicines saved before this may have a wrong time, so compare them with the paper |
 | Dec 26 | Small fixes from a review: Visits tab hidden, sound bars clear of the example, next visit shown when checking, a button on a used invite, narrower test results |

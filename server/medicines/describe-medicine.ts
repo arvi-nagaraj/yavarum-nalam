@@ -34,7 +34,7 @@ export function describeMedicine(
         .filter(Boolean)
         .join(" ") || null,
     otherDoctors: getOtherDoctors(medicine, all, phrases),
-    caution: getCaution(medicine, today, phrases),
+    caution: getCaution(medicine, today, phrases, { isUnderDoctor: true }),
   };
 }
 
@@ -43,7 +43,13 @@ function describeMedicineTimes({ times, times_written, food }: PersonMedicine, p
 }
 
 /** Null when the medicine is on the doctor's newest prescription and its days are not over. */
-export function getCaution(medicine: PersonMedicine, today: string, phrases: Phrases) {
+export function getCaution(
+  medicine: PersonMedicine,
+  today: string,
+  phrases: Phrases,
+  /** True where the doctor's name is already the heading, so it isn't said again. */
+  { isUnderDoctor = false } = {},
+) {
   const { answers, language, medicines: words } = phrases;
   const doctor = medicine.doctor_name ?? words.askUnknownDoctor;
 
@@ -53,10 +59,11 @@ export function getCaution(medicine: PersonMedicine, today: string, phrases: Phr
 
   if (medicine.days && medicine.ends_on && isCourseOver(medicine, today)) {
     const date = formatDate(medicine.ends_on, today, language);
+    const doctorToAsk = isUnderDoctor ? words.askUnknownDoctor : doctor;
 
     return medicine.days === 1
-      ? fill(words.oneDayOver, { date, doctor })
-      : fill(words.daysOver, { days: medicine.days, date, doctor });
+      ? fill(words.oneDayOver, { date, doctor: doctorToAsk })
+      : fill(words.daysOver, { days: medicine.days, date, doctor: doctorToAsk });
   }
 
   return null;
