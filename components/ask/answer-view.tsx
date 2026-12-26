@@ -1,4 +1,5 @@
-import { MedicineRow } from "@/components/ui/medicine-row";
+import { MedicineList } from "@/components/medicines/medicine-list";
+import { Icon } from "@/components/ui/icon";
 import { Message } from "@/components/ui/message";
 import { ResultRow } from "@/components/ui/result-row";
 import { phrases } from "@/shared/phrases/en";
@@ -9,50 +10,30 @@ export function AnswerView({ answer }: { answer: AskAnswer }) {
     return (
       <Message title={answer.title} text={answer.text}>
         {answer.phoneNumbers.map(({ label, phoneNumber }) => (
-          <a key={phoneNumber} href={`tel:${phoneNumber}`} className="yn-row w-full">
-            <span className="body-strong">{label}</span>
-            <span className="number text-action">{phoneNumber}</span>
-          </a>
+          <div key={phoneNumber} className="flex w-full max-w-phone-width flex-col gap-2 pt-2">
+            <p className="body-strong">{label}</p>
+            <a href={`tel:${phoneNumber}`} className="yn-btn yn-btn--wide number">
+              <Icon name="call" />
+              {phrases.emergency.callNumber(phoneNumber)}
+            </a>
+          </div>
         ))}
       </Message>
     );
   }
 
-  if (answer.kind === "results") {
-    return (
-      <section>
-        <h2 className="body-strong yn-muted">{answer.title}</h2>
+  return (
+    <section className="flex max-w-read-width flex-col gap-4">
+      <h2 className="fact">{answer.title}</h2>
+      {answer.kind === "medicines" ? (
+        <MedicineList medicines={answer.medicines} headingLevel={3} />
+      ) : (
         <ul>
           {answer.results.map(({ id, ...result }) => (
             <ResultRow key={id} {...result} />
           ))}
         </ul>
-      </section>
-    );
-  }
-
-  return (
-    <div className="grid gap-5 laptop:grid-cols-2 laptop:gap-7">
-      <section>
-        <h2 className="body-strong yn-muted">{answer.title}</h2>
-        <ul>
-          {answer.medicines.map(({ id, ...medicine }) => (
-            <MedicineRow key={id} {...medicine} />
-          ))}
-        </ul>
-      </section>
-      {answer.sources.length > 0 && (
-        <section className="yn-group">
-          <h2 className="body-strong yn-muted">{phrases.ask.sourcesTitle}</h2>
-          <ul>
-            {answer.sources.map((source) => (
-              <li key={source} className="body">
-                {source}
-              </li>
-            ))}
-          </ul>
-        </section>
       )}
-    </div>
+    </section>
   );
 }

@@ -43,7 +43,6 @@ test("a spoken question is answered, and misheard words can be changed", async (
   await expect(page.getByText(answers.nothingText("Paati"))).toBeVisible();
 
   heardText = "பாட்டி கீழே விழுந்துட்டாங்க";
-  await page.getByRole("button", { name: ask.talkInstead }).click();
   await speak();
   await expect(page.getByRole("link", { name: /112/ })).toBeVisible();
 });

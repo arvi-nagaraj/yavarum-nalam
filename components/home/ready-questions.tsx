@@ -27,18 +27,14 @@ export function ReadyQuestions({ questions }: { questions: string[] | null }) {
 
   if (!shown) {
     return (
-      <p role="status" className="yn-ready voice">
+      <p role="status" className="yn-ready body">
         {phrases.home.writingQuestions}
       </p>
     );
   }
 
   return shown.map((question) => (
-    <Link
-      key={question}
-      href={{ pathname: "/ask", query: { question } }}
-      className="yn-ready voice"
-    >
+    <Link key={question} href={{ pathname: "/ask", query: { question } }} className="yn-ready body">
       <span>{question}</span>
       <Icon name="open" size={20} />
     </Link>

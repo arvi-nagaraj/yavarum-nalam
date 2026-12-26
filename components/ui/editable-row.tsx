@@ -7,6 +7,8 @@ const { check } = phrases;
 type EditableRowProps = {
   title: string;
   detail: string;
+  /** For a test result, where the value matters more than the name. */
+  isDetailMain?: boolean;
   isOpen: boolean;
   onOpen: () => void;
   onDone: () => void;
@@ -22,14 +24,15 @@ type EditableRowProps = {
 
 /** One thing read from a paper: shown as a line, and as boxes once someone taps Edit. */
 export function EditableRow(props: EditableRowProps) {
-  const { title, detail, isOpen, onOpen, onDone, onRemove, warning, onConfirm, children } = props;
+  const { title, detail, isDetailMain, isOpen, onOpen, onDone } = props;
+  const { onRemove, warning, onConfirm, children } = props;
 
   return (
     <div className="yn-check" role="group" aria-label={title}>
       <div className="yn-split">
         <div className="min-w-0 wrap-anywhere">
-          <p className="fact">{title}</p>
-          {!isOpen && detail && <p className="body yn-muted">{detail}</p>}
+          <p className={isDetailMain ? "body" : "fact"}>{title}</p>
+          {!isOpen && detail && <p className={isDetailMain ? "fact" : "body yn-muted"}>{detail}</p>}
         </div>
         {!isOpen && (
           <Button look="link" aria-label={check.editItem(title)} onClick={onOpen}>

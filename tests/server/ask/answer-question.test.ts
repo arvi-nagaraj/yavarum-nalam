@@ -92,19 +92,25 @@ describe("medicines", () => {
 
     expect(answer).toMatchObject({
       medicines: [
-        { name: "Amlodipine 5 mg", answerLine: "Morning, after food. For BP.", caution: null },
+        {
+          name: "Amlodipine 5 mg",
+          when: "Morning, after food",
+          details: "For BP.",
+          source: "Dr. Kumar, 12 December",
+          caution: null,
+        },
         {
           name: "Paracetamol 650 mg",
-          answerLine: "Morning and night, after food. For knee.",
+          when: "Morning and night, after food",
           caution: null,
         },
         {
           name: "Atorvastatin 10 mg",
-          answerLine: "Night, after food",
+          when: "Night, after food",
+          source: "Dr. Kumar, 3 October",
           caution: "Not on the latest prescription. Ask Dr. Kumar.",
         },
       ],
-      sources: ["Dr. Kumar, 12 December", "Dr. Kumar, 3 October"],
     });
   });
 
@@ -167,7 +173,7 @@ describe("who prescribed it", () => {
     const answer = await answerQuestion(question, { personId: PAATI, rowIds: [atorvastatin] });
 
     expect(answer).toMatchObject({
-      medicines: [{ name: "Atorvastatin 10 mg", answerLine: "Dr. Kumar, 3 October" }],
+      medicines: [{ name: "Atorvastatin 10 mg", source: "Dr. Kumar, 3 October" }],
     });
     expect((await answerQuestion(question)).title).toBe(phrases.answers.whoTitle);
   });
@@ -211,7 +217,8 @@ describe("test results", () => {
     expect(await getResults({ topic: "fasting", items: ["T1"] })).toMatchObject({
       results: [
         {
-          result: "Fasting sugar 132 mg/dL",
+          name: "Fasting sugar",
+          value: "132 mg/dL",
           source: "14 December, City Lab",
           before: "Before that, 141 mg/dL on 15 September",
         },
@@ -221,9 +228,7 @@ describe("test results", () => {
 
   it("uses the dates that were asked about", async () => {
     const september = { period: "September", from_date: "2026-09-01", to_date: "2026-09-30" };
-    expect((await getResults(september))?.results.map(({ result }) => result)).toEqual([
-      "Fasting sugar 141 mg/dL",
-    ]);
+    expect((await getResults(september))?.results.map(({ value }) => value)).toEqual(["141 mg/dL"]);
 
     const june = { period: "June", from_date: "2026-06-01", to_date: "2026-06-30" };
     expect(await getResults(june)).toMatchObject({

@@ -66,7 +66,7 @@ async function Today() {
         <UnsavedPapers papers={toCheck} today={today} />
         <AskDoctor records={records} today={today} />
         <section>
-          <h2 className="voice">{home.newestTitle}</h2>
+          <h2 className="body-strong yn-muted">{home.newestTitle}</h2>
           {saved.slice(0, MOST_PAPERS).map((paper) => {
             const { title, detail } = describePaper(paper, doctors, today);
             const person = family.people.find(({ id }) => id === paper.person_id);
@@ -82,7 +82,7 @@ async function Today() {
           })}
         </section>
         <section className="flex flex-col gap-3">
-          <h2 className="voice">{papers.addTitle}</h2>
+          <h2 className="body-strong yn-muted">{papers.addTitle}</h2>
           {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
           <AddPaper personId={family.me.id} />
         </section>
@@ -101,16 +101,14 @@ function PageBody({ children }: { children: ReactNode }) {
 
 type AskDoctorProps = { records: PersonRecords<FamilyMember>[]; today: string };
 
-/** Medicines that the newest prescription left out, or whose days are over. */
+/** Medicines that the newest prescription left out, or whose days are over, each with its reason. */
 function AskDoctor({ records, today }: AskDoctorProps) {
-  const toAsk = records
-    .map(({ person, medicines }) => ({
-      person,
-      names: medicines
-        .filter((medicine) => getCaution(medicine, today))
-        .map((medicine) => medicine.name),
-    }))
-    .filter(({ names }) => names.length > 0);
+  const toAsk = records.flatMap(({ person, medicines }) =>
+    medicines.flatMap((medicine) => {
+      const caution = getCaution(medicine, today);
+      return caution ? [{ person, medicine, caution }] : [];
+    }),
+  );
 
   if (toAsk.length === 0) {
     return null;
@@ -118,13 +116,13 @@ function AskDoctor({ records, today }: AskDoctorProps) {
 
   return (
     <section>
-      <h2 className="voice">{home.askDoctorTitle}</h2>
-      {toAsk.map(({ person, names }) => (
+      <h2 className="body-strong yn-muted">{home.askDoctorTitle}</h2>
+      {toAsk.map(({ person, medicine, caution }) => (
         <RowLink
-          key={person.id}
+          key={medicine.id}
           href={`/people/${person.id}/medicines`}
-          title={person.name}
-          detail={names.join(", ")}
+          title={home.personMedicine(person.name, medicine.name)}
+          detail={caution}
         />
       ))}
     </section>

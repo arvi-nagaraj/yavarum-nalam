@@ -55,7 +55,7 @@ export function AddPeople() {
     return (
       <>
         <h1 className="title">{setup.talkTitle}</h1>
-        <p className="voice yn-muted">{setup.talkExample}</p>
+        <p className="body yn-muted">{setup.talkExample}</p>
         <div className="mt-auto">
           <VoiceRecorder onHeard={(text) => void makeList(text)} onTypeInstead={typeInstead} />
         </div>
@@ -66,7 +66,7 @@ export function AddPeople() {
   return (
     <>
       <h1 className="title">{heardText ? setup.reviewTitle : setup.typeTitle}</h1>
-      {heardText && <p className="voice yn-muted">{voice.quote(heardText)}</p>}
+      {heardText && <p className="body yn-muted">{voice.quote(heardText)}</p>}
       {step === "making" ? (
         <Message isWaiting title={setup.making} />
       ) : (

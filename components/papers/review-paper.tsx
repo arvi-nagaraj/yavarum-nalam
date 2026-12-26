@@ -190,6 +190,7 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
                   key={result.id}
                   title={result.label || check.newResult}
                   detail={[result.value, result.unit].filter(Boolean).join(" ")}
+                  isDetailMain
                   isOpen={openRow === result.id}
                   onOpen={() => setOpenRow(result.id)}
                   onDone={() => {

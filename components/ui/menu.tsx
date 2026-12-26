@@ -2,6 +2,7 @@
 
 import { useSelectedLayoutSegment } from "next/navigation";
 import { AskLink } from "@/components/ui/ask-link";
+import { hasOwnMicrophone } from "@/components/ui/menu-links";
 import { SideNav } from "@/components/ui/side-nav";
 import { TabBar } from "@/components/ui/tab-bar";
 
@@ -10,8 +11,7 @@ export function Menu({ place }: { place: "bottom" | "left" | "corner" }) {
   const openSection = useSelectedLayoutSegment();
 
   if (place === "corner") {
-    // Ask has its own large microphone.
-    return openSection === "ask" ? null : <AskLink />;
+    return hasOwnMicrophone(openSection) ? null : <AskLink />;
   }
 
   return place === "left" ? (

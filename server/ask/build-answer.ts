@@ -1,17 +1,13 @@
 // Fills our own sentences with facts from the records. No model writes anything here.
 
-import {
-  describeMedicineTimes,
-  getCaution,
-  getOtherDoctors,
-} from "@/server/medicines/describe-medicine";
-import { formatDate, getToday } from "@/shared/format-date";
+import { describeMedicine } from "@/server/medicines/describe-medicine";
+import { getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
 import type { PersonMedicine } from "@/server/medicines/get-medicines";
 import type { AskedItems } from "@/server/sarvam/request-items";
 import type { AskAnswer } from "@/shared/schemas/ask";
 
-const { answers, medicines: words } = phrases;
+const { answers } = phrases;
 
 export type About = { id: string; name: string };
 /** The rows a question means. "missing" is something asked for by name that isn't saved. */
@@ -29,7 +25,7 @@ export function buildMedicinesAnswer(
 
   // Only the current list is known, so a question about the past gets that list, and is told so.
   if (toDate && toDate < getToday()) {
-    return listMedicines(person.id, answers.medicinesNowTitle(person.name), medicines);
+    return listMedicines(person.id, answers.medicinesNowTitle(person.name), medicines, medicines);
   }
 
   const picked = scope === "all" ? medicines : medicines.filter(({ id }) => rowIds.includes(id));
@@ -39,7 +35,7 @@ export function buildMedicinesAnswer(
   // Something we can't match is not proof that nothing is recorded, so everything is shown.
   if (matches.length === 0) {
     const title = answers.noMatchTitle(person.name, asked ?? answers.thatMedicine);
-    return listMedicines(person.id, title, medicines);
+    return listMedicines(person.id, title, medicines, medicines);
   }
 
   if (scope === "all" || !topic) {
@@ -48,12 +44,12 @@ export function buildMedicinesAnswer(
       asked && !isEverything
         ? answers.medicinesForTitle(person.name, asked)
         : answers.medicinesTitle(person.name);
-    return listMedicines(person.id, title, matches);
+    return listMedicines(person.id, title, matches, medicines);
   }
 
   const labels = matches.map(({ name, purpose }) => `${name} ${purpose ?? ""}`);
   const title = getMatchTitle(topic, labels, answers.medicinesForTitle(person.name, topic));
-  return listMedicines(person.id, title, matches);
+  return listMedicines(person.id, title, matches, medicines);
 }
 
 /**
@@ -89,20 +85,11 @@ export function buildPrescriberAnswer(
     );
   }
 
-  const today = getToday();
   const labels = matches.map(({ name, purpose }) => `${name} ${purpose ?? ""}`);
-  const exactTitle = answers.prescriberTitle(person.name);
+  const exactTitle = answers.medicinesTitle(person.name);
+  const title = scope === "some" && topic ? getMatchTitle(topic, labels, exactTitle) : exactTitle;
 
-  return {
-    kind: "medicines",
-    title: scope === "some" && topic ? getMatchTitle(topic, labels, exactTitle) : exactTitle,
-    personId: person.id,
-    medicines: matches.map((medicine) => ({
-      ...describeMedicine(medicine, medicines, today),
-      answerLine: describeSource(medicine, today),
-    })),
-    sources: [],
-  };
+  return listMedicines(person.id, title, matches, medicines);
 }
 
 export function buildWhoAnswer(names: string[]): AskAnswer {
@@ -121,35 +108,18 @@ export function buildMessage(title: string, text: string): AskAnswer {
   return { kind: "message", title, text, phoneNumbers: [] };
 }
 
-function listMedicines(personId: string, title: string, medicines: PersonMedicine[]): AskAnswer {
+function listMedicines(
+  personId: string,
+  title: string,
+  shown: PersonMedicine[],
+  all: PersonMedicine[],
+): AskAnswer {
   const today = getToday();
 
   return {
     kind: "medicines",
     title,
     personId,
-    medicines: medicines.map((medicine) => ({
-      ...describeMedicine(medicine, medicines, today),
-      answerLine: medicine.purpose
-        ? `${describeMedicineTimes(medicine)}. ${words.for(medicine.purpose)}`
-        : describeMedicineTimes(medicine),
-    })),
-    sources: [...new Set(medicines.map((medicine) => describeSource(medicine, today)))],
+    medicines: shown.map((medicine) => describeMedicine(medicine, all, today)),
   };
-}
-
-function describeMedicine(medicine: PersonMedicine, all: PersonMedicine[], today: string) {
-  return {
-    id: medicine.id,
-    name: [medicine.name, medicine.strength].filter(Boolean).join(" "),
-    otherDoctors: getOtherDoctors(medicine, all),
-    caution: getCaution(medicine, today),
-  };
-}
-
-function describeSource(medicine: PersonMedicine, today: string) {
-  return phrases.ask.source(
-    medicine.doctor_name ?? words.unknownDoctor,
-    formatDate(medicine.document_date, today),
-  );
 }

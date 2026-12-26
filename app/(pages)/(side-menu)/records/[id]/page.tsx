@@ -5,6 +5,7 @@ import { PaperPhoto } from "@/components/papers/paper-photo";
 import { RemovePaper } from "@/components/papers/remove-paper";
 import { BackLink } from "@/components/ui/back-link";
 import { Message } from "@/components/ui/message";
+import { ReadPage } from "@/components/ui/read-page";
 import { getFamily } from "@/server/family/get-family";
 import { findPaper, getDoctors } from "@/server/papers/get-papers";
 import { getToday } from "@/shared/format-date";
@@ -18,11 +19,11 @@ type PaperPageProps = PageProps<"/records/[id]">;
 
 export default function PaperPage({ params }: PaperPageProps) {
   return (
-    <div className="mx-auto flex w-full max-w-read-width flex-1 flex-col gap-4 px-5 pt-7 pb-5">
+    <ReadPage>
       <Suspense fallback={<Message isWaiting title={states.loading} />}>
         <SavedPaper params={params} />
       </Suspense>
-    </div>
+    </ReadPage>
   );
 }
 

@@ -109,14 +109,11 @@
   --font-serif: "Tiro Tamil", "Tiro Kannada", "Tiro Devanagari Hindi", Georgia, serif;
   --font-sans: "Hind Madurai", "Anek Kannada", Hind, system-ui, sans-serif;
 }
-.hero { font-family: var(--font-serif); font-size: 60px; line-height: 1.08; font-weight: 400; }
-.display { font-family: var(--font-serif); font-size: 42px; line-height: 1.12; font-weight: 400; }
-.title { font-family: var(--font-serif); font-size: 34px; line-height: 1.18; font-weight: 400; }
-.voice { font-family: var(--font-serif); font-size: 24px; line-height: 1.3; font-weight: 400; }
-.number { font-family: var(--font-sans); font-size: 38px; line-height: 1.1; font-weight: 600; }
-.fact { font-family: var(--font-sans); font-size: 24px; line-height: 1.25; font-weight: 600; }
-.lead { font-family: var(--font-sans); font-size: 20px; line-height: 1.4; font-weight: 600; }
+.hero { font-family: var(--font-serif); font-size: 48px; line-height: 1.1; font-weight: 400; }
+.title { font-family: var(--font-serif); font-size: 28px; line-height: 1.2; font-weight: 400; }
+.number { font-family: var(--font-sans); font-size: 28px; line-height: 1.1; font-weight: 600; }
+.fact { font-family: var(--font-sans); font-size: 20px; line-height: 1.25; font-weight: 600; }
 .body { font-family: var(--font-sans); font-size: 18px; line-height: 1.45; font-weight: 400; }
 .body-strong { font-family: var(--font-sans); font-size: 18px; line-height: 1.45; font-weight: 600; }
-.small { font-family: var(--font-sans); font-size: 16px; line-height: 1.45; font-weight: 400; }
-.nav { font-family: var(--font-sans); font-size: 15px; line-height: 1.3; font-weight: 600; }
+.small { font-family: var(--font-sans); font-size: 16px; line-height: 1.4; font-weight: 400; }
+.nav { font-family: var(--font-sans); font-size: 16px; line-height: 1.4; font-weight: 600; }

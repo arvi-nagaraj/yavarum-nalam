@@ -9,7 +9,7 @@ export function SideNav({ openSection }: { openSection: string | null }) {
     <nav className="yn-side" aria-label={phrases.menu.label}>
       <div className="yn-side-name">
         <KolamMark />
-        <span className="lead font-serif! font-normal!">{phrases.app.name}</span>
+        <span className="fact font-serif! font-normal!">{phrases.app.name}</span>
       </div>
       {[homeLink, familyLink].map((link) => (
         <Link
@@ -22,7 +22,11 @@ export function SideNav({ openSection }: { openSection: string | null }) {
           {link.label}
         </Link>
       ))}
-      <Link href="/settings" className="body-strong mt-auto">
+      <Link
+        href="/settings"
+        className="body-strong mt-auto"
+        aria-current={openSection === "settings" ? "page" : undefined}
+      >
         {phrases.menu.settings}
       </Link>
     </nav>

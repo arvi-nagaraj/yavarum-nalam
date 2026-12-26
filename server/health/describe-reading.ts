@@ -15,7 +15,8 @@ export function describeReading(
 ): TestResult {
   return {
     id: reading.id,
-    result: `${getTestName(reading)} ${formatValue(reading)}`,
+    name: getTestName(reading),
+    value: formatValue(reading),
     source: [formatDate(reading.measured_on, today), reading.lab_name].filter(Boolean).join(", "),
     before: before
       ? health.before(formatValue(before), formatDate(before.measured_on, today))

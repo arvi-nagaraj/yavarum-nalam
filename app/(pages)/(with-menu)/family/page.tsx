@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { MemberRow } from "@/components/family/member-row";
 import { ButtonLink } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
+import { ReadPage } from "@/components/ui/read-page";
 import { getFamily } from "@/server/family/get-family";
 import { phrases } from "@/shared/phrases/en";
 
@@ -12,12 +13,12 @@ export const metadata = { title: titles.family };
 
 export default function FamilyPage() {
   return (
-    <div className="flex w-full max-w-read-width flex-1 flex-col gap-4 px-5 pt-7 pb-5 laptop:px-7">
+    <ReadPage>
       <h1 className="title">{titles.family}</h1>
       <Suspense fallback={<Message isWaiting title={states.loading} />}>
         <Members />
       </Suspense>
-    </div>
+    </ReadPage>
   );
 }
 
@@ -36,9 +37,12 @@ async function Members() {
         ))}
       </ul>
       <div className="yn-split">
-        <ButtonLink look="link" href="/settings">
-          {menu.settings}
-        </ButtonLink>
+        {/* A laptop has this in its side menu. */}
+        <span className="laptop:hidden">
+          <ButtonLink look="link" href="/settings">
+            {menu.settings}
+          </ButtonLink>
+        </span>
         <ButtonLink look="link" href="/emergency">
           {words.emergency}
         </ButtonLink>

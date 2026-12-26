@@ -18,7 +18,7 @@ type CheckPaperPageProps = PageProps<"/records/[id]/check">;
 
 export default function CheckPaperPage({ params }: CheckPaperPageProps) {
   return (
-    <div className="mx-auto flex w-full max-w-page flex-1 flex-col gap-4 px-5 pt-7 pb-5">
+    <div className="flex w-full max-w-page flex-1 flex-col gap-4 px-5 pt-7 pb-5 laptop:px-7">
       <Suspense fallback={<Message isWaiting title={states.loading} />}>
         <PaperToCheck params={params} />
       </Suspense>
@@ -45,10 +45,16 @@ async function PaperToCheck({ params }: Pick<CheckPaperPageProps, "params">) {
 
   const [draft, doctors] = await Promise.all([getPaperDraft(paper.id), getDoctors()]);
 
+  // A PDF opens on its own page, so only a photo needs a place beside the form.
+  const columns =
+    paper.file_type === "application/pdf"
+      ? "max-w-[calc(var(--read-width)-var(--space-7)*2)]"
+      : "laptop:grid-cols-2 laptop:gap-7";
+
   return (
     <>
       <BackLink href={`/people/${paper.person_id}/papers`}>{titles.papers}</BackLink>
-      <div className="grid flex-1 content-start gap-5 laptop:grid-cols-2 laptop:gap-7">
+      <div className={`grid flex-1 content-start gap-5 ${columns}`}>
         <div className="self-start laptop:sticky laptop:top-5">
           <PaperPhoto paper={paper} />
         </div>
@@ -64,7 +70,9 @@ async function PaperToCheck({ params }: Pick<CheckPaperPageProps, "params">) {
             doctors={doctors}
             today={getToday()}
           />
-          <RemovePaper recordId={paper.id} />
+          <div className="mt-5 border-t border-line pt-3">
+            <RemovePaper recordId={paper.id} />
+          </div>
         </div>
       </div>
     </>

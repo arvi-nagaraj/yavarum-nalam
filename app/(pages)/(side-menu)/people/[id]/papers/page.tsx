@@ -4,7 +4,7 @@ import { describePaper } from "@/components/papers/describe-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
 import { BackLink } from "@/components/ui/back-link";
 import { Message } from "@/components/ui/message";
-import { NarrowPage } from "@/components/ui/narrow-page";
+import { ReadPage } from "@/components/ui/read-page";
 import { RowLink } from "@/components/ui/row-link";
 import { findPersonForPage } from "@/server/family/find-person";
 import { getDoctors, getPapers } from "@/server/papers/get-papers";
@@ -19,11 +19,11 @@ type PapersPageProps = PageProps<"/people/[id]/papers">;
 
 export default function PapersPage({ params }: PapersPageProps) {
   return (
-    <NarrowPage>
+    <ReadPage>
       <Suspense fallback={<Message isWaiting title={states.loading} />}>
         <Papers params={params} />
       </Suspense>
-    </NarrowPage>
+    </ReadPage>
   );
 }
 
@@ -35,11 +35,11 @@ async function Papers({ params }: Pick<PapersPageProps, "params">) {
   return (
     <>
       <BackLink href={`/people/${person.id}/medicines`}>{person.name}</BackLink>
-      <h1 className="title">{words.addTitle}</h1>
+      <h1 className="title">{titles.papers}</h1>
       <AddPaper personId={person.id} />
       <UnsavedPapers papers={toCheck} today={today} />
       <section id="saved" className="pt-4">
-        <h2 className="voice">{titles.papers}</h2>
+        <h2 className="body-strong yn-muted">{words.savedTitle}</h2>
         {saved.length === 0 && <p className="body yn-muted">{words.emptyText}</p>}
         {saved.map((paper) => (
           <RowLink

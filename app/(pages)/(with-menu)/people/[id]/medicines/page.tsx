@@ -1,8 +1,9 @@
 import { Suspense } from "react";
-import { MedicineDetails } from "@/components/medicines/medicine-details";
+import { MedicineList } from "@/components/medicines/medicine-list";
 import { ButtonLink } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { findPersonForPage } from "@/server/family/find-person";
+import { describeMedicine } from "@/server/medicines/describe-medicine";
 import { getMedicines } from "@/server/medicines/get-medicines";
 import { formatDate, getToday } from "@/shared/format-date";
 import { phrases } from "@/shared/phrases/en";
@@ -43,11 +44,9 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
 
   return (
     <>
-      <ul>
-        {medicines.map((medicine) => (
-          <MedicineDetails key={medicine.id} medicine={medicine} all={medicines} today={today} />
-        ))}
-      </ul>
+      <MedicineList
+        medicines={medicines.map((medicine) => describeMedicine(medicine, medicines, today))}
+      />
       <div className="yn-split">
         <ButtonLink look="link" href={papersPage}>
           {words.add}
@@ -57,7 +56,7 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
         </ButtonLink>
       </div>
       <div className="yn-foot">
-        <div className="yn-split">
+        <div className="flex flex-col items-start justify-between laptop:flex-row laptop:items-center">
           <p className="small yn-muted">
             {personWords.updated(formatDate(newestDate, today))} {words.mayBeIncomplete}
           </p>

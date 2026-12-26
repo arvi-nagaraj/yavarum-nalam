@@ -1,28 +1,28 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Header } from "@/components/ui/header";
+import { BackLink } from "@/components/ui/back-link";
 import { Message } from "@/components/ui/message";
+import { ReadPage } from "@/components/ui/read-page";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
 import { signOut } from "@/server/access/sign-in-actions";
 import { getFamily } from "@/server/family/get-family";
 import { phrases } from "@/shared/phrases/en";
 
-const { settings, states, titles } = phrases;
+const { menu, settings, states, titles } = phrases;
 
 export const metadata = { title: titles.settings };
 
 // Language and reminders come with the reminders feature.
 export default function SettingsPage() {
   return (
-    <>
-      <Header title={titles.settings} />
-      <div className="p-5 laptop:px-7">
-        <Suspense fallback={<Message isWaiting title={states.loading} />}>
-          <SignedInPerson />
-        </Suspense>
-      </div>
-    </>
+    <ReadPage>
+      <BackLink href="/family">{menu.family}</BackLink>
+      <h1 className="title">{titles.settings}</h1>
+      <Suspense fallback={<Message isWaiting title={states.loading} />}>
+        <SignedInPerson />
+      </Suspense>
+    </ReadPage>
   );
 }
 
@@ -36,13 +36,12 @@ async function SignedInPerson() {
   const name = (await getFamily())?.me.name ?? user.name ?? "";
 
   return (
-    <Message
-      title={settings.signedInAs(name)}
-      text={user.isAnonymous ? settings.signOutWarning : undefined}
-    >
+    <>
+      <p className="body">{settings.signedInAs(name)}</p>
+      {user.isAnonymous && <p className="body yn-muted">{settings.signOutWarning}</p>}
       <form action={signOut}>
-        <SubmitButton>{settings.signOut}</SubmitButton>
+        <SubmitButton look="second">{settings.signOut}</SubmitButton>
       </form>
-    </Message>
+    </>
   );
 }

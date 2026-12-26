@@ -22,7 +22,7 @@ export function Message({ title, text, isWaiting, isPageTitle, children }: Messa
           <i />
         </span>
       )}
-      <Heading className="voice">{title}</Heading>
+      <Heading className={isPageTitle ? "title" : "fact"}>{title}</Heading>
       {text && <p className="body yn-muted">{text}</p>}
       {children}
     </div>

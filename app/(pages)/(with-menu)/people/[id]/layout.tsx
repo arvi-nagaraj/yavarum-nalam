@@ -30,8 +30,10 @@ async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
   return (
     <header className="yn-header gap-0! pt-5! laptop:px-7!">
       <BackLink href="/family">{phrases.person.back}</BackLink>
-      <h1 className="display wrap-anywhere">{person.name}</h1>
-      {person.fullName && <p className="yn-sub body">{person.fullName}</p>}
+      <h1 className="title wrap-anywhere">{person.name}</h1>
+      {person.fullName && person.fullName !== person.name && (
+        <p className="yn-sub body">{person.fullName}</p>
+      )}
       <PersonTabs personId={person.id} name={person.name} />
     </header>
   );

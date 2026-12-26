@@ -13,7 +13,7 @@ export function UnsavedPapers({ papers, today }: { papers: PaperRecord[]; today:
 
   return (
     <section>
-      <h2 className="voice">{words.toCheckTitle}</h2>
+      <h2 className="body-strong yn-muted">{words.toCheckTitle}</h2>
       {papers.map((paper) => (
         <RowLink
           key={paper.id}

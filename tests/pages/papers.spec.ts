@@ -42,7 +42,7 @@ const openTab = (page: Page, tab: string) =>
 
 async function addAnother(page: Page, id: string, date?: string) {
   await page.getByRole("link", { name: medicines.add }).click();
-  await expect(page.getByRole("heading", { name: papers.addTitle })).toBeVisible();
+  await expect(page.getByRole("heading", { name: titles.papers })).toBeVisible();
   await addPaper(page, id, date);
 }
 
@@ -65,7 +65,7 @@ test("two prescriptions become a medicine list, with the old dose replaced", asy
 
   await expect(page.getByRole("listitem").filter({ hasText: "Amlodipine 5 mg" })).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Amlodipine 2.5 mg" })).toHaveCount(0);
-  await expect(page.getByRole("listitem").filter({ hasText: "Atorvastatin" })).toContainText(
+  await expect(page.getByRole("region").filter({ hasText: "Atorvastatin" })).toContainText(
     answers.notOnLatest("Dr. Kumar"),
   );
   await expect(page.getByRole("listitem").filter({ hasText: "Paracetamol" })).toContainText(
@@ -143,9 +143,7 @@ test("a paper that can't be read can be typed in", async ({ page }) => {
   await page.getByRole("button", { name: check.done, exact: true }).click();
   await save(page);
 
-  await expect(page.getByRole("listitem").filter({ hasText: "Calcium" })).toContainText(
-    "Dr. Meena",
-  );
+  await expect(page.getByRole("region").filter({ hasText: "Calcium" })).toContainText("Dr. Meena");
 });
 
 test("a bill is not saved as a prescription", async ({ page }) => {

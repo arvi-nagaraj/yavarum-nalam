@@ -15,7 +15,7 @@ export function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
     <li className="yn-doctor">
       <div className="yn-split">
         <div className="min-w-0">
-          <h2 className="voice wrap-anywhere">{name}</h2>
+          <h2 className="fact wrap-anywhere">{name}</h2>
           {specialty && <p className="body yn-muted">{specialty}</p>}
         </div>
         {numberToCall && (

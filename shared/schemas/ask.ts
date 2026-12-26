@@ -17,28 +17,34 @@ export const askRequestSchema = z.object({
   previous: previousAnswerSchema.optional(),
 });
 
+const listedMedicineSchema = z.object({
+  id: z.string(),
+  /** With its strength: "Amlodipine 5 mg". */
+  name: z.string(),
+  when: z.string(),
+  /** The prescription it is from: "Dr. Kumar, 12 December". */
+  source: z.string(),
+  days: z.string().nullable(),
+  /** What it is for and where it is used. */
+  details: z.string().nullable(),
+  otherDoctors: z.string().nullable(),
+  caution: z.string().nullable(),
+});
+
+export type ListedMedicine = z.infer<typeof listedMedicineSchema>;
+
 const medicinesAnswerSchema = z.object({
   kind: z.literal("medicines"),
   title: z.string(),
   personId: z.string(),
-  medicines: z.array(
-    z.object({
-      id: z.string(),
-      name: z.string(),
-      /** What was asked: when to take it, or who prescribed it. */
-      answerLine: z.string(),
-      otherDoctors: z.string().nullable(),
-      caution: z.string().nullable(),
-    }),
-  ),
-  /** Empty when the lines above already say where each fact comes from. */
-  sources: z.array(z.string()),
+  medicines: z.array(listedMedicineSchema),
 });
 
 const testResultSchema = z.object({
   id: z.string(),
-  /** The test and its value, as printed: "HbA1c 7.1 %". */
-  result: z.string(),
+  name: z.string(),
+  /** With its unit, as printed: "7.1 %". */
+  value: z.string(),
   source: z.string(),
   before: z.string().nullable(),
 });

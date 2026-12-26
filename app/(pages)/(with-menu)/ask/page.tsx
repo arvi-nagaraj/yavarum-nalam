@@ -35,13 +35,14 @@ async function AskFamily({ searchParams }: Pick<AskPageProps, "searchParams">) {
   const someoneElse = family.people.find((person) => !person.isMe);
 
   // Home sends a question this way. A new one starts a new screen.
-  const { question } = await searchParams;
+  const { question, spoken } = await searchParams;
   const firstQuestion = typeof question === "string" ? question.trim() : "";
 
   return (
     <AskScreen
       key={firstQuestion}
       firstQuestion={firstQuestion.slice(0, LONGEST_QUESTION_LETTERS)}
+      isFirstSpoken={spoken !== undefined}
       exampleName={someoneElse?.name ?? null}
     />
   );

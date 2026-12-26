@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnswerView } from "@/components/ask/answer-view";
+import { AskBox } from "@/components/ask/ask-box";
 import { sendQuestion } from "@/components/ask/send-question";
-import { TypeQuestion } from "@/components/ask/type-question";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Header } from "@/components/ui/header";
 import { Message } from "@/components/ui/message";
@@ -19,18 +19,23 @@ type AskState =
   | { step: "failed"; code: string; requestId: string | null }
   | { step: "answered"; answer: AskAnswer };
 
-type AskScreenProps = { firstQuestion: string; exampleName: string | null };
+type AskScreenProps = {
+  firstQuestion: string;
+  isFirstSpoken: boolean;
+  exampleName: string | null;
+};
 
 /** "exampleName" is someone in this family, so the example is a question they could really ask. */
-export function AskScreen({ firstQuestion, exampleName }: AskScreenProps) {
+export function AskScreen({ firstQuestion, isFirstSpoken, exampleName }: AskScreenProps) {
   const [isTyping, setIsTyping] = useState(false);
-  const [wasSpoken, setWasSpoken] = useState(false);
-  const [typedText, setTypedText] = useState("");
+  const [wasSpoken, setWasSpoken] = useState(isFirstSpoken);
+  const [wordsToChange, setWordsToChange] = useState("");
   const [question, setQuestion] = useState(firstQuestion);
   const [previous, setPrevious] = useState<PreviousAnswer>();
   const [state, setState] = useState<AskState>({
     step: firstQuestion ? "waiting" : "empty",
   });
+  const [isAskingAgain, setIsAskingAgain] = useState(false);
   const hasAskedFirst = useRef(false);
 
   useEffect(() => {
@@ -44,12 +49,11 @@ export function AskScreen({ firstQuestion, exampleName }: AskScreenProps) {
   async function askQuestion(nextQuestion: string) {
     setQuestion(nextQuestion);
     setState({ step: "waiting" });
+    setIsAskingAgain(false);
 
     const result = await sendQuestion(nextQuestion, previous);
 
     if ("answer" in result) {
-      // Keeps a next question that was typed while this one was being answered.
-      setTypedText((currentText) => (currentText.trim() === nextQuestion ? "" : currentText));
       setState({ step: "answered", answer: result.answer });
 
       // A message shows nothing saved, so "that tablet" still means the ones before it.
@@ -63,28 +67,28 @@ export function AskScreen({ firstQuestion, exampleName }: AskScreenProps) {
     }
   }
 
-  function askTyped() {
-    setWasSpoken(false);
-    void askQuestion(typedText.trim());
-  }
+  // In an emergency the call button must be the only big thing on the screen.
+  const isEmergency =
+    state.step === "answered" &&
+    state.answer.kind === "message" &&
+    state.answer.phoneNumbers.length > 0;
+  const isOnlyCalling = isEmergency && !isAskingAgain && !isTyping;
 
-  function askSpoken(heardText: string) {
-    setWasSpoken(true);
-    void askQuestion(heardText);
+  function askNext(nextQuestion: string, isSpoken: boolean) {
+    setWasSpoken(isSpoken);
+    setIsTyping(false);
+    setWordsToChange("");
+    void askQuestion(nextQuestion);
   }
 
   function changeWords() {
-    setTypedText(question);
+    setWordsToChange(question);
     setIsTyping(true);
   }
 
   return (
     <>
-      {question ? (
-        <Header label={ask.youAsked} title={ask.quote(question)} />
-      ) : (
-        <Header title={ask.title} />
-      )}
+      {question ? <Header title={ask.quote(question)} /> : <Header title={ask.title} />}
       <div className="flex flex-1 flex-col gap-6 px-5 pt-5 pb-7 laptop:px-7 laptop:pt-6">
         {wasSpoken && !isTyping && state.step !== "waiting" && (
           <div>
@@ -95,8 +99,8 @@ export function AskScreen({ firstQuestion, exampleName }: AskScreenProps) {
         )}
         {!question && exampleName && (
           <div className="flex flex-col gap-1">
-            <p className="small yn-muted">{ask.youCouldSay}</p>
-            <p className="voice">{ask.example(exampleName)}</p>
+            <p className="body-strong yn-muted">{ask.youCouldSay}</p>
+            <p className="body">{ask.example(exampleName)}</p>
           </div>
         )}
         <div aria-live="polite" className="grid gap-6">
@@ -120,20 +124,27 @@ export function AskScreen({ firstQuestion, exampleName }: AskScreenProps) {
             </ButtonLink>
           )}
         </div>
-        <div className="mt-auto">
-          {isTyping ? (
-            <TypeQuestion
-              label={question ? ask.fieldLabelAgain : ask.fieldLabel}
-              text={typedText}
+        <div className="mt-auto w-full max-w-read-width">
+          {isOnlyCalling && (
+            <Button look="link" onClick={() => setIsAskingAgain(true)}>
+              {ask.askAgain}
+            </Button>
+          )}
+          {!isOnlyCalling && (question || isTyping) && (
+            <AskBox
+              key={wordsToChange}
+              onAsk={askNext}
+              placeholder={question ? ask.askAgain : ask.talkOrType}
               isWaiting={state.step === "waiting"}
-              onChange={setTypedText}
-              onAsk={askTyped}
-              onTalkInstead={() => setIsTyping(false)}
+              startText={wordsToChange}
+              hasFocus={isTyping}
             />
-          ) : (
-            state.step !== "waiting" && (
-              <VoiceRecorder onHeard={askSpoken} onTypeInstead={() => setIsTyping(true)} />
-            )
+          )}
+          {!question && !isTyping && (
+            <VoiceRecorder
+              onHeard={(heardText) => askNext(heardText, true)}
+              onTypeInstead={() => setIsTyping(true)}
+            />
           )}
         </div>
       </div>

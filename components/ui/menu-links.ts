@@ -7,8 +7,13 @@ export const homeLink: MenuLink = { href: "/home", label: phrases.menu.home, ico
 export const askLink: MenuLink = { href: "/ask", label: phrases.menu.ask, icon: "ask" };
 export const familyLink: MenuLink = { href: "/family", label: phrases.menu.family, icon: "family" };
 
-/** One person's pages sit inside Family, so Family stays marked there. */
+/** One person's pages sit inside Family, so Family stays marked there. So do papers. */
 export function markCurrent(link: MenuLink, openSection: string | null) {
-  const section = openSection === "people" ? "family" : openSection;
+  const section = openSection === "people" || openSection === "records" ? "family" : openSection;
   return link.href === `/${section}` ? ("page" as const) : undefined;
+}
+
+/** Home and Ask have a yellow microphone in the page, so the menu doesn't add a second one. */
+export function hasOwnMicrophone(openSection: string | null) {
+  return openSection === "home" || openSection === "ask";
 }

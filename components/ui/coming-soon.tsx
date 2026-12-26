@@ -7,7 +7,7 @@ export function ComingSoon({ title }: { title: string }) {
     <>
       <Header title={title} />
       <div className="p-5 laptop:px-7">
-        <Message title={phrases.states.comingSoonTitle} text={phrases.states.comingSoonText} />
+        <Message title={phrases.states.comingSoonTitle} />
       </div>
     </>
   );
