@@ -14,10 +14,10 @@ export function SideNav({ openSection }: { openSection: string | null }) {
         <KolamMark />
         <span className="fact font-serif! font-normal!">{phrases.app.name}</span>
       </div>
-      {/* Yellow, except on Home, where the question box is already there. Tamil needs two lines. */}
+      {/* Yellow on every page, so it always looks like the same button. Tamil needs two lines. */}
       <Link
         href={askLink.href}
-        className={`${markCurrent(homeLink, openSection) ? "mb-3" : "yn-side-ask"} body-strong py-2! leading-snug!`}
+        className="yn-side-ask body-strong py-2! leading-snug!"
         aria-current={markCurrent(askLink, openSection)}
       >
         <Icon name={askLink.icon} />
