@@ -107,6 +107,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Removing a paper asks in a dialog over the page, Listen is a speaker icon, and green headers line up with the page below on wide screens |
 | Dec 26 | Laptop screens use the width: two columns where both sides have something to say, and small tasks together in the middle. Back no longer shows the family after signing out |
 | Dec 26 | Before starting a family, people read who sees the records and what is sent to Sarvam, above the button. The tick box says the whole family can see them, and the microphone note says “We don’t keep your recording”. “beta” stays in English |
 | Dec 26 | Shared links show a picture, title and description. Google gets a sitemap with two pages, the landing page and emergency numbers, and Welcome is hidden from search. `npm run share-picture` draws the picture again |

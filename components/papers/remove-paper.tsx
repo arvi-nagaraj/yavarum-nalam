@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { QuestionDialog } from "@/components/ui/question-dialog";
 import { removePaper } from "@/server/papers/paper-actions";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -14,7 +15,7 @@ type RemovePaperProps = {
 
 export function RemovePaper({ recordId, name }: RemovePaperProps) {
   const { papers } = usePhrases();
-  const [isAsking, setIsAsking] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
   const [hasFailed, setHasFailed] = useState(false);
   const [isRemoving, startRemoving] = useTransition();
 
@@ -24,30 +25,26 @@ export function RemovePaper({ recordId, name }: RemovePaperProps) {
     });
   }
 
-  if (!isAsking) {
-    return (
-      <Button look="link" onClick={() => setIsAsking(true)}>
+  return (
+    <>
+      <Button look="link" onClick={() => dialog.current?.showModal()}>
         {fill(papers.removePaper, { paper: name })}
       </Button>
-    );
-  }
-
-  return (
-    <div className="yn-note" role="group" aria-label={fill(papers.removePaper, { paper: name })}>
-      <p className="body-strong">{fill(papers.removeQuestion, { paper: name })}</p>
-      {hasFailed && (
-        <p role="alert" className="body">
-          {papers.removeFailed}
-        </p>
-      )}
-      <div className="flex flex-wrap items-center gap-4">
-        <Button look="second" disabled={isRemoving} onClick={remove}>
-          {papers.removeYes}
-        </Button>
-        <Button look="link" onClick={() => setIsAsking(false)}>
-          {papers.keep}
-        </Button>
-      </div>
-    </div>
+      <QuestionDialog element={dialog} question={fill(papers.removeQuestion, { paper: name })}>
+        {hasFailed && (
+          <p role="alert" className="body">
+            {papers.removeFailed}
+          </p>
+        )}
+        <div className="flex flex-col gap-3">
+          <Button look="second" isWide onClick={() => dialog.current?.close()}>
+            {papers.keep}
+          </Button>
+          <Button isWide disabled={isRemoving} onClick={remove}>
+            {papers.removeYes}
+          </Button>
+        </div>
+      </QuestionDialog>
+    </>
   );
 }

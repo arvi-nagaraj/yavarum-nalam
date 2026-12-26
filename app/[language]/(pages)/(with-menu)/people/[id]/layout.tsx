@@ -28,18 +28,21 @@ async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
   const { person } = await findPersonForPage((await params).id);
 
   return (
-    <header className="yn-header gap-0! pt-5! laptop:px-7!">
-      <div className="yn-split">
-        <BackLink href="/family">{phrases.person.back}</BackLink>
-        <ButtonLink look="link" href={`/people/${person.id}/details`}>
-          {phrases.titles.details}
-        </ButtonLink>
+    <header className="yn-header px-0! pt-5!">
+      {/* The same width as the page below, so their edges line up. */}
+      <div className="flex w-full max-w-page flex-col px-5 laptop:px-7">
+        <div className="yn-split">
+          <BackLink href="/family">{phrases.person.back}</BackLink>
+          <ButtonLink look="link" href={`/people/${person.id}/details`}>
+            {phrases.titles.details}
+          </ButtonLink>
+        </div>
+        <h1 className="title wrap-anywhere">{person.name}</h1>
+        {person.fullName && person.fullName !== person.name && (
+          <p className="yn-sub body">{person.fullName}</p>
+        )}
+        <PersonTabs personId={person.id} name={person.name} />
       </div>
-      <h1 className="title wrap-anywhere">{person.name}</h1>
-      {person.fullName && person.fullName !== person.name && (
-        <p className="yn-sub body">{person.fullName}</p>
-      )}
-      <PersonTabs personId={person.id} name={person.name} />
     </header>
   );
 }

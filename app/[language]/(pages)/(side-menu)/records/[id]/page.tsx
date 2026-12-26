@@ -19,7 +19,7 @@ type PaperPageProps = PageProps<"/[language]/records/[id]">;
 
 export default function PaperPage({ params }: PaperPageProps) {
   return (
-    <ReadPage>
+    <ReadPage isWide>
       <Suspense fallback={<Loading />}>
         <SavedPaper params={params} />
       </Suspense>
@@ -47,20 +47,32 @@ async function SavedPaper({ params }: Pick<PaperPageProps, "params">) {
   }
 
   const { title, detail } = describePaper(paper, await getDoctors(), getToday(), phrases);
+  const isPdf = paper.file_type === "application/pdf";
   const person = family.people.find(({ id }) => id === paper.person_id);
 
   return (
     <>
       <BackLink href={`/people/${paper.person_id}/papers`}>{titles.papers}</BackLink>
-      <h1 className="title">{title}</h1>
-      <div>
-        <p className="body-strong">{detail}</p>
-        {person && <p className="body yn-muted">{fill(papers.savedFor, { name: person.name })}</p>}
+      {/* On a laptop the photo is on the right, beside its details and the way to remove it. */}
+      <div className="flex flex-col gap-4 laptop:grid laptop:grid-cols-2 laptop:grid-rows-[auto_1fr] laptop:items-start laptop:gap-x-7">
+        <div className="flex flex-col gap-4">
+          <h1 className="title">{title}</h1>
+          <div>
+            <p className="body-strong">{detail}</p>
+            {person && (
+              <p className="body yn-muted">{fill(papers.savedFor, { name: person.name })}</p>
+            )}
+          </div>
+        </div>
+        <div className={isPdf ? "" : "laptop:col-start-2 laptop:row-span-2 laptop:row-start-1"}>
+          <PaperPhoto paper={paper} isWhole />
+        </div>
+        {family.me.isAdmin && (
+          <div className="laptop:col-start-1">
+            <RemovePaper recordId={paper.id} name={namePaper(paper.type, phrases)} />
+          </div>
+        )}
       </div>
-      <PaperPhoto paper={paper} isWhole />
-      {family.me.isAdmin && (
-        <RemovePaper recordId={paper.id} name={namePaper(paper.type, phrases)} />
-      )}
     </>
   );
 }

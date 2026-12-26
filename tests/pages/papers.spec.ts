@@ -272,9 +272,16 @@ test("the family sees a saved paper, a stranger never does, and only the admin r
   await expect(strangerPage.getByRole("listitem").filter({ hasText: "Amlodipine" })).toHaveCount(0);
 
   await page.goto(`/records/${recordId}`);
-  await page
-    .getByRole("button", { name: fill(papers.removePaper, { paper: papers.names.prescription }) })
-    .click();
+  const remove = page.getByRole("button", {
+    name: fill(papers.removePaper, { paper: papers.names.prescription }),
+  });
+  await remove.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  // The safe answer has the focus, and Escape leaves everything as it was.
+  await expect(page.getByRole("button", { name: papers.keep })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await remove.click();
   await page.getByRole("button", { name: papers.removeYes }).click();
   await expect(page).toHaveURL(/\/papers$/);
   await page.goto(personAddress);

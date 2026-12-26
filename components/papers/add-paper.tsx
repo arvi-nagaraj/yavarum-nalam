@@ -47,7 +47,7 @@ export function AddPaper({ personId }: { personId: string }) {
   }
 
   if (isAdding) {
-    return <Message isWaiting title={papers.adding} />;
+    return <Message isWaiting isCentered title={papers.adding} />;
   }
 
   return (
@@ -84,7 +84,7 @@ export function AddPaper({ personId }: { personId: string }) {
         </Button>
       </div>
       {problem && (
-        <p role="alert" className="body-strong">
+        <p role="alert" className="body-strong yn-center">
           {papers.problems[problem]}
         </p>
       )}
