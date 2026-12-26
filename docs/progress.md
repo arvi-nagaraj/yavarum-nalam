@@ -8,7 +8,7 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 **Someone can sign in, start a family, add people by talking or typing, and invite them with a link.** They can also photograph a prescription or lab report, check what was read, and see each person's medicines and test results. Ask is a conversation: it answers from saved medicines and test results, in the language each person chose, and reads answers aloud. The whole app works in Tamil, Kannada, Hindi and English. Emergency numbers work. In demo mode, anyone can start a family without an account. Visits and calls still say "Coming soon".
 
-December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: fix the next questions in Ask, then Vercel and a real phone, then call reminders.**
+December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet. **Next: fix the next questions in Ask, then try the live app on a real phone, then call reminders.**
 
 ## Day by day
 
@@ -52,12 +52,11 @@ December 25's goal was for two people to join one family. It is built and passes
 ## Waiting on Aravindh
 
 - [ ] Read the Tamil on every screen, and put better words in `shared/phrases/corrections.json`
-- [ ] In Sarvam, open Settings → Workspace → Data policy and set Model APIs to "No retention". Until a period is chosen, Sarvam's page says data is kept with no end date. Do this before any real family joins
-- [ ] Ask support@sarvam.ai how long Document AI keeps papers. One page says 45 days, and another says the workspace setting decides
+- [ ] Ask support@sarvam.ai to turn on "No retention" for Model APIs and Document AI. Sarvam’s guide shows a Model APIs setting, but Aravindh’s Data policy page doesn’t have it. The guide says data is kept with no end date until a period is set, and that Document AI keeps papers for 45 days. Do this before any real family joins
+- [x] Raise the anonymous sign-in limit in Supabase from 30 to 200 an hour
 - [ ] Replace the Telegram bot token that was pasted in chat: `/revoke` in BotFather, then save the new one in `.env.local`. Tick this once done
 - [ ] Record the Tamil voice notes listed in [Sarvam test results](test-results.md#still-to-do), so Tamil voice can be tested
 - [ ] Phone the emergency numbers for the states we will show in the demo
-- [ ] Raise the anonymous sign-in limit in Supabase from 30 to 200 an hour, before sharing the demo link
 - [ ] Check that GitHub secret scanning and push protection are on
 
 ## Known gaps
@@ -81,7 +80,7 @@ December 25's goal was for two people to join one family. It is built and passes
 - A paper left half read carries on only when someone opens it. The 5-minute check needs the app to be online.
 - A long PDF could use many credits, because pages are not counted. Papers are limited to 4 MB, and 10 a day for each person.
 - The next visit written on a prescription is not saved yet, because Visits isn't built.
-- Nothing has been tried on Vercel. Google sign-in there must be tested from `/family`, not only from `/`.
+- The app is live at yavarum-nalam.vercel.app, in demo mode. Starting a family by voice works there. Ask, prescriptions, reading aloud, invites and a real phone have not been tried on it yet. Google sign-in there must be tested from `/family`, not only from `/`.
 - The Hindi and Kannada emergency words need checking by someone who speaks each language.
 - Security review of sign-in, Ask and the database, with the `security-and-hardening` skill. Aravindh chose to do it once the database is built.
 - The Hindi and Kannada family words, such as “Mom”, are not in the list yet.
@@ -108,6 +107,9 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | The browser tab and the iPhone home screen show our small kolam, light on green. `npm run icons` draws them again if the kolam or its colours change |
+| Dec 26 | Describing a family finds everyone. Before, “குழந்தைங்க பேர் … and …” could lose the children. Real names said beside “Appa” or “Amma” are now kept for matching prescriptions. Tried 27 times with the real Sarvam and made-up families: nobody missed, two extra cards to remove |
+| Dec 26 | The app is live at yavarum-nalam.vercel.app. Sarvam refused the first key saved in Vercel (403). Pasting the exact key and redeploying fixed it |
 | Dec 26 | `next build` no longer checks the test files, so a mistake in a test can't stop a release. `npm run check` still does |
 | Dec 26 | Welcome is back, and the whole app works in Tamil, Kannada, Hindi and English. The chosen language wins: answers are shown and read aloud in it, whatever language was spoken. Sarvam translates the words with `npm run translate`. Database file 9 is live. The old tests are fixed, so the build works again |
 | Dec 26 | Screens say “prescription”, “report” or “document”. The word “paper” is only used in the code |

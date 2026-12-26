@@ -12,7 +12,13 @@ export const familyDraftRequestSchema = z.object({
 
 /** An empty name or relation is for the person to fill in. */
 export const familyDraftSchema = z.object({
-  people: z.array(z.object({ name: z.string(), relation: z.enum(RELATIONS).nullable() })),
+  people: z.array(
+    z.object({
+      name: z.string(),
+      fullName: z.string(),
+      relation: z.enum(RELATIONS).nullable(),
+    }),
+  ),
 });
 
 export type FamilyDraft = z.infer<typeof familyDraftSchema>;

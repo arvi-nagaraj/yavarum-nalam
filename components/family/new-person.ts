@@ -10,12 +10,16 @@ export type NewPerson = {
   phone: string;
 };
 
-export function createNewPerson({ name, relation }: Partial<FamilyDraft["people"][number]> = {}) {
+export function createNewPerson({
+  name,
+  fullName,
+  relation,
+}: Partial<FamilyDraft["people"][number]> = {}) {
   return {
     id: crypto.randomUUID(),
     name: name ?? "",
     relation: relation ?? "",
-    fullName: "",
+    fullName: fullName ?? "",
     phone: "",
   } satisfies NewPerson;
 }

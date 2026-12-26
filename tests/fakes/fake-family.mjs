@@ -5,9 +5,12 @@ const PERSON =
   /\bmy (mother|father|grandmother|grandfather|sister|brother|son|daughter|wife|husband)\b(?:,? (?:we call (?:him|her) )?([A-Z][a-z]+))?/g;
 
 export function createFakeFamily(text) {
-  const people = [...text.replace(/\bMy\b/g, "my").matchAll(PERSON)].map(
-    ([exactWords, relation, name]) => ({ exactWords, name: name ?? null, relation }),
+  const phrases = [...text.replace(/\bMy\b/g, "my").matchAll(PERSON)].map(
+    ([exactWords, relation, name]) => ({
+      exactWords,
+      people: [{ homeWord: name ?? null, ownName: null, relation }],
+    }),
   );
 
-  return JSON.stringify({ people });
+  return JSON.stringify({ phrases });
 }

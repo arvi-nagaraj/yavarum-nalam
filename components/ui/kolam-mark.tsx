@@ -1,5 +1,4 @@
-const MARK_LINE =
-  "M13.4 -42.0C13.4 -32.3 6.9 -27.9 0.0 -21.0C-8.2 -12.8 -12.8 -8.2 -21.0 0.0C-27.9 6.9 -32.3 13.4 -42.0 13.4C-49.4 13.4 -55.4 7.4 -55.4 0.0C-55.4 -7.4 -49.4 -13.4 -42.0 -13.4C-32.3 -13.4 -27.9 -6.9 -21.0 0.0C-12.8 8.2 -8.2 12.8 0.0 21.0C6.9 27.9 13.4 32.3 13.4 42.0C13.4 49.4 7.4 55.4 0.0 55.4C-7.4 55.4 -13.4 49.4 -13.4 42.0C-13.4 32.3 -6.9 27.9 0.0 21.0C8.2 12.8 12.8 8.2 21.0 0.0C27.9 -6.9 32.3 -13.4 42.0 -13.4C49.4 -13.4 55.4 -7.4 55.4 0.0C55.4 7.4 49.4 13.4 42.0 13.4C32.3 13.4 27.9 6.9 21.0 0.0C12.8 -8.2 8.2 -12.8 0.0 -21.0C-6.9 -27.9 -13.4 -32.3 -13.4 -42.0C-13.4 -49.4 -7.4 -55.4 0.0 -55.4C7.4 -55.4 13.4 -49.4 13.4 -42.0Z";
+import { KOLAM_MARK_LINE } from "@/shared/kolam-mark-line";
 
 type KolamMarkProps = {
   size?: number;
@@ -21,9 +20,9 @@ export function KolamMark({ size = 36, isDrawing = false }: KolamMarkProps) {
       strokeLinejoin="round"
       className={isDrawing ? "yn-drawing" : undefined}
     >
-      <path d={MARK_LINE} />
+      <path d={KOLAM_MARK_LINE} />
       {/* A length of 100 lets the CSS draw it in per cent. */}
-      {isDrawing && <path d={MARK_LINE} pathLength={100} />}
+      {isDrawing && <path d={KOLAM_MARK_LINE} pathLength={100} />}
     </svg>
   );
 }

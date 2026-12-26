@@ -18,6 +18,7 @@
     "db:fill": "node scripts/fill-database.mjs",
     "db:clear": "node scripts/clear-database.mjs",
     "translate": "node --env-file=.env.local scripts/run-with-sarvam.mjs translate-phrases",
+    "icons": "node scripts/make-icons.mjs",
     "greetings": "node --env-file=.env.local scripts/run-with-sarvam.mjs make-greetings",
     "fake:sarvam": "node tests/fakes/run-fake-sarvam.mjs",
     "test": "vitest run && playwright test",

@@ -50,3 +50,14 @@ for (const address of ["/", "/welcome", "/nowhere"]) {
 test("the health check replies", async ({ request }) => {
   expect(await (await request.get("/api/health")).json()).toEqual({ data: { status: "ok" } });
 });
+
+test("the tab and home screen icons open without signing in", async ({ page, request }) => {
+  await page.goto("/");
+
+  for (const icon of ["icon", "apple-touch-icon"]) {
+    const address = await page.locator(`link[rel="${icon}"]`).getAttribute("href");
+    const response = await request.get(address ?? "");
+
+    expect(response.headers()["content-type"]).toMatch(/^image\//);
+  }
+});

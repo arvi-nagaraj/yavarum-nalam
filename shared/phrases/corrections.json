@@ -99,7 +99,9 @@
     "person.updated": "{date} அன்னைக்கு மாத்தினது.",
     "medicines.food.before": "சாப்பாட்டுக்கு முன்னாடி",
     "medicines.food.after": "சாப்பாட்டுக்கு அப்புறம்",
-    "medicines.food.with": "சாப்பாட்டோட"
+    "medicines.food.with": "சாப்பாட்டோட",
+    "setup.choose": "தேர்வு",
+    "check.choose": "தேர்வு"
   },
   "hi": {
     "landing.title": "“छोटी सफ़ेद वाली, नाश्ते के बाद।”",

@@ -60,7 +60,7 @@ export function ReviewPeople({ people, onChange, onSayMore }: ReviewPeopleProps)
         />
       ))}
       {people.length < MOST_NEW_PEOPLE && (
-        <div className="flex flex-wrap justify-between gap-x-4">
+        <div className="flex flex-col items-start *:text-left">
           <Button look="link" onClick={() => onChange([...people, createNewPerson()])}>
             {setup.addAnother}
           </Button>

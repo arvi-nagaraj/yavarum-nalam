@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { SelectField } from "@/components/ui/select-field";
@@ -19,6 +20,8 @@ type PersonFieldsProps = {
 
 export function PersonFields({ person, number, onChange, onRemove }: PersonFieldsProps) {
   const { relations, setup } = usePhrases();
+  // A name that was heard must be seen, because prescriptions are matched by it.
+  const [startsOpen] = useState(person.fullName !== "");
   const title = person.name.trim() || fill(setup.person, { number });
 
   return (
@@ -51,7 +54,7 @@ export function PersonFields({ person, number, onChange, onRemove }: PersonField
         </SelectField>
       </div>
       <div className="flex flex-wrap items-start justify-between gap-x-4">
-        <details className="min-w-0 flex-1">
+        <details open={startsOpen} className="min-w-0 flex-1">
           <summary className="yn-link body-strong">{setup.moreDetails}</summary>
           <div className="flex flex-col gap-3 pt-2">
             <Field
