@@ -321,6 +321,8 @@ describe("relationships", () => {
     ["grandmother", "grandchild"],
     ["husband", "spouse"],
     ["sister", "sibling"],
+    ["aunt", "niece_or_nephew"],
+    ["nephew", "aunt_or_uncle"],
     ["mother_in_law", "child_in_law"],
     ["daughter_in_law", "parent_in_law"],
     ["brother_in_law", "sibling_in_law"],

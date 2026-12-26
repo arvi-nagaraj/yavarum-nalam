@@ -45,7 +45,7 @@ This table has no `family_id`; its own `id` is the family.
 
 **Relationships have two sides.** For Appa, Paati is `mother`; for Paati, Appa is `son`. Each is `relation` on the speaker’s own row in `nudges`. The words, such as “Mom”, “Amma” and “அம்மா”, are matched to relations in `shared/family-words.ts`.
 
-- When Appa adds Paati and picks “mother”, the other side is saved as `child`. It becomes `son` or `daughter` when someone says which; the app never guesses. “My son” and “my daughter” both match `child`. Every relation has a word like this for its other side: `parent`, `child`, `grandparent`, `grandchild`, `spouse`, `sibling`, `parent_in_law`, `child_in_law` and `sibling_in_law`.
+- When Appa adds Paati and picks “mother”, the other side is saved as `child`. It becomes `son` or `daughter` when someone says which; the app never guesses. “My son” and “my daughter” both match `child`. Every relation has a word like this for its other side: `parent`, `child`, `grandparent`, `grandchild`, `spouse`, `sibling`, `aunt_or_uncle`, `niece_or_nephew`, `parent_in_law`, `child_in_law` and `sibling_in_law`.
 - Between two members, such as Appa and Paati when Priya added both, it stays empty until one of them says.
 - If a word fits nobody, the app asks “Who is Mom?” once and saves the answer for that speaker only. If it fits two people, it asks every time.
 - A note is saved against the person, never the word. Each viewer sees their own word for that person, beside the caller’s exact words.
@@ -442,8 +442,9 @@ The other two claim functions follow the same pattern.
 | 5. Doctor’s number | `save_doctor_phone` | Written in `supabase/migrations/20261226220000_doctor_phone.sql` and tested. On the Supabase project since December 26, 2026 |
 | 6. Person details | Five fields on `people`, and `save_person_details` | Written in `supabase/migrations/20261226240000_person_details.sql` and tested. On the Supabase project since December 26, 2026 |
 | 7. Demo families | `create_family` accepts a login without an account | Written in `supabase/migrations/20261226260000_demo_families.sql` and tested. On the Supabase project since December 26, 2026. Undo it after the demo |
-| 8. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
-| 9. Visits | `appointments` | Later |
+| 8. Nieces and nephews | Four more relations, and the two words that cover both | Written in `supabase/migrations/20261226280000_nieces_and_nephews.sql` and tested. On the Supabase project since December 26, 2026 |
+| 9. Calls | `calls`, `recaps`, `health_notes`, `answers`, `deliveries`, `telegram_links`, `telegram_inbox`, timers | Later. It must also set `next_due` when someone changes their gap |
+| 10. Visits | `appointments` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 

@@ -54,6 +54,7 @@ export async function requestFamily(text: string, speakerName: string, problem?:
     'they use at home, choose the word used at home. An Indian family word such as "Appa" or',
     '"Paati" is a name. An English word such as "brother" is not. Null if no name is said.',
     `relation: what this person is to ${speakerName}. Null if it isn't said, or isn't clear.`,
+    "A brother's or sister's child is a niece or nephew, never a grandchild.",
     "Never guess a name or a relation.",
     "",
     "Examples:",

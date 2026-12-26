@@ -98,6 +98,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 26 | Aunt, uncle, niece and nephew in the family list. Database file 8 is live |
 | Dec 26 | `SIGN_IN_MODE=demo` lets anyone start a family without an account, and hides Google. Database file 7 is live |
 | Dec 26 | A Details page for each person: year of birth, sex, blood group, allergies and conditions. Only kept, never used for advice or sent to Sarvam. Database file 6 is live |
 | Dec 26 | Home and Ask answers have one box to talk or type in, and the microphone comes first. “Check with the doctor” on Home gives the reason for each medicine |

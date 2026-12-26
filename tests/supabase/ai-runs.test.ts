@@ -116,7 +116,9 @@ describe("adding several people", () => {
   it("accepts every relation on the screen", async () => {
     const admin = await createFamily();
     const people = RELATIONS.map((relation) => ({ name: relation, relation }));
-    await add(admin, people);
+    // At most 20 people can be added at once.
+    await add(admin, people.slice(0, 20));
+    await add(admin, people.slice(20));
     const { rows } = await runAs(database, admin, "select relation from nudges");
 
     expect(rows.map((row) => row.relation).sort()).toEqual([...RELATIONS].sort());
