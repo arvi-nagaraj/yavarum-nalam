@@ -10,6 +10,7 @@ import {
   Tiro_Tamil,
 } from "next/font/google";
 import { ThemeScript } from "@/components/theme-script";
+import { SITE_ADDRESS } from "@/shared/site-address";
 import { themeColors } from "@/shared/theme-colors";
 import type { Metadata, Viewport } from "next";
 import "../globals.css";
@@ -37,11 +38,24 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { app } = await getPhrases();
+  const { app, search } = await getPhrases();
 
   return {
+    metadataBase: new URL(SITE_ADDRESS),
     title: { default: app.name, template: `%s · ${app.name}` },
     description: app.description,
+    // Next.js adds each page's own title and description.
+    openGraph: {
+      type: "website",
+      siteName: app.name,
+      images: {
+        url: "/share-picture.png",
+        width: 1200,
+        height: 630,
+        alt: `${app.name}: ${search.landingTitle}`,
+      },
+    },
+    twitter: { card: "summary_large_image" },
   };
 }
 

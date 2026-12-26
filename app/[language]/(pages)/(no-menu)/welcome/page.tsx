@@ -7,7 +7,7 @@ import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
 import { getWelcomeWords } from "@/server/language/get-welcome-words";
 
-export const generateMetadata = createTitle("welcome");
+export const generateMetadata = createTitle("welcome", { robots: { index: false } });
 
 type WelcomePageProps = PageProps<"/[language]/welcome">;
 

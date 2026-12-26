@@ -1,6 +1,9 @@
 {
   "ta": {
-    "app.description": "",
+    "app.description": "7e4dac7ee1c9",
+    "search.landingTitle": "e6bec12e783f",
+    "search.emergencyTitle": "e390239d05aa",
+    "search.emergencyDescription": "9826b35f8c7c",
     "menu.label": "38aacfa54a0d",
     "menu.home": "7e0444678770",
     "menu.ask": "c989e04b2980",
@@ -431,7 +434,10 @@
     "emergency.checkedOn": "763b7b7f9f61"
   },
   "kn": {
-    "app.description": "f9e8cb0a3e7f",
+    "app.description": "7e4dac7ee1c9",
+    "search.landingTitle": "e6bec12e783f",
+    "search.emergencyTitle": "e390239d05aa",
+    "search.emergencyDescription": "9826b35f8c7c",
     "menu.label": "38aacfa54a0d",
     "menu.home": "7e0444678770",
     "menu.ask": "c989e04b2980",
@@ -862,7 +868,10 @@
     "emergency.checkedOn": "763b7b7f9f61"
   },
   "hi": {
-    "app.description": "f9e8cb0a3e7f",
+    "app.description": "7e4dac7ee1c9",
+    "search.landingTitle": "e6bec12e783f",
+    "search.emergencyTitle": "e390239d05aa",
+    "search.emergencyDescription": "9826b35f8c7c",
     "menu.label": "38aacfa54a0d",
     "menu.home": "7e0444678770",
     "menu.ask": "c989e04b2980",

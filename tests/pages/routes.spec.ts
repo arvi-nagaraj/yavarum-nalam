@@ -61,3 +61,22 @@ test("the tab and home screen icons open without signing in", async ({ page, req
     expect(response.headers()["content-type"]).toMatch(/^image\//);
   }
 });
+
+test("search engines and shared links get only what is public", async ({ page, request }) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap.match(/<loc>[^<]+/g)).toHaveLength(2);
+  expect(await (await request.get("/robots.txt")).text()).toContain("/sitemap.xml");
+
+  await page.goto("/emergency");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/emergency$/);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    new RegExp(phrases.search.emergencyTitle),
+  );
+  const pictureAddress = await page.locator('meta[property="og:image"]').getAttribute("content");
+  const picture = await request.get(new URL(pictureAddress ?? "").pathname);
+  expect(picture.headers()["content-type"]).toBe("image/png");
+
+  await page.goto("/welcome");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});

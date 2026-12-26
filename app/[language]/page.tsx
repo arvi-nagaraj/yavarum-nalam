@@ -2,6 +2,16 @@ import { AskDemo } from "@/components/landing/ask-demo";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingHero } from "@/components/landing/landing-hero";
 import { getPhrases } from "@/server/language/get-phrases";
+import type { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { app, search } = await getPhrases();
+
+  return {
+    title: { absolute: `${app.name}: ${search.landingTitle}` },
+    alternates: { canonical: "/" },
+  };
+}
 
 export default async function LandingPage() {
   const { landing } = await getPhrases();

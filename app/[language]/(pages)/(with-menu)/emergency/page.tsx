@@ -1,8 +1,16 @@
 import { EmergencyNumbers } from "@/components/ui/emergency-numbers";
-import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
+import type { Metadata } from "next";
 
-export const generateMetadata = createTitle("emergency");
+export async function generateMetadata(): Promise<Metadata> {
+  const { search } = await getPhrases();
+
+  return {
+    title: search.emergencyTitle,
+    description: search.emergencyDescription,
+    alternates: { canonical: "/emergency" },
+  };
+}
 
 // Open to everyone, and needs no server, so it still works when sign-in or the database is down.
 export default async function EmergencyPage() {

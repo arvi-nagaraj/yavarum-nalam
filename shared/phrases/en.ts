@@ -8,7 +8,14 @@ export const phrases = {
   app: {
     name: "Yavarum Nalam",
     nameInTamil: "யாவரும் நலம்",
-    description: "Call home more, and always know what a parent takes.",
+    description:
+      "Photograph a prescription, then ask about it by voice in Tamil, Kannada, Hindi or English.",
+  },
+  // For Google and for shared links.
+  search: {
+    landingTitle: "Your family’s medicines and reports in one place",
+    emergencyTitle: "Emergency numbers in India, by state",
+    emergencyDescription: "Call 112 first. Then find verified numbers for your state.",
   },
   menu: {
     label: "Main",
