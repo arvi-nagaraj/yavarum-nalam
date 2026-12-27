@@ -46,3 +46,36 @@ html {
     transform: none;
   }
 }
+
+/* Motion has a job here: a tap was heard, work is going on, or something is done. Touch takes
+   160ms, a line drawn once 900ms, and the sign that follows a voice 100ms. */
+:is(a, button):not(.yn-btn, :disabled):active {
+  opacity: 0.7;
+}
+
+/* On a coloured button, the waiting mark takes the colour of the icon it replaces. */
+button .yn-drawing {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* At once when touched, and softly when let go. */
+  :is(a, button):not(.yn-btn, :active) {
+    transition: opacity 160ms ease-out;
+  }
+
+  dialog[open],
+  dialog[open]::backdrop {
+    animation: yn-appear 160ms ease-out;
+  }
+
+  .yn-drawn-once path {
+    animation: yn-draw-once 900ms ease-in-out backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yn-demo[data-scene] * {
+    transition: none;
+  }
+}

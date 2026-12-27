@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { NewsList } from "@/components/news/news-list";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { PaperSaved } from "@/components/papers/paper-saved";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
 import { MiddleBlock } from "@/components/ui/middle-block";
@@ -22,9 +23,10 @@ export const generateMetadata = createTitle("health");
 
 type HealthPageProps = PageProps<"/[language]/people/[id]/health">;
 
-export default function HealthPage({ params }: HealthPageProps) {
+export default function HealthPage({ params, searchParams }: HealthPageProps) {
   return (
     <Suspense fallback={<Loading />}>
+      <PaperSaved searchParams={searchParams} />
       <Health params={params} />
     </Suspense>
   );

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { MedicinesByTime } from "@/components/medicines/medicines-by-time";
 import { ButtonLink } from "@/components/ui/button";
+import { PaperSaved } from "@/components/papers/paper-saved";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
 import { MiddleBlock } from "@/components/ui/middle-block";
@@ -15,9 +16,10 @@ export const generateMetadata = createTitle("medicines");
 
 type MedicinesPageProps = PageProps<"/[language]/people/[id]/medicines">;
 
-export default function MedicinesPage({ params }: MedicinesPageProps) {
+export default function MedicinesPage({ params, searchParams }: MedicinesPageProps) {
   return (
     <Suspense fallback={<Loading />}>
+      <PaperSaved searchParams={searchParams} />
       <Medicines params={params} />
     </Suspense>
   );

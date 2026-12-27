@@ -93,7 +93,7 @@ export function AskDemo() {
         <div className="yn-note relative gap-4! p-5!">
           <h3 className="fact">{landing.nalamAnswers}</h3>
           <span className="yn-demo-looking absolute inset-0 grid place-items-center">
-            <KolamMark isDrawing size={56} />
+            <KolamMark isDrawing={scene === "looking"} size={56} />
           </span>
           <div className="yn-demo-answer flex flex-col gap-4">
             <p className="title" lang={exampleLanguage}>

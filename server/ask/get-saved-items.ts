@@ -2,7 +2,7 @@
 // Doses, values, dates and doctors stay out of the list: they are never sent with a question.
 
 import { phrases } from "@/shared/phrases/en";
-import { getReadings, type Reading } from "@/server/health/get-readings";
+import { getReadingRows, groupReadings, type Reading } from "@/server/health/get-readings";
 import { getTestName } from "@/server/health/describe-reading";
 import { getMedicines, type PersonMedicine } from "@/server/medicines/get-medicines";
 
@@ -27,15 +27,14 @@ export type SavedItem = {
 export async function getRecords<Member extends { id: string }>(
   people: Member[],
 ): Promise<PersonRecords<Member>[]> {
-  return Promise.all(
-    people.map(async (person) => {
-      const [medicines, tests] = await Promise.all([
-        getMedicines(person.id),
-        getReadings(person.id),
-      ]);
-      return { person, medicines, tests };
-    }),
-  );
+  // The whole family at once, because asking for each person made Home wait for 12 more reads.
+  const [medicines, readings] = await Promise.all([getMedicines(), getReadingRows()]);
+
+  return people.map((person) => ({
+    person,
+    medicines: medicines.filter((medicine) => medicine.person_id === person.id),
+    tests: groupReadings(readings.filter((reading) => reading.person_id === person.id)),
+  }));
 }
 
 export function listSavedItems(records: PersonRecords<{ id: string }>[]): SavedItem[] {

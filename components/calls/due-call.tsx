@@ -25,6 +25,7 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
   const [written, setWritten] = useState(reminder);
   const [hasFailed, setHasFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
+  const [tapped, setTapped] = useState<"called" | "tomorrow" | null>(null);
   const hasAsked = useRef(false);
 
   useEffect(() => {
@@ -40,7 +41,8 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
     );
   });
 
-  function save(action: (personId: string) => Promise<boolean>) {
+  function save(button: "called" | "tomorrow", action: (personId: string) => Promise<boolean>) {
+    setTapped(button);
     startSaving(async () => setHasFailed(await action(personId)));
   }
 
@@ -57,7 +59,8 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
         </h3>
         {written === null && (
           <p className="body yn-muted flex items-center gap-3">
-            <KolamMark isDrawing size={28} />
+            {/* One line is drawn at a time, and the button that was tapped matters more. */}
+            <KolamMark isDrawing={!isSaving} size={28} />
             {calls.writing}
           </p>
         )}
@@ -83,19 +86,27 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
           type="button"
           aria-label={calledLabel}
           disabled={isSaving}
-          onClick={() => save(recordCall)}
+          onClick={() => save("called", recordCall)}
           className={ROUND_BUTTON_CLASSES[phone ? "mainOnLaptop" : "main"]}
         >
-          <Icon name="done" />
+          {isSaving && tapped === "called" ? (
+            <KolamMark isDrawing size={28} />
+          ) : (
+            <Icon name="done" />
+          )}
         </button>
         <button
           type="button"
           aria-label={calls.tomorrow}
           disabled={isSaving}
-          onClick={() => save(remindTomorrow)}
+          onClick={() => save("tomorrow", remindTomorrow)}
           className={ROUND_BUTTON_CLASSES.second}
         >
-          <Icon name="later" />
+          {isSaving && tapped === "tomorrow" ? (
+            <KolamMark isDrawing size={28} />
+          ) : (
+            <Icon name="later" />
+          )}
         </button>
       </div>
     </article>

@@ -1,5 +1,6 @@
 // Reads the calls and reminder choices. The database's own rules decide which rows come back.
 
+import { cache } from "react";
 import { z } from "zod";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { ApiError } from "@/server/api-error";
@@ -34,7 +35,10 @@ export type Call = z.infer<typeof callsSchema>[number];
 /** Every call about one person, or in the whole family, newest first. */
 export async function getCalls(personId?: string): Promise<Call[]> {
   const supabase = await createServerSupabase();
-  const query = supabase.from("calls").select("id,caller_id,about_id,called_on,note");
+  const query = supabase
+    .from("calls")
+    .select("id,caller_id,about_id,called_on,note")
+    .order("called_on", { ascending: false });
   const { data, error } = await (personId ? query.eq("about_id", personId) : query);
 
   if (error) {
@@ -47,8 +51,8 @@ export async function getCalls(personId?: string): Promise<Call[]> {
     .sort((first, second) => second.called_on.localeCompare(first.called_on));
 }
 
-/** Who the signed-in person wants to call, how often, and if a call is due today. */
-export async function getCallPlan(family: Family) {
+/** What a call plan is made from. A page can start this before it knows the family. */
+export const readCallRows = cache(async () => {
   const supabase = await createServerSupabase();
   const [choices, people, calls] = await Promise.all([
     supabase.from("nudges").select("about_id,every_days,snoozed_until,reminder,reminder_made_from"),
@@ -61,8 +65,16 @@ export async function getCallPlan(family: Family) {
     throw new ApiError("server_error");
   }
 
-  const choiceRows = choicesSchema.parse(choices.data);
-  const peopleRows = peopleSchema.parse(people.data);
+  return {
+    choiceRows: choicesSchema.parse(choices.data),
+    peopleRows: peopleSchema.parse(people.data),
+    calls,
+  };
+});
+
+/** Who the signed-in person wants to call, how often, and if a call is due today. */
+export async function getCallPlan(family: Family) {
+  const { choiceRows, peopleRows, calls } = await readCallRows();
   const plan = family.people
     .filter(({ isMe }) => !isMe)
     .map((person) => {

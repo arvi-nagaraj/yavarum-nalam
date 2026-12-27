@@ -4,9 +4,11 @@ import { AskScreen } from "@/components/ask/ask-screen";
 import { Loading } from "@/components/ui/loading";
 import { getRecords, listSavedItems } from "@/server/ask/get-saved-items";
 import { getFamily, type Family } from "@/server/family/get-family";
-import { findReadyQuestions } from "@/server/home/ready-questions";
+import { findReadyQuestions, readSavedQuestions } from "@/server/home/ready-questions";
+import { getReadingRows } from "@/server/health/get-readings";
 import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
+import { getMedicines } from "@/server/medicines/get-medicines";
 import { LONGEST_QUESTION_LETTERS } from "@/shared/schemas/ask";
 
 export const generateMetadata = createTitle("ask");
@@ -25,7 +27,14 @@ export default function AskPage({ searchParams }: AskPageProps) {
 
 /** Answers come from the family's own records, so there must be a family first. */
 async function AskFamily({ searchParams }: Pick<AskPageProps, "searchParams">) {
-  const family = await getFamily();
+  const { language } = await getPhrases();
+  // The database gives only the person's own family, so nothing here needs to wait for another.
+  const [family] = await Promise.all([
+    getFamily(),
+    getMedicines(),
+    getReadingRows(),
+    readSavedQuestions(language),
+  ]);
 
   if (!family) {
     redirect("/setup");

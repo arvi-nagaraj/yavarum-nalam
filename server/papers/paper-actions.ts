@@ -28,7 +28,7 @@ export async function savePaper(input: CheckedPaper): Promise<SavePaperProblem> 
   }
 
   const page = paper.data.type === "prescription" ? "medicines" : "health";
-  redirect(`/people/${paper.data.personId}/${page}`);
+  redirect(`/people/${paper.data.personId}/${page}?saved=yes`);
 }
 
 async function saveChecked(paper: CheckedPaper) {

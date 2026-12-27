@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { RemoveNote } from "@/components/calls/remove-note";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { KolamMark } from "@/components/ui/kolam-mark";
 import { MiddleBlock } from "@/components/ui/middle-block";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
 import { saveCallNote, undoCall } from "@/server/calls/call-actions";
@@ -25,6 +26,7 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
   const { calls, check, titles, voice } = usePhrases();
   const [step, setStep] = useState<Step>(savedNote ? "typing" : "talking");
   const [note, setNote] = useState(savedNote ?? "");
+  const [hasLeftStart, setHasLeftStart] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
   const [isSaving, startSaving] = useTransition();
 
@@ -41,9 +43,13 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
       <MiddleBlock>
         <div className="flex flex-col gap-4 laptop:pb-5">
           <div className="yn-split">
-            <p role="status" className="body yn-muted">
-              {calls.saved}
-            </p>
+            <div className="flex items-center gap-3 text-action">
+              {/* Calling home is what the app is for, so this line is drawn once and stays. */}
+              <KolamMark isDrawnOnce={!hasLeftStart} />
+              <p role="status" className="body yn-muted">
+                {calls.saved}
+              </p>
+            </div>
             {canUndo && (
               <IconButton
                 icon="undo"
@@ -64,9 +70,13 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
           <VoiceRecorder
             onHeard={(text) => {
               setNote(text);
+              setHasLeftStart(true);
               setStep("checking");
             }}
-            onTypeInstead={() => setStep("typing")}
+            onTypeInstead={() => {
+              setHasLeftStart(true);
+              setStep("typing");
+            }}
           >
             <ButtonLink look="link" href="/home">
               {calls.skip}

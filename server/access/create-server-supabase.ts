@@ -3,10 +3,14 @@
 
 import { createServerClient, type CookieMethodsServer } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { getSupabaseConnection, isProduction } from "@/server/config";
 
 /** For pages, server actions and route handlers. The proxy has its own cookies to look after. */
 export async function createServerSupabase() {
+  // Whether a token is still in date depends on the time now, so never work this out in advance.
+  await connection();
+
   const cookieStore = await cookies();
 
   return createSupabaseWithCookies({

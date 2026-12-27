@@ -67,7 +67,7 @@ test("two prescriptions become a medicine list, with the old dose replaced", asy
     page.getByText(fill(check.rememberName, { person: "Paati", name: "Akhila R" })),
   ).toBeVisible();
   await save(page);
-  await expect(page).toHaveURL(/\/medicines$/);
+  await expect(page).toHaveURL(/\/medicines\?saved=yes$/);
   await expect(page.getByRole("listitem").filter({ hasText: "Amlodipine 2.5 mg" })).toBeVisible();
 
   await addAnother(page, "printed-2-paati-december");
@@ -133,7 +133,7 @@ test("a lab report fills Health, with the value before it", async ({ page }) => 
   await addPaper(page, "report-1-paati-december-14", daysAgo(20));
   await chooseWhose(page);
   await save(page);
-  await expect(page).toHaveURL(/\/health$/);
+  await expect(page).toHaveURL(/\/health\?saved=yes$/);
   await expect(page.getByRole("listitem")).toHaveCount(4);
 
   await page.getByRole("link", { name: health.add }).click();
@@ -261,8 +261,8 @@ test("the family sees a saved paper, a stranger never does, and only the admin r
   await page.goto(`/records/${recordId}/check`);
   await chooseWhose(page);
   await save(page);
-  await expect(page).toHaveURL(/\/medicines$/);
-  const personAddress = page.url();
+  await expect(page).toHaveURL(/\/medicines\?saved=yes$/);
+  const personAddress = page.url().split("?")[0];
 
   await paatiPage.goto(`/records/${recordId}`);
   await expect(paatiPage.getByRole("heading", { name: papers.types.prescription })).toBeVisible();

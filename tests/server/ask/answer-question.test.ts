@@ -4,7 +4,7 @@ import { answerQuestion } from "@/server/ask/answer-question";
 import { getCalls } from "@/server/calls/get-calls";
 import { getPersonDoctors } from "@/server/doctors/get-person-doctors";
 import { requireFamily } from "@/server/family/get-family";
-import { getReadings } from "@/server/health/get-readings";
+import { getReadingRows } from "@/server/health/get-readings";
 import { loadPhrases } from "@/server/language/load-phrases";
 import { getRequestPhrases } from "@/server/language/request-language";
 import { getMedicines } from "@/server/medicines/get-medicines";
@@ -35,7 +35,7 @@ vi.mock("@/server/access/create-server-supabase", () => ({
 vi.mock("@/server/doctors/get-person-doctors");
 vi.mock("@/server/family/get-family");
 vi.mock("@/server/language/request-language");
-vi.mock("@/server/health/get-readings");
+vi.mock("@/server/health/get-readings", { spy: true });
 vi.mock("@/server/medicines/get-medicines");
 vi.mock("@/server/ai-runs/track-ai-run", () => ({
   trackAiRun: (run: object, work: () => unknown) => work(),
@@ -56,8 +56,10 @@ beforeEach(() => {
   vi.useFakeTimers({ now: new Date(family.today), toFake: ["Date"] });
   vi.mocked(requireFamily).mockResolvedValue(createFamily());
   vi.mocked(getRequestPhrases).mockResolvedValue(phrases);
-  vi.mocked(getMedicines).mockImplementation(async (personId) => createMedicines(personId));
-  vi.mocked(getReadings).mockImplementation(async (personId) => createReadings(personId));
+  vi.mocked(getMedicines).mockResolvedValue(people.flatMap(({ id }) => createMedicines(id)));
+  vi.mocked(getReadingRows).mockResolvedValue(
+    people.flatMap(({ id }) => createReadings(id).flat()),
+  );
   vi.mocked(getPersonDoctors).mockResolvedValue([KUMAR]);
   vi.mocked(getCalls).mockResolvedValue([
     {

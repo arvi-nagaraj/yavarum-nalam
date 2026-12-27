@@ -1,28 +1,25 @@
-import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AddPersonLink } from "@/components/family/add-person-link";
 import { InviteList } from "@/components/family/invite-list";
+import { HomeAskBox } from "@/components/home/home-ask-box";
 import { HomeHeader } from "@/components/home/home-header";
 import { MedicinesToAsk, type MedicineToAsk } from "@/components/home/medicines-to-ask";
 import { PeopleList } from "@/components/home/people-list";
+import { ReadyQuestions } from "@/components/home/ready-questions";
 import { SampleNotice } from "@/components/home/sample-notice";
 import { StartList } from "@/components/home/start-list";
 import { AddPaper } from "@/components/papers/add-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
 import { ButtonLink } from "@/components/ui/button";
+import { PlayableKolam } from "@/components/ui/playable-kolam";
 import { Loading } from "@/components/ui/loading";
 import { TwoColumns } from "@/components/ui/two-columns";
 import { RowLink } from "@/components/ui/row-link";
-import { getRecords, listSavedItems, type PersonRecords } from "@/server/ask/get-saved-items";
-import { getCallPlan } from "@/server/calls/get-calls";
-import { findSavedReminder } from "@/server/calls/reminder";
-import { getFamily, type Family, type FamilyMember } from "@/server/family/get-family";
-import { listStartSteps } from "@/server/home/list-start-steps";
-import { hasChoice } from "@/server/home/start-choices";
-import { findReadyQuestions } from "@/server/home/ready-questions";
+import type { PersonRecords } from "@/server/ask/get-saved-items";
+import type { Family, FamilyMember } from "@/server/family/get-family";
+import { getHome } from "@/server/home/get-home";
 import { getCaution } from "@/server/medicines/describe-medicine";
-import { getMedicines } from "@/server/medicines/get-medicines";
-import { getDoctors, getPapers, type PaperRecord } from "@/server/papers/get-papers";
+import type { PaperRecord } from "@/server/papers/get-papers";
 import { getToday } from "@/shared/format-date";
 import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
@@ -35,59 +32,62 @@ type HomePageProps = PageProps<"/[language]/home">;
 
 export default function HomePage({ searchParams }: HomePageProps) {
   return (
-    <Suspense fallback={<Loading />}>
-      <Today searchParams={searchParams} />
-    </Suspense>
+    <>
+      <HomeHeader>
+        {/* Keeps the box's place, so the page below doesn't jump when it comes. */}
+        <Suspense fallback={<div className="h-(--tap-main)" />}>
+          <HomeAsk />
+        </Suspense>
+      </HomeHeader>
+      <Suspense fallback={<Loading />}>
+        <Today searchParams={searchParams} />
+      </Suspense>
+    </>
+  );
+}
+
+/** Left out when there is nothing saved to ask about, or the list of first steps already asks. */
+async function HomeAsk() {
+  const { canAsk, questions, expectedQuestions } = await getHome();
+
+  return (
+    canAsk && (
+      <>
+        {/* Without the box, the header is too short for it. Still until a click, because Home is opened daily. */}
+        <PlayableKolam
+          isStillAtFirst
+          className="yn-kolam top-0! right-7! hidden size-[calc(var(--space-7)*4)] laptop:block"
+        />
+        <HomeAskBox />
+        {/* Tall enough for the kolam, even when there are no questions. */}
+        <div className="laptop:min-h-[calc(var(--space-7)*1.5)]">
+          <ReadyQuestions
+            key={questions?.join() ?? ""}
+            questions={questions}
+            expectedCount={expectedQuestions}
+          />
+        </div>
+      </>
+    )
   );
 }
 
 async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
-  const phrases = await getPhrases();
-  const family = await getFamily();
-
-  if (!family) {
-    redirect("/setup");
-  }
-
-  const [{ toCheck, saved }, doctors, plan, { note }] = await Promise.all([
-    getPapers(),
-    getDoctors(),
-    getCallPlan(family),
-    searchParams,
-  ]);
+  const [phrases, home, { note }] = await Promise.all([getPhrases(), getHome(), searchParams]);
+  const { family, toCheck, saved, doctors, plan, records, steps, openStep, reminder } = home;
   const { me, people } = family;
   // Nobody real should join a family that is made up and gone tomorrow.
   const canInvite = me.isAdmin && !family.isSample;
   const others = people.filter(({ isMe }) => !isMe);
-  const { due } = plan;
   const today = getToday();
-  const steps = listStartSteps({
-    ...family,
-    hasSavedPaper: saved.length > 0,
-    hasAsked: await hasChoice("asked", me.id),
-  });
-  const nextStep = steps.find(({ isDone }) => !isDone);
-  // A visitor's sample family already has everything.
-  const isStarting =
-    !family.isSample && nextStep !== undefined && !(await hasChoice("closed", me.id));
-  const hasNews = saved.length > 0 || plan.calls.some((call) => call.note);
-  // Two places to ask would confuse, so the box waits until the first steps have asked once.
-  const canAsk = hasNews && !(isStarting && nextStep.name === "ask");
-  const records = saved.length > 0 ? await getRecords(people) : [];
-  const questions = canAsk
-    ? await findReadyQuestions(family, listSavedItems(records), phrases.language)
-    : [];
-  const reminder =
-    due && findSavedReminder(due, await getMedicines(due.person.id), phrases.language);
   const canChooseCalls =
     !plan.isPaused &&
     plan.people.length > 0 &&
     plan.people.every(({ everyDays }) => everyDays === null);
-  const isPaperNext = isStarting && nextStep.name === "paper";
+  const isPaperNext = openStep === "paper";
 
   return (
     <>
-      <HomeHeader canAsk={canAsk} questions={questions} />
       {family.isSample && <SampleNotice />}
       <PageBody>
         {/* The note itself now shows beside the person, so only a screen reader needs telling. */}
@@ -96,7 +96,7 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
         </p>
         {/* The next first step already leads to a single one. */}
         {!(isPaperNext && toCheck.length === 1) && <UnsavedPapers papers={toCheck} today={today} />}
-        {isStarting && (
+        {openStep && (
           <div className="w-full max-w-read-width">
             <StartList
               steps={steps}
@@ -131,9 +131,7 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
               </section>
             )}
             {/* The first steps show it when it comes next. */}
-            {canInvite && !(isStarting && nextStep.name === "invite") && (
-              <InviteList people={others} />
-            )}
+            {canInvite && openStep !== "invite" && <InviteList people={others} />}
             <div className="laptop:hidden">
               <ButtonLink look="link" icon="firstAid" href="/emergency">
                 {phrases.menu.emergency}

@@ -1,5 +1,6 @@
 // Reads papers as the signed-in person. The database hides other families and other people's drafts.
 
+import { cache } from "react";
 import { z } from "zod";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { ApiError } from "@/server/api-error";
@@ -66,8 +67,16 @@ export async function getDraftNames(recordIds: string[]) {
 
 /** Newest first: papers still to check, then saved ones by the date on them. */
 export async function getPapers(personId?: string) {
+  return readPapers(personId ?? null);
+}
+
+/** Read once for each page, however many parts of it need them. */
+const readPapers = cache(async (personId: string | null) => {
   const supabase = await createServerSupabase();
-  const query = supabase.from("records").select(RECORD_FIELDS);
+  const query = supabase
+    .from("records")
+    .select(RECORD_FIELDS)
+    .order("created_at", { ascending: false });
   const { data, error } = await (personId ? query.eq("person_id", personId) : query);
   const papers = z.array(recordSchema).parse(checkRead(data, error));
   const newestFirst = (key: "created_at" | "document_date") =>
@@ -77,7 +86,7 @@ export async function getPapers(personId?: string) {
     toCheck: newestFirst("created_at").filter((paper) => paper.status !== "confirmed"),
     saved: newestFirst("document_date").filter((paper) => paper.status === "confirmed"),
   };
-}
+});
 
 const doctorsSchema = z.array(
   z.object({ id: z.string(), name: z.string(), hospital: z.string().nullable() }),

@@ -120,6 +120,14 @@ Screen 12 is the Telegram conversation, not a page.
 - **Sarvam translates the app’s words** when we run `npm run translate`, not while people use the app. `en.ts` is the source. Only new or changed texts are sent. A check refuses a translation with a missing blank, a changed number, another script or bookish Tamil. A person’s wording in `corrections.json` always wins.
 - **Every screen has four states:** loading, empty, error and ready. An empty screen says what to do next. A page that is opening shows `Loading`, and a wait inside a page shows `Message` with `isWaiting`. Both use the kolam that draws itself.
 
+### Motion
+
+- **Motion must do a job:** a tap was heard, work is going on, or something is done. Otherwise the screen stays still. No entrances, no lists arriving one by one, no bounce, no glow.
+- **One line is drawn at a time.** The small kolam draws again and again while someone waits, and once when a call is saved.
+- **Touch takes 160 ms, a line drawn once 900 ms, and the sign that follows a voice 100 ms.** The rules are at the end of `app/globals.css`.
+- **Always still:** emergency numbers, answers, medicines, doses and test results. With `prefers-reduced-motion`, nothing moves, and the words say what is happening.
+- The `motion-reviewer` agent in `.claude/agents/` checks new ideas against this.
+
 ### Browser components
 
 | Component | Behaviour | If it fails |
@@ -158,6 +166,14 @@ Supabase · Login: Google or a private link · Photo storage: original papers ·
 Sarvam · Saaras: voice to text · 105B: what was asked or said · Document AI: reads papers · Bulbul: speaks. Mayura: translates
 
 Every request passes the access check first. The one exception to the path through our server is the line on the left: photos go straight from the browser to private storage.
+
+### Reading from the database quickly
+
+- **Start every read together.** The database already gives only the signed-in person's family, so a page doesn't need the family before it reads the rest. `server/home/get-home.ts` shows how.
+- **Read a whole family in one go,** then split the rows by `person_id`. Never read person by person. A page about one person still reads only that person.
+- **Each read is kept for one page only,** with React's `cache`, so two parts of a page can ask for the same thing. It never outlives the page, so nobody's records are cached. API routes don't have this, so they read once and pass the rows on.
+- **Show what needs no reading first,** such as a heading, and put the rest inside `Suspense`.
+- An index by family on `medicines` and `readings` was tried with 250 families and made no clear difference. Try again if there are thousands.
 
 ## 5. Backend
 

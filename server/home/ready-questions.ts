@@ -5,6 +5,7 @@ import { SCRIPTS } from "@/shared/scripts";
 import type { Language } from "@/shared/languages";
 import { getRequestLanguage } from "@/server/language/request-language";
 import { createHash } from "node:crypto";
+import { cache } from "react";
 import { z } from "zod";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { trackAiRun } from "@/server/ai-runs/track-ai-run";
@@ -20,6 +21,7 @@ import {
 } from "@/server/sarvam/request-ready-questions";
 
 const MOST_SHOWN = 4;
+const QUESTIONS_FOR_EACH_PERSON = 2;
 const LONGEST_QUESTION_LETTERS = 120;
 /** Raise it when the rules below change, so every family gets new questions. */
 const RULES_VERSION = 4;
@@ -27,8 +29,8 @@ const RULES_VERSION = 4;
 const savedQuestionsSchema = z.array(z.object({ person_id: z.string(), text: z.string() }));
 type SavedQuestions = z.infer<typeof savedQuestionsSchema>;
 
-/** Null when they must be written again, because something was saved or removed since. */
-export async function findReadyQuestions(family: Family, items: SavedItem[], language: Language) {
+/** The saved ones. A page can start this before it knows the family. */
+export const readSavedQuestions = cache(async (language: Language) => {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("ready_questions")
@@ -41,10 +43,29 @@ export async function findReadyQuestions(family: Family, items: SavedItem[], lan
     return null;
   }
 
-  const saved = data.at(0);
+  return data.at(0) ?? null;
+});
+
+/** Null when they must be written again, because something was saved or removed since. */
+export async function findReadyQuestions(family: Family, items: SavedItem[], language: Language) {
+  const saved = await readSavedQuestions(language);
+
   return saved?.made_from === describeItems(items)
     ? showToViewer(savedQuestionsSchema.parse(saved.questions), family)
     : null;
+}
+
+/** How many are on their way, so Home can keep room for them. */
+export function countExpectedQuestions({ people }: Family, items: SavedItem[]) {
+  const counts = people
+    .filter(({ isMe }) => !isMe)
+    .map(({ id }) => items.filter(({ personId }) => personId === id).length)
+    .map((count) => Math.min(count, QUESTIONS_FOR_EACH_PERSON));
+
+  return Math.min(
+    MOST_SHOWN,
+    counts.reduce((total, count) => total + count, 0),
+  );
 }
 
 export async function writeReadyQuestions() {

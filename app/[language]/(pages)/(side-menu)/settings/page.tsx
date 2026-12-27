@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import { CallChoices } from "@/components/calls/call-choices";
-import { BackLink } from "@/components/ui/back-link";
+import { PageTitle } from "@/components/ui/page-title";
 import { ColorSelect } from "@/components/ui/color-select";
 import { Loading } from "@/components/ui/loading";
 import { ReadPage } from "@/components/ui/read-page";
@@ -21,8 +21,9 @@ export default async function SettingsPage() {
   const { menu, titles } = await getPhrases();
   return (
     <ReadPage>
-      <BackLink href="/home" aria-label={menu.home} />
-      <h1 className="title">{titles.settings}</h1>
+      <PageTitle isBackOnPhoneOnly backHref="/home" backLabel={menu.home}>
+        {titles.settings}
+      </PageTitle>
       <LanguageSelect place="settings" />
       <ColorSelect />
       <Suspense fallback={<Loading />}>

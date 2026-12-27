@@ -31,6 +31,7 @@ export function createMedicines(personId: string): PersonMedicine[] {
   return personId.endsWith("Paati")
     ? currentMedicines.map((medicine, index) => ({
         id: `00000000-0000-4000-8000-00000000000${index}`,
+        person_id: personId,
         name: medicine.name,
         name_key: medicine.name.toLowerCase(),
         strength: medicine.strength,
@@ -58,6 +59,7 @@ export function createReadings(personId: string): Reading[][] {
   const sugar = readings.filter(({ kind }) => kind.startsWith("sugar"));
   const rows = sugar.map((reading, index) => ({
     id: `00000000-0000-4000-9000-00000000000${index}`,
+    person_id: personId,
     record_id: "record",
     position: index,
     kind: reading.kind as Reading["kind"],

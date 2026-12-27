@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { PersonTabs } from "@/components/people/person-tabs";
-import { BackLink } from "@/components/ui/back-link";
+import { PageTitle } from "@/components/ui/page-title";
 import { Icon } from "@/components/ui/icon";
 import { Loading } from "@/components/ui/loading";
 import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
@@ -33,10 +33,11 @@ async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
     <header className="yn-header px-0! pt-5!">
       {/* The same width as the page below, so their edges line up. */}
       <div className="flex w-full max-w-page flex-col px-5 laptop:px-7">
-        <BackLink href="/home" aria-label={phrases.menu.home} />
         {/* Beside the name, because the details are about this person. */}
         <div className="flex items-center gap-1">
-          <h1 className="title wrap-anywhere">{person.name}</h1>
+          <PageTitle isBackOnPhoneOnly backHref="/home" backLabel={phrases.menu.home}>
+            {person.name}
+          </PageTitle>
           <Link
             href={`/people/${person.id}/details`}
             aria-label={phrases.titles.details}

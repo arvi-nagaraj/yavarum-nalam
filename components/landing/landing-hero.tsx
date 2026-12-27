@@ -1,6 +1,6 @@
 import { LanguageSelect } from "@/components/language/language-select";
 import { ButtonLink } from "@/components/ui/button";
-import { Kolam } from "@/components/ui/kolam";
+import { PlayableKolam } from "@/components/ui/playable-kolam";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { isDemoSignIn } from "@/server/config";
 import { startSampleFamily } from "@/server/family/start-sample-family";
@@ -50,7 +50,7 @@ export async function LandingHero() {
           </div>
         </div>
         <div className="min-w-0 flex-[0_1_300px]">
-          <Kolam className="yn-kolam yn-kolam--slow block h-auto w-full" />
+          <PlayableKolam className="yn-kolam yn-kolam--slow block h-auto w-full" />
         </div>
       </section>
     </div>

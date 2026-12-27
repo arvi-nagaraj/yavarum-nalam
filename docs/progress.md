@@ -128,6 +128,9 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 27 | The way back sits on the same line as the title. Settings and a person’s page show it on phones only, because a laptop has Home in its menu |
+| Dec 27 | Small, quiet motion with a job: every tap is felt, “I called” shows that it is saving, Home’s microphone shows that it hears you, and a small kolam is drawn once when a call is saved. The large kolam on Home is a little bigger, and stays still until someone clicks it. Saving a paper now says “Saved”. Looked at with pretend services on phone and laptop, and with animations turned off. The automatic tests were not run |
+| Dec 27 | Home and Ask open faster. Home makes 12 database reads in 1 round, where it made 23 in 5, and its heading shows at once. Checked with pretend services: all 21 pages compared show the same words as before. The automatic tests were not run |
 | Dec 27 | Every line in the Notebook opens. Cancel can be seen while talking on Home. Questions on Home get more room, because Sarvam’s reply was cut off for the sample family. A small kolam draws itself while Nalam AI writes |
 | Dec 27 | A sample family for each visitor, made by one database function that needs no secret key |
 | Dec 27 | Home asks “How is everyone?”: papers waiting to be checked, each person’s newest news, and one-tap invites. Medicines go by time of day, Health is one dated list, and Notebook replaces the Family page |

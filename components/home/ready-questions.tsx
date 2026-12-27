@@ -9,8 +9,14 @@ import { usePhrases } from "@/hooks/use-phrases";
 import { readyQuestionsSchema } from "@/shared/schemas/ask";
 import { sendToApi } from "@/shared/send-to-api";
 
-/** Null means they are out of date, so new ones are written while the rest of Home shows. */
-export function ReadyQuestions({ questions }: { questions: string[] | null }) {
+type ReadyQuestionsProps = {
+  /** Null means they are out of date, so new ones are written while the rest of Home shows. */
+  questions: string[] | null;
+  expectedCount: number;
+};
+
+/** Questions to tap, written from what the family has saved. */
+export function ReadyQuestions({ questions, expectedCount }: ReadyQuestionsProps) {
   const phrases = usePhrases();
   const [shown, setShown] = useState(questions);
   const hasAsked = useRef(false);
@@ -30,10 +36,13 @@ export function ReadyQuestions({ questions }: { questions: string[] | null }) {
 
   if (!shown) {
     return (
-      <p role="status" className="yn-ready body justify-start! gap-3!">
-        <KolamMark isDrawing size={28} />
-        {phrases.home.writingQuestions}
-      </p>
+      // Keeps room for the questions, so the page below doesn't jump when they come.
+      <div style={{ minHeight: `calc(var(--tap-main) * ${expectedCount})` }}>
+        <p role="status" className="yn-ready body justify-start! gap-3!">
+          <KolamMark isDrawing size={28} />
+          {phrases.home.writingQuestions}
+        </p>
+      </div>
     );
   }
 

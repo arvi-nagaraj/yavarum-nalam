@@ -1,21 +1,18 @@
-"use client";
-
-import { useId } from "react";
 import { DoctorPhone } from "@/components/doctors/doctor-phone";
 import { Icon } from "@/components/ui/icon";
 import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { findPhoneNumber } from "@/server/doctors/find-phone-number";
-import { usePhrases } from "@/hooks/use-phrases";
+import { getPhrases } from "@/server/language/get-phrases";
 import { fill } from "@/shared/phrases/fill";
 import type { Doctor } from "@/server/doctors/get-person-doctors";
 
 type DoctorRowProps = { doctor: Doctor; isAdmin: boolean };
 
-export function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
-  const phrases = usePhrases();
-  const placeId = useId();
+export async function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
+  const phrases = await getPhrases();
   const { id, name, specialty, hospital, address, phone } = doctor;
   const numberToCall = phone && findPhoneNumber(phone);
+  const placeId = `place-${id}`;
   const place = [hospital, address].filter(Boolean).join(", ");
 
   return (

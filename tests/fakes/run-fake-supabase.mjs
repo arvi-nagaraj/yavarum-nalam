@@ -97,7 +97,7 @@ async function answerFromDatabase(request, response, name, searchParams) {
       return;
     }
 
-    const order = searchParams.get("order")?.replaceAll(".asc", "");
+    const order = searchParams.get("order")?.replaceAll(".asc", "").replaceAll(".desc", " desc");
     const sql = `select ${searchParams.get("select")} from ${name}${where}`;
     // PostgreSQL writes the JSON, as it does on Supabase, so dates look the same in the tests.
     const { rows } = await runAs(

@@ -7,11 +7,11 @@ import { keepSafeQuestions } from "@/server/ask/check-answer";
 import { chooseButtons } from "@/server/ask/choose-buttons";
 import { collectFacts, keepChosen } from "@/server/ask/collect-facts";
 import { findPerson } from "@/server/ask/find-person";
-import { getRecords } from "@/server/ask/get-saved-items";
+import { getRecords, type PersonRecords } from "@/server/ask/get-saved-items";
 import { getSpeakerAndPeople } from "@/server/ask/get-speaker-and-people";
 import { showRows } from "@/server/ask/show-rows";
 import { translateAnswer, writeAnswer } from "@/server/ask/write-answer";
-import { getCalls } from "@/server/calls/get-calls";
+import { getCalls, type Call } from "@/server/calls/get-calls";
 import { requireFamily } from "@/server/family/get-family";
 import { getRequestPhrases } from "@/server/language/request-language";
 import { fillForm } from "@/server/sarvam/fill-form";
@@ -22,7 +22,7 @@ import { buildEmergencyAnswer } from "@/shared/emergency-answer";
 import { getToday } from "@/shared/format-date";
 import { fill } from "@/shared/phrases/fill";
 import { joinNames } from "@/shared/phrases/join-names";
-import type { Family } from "@/server/family/get-family";
+import type { Family, FamilyMember } from "@/server/family/get-family";
 import type { Intent } from "@/server/sarvam/intent-form";
 import type { AnswerFacts } from "@/server/sarvam/request-answer";
 import type { Phrases } from "@/shared/phrases/phrases";
@@ -32,6 +32,10 @@ const MOST_NEXT_QUESTIONS = 2;
 
 export async function answerQuestion(text: string, previous?: PreviousAnswer): Promise<AskAnswer> {
   const [phrases, family] = await Promise.all([getRequestPhrases(), requireFamily()]);
+  // Read while Sarvam works out who the question is about, so nobody waits for it afterwards.
+  const reading = Promise.all([getRecords(family.people), getCalls()]);
+  // An urgent question never looks at these, so a problem here must not stop its answer.
+  reading.catch(() => {});
 
   // One question counts once in the daily limits, however many steps it takes.
   return trackAiRun({ pipeline: "ask", model: INTENT_MODEL }, async () => {
@@ -53,7 +57,7 @@ export async function answerQuestion(text: string, previous?: PreviousAnswer): P
 
     return about?.isUnclear
       ? buildWhoAnswer(about.names, phrases)
-      : answerFromRecords(text, about?.personId ?? null, family, phrases, previous);
+      : answerFromRecords(text, about?.personId ?? null, family, phrases, reading, previous);
   });
 }
 
@@ -62,10 +66,12 @@ async function answerFromRecords(
   personId: string | null,
   family: Family,
   phrases: Phrases,
+  reading: Promise<[PersonRecords<FamilyMember>[], Call[]]>,
   previous?: PreviousAnswer,
 ): Promise<AskAnswer> {
   const people = family.people.filter(({ id }) => personId === null || id === personId);
-  const [records, calls] = await Promise.all([getRecords(people), getCalls()]);
+  const [allRecords, calls] = await reading;
+  const records = allRecords.filter(({ person }) => personId === null || person.id === personId);
   const collected = collectFacts(records, calls, family, getToday());
   const { rows, blanks } = collected;
   const about = people.length === 1 ? people[0] : null;

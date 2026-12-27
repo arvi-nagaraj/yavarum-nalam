@@ -19,10 +19,12 @@ const tablets = DOT_ROWS.flatMap((row) =>
   })),
 );
 
+type KolamProps = { className?: string; onClick?: () => void };
+
 /** The large kolam sits on the green header, so its tablets are scored in the header colour. */
-export function Kolam({ className }: { className?: string }) {
+export function Kolam({ className, onClick }: KolamProps) {
   return (
-    <svg aria-hidden="true" viewBox="-297 -297 594 594" className={className}>
+    <svg aria-hidden="true" viewBox="-297 -297 594 594" className={className} onClick={onClick}>
       <g fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinejoin="round">
         {/* A length of 100 lets the CSS draw each line in per cent. */}
         <path d={OUTER_LINE} pathLength={100} />
