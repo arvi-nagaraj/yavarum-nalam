@@ -23,6 +23,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- |
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
+| Dec 27 | A Sunday letter, written by Sarvam from the week’s call notes, was built, tried live and taken out. It felt like a cliché and not practical, and two of the letters had mistakes |
 | Dec 27 | A Tamil question gets a correct spoken answer | Partly done. Answers are shown and read aloud in the chosen language, whatever language was asked in. Speaking a question in Tamil has not been tried with the real Sarvam |
 | Dec 28 | Reminders and recaps, then Telegram | Partly done. Reminders on Home and notes after a call are live. Telegram not started |
 | Dec 29 | Health, visits, sample family | Partly done. The sample family is built, and Health is one dated list. Visits are not started |
@@ -49,7 +50,6 @@ December 25's goal was for two people to join one family. It is built and passes
 | 13 | Reports and health tracking | P1 | Partly | Lab reports are checked and saved, and Health lists calls, prescriptions and reports by date, with each report’s results under it. No spoken readings or problems yet |
 | 14 | Prescription photo through Telegram | P2 | Not started | |
 | 15 | Voice notes through Telegram | P1 | Not started | Sarvam accepts Telegram's voice format as it is |
-| 16 | Sunday letter | P1 | Partly | A short letter for each person, written by Sarvam from the week’s call notes, with Listen and who to call next. The sample family has one on any day. The first real letter had two mistakes, and the fixes have not been tried with the real Sarvam |
 
 ## Decisions waiting for Aravindh
 
@@ -129,9 +129,6 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
-| Dec 27 | The Sunday letter only unfolds. An envelope was tried, and was too much. The second real letter left out Appa, and that Paati’s knee was better, so each person now has a paragraph that must name the day of their newest news. No real letter has been read since |
-| Dec 27 | The Sunday letter sits on paper: its lower half unfolds, and the small kolam signs it. The first letter from the real Sarvam said that Paati had called, when she was called, and asked about something it had just told. New instructions and checks cover both |
-| Dec 27 | The Sunday letter. Its table is on the Supabase project. Looked at with pretend services on phone and laptop. Its automatic tests are written but were not run, and no letter from the real Sarvam has been read yet |
 | Dec 27 | The way back sits on the same line as the title. Settings and a person’s page show it on phones only, because a laptop has Home in its menu |
 | Dec 27 | Small, quiet motion with a job: every tap is felt, “I called” shows that it is saving, Home’s microphone shows that it hears you, and a small kolam is drawn once when a call is saved. The large kolam on Home is a little bigger, and stays still until someone clicks it. Saving a paper now says “Saved”. Looked at with pretend services on phone and laptop, and with animations turned off. The automatic tests were not run |
 | Dec 27 | Home and Ask open faster. Home makes 12 database reads in 1 round, where it made 23 in 5, and its heading shows at once. Checked with pretend services: all 21 pages compared show the same words as before. The automatic tests were not run |

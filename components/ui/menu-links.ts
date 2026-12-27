@@ -10,10 +10,9 @@ export const homeLink: MenuLink = { href: "/home", name: "home", icon: "home" };
 export const askLink: MenuLink = { href: "/ask", name: "ask", icon: "ask" };
 export const notebookLink: MenuLink = { href: "/notebook", name: "notebook", icon: "notebook" };
 
-/** Home lists the people, so it stays marked on their pages, on papers and on the letter. */
+/** Home lists the people, so it stays marked on their pages and on papers. */
 export function markCurrent(link: MenuLink, openSection: string | null) {
-  const isUnderHome = ["people", "records", "letter"].includes(openSection ?? "");
-  const section = isUnderHome ? "home" : openSection;
+  const section = openSection === "people" || openSection === "records" ? "home" : openSection;
   return link.href === `/${section}` ? ("page" as const) : undefined;
 }
 

@@ -14,7 +14,6 @@ import {
   readSavedQuestions,
 } from "@/server/home/ready-questions";
 import { hasChoice } from "@/server/home/start-choices";
-import { findLetter, readSavedLetter } from "@/server/letters/sunday-letter";
 import { getPhrases } from "@/server/language/get-phrases";
 import { getMedicines } from "@/server/medicines/get-medicines";
 import { getDoctors, getPapers } from "@/server/papers/get-papers";
@@ -22,7 +21,7 @@ import { getDoctors, getPapers } from "@/server/papers/get-papers";
 export const getHome = cache(async () => {
   const { language } = await getPhrases();
   // The database gives only the person's own family, so no read needs to wait for another. The
-  // last five are used further down, from what React keeps for this page.
+  // last four are used further down, from what React keeps for this page.
   const [family, { toCheck, saved }, doctors] = await Promise.all([
     getFamily(),
     getPapers(),
@@ -31,7 +30,6 @@ export const getHome = cache(async () => {
     getMedicines(),
     getReadingRows(),
     readSavedQuestions(language),
-    readSavedLetter(),
   ]);
 
   if (!family) {
@@ -39,10 +37,9 @@ export const getHome = cache(async () => {
   }
 
   const { me, people, isSample } = family;
-  const [plan, records, letter, hasAsked, hasClosedSteps] = await Promise.all([
+  const [plan, records, hasAsked, hasClosedSteps] = await Promise.all([
     getCallPlan(family),
     getRecords(people),
-    findLetter(family, language),
     hasChoice("asked", me.id),
     hasChoice("closed", me.id),
   ]);
@@ -64,7 +61,6 @@ export const getHome = cache(async () => {
     doctors,
     plan,
     records,
-    letter,
     steps,
     /** The first step to do now. Undefined when they are done or closed. */
     openStep,

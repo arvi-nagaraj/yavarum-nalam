@@ -96,7 +96,6 @@ One set of Next.js pages adapts to phone and laptop. Follow the [final screens](
 | `/auth/callback` | None; finishes Google sign-in | Nothing | None |
 | `/setup` | 3 Your family, 4 Current medicines | People | `people`, `invites`, `records` |
 | `/home` | 5 First day, 7 Home, 28 laptop | People with their newest news, invites, papers to check, the call that is due | `questions`, `reminders`; `recordCall` and `remindTomorrow` actions |
-| `/letter` | Not in the final screens; see [the sketch](https://claude.ai/artifact/34GGk6KAXw9PbBaY1cdEib) | The Sunday letter, Listen, and who to call next | `speech`; `recordCall` action |
 | `/ask` | 8 to 11, 29 laptop | The answer | `voice`, `ask`, `speech` |
 | `/calls/[id]` | 13 After the call | One saved call, for its caller only | `voice`; `saveCallNote` and `undoCall` actions |
 | `/notebook` | Not drawn | Calls, prescriptions and reports for everyone, newest first. `/family` opens Home | None |
@@ -123,7 +122,7 @@ Screen 12 is the Telegram conversation, not a page.
 
 ### Motion
 
-- **Motion must do a job:** a tap was heard, work is going on, or something is done. Otherwise the screen stays still. The one exception is the Sunday letter: the lower half of its paper unfolds once, in 800 ms, and the small kolam signs it. The news above the fold doesn’t move. An envelope was tried, and was too much. No other entrances, no lists arriving one by one, no bounce, no glow.
+- **Motion must do a job:** a tap was heard, work is going on, or something is done. Otherwise the screen stays still. No entrances, no lists arriving one by one, no bounce, no glow.
 - **One line is drawn at a time.** The small kolam draws again and again while someone waits, and once when a call is saved.
 - **Touch takes 160 ms, a line drawn once 900 ms, and the sign that follows a voice 100 ms.** The rules are at the end of `app/globals.css`.
 - **Always still:** emergency numbers, answers, medicines, doses and test results. With `prefers-reduced-motion`, nothing moves, and the words say what is happening.
@@ -301,16 +300,6 @@ Names are compared in lower case with spaces, “Tab.” and strength removed. A
 
 It turns a caller’s words into drafts of three kinds: a problem (“knee hurts”), a reading (“BP 140 over 90”) or general news. The caller ticks what to save. Values outside a possible range, such as BP 1400 over 90, are flagged as misheard. The app never comments on whether a possible value is healthy.
 
-### Sunday letter
-
-1. Home looks for the reader’s saved letter. It is for the seven days before the last Sunday, and stays until the next one. A sample family’s letter is for the seven days before today.
-2. If there are fewer than two notes about other people, there is no letter, and Home says nothing.
-3. If no saved letter fits, Home asks for one while the rest of the page shows. Sarvam 105B writes it in English from the week’s call notes and the reader’s own words for people. Each person has their own paragraph, for the six heard from last. It also chooses who to call next, and what to ask.
-4. Our code refuses a letter that leaves someone out, or doesn’t name the day of their newest news, so an old pain is less likely to show without the note that it is better. It also refuses one with a saved medicine, a dose, a doctor, a phone number, the word “stopped”, a number or name that wasn’t given, anyone “calling you”, a closing question with “if” or “whether”, or a word such as “yesterday”, because it is read all week. Names can’t be compared when a note is in another script. Sarvam may try once more. After that, no letter shows.
-5. Mayura translates each paragraph. The letter is then saved for that person only.
-
-It counts towards the same daily limit as reminders and questions on Home.
-
 ### Reminder job
 
 Supabase Cron calls the app at 7:00 AM and 6:00 PM Indian time, with a shared secret. The app replies at once and works afterwards.
@@ -375,7 +364,6 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 | `GET /api/records/[id]/file` | The photo or PDF, never cached | Whoever may see the record |
 | `POST /api/readings` | Save a confirmed reading | Member |
 | `POST /api/reminders` | Write the words of today’s reminder | Self |
-| `POST /api/letter` | Write this week’s Sunday letter | Self |
 | `GET /api/calendar/[personId]` | A repeating calendar event: a file, or Google Calendar on Android | Self |
 | `POST /api/appointments` | Add a visit | Member |
 | `PATCH /api/appointments/[id]` | Change or cancel | Admin or who added it |
