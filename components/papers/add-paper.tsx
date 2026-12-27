@@ -157,5 +157,5 @@ async function sendPaper(chosen: File, personId: string) {
     return result.data;
   }
 
-  return result.code === "limit_reached" ? "limit_reached" : "failed";
+  return result.code === "limit_reached" || result.code === "photo_needed" ? result.code : "failed";
 }

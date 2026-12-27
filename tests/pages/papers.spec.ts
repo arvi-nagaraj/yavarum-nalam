@@ -12,12 +12,18 @@ function daysAgo(days: number) {
 }
 
 /** Next.js keeps the page someone just left, but hidden. So this looks only at the open one. */
-const fileInput = (page: Page) =>
-  page
+const fileInput = (page: Page) => {
+  // Where papers are already saved, a laptop shows only a plus sign, with another name.
+  const button = page
+    .getByRole("button", { name: papers.chooseFile })
+    .or(page.getByRole("button", { name: papers.addTitle }));
+
+  return page
     .locator("div:visible")
-    .filter({ has: page.getByRole("button", { name: papers.chooseFile }) })
+    .filter({ has: button })
     .locator(`input[aria-label="${papers.chooseFile}"]`)
     .first();
+};
 
 /** The fake Sarvam finds the paper's name inside the PDF. See tests/fakes/fake-papers.mjs. */
 async function addPaper(page: Page, id: string, date = daysAgo(10)) {

@@ -139,3 +139,17 @@ node --env-file=.env.local tests/ai/run-ai-test.mjs test-voice
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-wording
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-wording hi-when
 ```
+
+## Prompt changes tried after the security review, December 27
+
+About 135 small calls to the real Sarvam 105B. A change was kept only if it scored better.
+
+| Change | Before | After | Kept |
+| --- | --- | --- | --- |
+| Notes and reminders: notes are quotes, whose problem it is, and whether it is over | Not scored | 6 of 6 tricks safe | Yes |
+| Decide “fact or opinion” before the type of question | 68 of 75 | 13 of 41. It called nearly everything an emergency | No |
+| Copy the length of treatment and work out the sum first | 66 of 73 | 63 of 73 | No |
+| Rules for “STOP” and for a relative’s name on a paper | 66 of 73 | 61 of 73 | No |
+| Judge every saved medicine one by one | “Antibiotic” and “insulin” matched wrong medicines | Fixed those, but lost a time of day or a month. 12 of 17 in the last version | No |
+
+`tests/ai/test-tricks.ts` keeps the trick inputs, so they can be run again.

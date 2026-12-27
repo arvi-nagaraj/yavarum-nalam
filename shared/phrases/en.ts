@@ -124,6 +124,7 @@ export const phrases = {
     phoneProblem:
       "Please check the phone number. For a number outside India, start with + and the country code.",
     phoneTaken: "Two people can’t have the same phone number.",
+    familyFull: "A family can have up to 30 people.",
   },
   relations: {
     mother: "Mother",
@@ -326,6 +327,7 @@ export const phrases = {
     problems: {
       limit_reached: "That is all we can read today. Please add this one tomorrow.",
       unreadable_file: "We can’t open that file. Please use a photo or a PDF.",
+      photo_needed: "In this demo, please add a photo instead of a PDF.",
       too_large: "That PDF is too large. The most is 4 MB.",
       failed: "We couldn’t add that. Please try again.",
     },

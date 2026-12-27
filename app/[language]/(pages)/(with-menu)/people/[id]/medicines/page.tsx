@@ -57,7 +57,7 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
         {phrases.titles.papers}
       </ButtonLink>
       {/* A laptop has it in its side menu. */}
-      <div className="yn-foot items-start laptop:hidden">
+      <div className="yn-foot items-start laptop:hidden!">
         <ButtonLink look="link" icon="firstAid" href="/emergency">
           {phrases.menu.emergency}
         </ButtonLink>

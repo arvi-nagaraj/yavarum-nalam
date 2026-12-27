@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { AskBox } from "@/components/ask/ask-box";
 import { AskTurn, type Turn, type TurnState } from "@/components/ask/ask-turn";
 import { sendQuestion } from "@/components/ask/send-question";
+import { takeMark } from "@/components/ask/question-from-home";
 import { Button } from "@/components/ui/button";
 import { Header } from "@/components/ui/header";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
@@ -40,14 +41,6 @@ export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskS
   const isWaiting = lastState?.step === "waiting";
   const hasEarlierTurns = turns.length > 1;
 
-  useEffect(() => {
-    // React may run this twice, and each question uses some of the day's limit.
-    if (firstQuestion && !hasAskedFirst.current) {
-      hasAskedFirst.current = true;
-      void askQuestion(firstQuestion, isFirstSpoken, []);
-    }
-  });
-
   // Runs again when the answer arrives, because only then is there enough below to scroll to.
   useEffect(() => {
     if (hasEarlierTurns) {
@@ -76,6 +69,26 @@ export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskS
       void readAloud.start(describeForListening(state.answer));
     }
   }
+
+  /** A link from outside only fills the box, so nobody asks something without a tap. */
+  function openFirstQuestion() {
+    if (takeMark(firstQuestion)) {
+      void askQuestion(firstQuestion, isFirstSpoken, []);
+      return;
+    }
+
+    setTurns([]);
+    setWordsToChange(firstQuestion);
+    setIsTyping(true);
+  }
+
+  useEffect(() => {
+    // React may run this twice, and each question uses some of the day's limit.
+    if (firstQuestion && !hasAskedFirst.current) {
+      hasAskedFirst.current = true;
+      openFirstQuestion();
+    }
+  });
 
   function askNext(question: string, wasSpoken = false) {
     // Corrected words take the place of the misheard ones.

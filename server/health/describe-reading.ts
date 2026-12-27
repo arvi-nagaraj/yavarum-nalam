@@ -31,10 +31,13 @@ export function describeReading(
   };
 }
 
-export function getTestName({ kind, label }: Reading, { health }: Phrases) {
+export function getTestName({ kind, label }: Pick<Reading, "kind" | "label">, { health }: Phrases) {
   return kind === "lab" ? label : health.kinds[kind];
 }
 
-export function formatValue({ value_written: value, unit }: Reading) {
+export function formatValue({
+  value_written: value,
+  unit,
+}: Pick<Reading, "value_written" | "unit">) {
   return [value, unit].filter(Boolean).join(" ");
 }

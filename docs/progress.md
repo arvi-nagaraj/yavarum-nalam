@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: December 26, 2026. Submit by midday on December 30.
+Last updated: December 27, 2026. Submit by midday on December 30.
 
 This page says what is built, what comes next and what is waiting. The plan is in [Technical design](6-technical-design.md), and Sarvam scores are in [Sarvam test results](test-results.md).
 
@@ -10,12 +10,11 @@ This page says what is built, what comes next and what is waiting. The plan is i
 
 December 25's goal was for two people to join one family. It is built and passes its tests, but nobody has joined on the real project yet.
 
-### Start here on December 27
+### Next
 
-1. Run the browser tests: `npx playwright test`. On December 26 they failed at sign-in, because `.env.local` was in demo mode. `playwright.config.ts` now sets `SIGN_IN_MODE` itself, but nobody has seen that work. Some may also need changes for the new icons and the sign-out question.
-2. Look at three late changes in a browser, on phone and laptop widths: the bin beside the open-photo icon, on the check page and on a saved prescription, and the space above “Waiting for you to check”.
-3. Plan the sample family, and show Aravindh the plan before building.
-4. Try the live app on a real phone, with call reminders and the calendar icon.
+1. Plan the sample family, and show Aravindh the plan before building.
+2. Try the live app on a real phone, with call reminders and the calendar icon.
+3. Six phone-width browser tests stop at sign-in: two in `ask.spec.ts` and four in `family.spec.ts`. The same tests pass at laptop width. The cause isn't known; it may be the test setup.
 
 ## Day by day
 
@@ -69,6 +68,9 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Known gaps
 
+- From the security review, not fixed yet: all demo visitors share one daily limit, so about 15 of them could use up the papers for everyone. An answer that says “I can help with your family’s records” has no Emergency numbers button. Reading a paper’s meaning is not counted in the limits. A doctor’s phone number that was hard to read is not marked for checking.
+- PDFs can't be added in demo mode, because Sarvam charges for each page and pages are not counted. Google sign-in still accepts them.
+- If a patient's name on a paper tells Sarvam it matches, Sarvam believes it. The person checking still sees both names.
 - On a phone, an icon has no tooltip, so a new person must know it or try it. Nobody of seventy has tried the new icons yet.
 - An old link that ends in `/papers` shows “We couldn’t find that page”. The page is now at `/records`.
 - Call reminders: the calendar icon has not been tried on a real iPhone or Android phone. Ask's answer from call notes has only been tried with the stand-in for Sarvam.
@@ -90,7 +92,7 @@ December 25's goal was for two people to join one family. It is built and passes
 - Nobody can set which state a person lives in yet, so Ask shows only 112. The emergency page lets people choose the state.
 - Database file 3 is on Supabase, and its tables, rules and permissions were checked by reading them. Uploading made-up papers works there.
 - A paper left half read carries on only when someone opens it. The 5-minute check needs the app to be online.
-- A long PDF could use many credits, because pages are not counted. Papers are limited to 4 MB, and 10 a day for each person.
+- With Google sign-in, a long PDF could use many credits, because pages are not counted. Papers are limited to 4 MB, and 10 a day for each person.
 - The next visit written on a prescription is not saved yet, because Visits isn't built. The check screen shows it and asks the person to note it down.
 - Sarvam 105B can still get a medicine time wrong or leave it blank. In 17 tries with made-up lists, every pattern of 0s and 1s was right on lists of up to 6 medicines. Longer lists had 4 blanks, and “2-0-1” was wrong once. Blank times are marked for checking; wrong ones are not.
 - Once, “Paati fell down” had no answer for over 45 seconds on the live app. The next try took 2 seconds. The cause isn't known.
@@ -103,7 +105,7 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Last full check
 
-Late on December 26, after the new icons and the fix for lab reports: `npm run check`, `npm run check:secrets`, which builds the app, and 345 unit and database tests passed. **The browser tests did not pass**, for the reason given under “Start here”. A walk through every page with the stand-ins worked on phone and laptop widths.
+December 27: `npm run check`, `npm run check:secrets` and 353 unit and database tests passed. In the browser, 122 of 130 tests passed. Two more, both about papers on a laptop, failed because a button has a new name; the test was corrected and all 10 laptop paper tests then passed. The other six are under “Next”.
 
 The last time everything passed was earlier that day, after the four languages. The build and browser tests ran on copies without `.env.local`:
 
@@ -123,6 +125,9 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 27 | A saved prescription or report now lists its medicines or results beside the photo, from what the family confirmed. The Details icon sits beside the person’s name, and Home lost a repeated title |
+| Dec 27 | After an AI security review: a link from outside can no longer ask a question by itself, reminders and “How is Paati?” answers refuse phone numbers and links and treat notes as quotes, only photos can be added in demo mode, and a family has at most 30 people |
+| Dec 27 | Four other prompt changes were tried with the real Sarvam and dropped, because each scored lower than before. See [Sarvam test results](test-results.md) |
 | Dec 26 | Describing a family no longer splits one person in two. “I have a father, his name is …” had become an invented “Dad” and a second person. A son’s or brother’s wife is now a daughter-in-law or sister-in-law, not “wife”. The final wording got 10 of 10 made-up descriptions right with the real Sarvam, in four languages. A burst of 42 calls at once made Sarvam refuse most of them |
 | Dec 26 | More icons in place of words on every screen: add, remove, open, undo, cancel, share and details. The next visit shows as “29 December” |
 | Dec 26 | Sarvam is asked only about what is on the document, and compares one name at a time. Before, a report without medicines was matched to everyone, and Haemoglobin was sometimes sorted as HbA1c. Real Sarvam: 66 of 73 right, up from 57. Reports saved before this may have a wrong kind of test. 345 unit and database tests pass; the browser tests have not finished |

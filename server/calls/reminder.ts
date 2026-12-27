@@ -23,7 +23,7 @@ import { phrases } from "@/shared/phrases/en";
 import type { Language } from "@/shared/languages";
 
 /** Raise it when the instructions change, so every reminder is written again. */
-const RULES_VERSION = 1;
+const RULES_VERSION = 2;
 
 /** Null when it must be written, because it is a new day or something was saved since. */
 export function findSavedReminder(

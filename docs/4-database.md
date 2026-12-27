@@ -454,6 +454,7 @@ The other two claim functions follow the same pattern.
 | 8. Nieces and nephews | Four more relations, and the two words that cover both | Written in `supabase/migrations/20261226280000_nieces_and_nephews.sql` and tested. On the Supabase project since December 26, 2026 |
 | 9. Languages | `language` on `ready_questions`, and `speech` added to `ai_runs` | Written in `supabase/migrations/20261227100000_languages.sql` and tested. On the Supabase project since December 26, 2026 |
 | 10. Calls | `calls`, its three functions, and the reminder’s words on `nudges` | Written in `supabase/migrations/20261227120000_calls.sql` and tested. On the Supabase project since December 26, 2026 |
+| 11. Family size | `add_person` stops at 30 people | Written in `supabase/migrations/20261228100000_family_size.sql` and tested. On the Supabase project since December 27, 2026 |
 | 11. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
 | 12. Visits | `appointments`, `health_notes` | Later |
 

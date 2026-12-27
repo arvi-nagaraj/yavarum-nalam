@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { markQuestion } from "@/components/ask/question-from-home";
 import { Icon } from "@/components/ui/icon";
 import { usePhrases } from "@/hooks/use-phrases";
 import { readyQuestionsSchema } from "@/shared/schemas/ask";
@@ -35,7 +36,12 @@ export function ReadyQuestions({ questions }: { questions: string[] | null }) {
   }
 
   return shown.map((question) => (
-    <Link key={question} href={{ pathname: "/ask", query: { question } }} className="yn-ready body">
+    <Link
+      key={question}
+      href={{ pathname: "/ask", query: { question } }}
+      className="yn-ready body"
+      onClick={() => markQuestion(question)}
+    >
       <span>{question}</span>
       <Icon name="open" size={20} />
     </Link>

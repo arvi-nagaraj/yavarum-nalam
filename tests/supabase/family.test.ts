@@ -506,3 +506,20 @@ describe("losing access", () => {
     expect(rows).toEqual([{ name: "Appa", user_id: null }]);
   });
 });
+
+describe("a family's size", () => {
+  it("stops at 30 people", async () => {
+    const { admin } = await createFamily();
+    const addPeople = (count: number) =>
+      callAs(database, admin, "add_people", {
+        new_people: JSON.stringify(
+          Array.from({ length: count }, (empty, index) => ({ name: `Cousin ${index}` })),
+        ),
+        has_agreed: true,
+      });
+
+    await addPeople(20);
+    await addPeople(9);
+    await expect(addPeople(1)).rejects.toThrow("family_full");
+  });
+});

@@ -4,7 +4,7 @@ import { PersonTabs } from "@/components/people/person-tabs";
 import { BackLink } from "@/components/ui/back-link";
 import { Icon } from "@/components/ui/icon";
 import { Loading } from "@/components/ui/loading";
-import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
+import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { findPersonForPage } from "@/server/family/find-person";
 import { getPhrases } from "@/server/language/get-phrases";
 
@@ -33,17 +33,18 @@ async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
     <header className="yn-header px-0! pt-5!">
       {/* The same width as the page below, so their edges line up. */}
       <div className="flex w-full max-w-page flex-col px-5 laptop:px-7">
-        <div className="yn-split">
-          <BackLink href="/family" aria-label={phrases.menu.family} />
+        <BackLink href="/family" aria-label={phrases.menu.family} />
+        {/* Beside the name, because the details are about this person. */}
+        <div className="flex items-center gap-1">
+          <h1 className="title wrap-anywhere">{person.name}</h1>
           <Link
             href={`/people/${person.id}/details`}
             aria-label={phrases.titles.details}
-            className={`${ROUND_BUTTON_CLASSES.onHeader} ${TIP_ON_LEFT}`}
+            className={ROUND_BUTTON_CLASSES.onHeader}
           >
             <Icon name="details" />
           </Link>
         </div>
-        <h1 className="title wrap-anywhere">{person.name}</h1>
         {person.fullName && person.fullName !== person.name && (
           <p className="yn-sub body">{person.fullName}</p>
         )}

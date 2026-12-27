@@ -4,6 +4,7 @@
 import { z } from "zod";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { ApiError } from "@/server/api-error";
+import { isDemoSignIn } from "@/server/config";
 import { callFunction } from "@/server/db/call-function";
 import { findPaper } from "@/server/papers/get-papers";
 import { saveFile } from "@/server/papers/paper-files";
@@ -15,6 +16,12 @@ export async function addPaper({ file, personId }: NewPaper) {
   await requireFamily();
 
   const type = await readFileType(file);
+
+  // Sarvam charges for each page. A photo is one page, but a stranger's PDF could have hundreds.
+  if (type === "application/pdf" && isDemoSignIn()) {
+    throw new ApiError("photo_needed");
+  }
+
   const supabase = await createServerSupabase();
   const recordId = z
     .string()

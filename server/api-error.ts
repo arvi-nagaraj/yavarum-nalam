@@ -1,6 +1,7 @@
 const STATUS_BY_CODE = {
   invalid_request: 400,
   invalid_date: 400,
+  photo_needed: 400,
   not_signed_in: 401,
   not_allowed: 403,
   no_family: 403,

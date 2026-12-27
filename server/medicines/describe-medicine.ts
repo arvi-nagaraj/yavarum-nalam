@@ -8,6 +8,27 @@ import type { Phrases } from "@/shared/phrases/phrases";
 import type { PersonMedicine } from "@/server/medicines/get-medicines";
 import type { ListedMedicine } from "@/shared/schemas/ask";
 
+type PrescribedMedicine = Pick<
+  PersonMedicine,
+  "id" | "name" | "strength" | "times" | "times_written" | "food" | "days" | "purpose" | "used_on"
+>;
+
+/** What one prescription says about a medicine, whether or not a newer one exists. */
+export function describePrescribed(medicine: PrescribedMedicine, phrases: Phrases) {
+  const { check, medicines: words } = phrases;
+  const { days, purpose, used_on: usedOn } = medicine;
+
+  return {
+    name: [medicine.name, medicine.strength].filter(Boolean).join(" "),
+    when: describeMedicineTimes(medicine, phrases),
+    days: days ? describeDays(days, check) : null,
+    details:
+      [purpose && fill(words.for, { purpose }), usedOn && fill(words.usedOn, { place: usedOn })]
+        .filter(Boolean)
+        .join(" ") || null,
+  };
+}
+
 /** One row of the list: the name, when to take it, and which prescription it is from. */
 export function describeMedicine(
   medicine: PersonMedicine,
@@ -15,30 +36,28 @@ export function describeMedicine(
   today: string,
   phrases: Phrases,
 ): ListedMedicine {
-  const { check, language, medicines: words } = phrases;
-  const { days, purpose, used_on: usedOn } = medicine;
+  const { check, language } = phrases;
+  const prescribed = describePrescribed(medicine, phrases);
   const isOver = medicine.is_on_latest && isCourseOver(medicine, today);
 
   return {
     id: medicine.id,
-    name: [medicine.name, medicine.strength].filter(Boolean).join(" "),
-    when: describeMedicineTimes(medicine, phrases),
+    ...prescribed,
     source: fill(phrases.ask.source, {
       doctor: medicine.doctor_name ?? check.noDoctor,
       date: formatDate(medicine.document_date, today, language),
     }),
     // The caution already gives the days once they are over.
-    days: days && !isOver ? describeDays(days, check) : null,
-    details:
-      [purpose && fill(words.for, { purpose }), usedOn && fill(words.usedOn, { place: usedOn })]
-        .filter(Boolean)
-        .join(" ") || null,
+    days: isOver ? null : prescribed.days,
     otherDoctors: getOtherDoctors(medicine, all, phrases),
     caution: getCaution(medicine, today, phrases, { isUnderDoctor: true }),
   };
 }
 
-function describeMedicineTimes({ times, times_written, food }: PersonMedicine, phrases: Phrases) {
+function describeMedicineTimes(
+  { times, times_written, food }: PrescribedMedicine,
+  phrases: Phrases,
+) {
   return describeTimes({ times, timesWritten: times_written ?? "", food: food ?? "" }, phrases);
 }
 

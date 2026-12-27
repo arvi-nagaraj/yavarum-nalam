@@ -41,7 +41,8 @@ export async function requestTranslation(texts: TextToTranslate[], language: Oth
     schema: translationSchema,
     timeoutMilliseconds: 120_000,
     effort: "medium",
-    maxTokens: 16_000,
+    // It once ran on to 16,000 tokens for two short texts.
+    maxTokens: 2_000 + 300 * texts.length,
   });
 }
 

@@ -25,6 +25,7 @@ export function ReviewPeople({ people, onChange, onSayMore }: ReviewPeopleProps)
   const problemTexts: Record<Problem, string> = {
     phone: setup.phoneProblem,
     phone_taken: setup.phoneTaken,
+    family_full: setup.familyFull,
     failed: `${states.errorTitle}. ${states.errorText}`,
   };
   const [hasAgreed, setHasAgreed] = useState(false);

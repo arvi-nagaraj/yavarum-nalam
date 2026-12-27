@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { describePaper, namePaper } from "@/components/papers/describe-paper";
+import { PaperFacts } from "@/components/papers/paper-facts";
 import { PaperPhoto } from "@/components/papers/paper-photo";
 import { RemovePaper } from "@/components/papers/remove-paper";
 import { BackLink } from "@/components/ui/back-link";
@@ -62,6 +63,7 @@ async function SavedPaper({ params }: Pick<PaperPageProps, "params">) {
               <p className="body yn-muted">{fill(papers.savedFor, { name: person.name })}</p>
             )}
           </div>
+          <PaperFacts recordId={paper.id} />
         </div>
         <div className="laptop:col-start-2">
           <PaperPhoto paper={paper} isWhole>

@@ -47,7 +47,7 @@ export async function startFamily(_previousProblem: string | null, form: FormDat
   redirect("/setup");
 }
 
-type AddPeopleProblem = "phone" | "phone_taken" | "failed";
+type AddPeopleProblem = "phone" | "phone_taken" | "family_full" | "failed";
 
 /** Saves everyone or nobody. It gives back what went wrong, or opens the family page. */
 export async function addPeople(input: NewPeople): Promise<AddPeopleProblem> {
@@ -77,6 +77,11 @@ export async function addPeople(input: NewPeople): Promise<AddPeopleProblem> {
   if (error) {
     // Its message may hold a name or a phone number, so it stays out of the log.
     console.warn(`database add_people failed: ${error.code}`);
+
+    if (error.message.includes("family_full")) {
+      return "family_full";
+    }
+
     return error.message.includes("people_one_phone") ? "phone_taken" : "failed";
   }
 

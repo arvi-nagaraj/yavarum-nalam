@@ -151,11 +151,8 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
               </TodayList>
               <div className="flex flex-col gap-6 laptop:gap-4">
                 {savedPapers}
-                <section className="flex flex-col gap-3">
-                  <h2 className="body-strong yn-muted">{papers.addTitle}</h2>
-                  {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
-                  <AddPaper personId={family.me.id} isQuiet />
-                </section>
+                {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
+                <AddPaper personId={family.me.id} isQuiet />
               </div>
             </>
           ) : (

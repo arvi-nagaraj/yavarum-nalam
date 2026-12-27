@@ -31,7 +31,7 @@ async function AskFamily({ searchParams }: Pick<AskPageProps, "searchParams">) {
     redirect("/setup");
   }
 
-  // Home sends a question this way. A new one starts a new screen.
+  // Home sends a question this way. A new one starts a new screen, which checks it came from Home.
   const { question, spoken } = await searchParams;
   const firstQuestion = typeof question === "string" ? question.trim() : "";
 

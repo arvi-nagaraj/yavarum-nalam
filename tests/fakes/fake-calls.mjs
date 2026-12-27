@@ -9,9 +9,9 @@ export function createFakeReminder({ person, days_since_last_call: days, medicin
     ? `Ask how ${person} is getting on with ${medicines[0].name}.`
     : `Ask how ${person} has been.`;
 
-  return JSON.stringify({ reminder: `${since} ${ask}` });
+  return JSON.stringify({ aboutPersonNow: null, reminder: `${since} ${ask}` });
 }
 
 export function createFakeNews({ notes: [{ written_by: writer, date, note }] }) {
-  return JSON.stringify({ answer: `${writer} wrote on ${date}: ${note}` });
+  return JSON.stringify({ aboutPersonNow: null, answer: `${writer} wrote on ${date}: ${note}` });
 }

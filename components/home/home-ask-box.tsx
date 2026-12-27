@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { AskBox } from "@/components/ask/ask-box";
+import { markQuestion } from "@/components/ask/question-from-home";
 import { usePhrases } from "@/hooks/use-phrases";
 
 /** Opens Ask with the answer. */
@@ -19,6 +20,7 @@ export function HomeAskBox() {
       query.set("spoken", "yes");
     }
 
+    markQuestion(question);
     startOpening(() => router.push(`/ask?${query}`));
   }
 
