@@ -202,6 +202,19 @@ export const phrases = {
     goToFamily: "Go to your family",
     failed: "We couldn’t add you just now. Please try again.",
   },
+  start: {
+    title: "Get started",
+    close: "Close this list",
+    done: "Done",
+    question: "What does {person} take?",
+    steps: {
+      family: "Add your family",
+      joined: "Join your family",
+      paper: "Add a prescription",
+      call: "Choose who to call",
+      invite: "Invite your family",
+    },
+  },
   home: {
     startTitle: "Start with one prescription",
     startText: "Your family will see the medicines on it.",

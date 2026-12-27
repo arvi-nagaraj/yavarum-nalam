@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { DueCall } from "@/components/calls/due-call";
 import { AskHeader } from "@/components/home/ask-header";
+import { StartList } from "@/components/home/start-list";
 import { TodayList, type MedicineToAsk } from "@/components/home/today-list";
 import { AddPaper } from "@/components/papers/add-paper";
 import { describePaper, namePaper } from "@/components/papers/describe-paper";
@@ -13,11 +14,13 @@ import { RowLink } from "@/components/ui/row-link";
 import { getRecords, listSavedItems, type PersonRecords } from "@/server/ask/get-saved-items";
 import { getCallPlan } from "@/server/calls/get-calls";
 import { findSavedReminder } from "@/server/calls/reminder";
-import { getFamily, type FamilyMember } from "@/server/family/get-family";
+import { getFamily, type Family, type FamilyMember } from "@/server/family/get-family";
+import { listStartSteps } from "@/server/home/list-start-steps";
+import { hasChoice } from "@/server/home/start-choices";
 import { findReadyQuestions } from "@/server/home/ready-questions";
 import { getCaution } from "@/server/medicines/describe-medicine";
 import { getMedicines } from "@/server/medicines/get-medicines";
-import { getDoctors, getPapers } from "@/server/papers/get-papers";
+import { getDoctors, getPapers, type PaperRecord } from "@/server/papers/get-papers";
 import { getToday } from "@/shared/format-date";
 import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
@@ -55,8 +58,25 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
     searchParams,
   ]);
   const { due } = plan;
+  const steps = listStartSteps({
+    ...family,
+    hasSavedPaper: saved.length > 0,
+    hasAsked: await hasChoice("asked", family.me.id),
+    hasChosenCalls: plan.isPaused || plan.people.some(({ everyDays }) => everyDays !== null),
+  });
+  const nextStep = steps.find(({ isDone }) => !isDone);
+  const isStarting = nextStep !== undefined && !(await hasChoice("closed", family.me.id));
+  const startList = isStarting && (
+    <StartList
+      steps={steps}
+      myId={family.me.id}
+      question={findFirstQuestion(saved, family, phrases)}
+    />
+  );
   const hasSavedNote = note === "saved";
+  // The list of first steps asks the same thing.
   const canChoose =
+    !isStarting &&
     !plan.isPaused &&
     plan.people.length > 0 &&
     plan.people.every(({ everyDays }) => everyDays === null);
@@ -87,12 +107,16 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
   if (saved.length === 0) {
     return (
       <PageBody>
-        <MiddleBlock>
-          <div className="flex flex-col gap-3 laptop:text-center">
-            <h1 className="title">{home.startTitle}</h1>
-            <p className="body yn-muted">{home.startText}</p>
-          </div>
-          <AddPaper personId={family.me.id} />
+        <MiddleBlock isWide={isStarting}>
+          {startList || (
+            <>
+              <div className="flex flex-col gap-3 laptop:text-center">
+                <h1 className="title">{home.startTitle}</h1>
+                <p className="body yn-muted">{home.startText}</p>
+              </div>
+              <AddPaper personId={family.me.id} />
+            </>
+          )}
           {hasCalls && (
             <section>
               <h2 className="body-strong yn-muted">{home.todayTitle}</h2>
@@ -141,8 +165,10 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
 
   return (
     <>
-      <AskHeader questions={questions} />
+      {/* Until the first question, the list offers one to tap. Two places to ask would confuse. */}
+      {!(isStarting && nextStep.name === "ask") && <AskHeader questions={questions} />}
       <PageBody>
+        {startList && <div className="w-full max-w-read-width">{startList}</div>}
         <TwoColumns>
           {hasTasks ? (
             <>
@@ -158,10 +184,15 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
           ) : (
             <>
               {savedPapers}
-              <section className="flex flex-col gap-3">
-                <h2 className="body-strong yn-muted">{papers.addTitle}</h2>
-                <AddPaper personId={family.me.id} />
-              </section>
+              {/* The next step has the one big button, so adding another paper stays small. */}
+              {isStarting ? (
+                <AddPaper personId={family.me.id} isQuiet />
+              ) : (
+                <section className="flex flex-col gap-3">
+                  <h2 className="body-strong yn-muted">{papers.addTitle}</h2>
+                  <AddPaper personId={family.me.id} />
+                </section>
+              )}
             </>
           )}
         </TwoColumns>
@@ -176,6 +207,16 @@ function PageBody({ children }: { children: ReactNode }) {
       {children}
     </div>
   );
+}
+
+/** About someone else's newest prescription, because its medicines are sure to be saved. */
+function findFirstQuestion(saved: PaperRecord[], { people }: Family, { start }: Phrases) {
+  const person = saved
+    .filter(({ type }) => type === "prescription")
+    .flatMap((paper) => people.find(({ id, isMe }) => id === paper.person_id && !isMe) ?? [])
+    .at(0);
+
+  return person ? fill(start.question, { person: person.name }) : null;
 }
 
 /** Medicines that the newest prescription left out, or whose days are over, each with its reason. */

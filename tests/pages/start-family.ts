@@ -11,12 +11,12 @@ export async function startFamily(page: Page) {
   await expect(page.getByRole("heading", { name: setup.talkTitle })).toBeVisible();
 }
 
-/** Adds one person by typing, ending at the family page. */
+/** Adds one person by typing, ending at Home. */
 export async function addByTyping(page: Page, name: string, relation: string) {
   await page.getByRole("button", { name: voice.typeInstead }).click();
   await page.getByLabel(setup.personName).fill(name);
   await page.getByLabel(setup.relation).selectOption(relation);
   await page.getByLabel(setup.agree).check();
   await page.getByRole("button", { name: setup.saveOne }).click();
-  await expect(page).toHaveURL("/family");
+  await expect(page).toHaveURL("/home");
 }

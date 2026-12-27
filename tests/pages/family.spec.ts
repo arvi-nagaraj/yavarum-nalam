@@ -45,7 +45,8 @@ test("talking makes a list to check, and nothing is saved before that", async ({
   await page.getByLabel(setup.agree).check();
   await page.getByRole("button", { name: fill(setup.save, { count: 3 }) }).click();
 
-  await expect(page).toHaveURL("/family");
+  await expect(page).toHaveURL("/home");
+  await page.goto("/family");
   for (const name of ["Priya", "Appa", "Paati", "Arjun"]) {
     await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
   }
@@ -146,7 +147,8 @@ test("an invite works once, on another phone, without an account", async ({ page
   ).toBeVisible();
 
   await appaPage.getByRole("button", { name: join.withoutAccount }).click();
-  await expect(appaPage).toHaveURL("/family");
+  await expect(appaPage).toHaveURL("/home");
+  await appaPage.goto("/family");
   await expect(appaPage.getByRole("listitem").filter({ hasText: "Priya" })).toBeVisible();
   await expect(appaPage.getByRole("listitem").filter({ hasText: "Appa" })).toContainText(
     family.you,
@@ -183,7 +185,8 @@ test("an invite can be joined with Google", async ({ page, browser }) => {
   const appaPage = await laptop.newPage();
   await appaPage.goto(link);
   await appaPage.getByRole("button", { name: join.withGoogle }).click();
-  await expect(appaPage).toHaveURL("/family");
+  await expect(appaPage).toHaveURL("/home");
+  await appaPage.goto("/family");
   await expect(appaPage.getByRole("listitem").filter({ hasText: "Appa" })).toContainText(
     family.you,
   );
@@ -202,7 +205,8 @@ test("someone invited chooses a language first", async ({ page, browser }) => {
   await appaPage.getByRole("radio", { name: languageDetails.ta.name }).check();
   await appaPage.getByRole("button", { name: inTamil.welcome.continue }).click();
   await appaPage.getByRole("button", { name: inTamil.join.withoutAccount }).click();
-  await expect(appaPage).toHaveURL("/family");
+  await expect(appaPage).toHaveURL("/home");
+  await appaPage.goto("/family");
   await expect(appaPage.getByRole("heading", { name: inTamil.titles.family })).toBeVisible();
   await phone.close();
 });
@@ -222,7 +226,8 @@ test("someone signed in without a family can join, and someone in one is told", 
   await signInAsPriya(appaPage);
   await appaPage.goto(link);
   await appaPage.getByRole("button", { name: fill(join.joinNow, { name: "Appa" }) }).click();
-  await expect(appaPage).toHaveURL("/family");
+  await expect(appaPage).toHaveURL("/home");
+  await appaPage.goto("/family");
   await laptop.close();
 });
 

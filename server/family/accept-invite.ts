@@ -15,7 +15,7 @@ export async function acceptInvite(inviteToken: string) {
     await callFunction(supabase, "accept_invite", { invite_token: inviteToken });
     await matchLanguageToPerson();
 
-    return "/family";
+    return "/home";
   } catch (error) {
     if (!(error instanceof ApiError)) {
       throw error;

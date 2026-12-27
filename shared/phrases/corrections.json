@@ -135,7 +135,9 @@
     "family.newLinkWarning": "புது லிங்க் போட்டா, பழைய லிங்க் வேலை செய்யாது.",
     "settings.signOutQuestion": "லாக் அவுட் பண்ணணுமா?",
     "settings.staySignedIn": "வேண்டாம், இங்கேயே இருக்கேன்",
-    "answers.general": "பொதுவான தகவல்"
+    "answers.general": "பொதுவான தகவல்",
+    "start.title": "ஆரம்பிக்கலாம்",
+    "start.question": "{person} என்ன மருந்து எடுத்துக்கிறாங்க?"
   },
   "hi": {
     "landing.title": "“छोटी सफ़ेद वाली, नाश्ते के बाद।”",
@@ -214,7 +216,8 @@
     "calls.sayAgain": "फिर से बोलें",
     "calls.notesTitle": "कॉल के बाद लिखा गया",
     "health.resultsTitle": "टेस्ट रिज़ल्ट",
-    "papers.readingStopped": "डॉक्यूमेंट सुरक्षित है।"
+    "papers.readingStopped": "डॉक्यूमेंट सुरक्षित है।",
+    "start.question": "{person} की दवाएँ कौन सी हैं?"
   },
   "kn": {
     "landing.introduction": "ಪಾಟಿ ತಮ್ಮ ಮಾತ್ರೆಯನ್ನ ಗುರುತಿಸೋದು ಹೀಗೆ. ಇವತ್ತು ರಾತ್ರಿ ಡಾಕ್ಟರ್ ಕೇಳಿದ್ರೆ, ಅದರ ಹೆಸರು ನಿಮಗೆ ಹೇಳೋಕೆ ಆಗುತ್ತಾ?",
@@ -285,6 +288,7 @@
     "calls.notesTitle": "ಕಾಲ್ ಆದ ಮೇಲೆ ಬರೆದದ್ದು",
     "papers.readingSlow": "ಇದು ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳುತ್ತಿದೆ. ಡಾಕ್ಯುಮೆಂಟ್ ಸುರಕ್ಷಿತವಾಗಿದೆ, ಆದ್ದರಿಂದ ನೀವು ನಂತರ ಬರಬಹುದು.",
     "papers.readingStopped": "ಡಾಕ್ಯುಮೆಂಟ್ ಸುರಕ್ಷಿತವಾಗಿದೆ.",
-    "papers.readingStoppedTitle": "ಈಗ ಇದನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ"
+    "papers.readingStoppedTitle": "ಈಗ ಇದನ್ನು ಓದಲು ಆಗಲಿಲ್ಲ",
+    "start.question": "{person} ಯಾವ ಔಷಧಿ ತೆಗೆದುಕೊಳ್ಳುತ್ತಾರೆ?"
   }
 }

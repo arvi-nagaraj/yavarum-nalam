@@ -9,6 +9,8 @@ import { ReadPage } from "@/components/ui/read-page";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
 import { getCallPlan } from "@/server/calls/get-calls";
 import { getFamily } from "@/server/family/get-family";
+import { reopenStartList } from "@/server/home/start-actions";
+import { hasChoice } from "@/server/home/start-choices";
 import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -30,7 +32,7 @@ export default async function SettingsPage() {
 }
 
 async function SignedInPerson() {
-  const { settings } = await getPhrases();
+  const { settings, start } = await getPhrases();
   const user = await getSignedInUser();
 
   if (!user) {
@@ -55,6 +57,13 @@ async function SignedInPerson() {
           }))}
           isPaused={plan.isPaused}
         />
+      )}
+      {me && (await hasChoice("closed", me.id)) && (
+        <form action={reopenStartList}>
+          <button type="submit" className="yn-link body-strong">
+            {start.title}
+          </button>
+        </form>
       )}
       <p className="body">{fill(settings.signedInAs, { name })}</p>
       <SignOutButton warning={user.isAnonymous ? warning : undefined} />

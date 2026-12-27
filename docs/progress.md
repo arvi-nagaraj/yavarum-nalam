@@ -124,6 +124,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 27 | Home shows a new person what to do first: a “Get started” list that ticks itself, with one big button for the next step. Someone who joined by invite sees a shorter list. Settings can bring a closed list back |
 | Dec 27 | Nalam AI answers almost any question about the family: Sarvam now chooses the records and writes the answer, with a button for the next step. Scores are in `test-results.md`. The last changes to its instructions have not been run with the real Sarvam |
 | Dec 27 | A saved prescription or report now lists its medicines or results beside the photo, from what the family confirmed. The Details icon sits beside the person’s name, and Home lost a repeated title |
 | Dec 27 | After an AI security review: a link from outside can no longer ask a question by itself, reminders and “How is Paati?” answers refuse phone numbers and links and treat notes as quotes, only photos can be added in demo mode, and a family has at most 30 people |

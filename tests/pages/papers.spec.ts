@@ -5,7 +5,7 @@ import { openInEnglish } from "@/tests/pages/open-in-language";
 import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
 import { addByTyping, startFamily } from "@/tests/pages/start-family";
 
-const { answers, check, family, health, home, join, medicines, papers, titles } = phrases;
+const { answers, check, family, health, join, medicines, papers, start, titles } = phrases;
 
 function daysAgo(days: number) {
   return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
@@ -39,7 +39,7 @@ async function openPapersOfPaati(page: Page) {
   await startFamily(page);
   await addByTyping(page, "Paati", "grandmother");
   await page.goto("/home");
-  await expect(page.getByRole("heading", { name: home.startTitle })).toBeVisible();
+  await expect(page.getByRole("heading", { name: start.title })).toBeVisible();
 }
 
 const chooseWhose = (page: Page, name = "Paati") =>
@@ -251,7 +251,8 @@ test("the family sees a saved paper, a stranger never does, and only the admin r
   const paatiPage = await (await openInEnglish(browser)).newPage();
   await paatiPage.goto(link);
   await paatiPage.getByRole("button", { name: join.withoutAccount }).click();
-  await expect(paatiPage).toHaveURL("/family");
+  await expect(paatiPage).toHaveURL("/home");
+  await paatiPage.goto("/family");
   const strangerPage = await (await browser.newContext()).newPage();
   await signInAsPriya(strangerPage);
 
