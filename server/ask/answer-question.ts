@@ -108,7 +108,11 @@ async function answerFromRecords(
     nextQuestions: translatedQuestions.flatMap((nextQuestion) => nextQuestion ?? []),
     personId: about?.id ?? null,
     people: shown,
-    buttons: await chooseButtons(choice.kind, about, chosen),
+    // A question that wasn't understood may have been a call for help.
+    buttons:
+      written || shown.length > 0
+        ? await chooseButtons(choice.kind, about, chosen)
+        : [{ kind: "emergency_numbers" }],
   };
 }
 

@@ -222,7 +222,7 @@ The app is a web app for phone and laptop browsers, designed for phones first, w
 The [final screens](https://claude.ai/artifact/9uFLnZqwxgnK1PDHxfom16) show 26 screens in order, with Paati’s Medicines both before and after the visit, plus laptop views, waiting and trouble screens, and two extra themes. Follow the screens for layout and the [design system](https://claude.ai/artifact/WJzrcsr7Lyv6QwvK241sUH) for how everything looks. If they differ, the design system wins.
 
 - **Brand:** a kolam whose dots are small white tablets, joined by one line, as calls join a family. It is large on the landing page and small inside the app.
-- **Colour:** neem green `#3A6558` with near-white `#F8FAF8`. Turmeric yellow `#F2C86B` marks the Ask button.
+- **Colour:** neem green `#17573F` with warm near-white `#FCFBF6`. Turmeric yellow `#FFC23D` marks the Ask button. In Settings, someone can choose Lotus or Red oxide instead. Each phone or laptop remembers its own. High contrast has one set of colours.
 - **Type:** Tiro Tamil, Tiro Kannada and Tiro Devanagari Hindi for headings and people’s words; Hind Madurai for everything else. Hind Madurai has no Kannada or Hindi letters, so Anek Kannada and Hind fill in for those.
 - **Ask comes first:** it is the raised button in the centre of the menu, and Home opens with ready questions.
 - **Paati’s own words:** each medicine can carry what she calls it, such as “the small white one, after breakfast”, beside its real name.

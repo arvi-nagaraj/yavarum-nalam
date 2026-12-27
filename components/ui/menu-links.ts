@@ -1,18 +1,18 @@
 import type { IconName } from "@/components/ui/icon";
 
 type MenuLink = {
-  href: "/home" | "/ask" | "/family";
-  name: "home" | "ask" | "family";
+  href: "/home" | "/ask" | "/notebook";
+  name: "home" | "ask" | "notebook";
   icon: IconName;
 };
 
 export const homeLink: MenuLink = { href: "/home", name: "home", icon: "home" };
 export const askLink: MenuLink = { href: "/ask", name: "ask", icon: "ask" };
-export const familyLink: MenuLink = { href: "/family", name: "family", icon: "family" };
+export const notebookLink: MenuLink = { href: "/notebook", name: "notebook", icon: "notebook" };
 
-/** One person's pages sit inside Family, so Family stays marked there. So do papers. */
+/** Home lists the people, so it stays marked on their pages and on papers. */
 export function markCurrent(link: MenuLink, openSection: string | null) {
-  const section = openSection === "people" || openSection === "records" ? "family" : openSection;
+  const section = openSection === "people" || openSection === "records" ? "home" : openSection;
   return link.href === `/${section}` ? ("page" as const) : undefined;
 }
 

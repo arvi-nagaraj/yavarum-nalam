@@ -32,7 +32,8 @@ export function MedicineList({ medicines, headingLevel = 2 }: MedicineListProps)
                 <MedicineRow
                   key={medicine.id}
                   {...medicine}
-                  // The heading already gives days that are the same for all.
+                  source={undefined}
+                  // The heading already gives the prescription, and days that are the same for all.
                   days={hasSameDays ? null : medicine.days}
                 />
               ))}

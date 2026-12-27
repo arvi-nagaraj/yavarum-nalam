@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
 import { KolamMark } from "@/components/ui/kolam-mark";
-import { askLink, familyLink, homeLink, markCurrent } from "@/components/ui/menu-links";
+import { askLink, notebookLink, homeLink, markCurrent } from "@/components/ui/menu-links";
 import { usePhrases } from "@/hooks/use-phrases";
 
 export function SideNav({ openSection }: { openSection: string | null }) {
@@ -24,7 +24,7 @@ export function SideNav({ openSection }: { openSection: string | null }) {
         {/* A phone's menu has no room for the full name. */}
         {phrases.ask.title}
       </Link>
-      {[homeLink, familyLink].map((link) => (
+      {[homeLink, notebookLink].map((link) => (
         <Link
           key={link.href}
           href={link.href}

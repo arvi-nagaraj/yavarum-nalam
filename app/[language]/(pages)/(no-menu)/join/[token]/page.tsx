@@ -44,7 +44,7 @@ async function Invite({ params, searchParams }: JoinPageProps) {
     return (
       <MiddleBlock>
         <Message isPageTitle centered="onLaptop" title={join.alreadyTitle}>
-          <ButtonLink href="/family">{join.goToFamily}</ButtonLink>
+          <ButtonLink href="/home">{join.goToFamily}</ButtonLink>
         </Message>
       </MiddleBlock>
     );

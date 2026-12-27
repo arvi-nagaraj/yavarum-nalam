@@ -12,11 +12,12 @@ function findOpenSteps(family: ReturnType<typeof createFamily>, progress = NOTHI
 
 describe("listStartSteps", () => {
   it("starts with a prescription once the family is added", () => {
-    const { me, people } = createFamily();
+    const family = createFamily();
+    const { me, people } = family;
     const nobodyJoined = people.map((person) => ({ ...person, hasJoined: person.isMe }));
 
-    expect(findOpenSteps({ me, people: nobodyJoined })).toEqual(["paper", "ask", "invite"]);
-    expect(findOpenSteps({ me, people: [me] })[0]).toBe("family");
+    expect(findOpenSteps({ ...family, people: nobodyJoined })).toEqual(["paper", "ask", "invite"]);
+    expect(findOpenSteps({ ...family, people: [me] })[0]).toBe("family");
   });
 
   it("leaves out what only the admin does for someone who joined", () => {

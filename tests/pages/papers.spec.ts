@@ -1,11 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { phrases } from "@/shared/phrases/en";
 import { fill } from "@/shared/phrases/fill";
+import { makeInvite } from "@/tests/pages/make-invite";
 import { openInEnglish } from "@/tests/pages/open-in-language";
 import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
 import { addByTyping, startFamily } from "@/tests/pages/start-family";
 
-const { answers, check, family, health, join, medicines, papers, start, titles } = phrases;
+const { answers, check, health, join, medicines, papers, start, titles } = phrases;
 
 function daysAgo(days: number) {
   return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
@@ -244,15 +245,12 @@ test("the family sees a saved paper, a stranger never does, and only the admin r
   const recordId = /records\/(.+)\/check/.exec(page.url())?.[1];
   const fileAddress = `/api/records/${recordId}/file`;
 
-  await page.goto("/family");
-  await page.getByLabel(family.inviteTitle).selectOption("Paati");
-  await page.getByRole("button", { name: family.makeLink }).click();
-  const link = await page.getByLabel(fill(family.linkLabel, { name: "Paati" })).inputValue();
+  const link = await makeInvite(page, "Paati");
   const paatiPage = await (await openInEnglish(browser)).newPage();
   await paatiPage.goto(link);
   await paatiPage.getByRole("button", { name: join.withoutAccount }).click();
   await expect(paatiPage).toHaveURL("/home");
-  await paatiPage.goto("/family");
+  await paatiPage.goto("/home");
   const strangerPage = await (await browser.newContext()).newPage();
   await signInAsPriya(strangerPage);
 

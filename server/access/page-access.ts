@@ -3,7 +3,7 @@
 const PAGES_THAT_NEED_LOGIN = [
   "/home",
   "/setup",
-  "/family",
+  "/notebook",
   "/ask",
   "/settings",
   "/people",

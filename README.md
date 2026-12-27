@@ -17,7 +17,9 @@ Made for the Sarvam Year-End Hackathon, December 2026, track Call Family More. A
 | ------------------------------------------------------------------ | --------------------- |
 | Start a family by talking or typing, and invite others with a link | Doctor visits         |
 | Read prescriptions and lab reports from a photo or PDF             | Reminders on Telegram |
-| See each person's medicines, test results and doctors              |                       |
+| See each person's medicines by time of day, and their doctors      |                       |
+| One dated list of calls, prescriptions and reports                 |                       |
+| Try a made-up family, with no account                              |                       |
 | Ask by voice or typing, and hear the answer                        | Reminders on Telegram |
 | Reminders to call home, and a note after each call                 |                       |
 | Emergency numbers by state                                         |                       |
@@ -91,7 +93,7 @@ This is a lookup, not a search through documents (RAG), because a wrong medicine
 
 It is made for people of seventy as well as people of twenty.
 
-- **Look:** a kolam, the pattern drawn at South Indian doorways, on neem green with one turmeric yellow. Green is for things you can tap. Yellow is for asking.
+- **Look:** a kolam, the pattern drawn at South Indian doorways, on neem green with one turmeric yellow. Lotus and red oxide are a choice in Settings. The main colour is for things you can tap. Yellow is for asking.
 - **Size:** buttons are at least 48 pixels high, and body text is 18 pixels on phones.
 - **Words:** plain and short, with buttons that say what they do, such as "Save for Paati". Medicine names stay in English, as printed.
 - **Never judging:** a test result is never called good or bad, and never turns red or green.

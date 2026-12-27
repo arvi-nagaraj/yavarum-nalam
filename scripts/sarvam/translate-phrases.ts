@@ -52,7 +52,6 @@ const NOTES: [idStart: string, note: string][] = [
   ["menu.home", "The first page of the app. Not a house."],
   ["states.goHome", "Opens the first page of the app. Not a house."],
   ["titles.health", "The page with someone's test results."],
-  ["titles.visits", "Visits to the doctor."],
   ["titles.afterCall", "After a phone call with a parent."],
   ["relations.grandmother", "A grandmother on either side."],
   ["relations.granddaughter", "The daughter of one's child."],

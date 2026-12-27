@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/icon";
 import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
@@ -46,9 +47,13 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
   const calledLabel = fill(calls.called, { name });
 
   return (
-    <article className="flex flex-col gap-4 border-b border-line pt-3 pb-4 last:border-b-0">
+    <article className="flex flex-col gap-4 pt-3 pb-4">
       <div className="yn-group" aria-live="polite">
-        <h3 className="fact wrap-anywhere">{name}</h3>
+        <h3 className="fact wrap-anywhere">
+          <Link href={`/people/${personId}/medicines`} className="text-ink no-underline">
+            {name}
+          </Link>
+        </h3>
         {written === null && <p className="body yn-muted">{calls.writing}</p>}
         {written && (
           <p className="body wrap-anywhere" lang={language}>

@@ -34,7 +34,7 @@ Read only the parts a task needs. Each file is long.
 7. **Emergency numbers come from `shared/emergency.ts`,** never from a model. Show only numbers marked Verified in `docs/emergency-numbers.md`.
 8. **Every table has row-level security on.** A test fails if a new table is added without it.
 9. **Use `getClaims()` on the server,** never `getSession()`. Never cache a signed-in page.
-10. **The Supabase secret key is used only** by the Telegram handler, the timed jobs and the sample-family copy.
+10. **The Supabase secret key is used only** by the Telegram handler and the timed jobs.
 11. **Voice is never stored.** Keep the text and confirmed notes only.
 12. **Never expose a key or secret,** in the code, the browser, the logs or production. See "Keys and secrets" below.
 13. **Use made-up people and medicines only,** in code, tests, screenshots and commits.
@@ -150,7 +150,7 @@ More rules load by themselves when you work on matching files: `.claude/rules/ne
 - If `tokens.json` or `bundle.css` changes online, copy it to `styles/tokens.json` or `styles/components.css`, then run `npm run tokens`.
 - **Keep screens plain.** No slogans, and no small labels above headings. Show each fact once.
 - Buttons name the action: "Save for Paati", not "Submit".
-- Green is only for things you can tap. Use one yellow button per screen, at most.
+- The main colour is only for headers and things you can tap. It is neem green, unless someone chooses Lotus or Red oxide in Settings. Use one yellow button per screen, at most.
 - Safety lines and our design system always win over these three rules.
 - Phone and laptop browsers are both primary. Test at 390px and 1280px wide.
 - Buttons are at least 48px high. Body text is 18px on phones and 16px on laptops. This is for people of seventy too.

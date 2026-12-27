@@ -8,7 +8,6 @@ import { z } from "zod";
 import { createServerSupabase } from "@/server/access/create-server-supabase";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
 import { isDemoSignIn } from "@/server/config";
-import { getFamily } from "@/server/family/get-family";
 import { callFunction } from "@/server/db/call-function";
 import { getJoinPath } from "@/server/family/accept-invite";
 import { tidyPhoneNumber } from "@/server/family/tidy-phone-number";
@@ -69,7 +68,6 @@ export async function addPeople(input: NewPeople): Promise<AddPeopleProblem> {
     return "phone";
   }
 
-  const isFirstTime = (await getFamily())?.people.length === 1;
   const supabase = await createServerSupabase();
   const { error } = await supabase.rpc("add_people", {
     new_people: newPeople,
@@ -87,8 +85,8 @@ export async function addPeople(input: NewPeople): Promise<AddPeopleProblem> {
     return error.message.includes("people_one_phone") ? "phone_taken" : "failed";
   }
 
-  // The first people are added from setup, and Home then says what to do next.
-  redirect(isFirstTime ? "/home" : "/family");
+  // Home shows the new people and says what to do next.
+  redirect("/home");
 }
 
 /** Gives the page address for the link. It can't be read again, because only its hash is saved. */

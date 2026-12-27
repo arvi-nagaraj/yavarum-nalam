@@ -37,7 +37,7 @@ The web app is the main interface, on phone and laptop browsers. Everything can 
 - **One extraction per paper.** The same request returns the paper type and its medicines or lab values.
 - **The app checks whether a paper is ready.** The Extract overview mentions no callback. The browser checks every few seconds, and the 5-minute check finishes the paper if the person has left.
 - **The Telegram handler replies at once** and processes the voice note afterwards.
-- **Database access uses the Supabase client with row-level security.** Only the Telegram handler, timed jobs and sample-family copy use the secret key.
+- **Database access uses the Supabase client with row-level security.** Only the Telegram handler and timed jobs use the secret key.
 
 Sources: [Vercel scheduled jobs](https://vercel.com/docs/cron-jobs/quickstart), [Vercel function limits](https://vercel.com/docs/functions/limitations), [Sarvam Extract](https://docs.sarvam.ai/doc-ai/extract/overview.md).
 

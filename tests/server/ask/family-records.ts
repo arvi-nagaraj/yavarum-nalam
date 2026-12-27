@@ -24,7 +24,7 @@ export function createFamily(speakerName = "Priya", people = family.people): Fam
     hasLiveInvite: false,
   }));
 
-  return { people: members, me: members[people.indexOf(speaker)] };
+  return { people: members, me: members[people.indexOf(speaker)], isSample: false };
 }
 
 export function createMedicines(personId: string): PersonMedicine[] {

@@ -12,9 +12,10 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ### Next
 
-1. Plan the sample family, and show Aravindh the plan before building.
-2. Try the live app on a real phone, with call reminders and the calendar icon.
-3. Six phone-width browser tests stop at sign-in: two in `ask.spec.ts` and four in `family.spec.ts`. The same tests pass at laptop width. The cause isn't known; it may be the test setup.
+1. Shorter answers from Nalam AI. It needs at most 45 paid Sarvam calls to check, so ask Aravindh first.
+2. Run the automatic tests on the new Home, Medicines, Health, Notebook and sample family. They were updated but not run.
+3. Try the live app on a real phone, with call reminders and the calendar icon.
+4. Six phone-width browser tests stop at sign-in: two in `ask.spec.ts` and four in `family.spec.ts`. The same tests pass at laptop width. The cause isn't known; it may be the test setup.
 
 ## Day by day
 
@@ -24,8 +25,8 @@ December 25's goal was for two people to join one family. It is built and passes
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
 | Dec 27 | A Tamil question gets a correct spoken answer | Partly done. Answers are shown and read aloud in the chosen language, whatever language was asked in. Speaking a question in Tamil has not been tried with the real Sarvam |
 | Dec 28 | Reminders and recaps, then Telegram | Partly done. Reminders on Home and notes after a call are live. Telegram not started |
-| Dec 29 | Health, visits, sample family | Partly done. Health shows test results and notes from calls. Visits and the sample family are not started |
-| Dec 30 | Fixes, README, demo video, submission | Partly done. The README and a demo video exist |
+| Dec 29 | Health, visits, sample family | Partly done. The sample family is built, and Health is one dated list. Visits are not started |
+| Dec 30 | Fixes, README, demo video, submission | Partly done. The README and a demo video exist, but the video shows the old screens |
 
 ## Features
 
@@ -33,19 +34,19 @@ December 25's goal was for two people to join one family. It is built and passes
 
 | # | Feature | Priority | Status | What exists |
 | --- | --- | --- | --- | --- |
-| 1 | Family group and language | P0 | Partly | Start a family, add people by voice or typing, invite links, joining with or without Google, a demo mode without accounts, a details page for each person, and the family page. Every screen in four languages, chosen on Welcome, on the landing page, when joining, or in Settings. No screen to remove someone or disconnect a phone |
-| 2 | Prescriptions and medicine card | P0 | Partly | Photo or PDF, check screen, saving, medicine list and all papers. No nicknames, and no correcting a saved medicine: the admin removes the paper and adds it again |
+| 1 | Family group and language | P0 | Partly | Start a family, add people by voice or typing, invite links, joining with or without Google, a demo mode without accounts, a details page for each person, and one-tap invites on Home. Every screen in four languages, chosen on Welcome, on the landing page, when joining, or in Settings. No screen to remove someone or disconnect a phone |
+| 2 | Prescriptions and medicine card | P0 | Partly | Photo or PDF, check screen, saving, medicines by time of day with the doctor under each, and all papers. No nicknames, and no correcting a saved medicine: the admin removes the paper and adds it again |
 | 3 | Ask by voice | P0 | Partly | Spoken or typed questions, answered from the family's saved medicines, with a way to correct misheard words. It also answers about saved test results, says which doctor prescribed a medicine, and understands "that tablet" and "she" after an answer. Sarvam picks which saved medicines, tests and dates a question means, and writes the questions on Home. It also decides who is meant and whether it is an emergency: 68 of 75 test sentences right with the real Sarvam, 16 of 16 emergencies. Sarvam words the answer in the asker's language, and our code fills in every fact and checks the sentence. Earlier questions stay on screen, with next questions to tap. Answers are read aloud |
 | 4 | Call reminders | P0 | Partly | Who to call and how often, a reminder on Home written by Sarvam, and a repeating event for the phone's calendar. No Telegram. A test script has sent one Telegram reminder and received the tap |
 | 5 | Voice recap after a call | P0 | Partly | A spoken or typed note, checked before saving, on the Health tab and used by Ask. Server code that picks out problems exists but misses too many, so nothing uses it |
 | 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and 28 states and territories to choose from. Only numbers verified on government pages show. Nobody has phoned them |
 | 7 | Doctors | P1 | Partly | Each person’s doctors from their prescriptions, with a call button, and adding or changing a number. No joining of two spellings yet |
-| 8 | Your settings | P1 | Partly | Language, who is signed in, who to be reminded to call, and sign out, which asks first in demo mode |
+| 8 | Your settings | P1 | Partly | Language, a choice of three colours, who is signed in, who to be reminded to call, and sign out, which asks first in demo mode |
 | 9 | Appointments and "I'll take her" | P1 | Not started | |
 | 10 | Visit card | P1 | Not started | |
 | 11 | After-visit update | P1 | Not started | |
-| 12 | Sample family | P1 | Not started | Never cut this one |
-| 13 | Reports and health tracking | P1 | Partly | Lab reports are checked and saved, and Health shows the latest of each test with the one before. No spoken readings or problems yet |
+| 12 | Sample family | P1 | Partly | “Try a sample family” on the landing page gives each visitor their own copy, with no account. 20 questions and 3 papers a day. Seen working with pretend Sarvam and Supabase only |
+| 13 | Reports and health tracking | P1 | Partly | Lab reports are checked and saved, and Health lists calls, prescriptions and reports by date, with each report’s results under it. No spoken readings or problems yet |
 | 14 | Prescription photo through Telegram | P2 | Not started | |
 | 15 | Voice notes through Telegram | P1 | Not started | Sarvam accepts Telegram's voice format as it is |
 
@@ -86,7 +87,8 @@ December 25's goal was for two people to join one family. It is built and passes
 - On the real Supabase project, the tables, access and permissions were checked by reading them. One real recording became a list there. Joining has not been tried.
 - Adding a family by voice has not been checked in Tamil. Kannada and Hindi names can't be compared with what was said yet, so they rely on the person checking.
 - The microphone has only been used in Chrome on a laptop, never on a phone or in Safari.
-- “Try a sample family” is off the landing page until the sample family is built.
+- Sample families older than a day are deleted when the next visitor starts one, not by a timer. Photos a visitor added stay in private storage, where nobody can open them, until someone deletes them there. Their logins stay too.
+- The words added on December 27 in Tamil, Kannada and Hindi were written by Claude, and nobody has read them.
 - `db:fill` and `db:clear` work on the live database, because there is only one. Before other families join, give testing its own Supabase project.
 - Nobody can set which state a person lives in yet, so Ask shows only 112. The emergency page lets people choose the state.
 - Database file 3 is on Supabase, and its tables, rules and permissions were checked by reading them. Uploading made-up papers works there.
@@ -95,7 +97,7 @@ December 25's goal was for two people to join one family. It is built and passes
 - The next visit written on a prescription is not saved yet, because Visits isn't built. The check screen shows it and asks the person to note it down.
 - Sarvam 105B can still get a medicine time wrong or leave it blank. In 17 tries with made-up lists, every pattern of 0s and 1s was right on lists of up to 6 medicines. Longer lists had 4 blanks, and “2-0-1” was wrong once. Blank times are marked for checking; wrong ones are not.
 - Once, “Paati fell down” had no answer for over 45 seconds on the live app. The next try took 2 seconds. The cause isn't known.
-- The app is live at yavarum-nalam.vercel.app, in demo mode. Starting a family by voice works there. Ask, prescriptions, reading aloud, invites and a real phone have not been tried on it yet. Google sign-in there must be tested from `/family`, not only from `/`.
+- The app is live at yavarum-nalam.vercel.app, in demo mode. Starting a family by voice works there. Ask, prescriptions, reading aloud, invites and a real phone have not been tried on it yet. Google sign-in there must be tested from `/notebook`, not only from `/`.
 - The Hindi and Kannada emergency words need checking by someone who speaks each language.
 - Security review of sign-in, Ask and the database, with the `security-and-hardening` skill. Aravindh chose to do it once the database is built.
 - The Hindi and Kannada family words, such as “Mom”, are not in the list yet.
@@ -103,6 +105,8 @@ December 25's goal was for two people to join one family. It is built and passes
 - `CLAUDE.md` mentions three rules files in `.claude/rules/`, but they don't exist.
 
 ## Last full check
+
+The work since the map pin, on December 27, passed `npm run check` and `npm run check:secrets`, and was looked at on phone and laptop widths with pretend services. **The automatic tests have not been run on it.** The last full run before that:
 
 December 27: `npm run check`, `npm run check:secrets` and 353 unit and database tests passed. In the browser, 122 of 130 tests passed. Two more, both about papers on a laptop, failed because a button has a new name; the test was corrected and all 10 laptop paper tests then passed. The other six are under “Next”.
 
@@ -124,6 +128,9 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 27 | A sample family for each visitor, made by one database function that needs no secret key |
+| Dec 27 | Home asks “How is everyone?”: papers waiting to be checked, each person’s newest news, and one-tap invites. Medicines go by time of day, Health is one dated list, and Notebook replaces the Family page |
+| Dec 27 | A choice of three colours in Settings. When an answer fails, calling 112 comes before trying again. The unfinished Visits page is gone |
 | Dec 27 | A map pin beside a doctor’s address opens a Google Maps search for the clinic. Google gets only the clinic’s name and address, and only on a tap |
 | Dec 27 | Settings reads one way: what it is on the left, the choice on the right, with words beside the calendar icon. Someone just added is called every 2 days, so “Choose who to call” left the first steps |
 | Dec 27 | Nalam AI is told to be gentle and straight to the point, with no greetings or filler. 23 phrases in the app are kinder, in all four languages |

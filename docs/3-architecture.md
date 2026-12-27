@@ -95,13 +95,13 @@ One set of Next.js pages adapts to phone and laptop. Follow the [final screens](
 | `/join/[token]` | 6 Join | Invite summary | `invites/accept` |
 | `/auth/callback` | None; finishes Google sign-in | Nothing | None |
 | `/setup` | 3 Your family, 4 Current medicines | People | `people`, `invites`, `records` |
-| `/home` | 5 First day, 7 Home, 28 laptop | The call that is due | `questions`, `reminders`; `recordCall` and `remindTomorrow` actions |
+| `/home` | 5 First day, 7 Home, 28 laptop | People with their newest news, invites, papers to check, the call that is due | `questions`, `reminders`; `recordCall` and `remindTomorrow` actions |
 | `/ask` | 8 to 11, 29 laptop | The answer | `voice`, `ask`, `speech` |
 | `/calls/[id]` | 13 After the call | One saved call, for its caller only | `voice`; `saveCallNote` and `undoCall` actions |
-| `/family` | 14 Family | People and one line each | `people`, `invites` |
+| `/notebook` | Not drawn | Calls, prescriptions and reports for everyone, newest first. `/family` opens Home | None |
 | `/people/[id]/medicines` | 15, 17, 27, 30 laptop | Current medicines | None |
-| `/people/[id]/health` | 18 Health | Readings, health notes | `readings` |
-| `/people/[id]/visits` | 21 Visits, 22 Add a visit | Appointments, notes to tell the doctor | `appointments`, `take` |
+| `/people/[id]/health` | 18 Health | Call notes, papers and readings, by date | `readings` |
+| `/people/[id]/visits`, not built | 21 Visits, 22 Add a visit | Appointments, notes to tell the doctor | `appointments`, `take` |
 | `/people/[id]/doctors` | 23 Doctors | Doctors | `saveDoctorPhone` action |
 | `/people/[id]/details` | Not drawn yet | Details on `people` | `savePersonDetails` action |
 | `/people/[id]/records` | 19 All papers, 24 Add papers | Records | `records` |
@@ -189,7 +189,8 @@ server/
   telegram/           verify, connect, receive, send
   sarvam/             the only code that calls Sarvam
   db/                 record shapes and typed queries
-  sample-family/      made-up records until the database is built; refused on the live app
+  news/               calls and papers in one list, newest first
+  sample-family/      made-up records for the tests; visitors’ copies come from the database
 shared/
   schemas/            Zod shapes used by browser and server
   languages.ts        the four languages, their names and greetings
@@ -358,7 +359,6 @@ Every Sarvam call goes through one function that adds the key, a time limit, ret
 | `POST /api/cron/unfinished` | Finish papers and messages left half done | Secret |
 | POST /api/people/\[id\]/disconnect | Sign out a lost phone | Admin |
 | PATCH /api/medicines/\[id\] | Correct or remove a saved medicine | Admin |
-| POST /api/sample | Make a visitor’s own copy of the sample family | Anyone, with an hourly limit |
 
 `POST /api/speech` turns up to 600 letters into sound in the person’s chosen language. It takes text, because answers are not stored, so a signed-in person could send their own words. The daily limits on `speech` keep that small. The sound is never stored.
 
@@ -390,7 +390,7 @@ Every voice feature uses the same steps, so a new one brings only its own form a
 
 The first feature to use it is **adding a family**: “My father, we call him Appa” becomes a row with a name and a relation. A name nobody said is left empty. Phone numbers and prescription names are only typed.
 
-Starting a family, adding people, inviting and joining are Server Actions in `server/family/` and `server/access/`, not API routes.
+Starting a family, trying the sample family, adding people, inviting and joining are Server Actions in `server/family/` and `server/access/`, not API routes.
 
 ### Pipeline 1: a spoken question
 
@@ -525,7 +525,7 @@ Voice is processed and never stored. Only the text and the confirmed notes are k
 | --- | --- |
 | One family sees another’s records | Database rule on every table, tested with two families |
 | A key leaks through the public repository | Keys only in Vercel settings and a local file that Git ignores; a scan runs before each commit |
-| The all-powerful Supabase key is misused | Used only by the Telegram handler, timed jobs and sample-family copy, which filter by family themselves |
+| The all-powerful Supabase key is misused | Used only by the Telegram handler and timed jobs, which filter by family themselves |
 | Someone forwards an invite link | Works once, expires in 7 days, stored as a hash; the admin sees who joined and can remove them |
 | A paper photo’s address is shared | Links stop working after 10 minutes |
 | A false Telegram message | The secret header is checked before anything else |

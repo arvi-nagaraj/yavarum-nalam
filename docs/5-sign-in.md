@@ -64,9 +64,9 @@ One setting, `SIGN_IN_MODE`, chooses how people sign in. Only `server/config.ts`
 
 ### Priya invites Appa
 
-1. On the family page she chooses his name under **Invite someone to join** and taps **Make a link**.
+1. On Home, under **Not here yet**, she taps **Invite** beside his name.
 2. The server makes a random 32-byte token, saves only its SHA-256 hash with a 7-day expiry, and cancels any earlier link.
-3. Her phone’s share menu opens with the message and link ready, so she can send it in any app. A laptop shows a copy button. Our Telegram bot cannot send it, because Appa has not tapped Start yet. The full link is shown once and cannot be read again.
+3. Her phone’s share menu opens with the message and link ready, so she can send it in any app. A laptop copies the link. Our Telegram bot cannot send it, because Appa has not tapped Start yet. The full link is shown once and cannot be read again.
 
 ### Appa joins without an account
 
@@ -74,7 +74,7 @@ One setting, `SIGN_IN_MODE`, chooses how people sign in. Only `server/config.ts`
 2. He reads what the family can see, and taps **Join without an account**.
 3. The server checks the link is still good, then creates an anonymous Supabase login for that browser.
 4. `accept_invite` connects the login to Appa and uses up the link, in one step.
-5. The server sets the session cookies, and he lands on the family page.
+5. The server sets the session cookies, and he lands on Home.
 
 If step 4 fails, the new login stays, but it has no person, so it can read nothing. This is rare, because step 3 checks the link first. Deleting it would need the secret key, which we keep out of joining.
 
@@ -102,10 +102,11 @@ An anonymous login cannot be recovered after signing out, clearing the browser o
 
 ### A visitor tries the sample family
 
-1. **Try the sample family** creates an anonymous login.
-2. The server copies the made-up family for this visitor and makes them its admin, so every feature works and visitors cannot disturb each other.
-3. Telegram is off, and AI use has a lower hourly limit.
-4. Copies older than a day are deleted by the morning job.
+1. **Try a sample family** creates an anonymous login. Someone who already has a family goes to their own.
+2. `create_sample_family` makes a made-up family for this visitor, with them as its admin, so visitors cannot disturb each other. It runs as the visitor and needs no secret key.
+3. Inviting is hidden. Each kind of AI use stops at 20 a day, and papers at 3.
+4. Copies older than a day are deleted when the next visitor starts one. At most 500 can exist.
+5. **Start your own** signs out and opens Welcome.
 
 ## Sessions
 
@@ -135,7 +136,7 @@ An anonymous login cannot be recovered after signing out, clearing the browser o
 | --- | --- |
 | `/`, `/auth/callback`, `/join/[token]`, `/emergency` | Nothing |
 | `/setup` | A login |
-| `/home`, `/ask`, `/people/...`, `/records/...`, `/calls/...`, `/family`, `/settings` | A login linked to a person. Until Home and the others are built, only `/family` checks for the person |
+| `/home`, `/ask`, `/people/...`, `/records/...`, `/calls/...`, `/notebook`, `/settings` | A login linked to a person |
 | Inviting, adding or disconnecting people | The admin |
 | `/debug` | The developer’s login |
 
@@ -158,7 +159,7 @@ A Telegram chat proves less than a login. A message can add a recap draft, tap a
 | Key | Where it lives | What it can do |
 | --- | --- | --- |
 | Supabase publishable key | Browser; safe to be public | Only what the database rules allow |
-| Supabase secret key | Server only | Everything, so only the Telegram handler, timed jobs and sample-family copy use it |
+| Supabase secret key | Server only | Everything, so only the Telegram handler and timed jobs use it |
 | Google client secret | Supabase settings | Google sign-in |
 | Sarvam key | Server only | AI calls |
 | Telegram bot token | Server only | Send messages and fetch voice notes. It is part of every Telegram address we call, so never log those addresses |
@@ -204,7 +205,7 @@ Used, expired and wrong links all give the same message, so nobody can learn whi
 - [ ] Google consent screen published, or judges’ accounts added as testers
 - [x] Supabase: turn on Google and anonymous sign-ins
 - [ ] Supabase: raise the anonymous sign-in limit to 200 an hour. It is 30 an hour per address, and all joins come from our server’s address
-- [ ] Supabase: allowed return addresses for local, preview and live. We add `?next=…`, so each must end in `/auth/callback**`, not just `/auth/callback`. Test it by starting from `/family`
+- [ ] Supabase: allowed return addresses for local, preview and live. We add `?next=…`, so each must end in `/auth/callback**`, not just `/auth/callback`. Test it by starting from `/notebook`
 - [ ] Telegram: make two bots in BotFather, one for preview and one for live, because a bot has only one webhook address
 - [ ] Telegram: set each webhook with its secret, and add a privacy policy to the bot
 - [ ] Vercel: every key above, separate for preview and live

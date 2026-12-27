@@ -4,6 +4,8 @@ These are the final designs, built from the [design system](https://claude.ai/ar
 
 The app now shows fewer words than these pictures. Icons replace words that repeat, such as Edit, Copy link and Type instead, and a laptop shows each icon’s name as a tooltip. Words stay for saving, removing, signing out, consent, emergencies and medicine warnings.
 
+**Changed on December 27, and not in the pictures:** Home shows each person with their newest news, and holds the invites. Medicines are grouped by time of day. Health is one list by date. Notebook, the same list for the whole family, replaces the Family page.
+
 ## Landing page
 
 Screen 1. It names the problem, shows Ask, and explains the two habits that keep answers ready. “Try a sample family” lets a visitor or judge use the whole app without signing in.
@@ -45,7 +47,7 @@ Screens 12 and 13. The reminder is on Home first (screen 7). Screen 12 shows the
 
 ## Family and medicines
 
-Screens 14–20. Tapping a person opens their medicines, with Health beside it for BP, sugar and other problems over time. Tapping your own name opens your own.
+Screens 14–20. Tapping a person on Home opens their medicines, with Health beside it for calls, prescriptions, reports and test results, newest first. Tapping your own name opens your own.
 
 ![Screens 14 to 20: Family, your own profile, settings, medicines, health, all papers, emergency numbers](pictures/family.png)
 

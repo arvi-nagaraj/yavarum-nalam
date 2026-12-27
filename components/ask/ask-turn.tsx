@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/icon";
 import { Message } from "@/components/ui/message";
 import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { usePhrases } from "@/hooks/use-phrases";
+import { findEmergencyNumbers } from "@/shared/emergency";
 import { fill } from "@/shared/phrases/fill";
 import type { AskAnswer } from "@/shared/schemas/ask";
 import type { Ref } from "react";
@@ -86,27 +87,39 @@ type FailedAnswerProps = {
   onTryAgain: () => void;
 };
 
+/** Nobody has read the question yet, so it may be urgent. Help comes before trying again. */
 function FailedAnswer({ state, onTryAgain }: FailedAnswerProps) {
-  const { ask, states } = usePhrases();
-  const phrases = usePhrases();
+  const { answers, ask, emergency, menu, states } = usePhrases();
+  const isLimit = state.code === "limit_reached";
+  const [{ phoneNumber }] = findEmergencyNumbers(undefined).numbers;
+
   return (
-    <>
-      {state.code === "limit_reached" ? (
-        <Message title={ask.limitTitle} text={ask.limitText} />
-      ) : (
-        <Message title={states.errorTitle} text={states.errorText}>
-          {state.requestId && (
-            <p className="small yn-muted">
-              {fill(states.requestId, { requestId: state.requestId })}
-            </p>
-          )}
-          <Button onClick={onTryAgain}>{states.tryAgain}</Button>
-        </Message>
-      )}
-      {/* Without an answer, this is the way to an ambulance. */}
-      <ButtonLink look="second" href="/emergency">
-        {phrases.menu.emergency}
+    <Message
+      title={isLimit ? ask.limitTitle : ask.failedTitle}
+      text={isLimit ? ask.limitText : undefined}
+    >
+      <p className="body">
+        {ask.helpText} {answers.emergencyTextNoState}
+      </p>
+      <div className="flex w-full max-w-phone-width flex-col gap-3">
+        <a href={`tel:${phoneNumber}`} className="yn-btn yn-btn--wide fact">
+          <Icon name="call" />
+          {fill(emergency.callNumber, { phoneNumber })}
+        </a>
+        {!isLimit && (
+          <Button look="second" isWide onClick={onTryAgain}>
+            {states.tryAgain}
+          </Button>
+        )}
+      </div>
+      <ButtonLink look="link" icon="firstAid" href="/emergency">
+        {menu.emergency}
       </ButtonLink>
-    </>
+      {!isLimit && state.requestId && (
+        <p className="small yn-muted wrap-anywhere">
+          {fill(states.requestId, { requestId: state.requestId })}
+        </p>
+      )}
+    </Message>
   );
 }

@@ -23,6 +23,7 @@ const ownWordsSchema = z.array(
     relation: z.string().nullable(),
   }),
 );
+const familiesSchema = z.array(z.object({ is_sample: z.boolean() }));
 const invitesSchema = z.array(z.object({ person_id: z.string(), expires_at: z.string() }));
 
 export type FamilyMember = {
@@ -44,7 +45,12 @@ export type FamilyMember = {
   hasLiveInvite: boolean;
 };
 
-export type Family = { me: FamilyMember; people: FamilyMember[] };
+export type Family = {
+  me: FamilyMember;
+  people: FamilyMember[];
+  /** Made up for a visitor who is trying the app. */
+  isSample: boolean;
+};
 
 /** Null when nobody is signed in, or their login has no family yet. Read once for each page. */
 export const getFamily = cache(async (): Promise<Family | null> => {
@@ -55,7 +61,7 @@ export const getFamily = cache(async (): Promise<Family | null> => {
   }
 
   const supabase = await createServerSupabase();
-  const [people, ownWords, invites] = await Promise.all([
+  const [people, ownWords, invites, families] = await Promise.all([
     supabase
       .from("people")
       .select("id,name,full_name,role,state,user_id")
@@ -68,9 +74,10 @@ export const getFamily = cache(async (): Promise<Family | null> => {
       .select("person_id,expires_at")
       .is("used_at", null)
       .is("revoked_at", null),
+    supabase.from("families").select("is_sample"),
   ]);
 
-  if (people.error || ownWords.error || invites.error) {
+  if (people.error || ownWords.error || invites.error || families.error) {
     console.warn("family could not be read");
     throw new ApiError("server_error");
   }
@@ -97,7 +104,9 @@ export const getFamily = cache(async (): Promise<Family | null> => {
   });
   const me = members.find((member) => member.isMe);
 
-  return me ? { me, people: members } : null;
+  const isSample = familiesSchema.parse(families.data).some((family) => family.is_sample);
+
+  return me ? { me, people: members, isSample } : null;
 });
 
 /** For API routes. Pages send people to the right screen instead. */

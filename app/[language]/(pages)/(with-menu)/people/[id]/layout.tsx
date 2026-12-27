@@ -33,7 +33,7 @@ async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
     <header className="yn-header px-0! pt-5!">
       {/* The same width as the page below, so their edges line up. */}
       <div className="flex w-full max-w-page flex-col px-5 laptop:px-7">
-        <BackLink href="/family" aria-label={phrases.menu.family} />
+        <BackLink href="/home" aria-label={phrases.menu.home} />
         {/* Beside the name, because the details are about this person. */}
         <div className="flex items-center gap-1">
           <h1 className="title wrap-anywhere">{person.name}</h1>

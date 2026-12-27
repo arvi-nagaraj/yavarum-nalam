@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { SignOutButton } from "@/components/access/sign-out-button";
 import { CallChoices } from "@/components/calls/call-choices";
 import { BackLink } from "@/components/ui/back-link";
+import { ColorSelect } from "@/components/ui/color-select";
 import { Loading } from "@/components/ui/loading";
 import { ReadPage } from "@/components/ui/read-page";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
@@ -20,9 +21,10 @@ export default async function SettingsPage() {
   const { menu, titles } = await getPhrases();
   return (
     <ReadPage>
-      <BackLink href="/family" aria-label={menu.family} />
+      <BackLink href="/home" aria-label={menu.home} />
       <h1 className="title">{titles.settings}</h1>
       <LanguageSelect place="settings" />
+      <ColorSelect />
       <Suspense fallback={<Loading />}>
         <SignedInPerson />
       </Suspense>

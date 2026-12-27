@@ -40,7 +40,9 @@ export async function saveCallNote(callId: string, note: string, nextPage: strin
     return true;
   }
 
-  redirect(nextPage.startsWith("/people/") ? nextPage : "/home?note=saved");
+  redirect(
+    nextPage === "/notebook" || nextPage.startsWith("/people/") ? nextPage : "/home?note=saved",
+  );
 }
 
 export async function remindTomorrow(personId: string) {

@@ -13,11 +13,16 @@ import { sendToApi } from "@/shared/send-to-api";
 
 type Step = "talking" | "making" | "reviewing";
 
-/** Talk about the family, or type. Both end at the same list to check. */
-export function AddPeople() {
-  const { setup, voice } = usePhrases();
-  const [step, setStep] = useState<Step>("talking");
-  const [people, setPeople] = useState<NewPerson[]>([]);
+/**
+ * Talk about the family, or type. Both end at the same list to check. Adding someone later starts at
+ * the list, because one more person is quick to type.
+ */
+export function AddPeople({ isAddingMore = false }: { isAddingMore?: boolean }) {
+  const { family, setup, voice } = usePhrases();
+  const [step, setStep] = useState<Step>(isAddingMore ? "reviewing" : "talking");
+  const [people, setPeople] = useState<NewPerson[]>(() =>
+    isAddingMore ? [createNewPerson()] : [],
+  );
   const [heardText, setHeardText] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -69,7 +74,9 @@ export function AddPeople() {
 
   return (
     <>
-      <h1 className="title">{heardText ? setup.reviewTitle : setup.typeTitle}</h1>
+      <h1 className="title">
+        {heardText ? setup.reviewTitle : isAddingMore ? family.addMember : setup.typeTitle}
+      </h1>
       {heardText && <p className="body yn-muted">{fill(voice.quote, { text: heardText })}</p>}
       {step === "making" ? (
         <Message isWaiting title={setup.making} />

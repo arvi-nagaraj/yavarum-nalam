@@ -1,11 +1,10 @@
 import { Suspense } from "react";
-import { MedicineList } from "@/components/medicines/medicine-list";
+import { MedicinesByTime } from "@/components/medicines/medicines-by-time";
 import { ButtonLink } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
 import { MiddleBlock } from "@/components/ui/middle-block";
 import { findPersonForPage } from "@/server/family/find-person";
-import { describeMedicine } from "@/server/medicines/describe-medicine";
 import { getMedicines } from "@/server/medicines/get-medicines";
 import { getToday } from "@/shared/format-date";
 import { createTitle } from "@/server/language/create-title";
@@ -30,7 +29,6 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
   const { person } = await findPersonForPage((await params).id);
   const medicines = await getMedicines(person.id);
   const recordsPage = `/people/${person.id}/records`;
-  const today = getToday();
 
   if (medicines.length === 0) {
     return (
@@ -48,11 +46,7 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
 
   return (
     <>
-      <MedicineList
-        medicines={medicines.map((medicine) =>
-          describeMedicine(medicine, medicines, today, phrases),
-        )}
-      />
+      <MedicinesByTime medicines={medicines} today={getToday()} />
       <ButtonLink look="link" icon="file" href={recordsPage}>
         {phrases.titles.papers}
       </ButtonLink>

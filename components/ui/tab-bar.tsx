@@ -5,7 +5,7 @@ import { AskButton } from "@/components/ui/ask-button";
 import { Icon } from "@/components/ui/icon";
 import {
   askLink,
-  familyLink,
+  notebookLink,
   hasOwnMicrophone,
   homeLink,
   markCurrent,
@@ -18,7 +18,7 @@ export function TabBar({ openSection }: { openSection: string | null }) {
 
   return (
     <nav className="yn-bar" aria-label={phrases.menu.label}>
-      {[homeLink, askLink, familyLink].map((link) => (
+      {[homeLink, askLink, notebookLink].map((link) => (
         <Link
           key={link.href}
           href={link.href}

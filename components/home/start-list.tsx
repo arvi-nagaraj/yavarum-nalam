@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import { markQuestion } from "@/components/ask/question-from-home";
+import { InviteList } from "@/components/family/invite-list";
 import { AddPaper } from "@/components/papers/add-paper";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { usePhrases } from "@/hooks/use-phrases";
 import { closeStartList } from "@/server/home/start-actions";
+import type { FamilyMember } from "@/server/family/get-family";
 import type { StartStep, StartStepName } from "@/server/home/list-start-steps";
 
 type StartListProps = {
@@ -16,10 +18,13 @@ type StartListProps = {
   myId: string;
   /** About a prescription the family has saved. Without one, Ask opens empty. */
   question: string | null;
+  /** Already added and read, so checking it is what finishes that step. */
+  paperToCheck: string | null;
+  others: FamilyMember[];
 };
 
 /** What to do first. Only the next step is open, so there is one thing to decide. */
-export function StartList({ steps, myId, question }: StartListProps) {
+export function StartList({ steps, ...props }: StartListProps) {
   const { start } = usePhrases();
   const [isClosing, startClosing] = useTransition();
   const nextStep = steps.find(({ isDone }) => !isDone);
@@ -41,9 +46,9 @@ export function StartList({ steps, myId, question }: StartListProps) {
         {steps.map((step) => (
           <li key={step.name} className="border-b border-line last:border-b-0">
             {step === nextStep ? (
-              <NextStep name={step.name} myId={myId} question={question} />
+              <NextStep name={step.name} {...props} />
             ) : (
-              <OtherStep step={step} myId={myId} />
+              <OtherStep step={step} myId={props.myId} />
             )}
           </li>
         ))}
@@ -83,9 +88,9 @@ function OtherStep({ step, myId }: { step: StartStep; myId: string }) {
   );
 }
 
-type NextStepProps = { name: StartStepName; myId: string; question: string | null };
+type NextStepProps = { name: StartStepName } & Omit<StartListProps, "steps">;
 
-function NextStep({ name, myId, question }: NextStepProps) {
+function NextStep({ name, ...props }: NextStepProps) {
   const stepNames = useStepNames();
 
   return (
@@ -95,18 +100,24 @@ function NextStep({ name, myId, question }: NextStepProps) {
         <h2 className="fact">{stepNames[name]}</h2>
       </div>
       <div className="w-full max-w-phone-width pl-[44px]">
-        <StepButton name={name} myId={myId} question={question} />
+        <StepButton name={name} {...props} />
       </div>
     </div>
   );
 }
 
-function StepButton({ name, myId, question }: NextStepProps) {
-  const { ask, family } = usePhrases();
+function StepButton({ name, myId, question, paperToCheck, others }: NextStepProps) {
+  const { ask, family, start } = usePhrases();
 
   switch (name) {
     case "paper":
-      return <AddPaper personId={myId} />;
+      return paperToCheck ? (
+        <ButtonLink icon="done" href={`/records/${paperToCheck}/check`}>
+          {start.checkNow}
+        </ButtonLink>
+      ) : (
+        <AddPaper personId={myId} />
+      );
     case "ask":
       return question ? (
         <ButtonLink
@@ -122,11 +133,7 @@ function StepButton({ name, myId, question }: NextStepProps) {
         </ButtonLink>
       );
     case "invite":
-      return (
-        <ButtonLink icon="share" href={getStepPath(name, myId)}>
-          {family.makeLink}
-        </ButtonLink>
-      );
+      return <InviteList people={others} />;
     case "family":
     case "joined":
       return (
@@ -140,10 +147,10 @@ function StepButton({ name, myId, question }: NextStepProps) {
 function getStepPath(name: StartStepName, myId: string) {
   return {
     family: "/setup?add=yes",
-    joined: "/family",
+    joined: "/home",
     paper: `/people/${myId}/records`,
     ask: "/ask",
-    invite: "/family",
+    invite: "/home#invites",
   }[name];
 }
 

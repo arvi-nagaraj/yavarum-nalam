@@ -93,6 +93,7 @@ export async function getCallPlan(family: Family) {
 
   return {
     people: plan,
+    calls,
     isPaused,
     due:
       due && duePlan

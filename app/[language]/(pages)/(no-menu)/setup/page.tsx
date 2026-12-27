@@ -3,10 +3,12 @@ import { Suspense } from "react";
 import { AddPeople } from "@/components/family/add-people";
 import { StartFamilyForm } from "@/components/family/start-family-form";
 import { Loading } from "@/components/ui/loading";
+import { BackLink } from "@/components/ui/back-link";
 import { FocusPage } from "@/components/ui/focus-page";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
 import { getFamily } from "@/server/family/get-family";
 import { createTitle } from "@/server/language/create-title";
+import { getPhrases } from "@/server/language/get-phrases";
 
 export const generateMetadata = createTitle("setup");
 
@@ -41,7 +43,18 @@ async function SetupStep({ searchParams }: Pick<PageProps<"/[language]/setup">, 
     redirect("/home");
   }
 
-  return <AddPeople />;
+  if (isFirstTime) {
+    return <AddPeople />;
+  }
+
+  const { menu } = await getPhrases();
+
+  return (
+    <>
+      <BackLink href="/home" aria-label={menu.home} />
+      <AddPeople isAddingMore />
+    </>
+  );
 }
 
 /** "Priya" for "Priya R". A lone initial in front, as in "R Priya", is skipped. */

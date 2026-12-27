@@ -24,5 +24,5 @@ export function HomeAskBox() {
     startOpening(() => router.push(`/ask?${query}`));
   }
 
-  return <AskBox onAsk={openAnswer} placeholder={phrases.ask.talkOrType} isWaiting={isOpening} />;
+  return <AskBox onAsk={openAnswer} placeholder={phrases.ask.title} isWaiting={isOpening} />;
 }

@@ -1,14 +1,16 @@
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
-import { DueCall } from "@/components/calls/due-call";
-import { AskHeader } from "@/components/home/ask-header";
+import { AddPersonLink } from "@/components/family/add-person-link";
+import { InviteList } from "@/components/family/invite-list";
+import { HomeHeader } from "@/components/home/home-header";
+import { MedicinesToAsk, type MedicineToAsk } from "@/components/home/medicines-to-ask";
+import { PeopleList } from "@/components/home/people-list";
+import { SampleNotice } from "@/components/home/sample-notice";
 import { StartList } from "@/components/home/start-list";
-import { TodayList, type MedicineToAsk } from "@/components/home/today-list";
 import { AddPaper } from "@/components/papers/add-paper";
-import { describePaper, namePaper } from "@/components/papers/describe-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
+import { ButtonLink } from "@/components/ui/button";
 import { Loading } from "@/components/ui/loading";
-import { MiddleBlock } from "@/components/ui/middle-block";
 import { TwoColumns } from "@/components/ui/two-columns";
 import { RowLink } from "@/components/ui/row-link";
 import { getRecords, listSavedItems, type PersonRecords } from "@/server/ask/get-saved-items";
@@ -29,11 +31,8 @@ import type { Phrases } from "@/shared/phrases/phrases";
 
 export const generateMetadata = createTitle("home");
 
-const MOST_PAPERS = 3;
-
 type HomePageProps = PageProps<"/[language]/home">;
 
-// Visits and family news come with their own features.
 export default function HomePage({ searchParams }: HomePageProps) {
   return (
     <Suspense fallback={<Loading />}>
@@ -44,7 +43,6 @@ export default function HomePage({ searchParams }: HomePageProps) {
 
 async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
   const phrases = await getPhrases();
-  const { home, papers, titles } = phrases;
   const family = await getFamily();
 
   if (!family) {
@@ -57,141 +55,91 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
     getCallPlan(family),
     searchParams,
   ]);
+  const { me, people } = family;
+  // Nobody real should join a family that is made up and gone tomorrow.
+  const canInvite = me.isAdmin && !family.isSample;
+  const others = people.filter(({ isMe }) => !isMe);
   const { due } = plan;
+  const today = getToday();
   const steps = listStartSteps({
     ...family,
     hasSavedPaper: saved.length > 0,
-    hasAsked: await hasChoice("asked", family.me.id),
+    hasAsked: await hasChoice("asked", me.id),
   });
   const nextStep = steps.find(({ isDone }) => !isDone);
-  const isStarting = nextStep !== undefined && !(await hasChoice("closed", family.me.id));
-  const startList = isStarting && (
-    <StartList
-      steps={steps}
-      myId={family.me.id}
-      question={findFirstQuestion(saved, family, phrases)}
-    />
-  );
-  const hasSavedNote = note === "saved";
-  const canChoose =
+  // A visitor's sample family already has everything.
+  const isStarting =
+    !family.isSample && nextStep !== undefined && !(await hasChoice("closed", me.id));
+  const hasNews = saved.length > 0 || plan.calls.some((call) => call.note);
+  // Two places to ask would confuse, so the box waits until the first steps have asked once.
+  const canAsk = hasNews && !(isStarting && nextStep.name === "ask");
+  const records = saved.length > 0 ? await getRecords(people) : [];
+  const questions = canAsk
+    ? await findReadyQuestions(family, listSavedItems(records), phrases.language)
+    : [];
+  const reminder =
+    due && findSavedReminder(due, await getMedicines(due.person.id), phrases.language);
+  const canChooseCalls =
     !plan.isPaused &&
     plan.people.length > 0 &&
     plan.people.every(({ everyDays }) => everyDays === null);
-  const hasCalls = due !== null || hasSavedNote || canChoose;
-  const today = getToday();
-
-  const calls = (
-    <>
-      {hasSavedNote && (
-        <div role="status" className="border-b border-line py-3">
-          <p className="body">{phrases.calls.noteSaved}</p>
-        </div>
-      )}
-      {due && (
-        <DueCall
-          // A new person's reminder must not start with the last one's words.
-          key={due.person.id}
-          personId={due.person.id}
-          name={due.person.name}
-          phone={due.phone}
-          reminder={findSavedReminder(due, await getMedicines(due.person.id), phrases.language)}
-        />
-      )}
-      {canChoose && <RowLink href="/settings" title={phrases.calls.whoToCall} />}
-    </>
-  );
-
-  if (saved.length === 0) {
-    return (
-      <PageBody>
-        <MiddleBlock isWide={isStarting}>
-          {startList || (
-            <>
-              <div className="flex flex-col gap-3 laptop:text-center">
-                <h1 className="title">{home.startTitle}</h1>
-                <p className="body yn-muted">{home.startText}</p>
-              </div>
-              <AddPaper personId={family.me.id} />
-            </>
-          )}
-          {hasCalls && (
-            <section>
-              <h2 className="body-strong yn-muted">{home.todayTitle}</h2>
-              {calls}
-            </section>
-          )}
-          <div className="pt-5 empty:hidden">
-            <UnsavedPapers papers={toCheck} today={today} />
-          </div>
-        </MiddleBlock>
-      </PageBody>
-    );
-  }
-
-  const records = await getRecords(family.people);
-  const questions = await findReadyQuestions(family, listSavedItems(records), phrases.language);
-
-  const toAsk = findMedicinesToAsk(records, today, phrases);
-  const hasTasks = hasCalls || toCheck.length > 0 || toAsk.length > 0;
-
-  const savedPapers = (
-    <section>
-      <h2 className="body-strong yn-muted">{titles.papers}</h2>
-      {saved.slice(0, MOST_PAPERS).map((paper) => {
-        const { title, detail } = describePaper(paper, doctors, today, phrases);
-        const person = family.people.find(({ id }) => id === paper.person_id);
-
-        return (
-          <RowLink
-            key={paper.id}
-            href={`/records/${paper.id}`}
-            title={
-              person
-                ? fill(home.personPaper, {
-                    person: person.name,
-                    paper: namePaper(paper.type, phrases),
-                  })
-                : title
-            }
-            detail={detail}
-          />
-        );
-      })}
-    </section>
-  );
+  const isPaperNext = isStarting && nextStep.name === "paper";
 
   return (
     <>
-      {/* Until the first question, the list offers one to tap. Two places to ask would confuse. */}
-      {!(isStarting && nextStep.name === "ask") && <AskHeader questions={questions} />}
+      <HomeHeader canAsk={canAsk} questions={questions} />
+      {family.isSample && <SampleNotice />}
       <PageBody>
-        {startList && <div className="w-full max-w-read-width">{startList}</div>}
+        {/* The note itself now shows beside the person, so only a screen reader needs telling. */}
+        <p role="status" className="sr-only">
+          {note === "saved" && phrases.calls.noteSaved}
+        </p>
+        {/* The next first step already leads to a single one. */}
+        {!(isPaperNext && toCheck.length === 1) && <UnsavedPapers papers={toCheck} today={today} />}
+        {isStarting && (
+          <div className="w-full max-w-read-width">
+            <StartList
+              steps={steps}
+              myId={me.id}
+              question={findFirstQuestion(saved, family, phrases)}
+              paperToCheck={toCheck.at(0)?.id ?? null}
+              others={others}
+            />
+          </div>
+        )}
         <TwoColumns>
-          {hasTasks ? (
-            <>
-              <TodayList papers={toCheck} medicines={toAsk} today={today}>
-                {calls}
-              </TodayList>
-              <div className="flex flex-col gap-6 laptop:gap-4">
-                {savedPapers}
+          <div className="flex flex-col gap-4">
+            <PeopleList
+              family={family}
+              plan={plan}
+              reminder={reminder}
+              papers={saved}
+              doctors={doctors}
+              today={today}
+            />
+            {canChooseCalls && <RowLink href="/settings" title={phrases.calls.whoToCall} />}
+            {canInvite && <AddPersonLink hasWords={people.length === 1} />}
+          </div>
+          <div className="flex flex-col gap-6">
+            <MedicinesToAsk medicines={findMedicinesToAsk(records, today, phrases)} />
+            {/* The list of first steps already has the big button for it. */}
+            {!isPaperNext && (
+              <section className="flex flex-col gap-3">
+                <h2 className="body-strong yn-muted">{phrases.papers.addTitle}</h2>
                 {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
-                <AddPaper personId={family.me.id} isQuiet />
-              </div>
-            </>
-          ) : (
-            <>
-              {savedPapers}
-              {/* The next step has the one big button, so adding another paper stays small. */}
-              {isStarting ? (
-                <AddPaper personId={family.me.id} isQuiet />
-              ) : (
-                <section className="flex flex-col gap-3">
-                  <h2 className="body-strong yn-muted">{papers.addTitle}</h2>
-                  <AddPaper personId={family.me.id} />
-                </section>
-              )}
-            </>
-          )}
+                <AddPaper personId={me.id} isQuiet={saved.length > 0 || toCheck.length > 0} />
+              </section>
+            )}
+            {/* The first steps show it when it comes next. */}
+            {canInvite && !(isStarting && nextStep.name === "invite") && (
+              <InviteList people={others} />
+            )}
+            <div className="laptop:hidden">
+              <ButtonLink look="link" icon="firstAid" href="/emergency">
+                {phrases.menu.emergency}
+              </ButtonLink>
+            </div>
+          </div>
         </TwoColumns>
       </PageBody>
     </>

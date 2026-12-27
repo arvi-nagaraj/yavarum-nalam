@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { findSafePath, needsLogin } from "@/server/access/page-access";
 
-test.each(["/family", "/people/sample/visits", "/records/sample/check?from=home"])(
+test.each(["/home", "/people/sample/health", "/records/sample/check?from=home"])(
   "%s is a safe page to open next",
   (next) => expect(findSafePath(next)).toBe(next),
 );

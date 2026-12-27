@@ -13,7 +13,7 @@ const SESSION_COOKIE = /^sb-.*-auth-token$/;
 const pagesThatNeedLogin = [
   "/home",
   "/setup",
-  "/family",
+  "/notebook",
   "/ask",
   "/settings",
   "/people/sample/medicines",
@@ -54,7 +54,7 @@ for (const way of ["in another tab", "by losing the cookies"]) {
     const paatiOnScreen = page.getByText("Paati").filter({ visible: true });
     await startFamily(page);
     await addByTyping(page, "Paati", "grandmother");
-    await page.goto("/family");
+    await page.goto("/home");
     await page.getByRole("link", { name: "Paati" }).click();
     await expect(page).toHaveURL(/\/medicines$/);
 
@@ -79,7 +79,7 @@ test("signing out leaves nothing about the family in the tab", async ({ page }) 
   // The landing page has its own "Paati", so this needs another name.
   await startFamily(page);
   await addByTyping(page, "Meenakshi", "grandmother");
-  await page.goto("/family");
+  await page.goto("/home");
   await page.locator('a[href="/settings"]:visible').first().click();
   await page.getByRole("button", { name: settings.signOut }).click();
   await expect(page).toHaveURL("/");

@@ -1,11 +1,13 @@
 import { LanguageSelect } from "@/components/language/language-select";
 import { ButtonLink } from "@/components/ui/button";
 import { Kolam } from "@/components/ui/kolam";
+import { SubmitButton } from "@/components/ui/submit-button";
 import { isDemoSignIn } from "@/server/config";
+import { startSampleFamily } from "@/server/family/start-sample-family";
 import { getPhrases } from "@/server/language/get-phrases";
 
 export async function LandingHero() {
-  const { app, landing } = await getPhrases();
+  const { app, landing, sample } = await getPhrases();
   return (
     <div className="yn-green">
       <header className="yn-split mx-auto max-w-page px-5 pt-5">
@@ -17,7 +19,7 @@ export async function LandingHero() {
         </span>
         <span className="flex flex-none items-center gap-4">
           {!isDemoSignIn() && (
-            // On a phone the button below leads to the same place, and there is no room for both.
+            // A phone has no room for it here, so it sits beside the button below.
             <span className="hidden laptop:inline">
               <ButtonLink look="link" href="/welcome">
                 {landing.signIn}
@@ -31,9 +33,21 @@ export async function LandingHero() {
         <div className="flex min-w-0 flex-[1_1_560px] flex-col items-start gap-5">
           <h1 className="hero">{landing.title}</h1>
           <p className="body yn-muted max-w-[30em]">{landing.introduction}</p>
-          <ButtonLink look="onHeader" href="/welcome">
-            {landing.start}
-          </ButtonLink>
+          <div className="flex flex-wrap items-center gap-5">
+            <ButtonLink look="onHeader" href="/welcome">
+              {landing.start}
+            </ButtonLink>
+            <form action={startSampleFamily}>
+              <SubmitButton look="link">{sample.tryIt}</SubmitButton>
+            </form>
+            {!isDemoSignIn() && (
+              <span className="laptop:hidden">
+                <ButtonLink look="link" href="/welcome">
+                  {landing.signIn}
+                </ButtonLink>
+              </span>
+            )}
+          </div>
         </div>
         <div className="min-w-0 flex-[0_1_300px]">
           <Kolam className="yn-kolam yn-kolam--slow block h-auto w-full" />

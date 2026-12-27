@@ -48,6 +48,8 @@ async function SavedPaper({ params }: Pick<PaperPageProps, "params">) {
   }
 
   const { title, detail } = describePaper(paper, await getDoctors(), getToday(), phrases);
+  // Papers made up for a sample family were never read, so they have no photo and no job.
+  const hasPhoto = !(family.isSample && paper.job_id === null);
   const person = family.people.find(({ id }) => id === paper.person_id);
 
   return (
@@ -65,13 +67,15 @@ async function SavedPaper({ params }: Pick<PaperPageProps, "params">) {
           </div>
           <PaperFacts recordId={paper.id} />
         </div>
-        <div className="laptop:col-start-2">
-          <PaperPhoto paper={paper} isWhole>
-            {family.me.isAdmin && (
-              <RemovePaper recordId={paper.id} name={namePaper(paper.type, phrases)} />
-            )}
-          </PaperPhoto>
-        </div>
+        {hasPhoto && (
+          <div className="laptop:col-start-2">
+            <PaperPhoto paper={paper} isWhole>
+              {family.me.isAdmin && (
+                <RemovePaper recordId={paper.id} name={namePaper(paper.type, phrases)} />
+              )}
+            </PaperPhoto>
+          </div>
+        )}
       </div>
     </>
   );

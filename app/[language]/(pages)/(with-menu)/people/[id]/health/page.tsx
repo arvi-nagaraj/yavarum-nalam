@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { PersonNotes } from "@/components/calls/person-notes";
+import { NewsList } from "@/components/news/news-list";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
 import { MiddleBlock } from "@/components/ui/middle-block";
-import { ResultRow } from "@/components/ui/result-row";
-import { getCalls } from "@/server/calls/get-calls";
 import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
+import { getCalls } from "@/server/calls/get-calls";
 import { findPersonForPage } from "@/server/family/find-person";
 import { describeReading } from "@/server/health/describe-reading";
-import { getReadings } from "@/server/health/get-readings";
-import { getToday } from "@/shared/format-date";
+import { getReadings, type Reading } from "@/server/health/get-readings";
 import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
+import { listNews } from "@/server/news/list-news";
+import { getDoctors, getPapers, type PaperRecord } from "@/server/papers/get-papers";
+import { getToday } from "@/shared/format-date";
+import type { Phrases } from "@/shared/phrases/phrases";
 
 export const generateMetadata = createTitle("health");
 
@@ -30,17 +32,22 @@ export default function HealthPage({ params }: HealthPageProps) {
 
 async function Health({ params }: Pick<HealthPageProps, "params">) {
   const phrases = await getPhrases();
-  const { health } = phrases;
+  const { health, home, notebook } = phrases;
   const { family, person } = await findPersonForPage((await params).id);
-  const [readings, calls] = await Promise.all([getReadings(person.id), getCalls(person.id)]);
-  const notedCalls = calls.filter(({ note }) => note);
+  const [readings, calls, { saved }, doctors] = await Promise.all([
+    getReadings(person.id),
+    getCalls(person.id),
+    getPapers(person.id),
+    getDoctors(),
+  ]);
+  const news = listNews(calls, saved);
   const recordsPage = `/people/${person.id}/records`;
   const today = getToday();
 
-  if (readings.length === 0 && notedCalls.length === 0) {
+  if (news.length === 0) {
     return (
       <MiddleBlock>
-        <Message centered="onLaptop" title={health.emptyTitle}>
+        <Message centered="onLaptop" title={home.noNews} text={notebook.emptyText}>
           <ButtonLink href={recordsPage}>{health.add}</ButtonLink>
         </Message>
       </MiddleBlock>
@@ -49,29 +56,39 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
 
   return (
     <>
-      {notedCalls.length > 0 && (
-        <PersonNotes
-          calls={notedCalls}
-          family={family}
-          today={today}
-          page={`/people/${person.id}/health`}
-        />
-      )}
-      {/* Narrow enough that a value is easy to match to its test. */}
-      {readings.length > 0 && (
-        <section className="max-w-read-width">
-          {notedCalls.length > 0 && <h2 className="body-strong yn-muted">{health.resultsTitle}</h2>}
-          <ul>
-            {readings.map(([latest, before]) => {
-              const { id, ...result } = describeReading(latest, before, today, phrases);
-              return <ResultRow key={id} {...result} />;
-            })}
-          </ul>
-        </section>
-      )}
+      <NewsList
+        news={news}
+        family={family}
+        doctors={doctors}
+        today={today}
+        page={`/people/${person.id}/health`}
+        results={
+          new Map(saved.map((paper) => [paper.id, listResults(paper, readings, today, phrases)]))
+        }
+      />
       <Link href={recordsPage} aria-label={health.add} className={ROUND_BUTTON_CLASSES.second}>
         <Icon name="add" />
       </Link>
     </>
   );
+}
+
+/** The results on one report, in its own order. The newest of each test also gives the one before. */
+function listResults(paper: PaperRecord, readings: Reading[][], today: string, phrases: Phrases) {
+  return readings
+    .flatMap((sameTest) =>
+      sameTest.map((reading, index) => ({
+        reading,
+        before: index === 0 ? sameTest.at(1) : undefined,
+      })),
+    )
+    .filter(({ reading }) => reading.record_id === paper.id)
+    .sort((first, second) => first.reading.position - second.reading.position)
+    .map(({ reading, before }) => {
+      const result = describeReading(reading, before, today, phrases);
+      // The report's own row gives the lab and the date, unless the test was on another day.
+      const isSameDay = reading.measured_on === paper.document_date;
+
+      return { ...result, source: isSameDay ? undefined : result.source };
+    });
 }

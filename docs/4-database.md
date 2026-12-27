@@ -455,8 +455,10 @@ The other two claim functions follow the same pattern.
 | 9. Languages | `language` on `ready_questions`, and `speech` added to `ai_runs` | Written in `supabase/migrations/20261227100000_languages.sql` and tested. On the Supabase project since December 26, 2026 |
 | 10. Calls | `calls`, its three functions, and the reminder’s words on `nudges` | Written in `supabase/migrations/20261227120000_calls.sql` and tested. On the Supabase project since December 26, 2026 |
 | 11. Family size | `add_person` stops at 30 people | Written in `supabase/migrations/20261228100000_family_size.sql` and tested. On the Supabase project since December 27, 2026 |
-| 11. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
-| 12. Visits | `appointments`, `health_notes` | Later |
+| 12. Call every 2 days | New people start with a reminder every 2 days | Written in `supabase/migrations/20261228110000_call_every_two_days.sql`. On the Supabase project since December 27, 2026 |
+| 13. Sample family | `create_sample_family`, and lower daily limits for it | Written in `supabase/migrations/20261228120000_sample_family.sql`. On the Supabase project since December 27, 2026 |
+| 14. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
+| 15. Visits | `appointments`, `health_notes` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 
