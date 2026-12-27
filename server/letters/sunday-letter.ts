@@ -23,7 +23,7 @@ import { getToday } from "@/shared/format-date";
 import type { Language } from "@/shared/languages";
 
 /** Raise it when the instructions change, so every letter is written again. */
-const RULES_VERSION = 1;
+const RULES_VERSION = 2;
 const FEWEST_NOTES = 2;
 /** A big family's week still makes one short letter. */
 const MOST_NOTES = 20;
@@ -139,12 +139,17 @@ function collectWeek({ me, people, isSample }: Family, calls: Call[]): LetterWee
   return {
     date,
     facts: {
-      people: inNotes.map(({ label, name, relation }) => ({ id: label, name, relation })),
-      notes: notes.map((call) => ({
-        day: WEEKDAY.format(new Date(call.called_on)),
-        caller: call.caller_id === me.id ? "you" : findName(call.caller_id),
-        spoke_with: findName(call.about_id),
-        note: call.note ?? "",
+      people: inNotes.map(({ id, label, name, relation }) => ({
+        id: label,
+        name,
+        relation,
+        news: notes
+          .filter(({ about_id: aboutId }) => aboutId === id)
+          .map((call) => ({
+            day: WEEKDAY.format(new Date(call.called_on)),
+            told_to: call.caller_id === me.id ? "you" : findName(call.caller_id),
+            note: call.note ?? "",
+          })),
       })),
     },
     idsByLabel: Object.fromEntries(inNotes.map(({ label, id }) => [label, id])),

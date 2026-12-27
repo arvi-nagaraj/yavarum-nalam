@@ -123,7 +123,7 @@ Screen 12 is the Telegram conversation, not a page.
 
 ### Motion
 
-- **Motion must do a job:** a tap was heard, work is going on, or something is done. Otherwise the screen stays still. No entrances, no lists arriving one by one, no bounce, no glow.
+- **Motion must do a job:** a tap was heard, work is going on, or something is done. Otherwise the screen stays still. The one exception is the Sunday letter: its lower fold opens once, in 600 ms, and the small kolam signs it. The news above the fold doesn’t move. No other entrances, no lists arriving one by one, no bounce, no glow.
 - **One line is drawn at a time.** The small kolam draws again and again while someone waits, and once when a call is saved.
 - **Touch takes 160 ms, a line drawn once 900 ms, and the sign that follows a voice 100 ms.** The rules are at the end of `app/globals.css`.
 - **Always still:** emergency numbers, answers, medicines, doses and test results. With `prefers-reduced-motion`, nothing moves, and the words say what is happening.
@@ -306,7 +306,7 @@ It turns a caller’s words into drafts of three kinds: a problem (“knee hurts
 1. Home looks for the reader’s saved letter. It is for the seven days before the last Sunday, and stays until the next one. A sample family’s letter is for the seven days before today.
 2. If there are fewer than two notes about other people, there is no letter, and Home says nothing.
 3. If no saved letter fits, Home asks for one while the rest of the page shows. Sarvam 105B writes it in English from the week’s call notes and the reader’s own words for people. It also chooses who to call next, and what to ask.
-4. Our code refuses a letter with a saved medicine, a dose, a doctor, a phone number, the word “stopped”, a number or name that wasn’t given, or a word such as “yesterday”, because it is read all week. Names can’t be compared when a note is in another script. Sarvam may try once more. After that, no letter shows.
+4. Our code refuses a letter with a saved medicine, a dose, a doctor, a phone number, the word “stopped”, a number or name that wasn’t given, anyone “calling you”, a closing question with “if” or “whether”, or a word such as “yesterday”, because it is read all week. Names can’t be compared when a note is in another script. Sarvam may try once more. After that, no letter shows.
 5. Mayura translates each paragraph. The letter is then saved for that person only.
 
 It counts towards the same daily limit as reminders and questions on Home.

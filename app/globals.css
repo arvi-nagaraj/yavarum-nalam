@@ -85,4 +85,32 @@ button .yn-drawing {
   font-family: var(--font-serif);
   font-size: 20px;
   line-height: 1.6;
+  perspective: 900px;
+}
+
+.letter-paper {
+  background: var(--surface-raised);
+}
+
+.letter-fold {
+  border-top: 1px solid var(--line);
+  transform-origin: top;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-fold {
+    animation: letter-unfold 600ms 150ms ease-out backwards;
+  }
+
+  /* Signed once the paper is open. */
+  .letter-fold .yn-drawn-once path {
+    animation-delay: 750ms;
+  }
+}
+
+@keyframes letter-unfold {
+  from {
+    opacity: 0;
+    transform: rotateX(-88deg);
+  }
 }

@@ -13,15 +13,17 @@ export function createFakeReminder({ person, days_since_last_call: days, medicin
 }
 
 /** Repeats the notes, so a test can see which ones were sent. */
-export function createFakeLetter({ people, notes }) {
+export function createFakeLetter({ people }) {
   const next = people.at(-1);
 
   return JSON.stringify({
     paragraphs: [
-      notes
-        .map(({ day, caller, spoke_with: name, note }) => {
-          return `On ${day}, ${caller} spoke with ${name}. ${note}`;
-        })
+      people
+        .flatMap(({ name, news }) =>
+          news.map(
+            ({ day, told_to: listener, note }) => `${name} told ${listener} on ${day}: ${note}`,
+          ),
+        )
         .join(" ")
         .slice(0, 390),
     ],

@@ -52,6 +52,7 @@ async function SavedLetter() {
 
   const { body, person } = letter.written;
   const { peopleRows } = await readCallRows();
+  const paragraphs = body.split("\n\n");
 
   return (
     <>
@@ -59,19 +60,27 @@ async function SavedLetter() {
         <p className="body yn-muted">{formatDate(letter.date, getToday(), language)}</p>
         <LetterListen text={body} />
       </div>
-      <div className="letter flex flex-col gap-4" lang={language}>
-        {body.split("\n\n").map((paragraph) => (
-          <p key={paragraph} className="wrap-anywhere">
-            {paragraph}
+      {/* The news is there at once. Only the fold below it opens, and then the kolam signs it. */}
+      <div className="letter pb-3">
+        <div className="letter-paper flex flex-col gap-4 rounded-t-lg p-5 pb-4" lang={language}>
+          {paragraphs.slice(0, -1).map((paragraph) => (
+            <p key={paragraph} className="wrap-anywhere">
+              {paragraph}
+            </p>
+          ))}
+        </div>
+        <div className="letter-paper letter-fold flex flex-col gap-4 rounded-b-lg p-5 pt-4">
+          <p className="wrap-anywhere" lang={language}>
+            {paragraphs.at(-1)}
           </p>
-        ))}
+          <p className="small yn-muted flex items-center gap-3">
+            <span className="flex-none text-action">
+              <KolamMark isDrawnOnce size={32} />
+            </span>
+            {words.writtenBy}
+          </p>
+        </div>
       </div>
-      <p className="small yn-muted flex items-center gap-3 pb-3">
-        <span className="flex-none text-action">
-          <KolamMark size={32} />
-        </span>
-        {words.writtenBy}
-      </p>
       <LetterCall
         personId={person.id}
         name={person.name}
