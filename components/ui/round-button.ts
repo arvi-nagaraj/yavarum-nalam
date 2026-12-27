@@ -12,8 +12,6 @@ const QUIET = "border-control-line bg-transparent text-action";
 export const ROUND_BUTTON_CLASSES = {
   main: `${ROUND} border-action bg-action text-on-action`,
   second: `${ROUND} ${QUIET}`,
-  /** Second on a phone, where calling comes first. A laptop can't call. */
-  mainOnLaptop: `${ROUND} ${QUIET} laptop:border-action laptop:bg-action laptop:text-on-action`,
   onHeader:
     "yn-icon-tip flex size-(--tap-min) flex-none items-center justify-center rounded-pill text-on-header",
   /** Beside the one thing it changes, where a circle would be too much. */

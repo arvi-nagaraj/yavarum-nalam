@@ -12,6 +12,8 @@ const choiceSchema = z.object({
   wants: z.string(),
   kind: answerKindSchema,
   time_of_day: z.enum(TIMES_OF_DAY).nullable(),
+  // Asked instead whether every medicine was wanted, Sarvam said no to "what does she take at night?"
+  asked_by_name: z.string().nullable(),
   show: z.array(z.string()),
 });
 
@@ -44,6 +46,9 @@ const INSTRUCTIONS = [
   "kind:",
   ...Object.entries(ANSWER_KINDS).map(([name, { means }]) => `- "${name}": ${means}.`),
   'time_of_day: the one time they ask about, such as night for "at bedtime". Null if they name none.',
+  "asked_by_name: the medicine, illness, part of the body or doctor that question names, copied from it.",
+  '  For "it" or "that tablet", the name of the one they mean. Null if there is none: a person or a time',
+  "  of day is not one.",
   "show: the ids of the notes, medicines and tests that belong in the answer, and no others.",
   "- A question about all medicines or all results: every one of them.",
   "- A month: tests with a date in it.",
@@ -59,6 +64,7 @@ const INSTRUCTIONS = [
   '- "Can he leave out his BP tablet?" is medicine_decision, and show is ["M1"].',
   '- "How is he?" is how_someone_is, and show is ["N1", "M1", "M2"].',
   '- "What does he take for his back?" is medicines, and show is ["M2"].',
+  '- "What did the doctor say about his back?" is what_a_doctor_said, and show is ["M2"].',
   '- "What should I ask him?" is what_to_ask_them, and show is ["N1"].',
   '- "How was his thyroid test?", with no thyroid test saved, is not_saved, and show is [].',
   '- "Will it rain today?" is small_talk, and show is [].',

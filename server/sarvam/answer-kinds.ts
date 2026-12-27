@@ -25,7 +25,7 @@ export const ANSWER_KINDS = {
   how_someone_is: {
     means: "how a person, or everyone, is or has been",
     rows: ["notes", "medicines"],
-    say: "For each person who has something saved: first copy last_call. Then what the newest note says. If notes is empty, never mention a note. Then the medicines they take, without times.",
+    say: "For each person who has something saved: first copy last_call. Then what the newest note says. If notes is empty, never mention a note. Name the medicines they take, without times, only if notes is empty.",
     button: "call_person",
   },
   what_to_ask_them: {
@@ -37,25 +37,31 @@ export const ANSWER_KINDS = {
   what_to_ask_the_doctor: {
     means: "what to ask or tell a doctor",
     rows: ["notes", "medicines", "tests"],
-    say: "Suggest 2 or 3 things to ask the doctor: about the newest complaint, whether they should still take a medicine whose has_caution is true, and what the newest result of a named test means. Write them as things to ask. Never mention has_caution.",
+    say: "Suggest 2 or 3 things to ask the doctor: what can be done about the complaint in the newest note, saying which complaint it is; whether they should still take a medicine whose has_caution is true; and what their newest result means, with the test's name before its blank. Leave out what isn't given, and never mention a note or has_caution. Write them as things to ask.",
     button: "call_doctor",
   },
-  medicines: {
-    means: "which medicines, what one is for, when it is taken, or who prescribed it",
+  what_a_doctor_said: {
+    means: "what a doctor said, thought or advised about something",
     rows: ["medicines"],
-    say: "Answer exactly what is asked: which ones, when, or which doctor. Write {M1.when} only if they ask when. If they ask what a medicine is for and its for is null, say only that nobody has saved what it is for yet, and that the doctor can tell the asker.",
+    say: "Say gently that what the doctor said isn't saved, only the prescriptions. Then name the medicines given, and who prescribed them. If medicines is empty, leave that out.",
+    button: null,
+  },
+  medicines: {
+    means: "which medicines, what a medicine is or is for, when it is taken, or who prescribed it",
+    rows: ["medicines"],
+    say: "Answer exactly what is asked: which ones, when, or which doctor. Write {M1.when} only if they ask when. If they ask what a medicine is, say who takes it. If they ask what a medicine is for and its for is null, say only that nobody has saved what it is for yet, and that the doctor can tell the asker. If medicines is empty, say only that no medicine is saved for this person yet, and that they can add a prescription. Never say that someone takes none.",
     button: null,
   },
   results: {
     means: "what a test result was",
     rows: ["tests"],
-    say: "Give the result asked for, with its test and date. If that test isn't there, say gently that it isn't saved yet, and that they can add the report that has it.",
+    say: "Give the result asked for, with its test. If that test isn't there, say gently that it isn't saved yet, and that they can add the report that has it.",
     button: null,
   },
   is_result_fine: {
     means: "whether a result is too much, too little or fine, or what it means for the person",
     rows: ["tests", "medicines"],
-    say: "Give the newest result, and the one before it if there is one, with the test's name and dates. Then say that their doctor, by name if a medicine shows one, can tell what that means for them.",
+    say: "Give the newest result, and the one before it if there is one, with the test's name. Then say that their doctor, by name if a medicine shows one, can tell what that means for them.",
     button: "call_doctor",
   },
   medicine_decision: {
@@ -72,7 +78,7 @@ export const ANSWER_KINDS = {
     button: "call_doctor",
   },
   meaning_of_a_word: {
-    means: "what a test, an illness or a medical word means in general",
+    means: "what a test, an illness or a medical word means in general, but not a medicine",
     rows: [],
     say: "Explain it in one simple sentence, in general. Never a dose, side effect, cause or treatment, and never what a result should be.",
     button: null,

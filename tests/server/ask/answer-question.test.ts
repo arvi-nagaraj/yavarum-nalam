@@ -87,7 +87,7 @@ afterEach(() => {
 
 function choose(kind: string, show: string[]) {
   vi.mocked(requestChoice).mockResolvedValue(
-    JSON.stringify({ wants: "", kind, time_of_day: null, show }),
+    JSON.stringify({ wants: "", kind, time_of_day: null, asked_by_name: "one medicine", show }),
   );
 }
 
@@ -188,7 +188,14 @@ describe("a broken rule", () => {
   });
 
   it("keeps only medicines taken at the time asked about", async () => {
-    const reply = { wants: "", kind: "medicines", time_of_day: "night", show: ["M1", "M2", "M3"] };
+    // Sarvam's own list is short here, as it once was on the live site.
+    const reply = {
+      wants: "",
+      kind: "medicines",
+      time_of_day: "night",
+      asked_by_name: null,
+      show: ["M3"],
+    };
     vi.mocked(requestChoice).mockResolvedValue(JSON.stringify(reply));
     write("Paati takes {M2} and {M3} at night.");
     const { people: shown } = await ask("What does Paati take at night?");

@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { Icon } from "@/components/ui/icon";
-import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
+import { ICON_WORD_CLASSES, IconWord } from "@/components/ui/icon-word";
 import { recordCall, remindTomorrow } from "@/server/calls/call-actions";
 import { KolamMark } from "@/components/ui/kolam-mark";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -77,9 +76,9 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
           <a
             href={`tel:${phone}`}
             aria-label={callLabel}
-            className={`${ROUND_BUTTON_CLASSES.main} laptop:hidden!`}
+            className={`${ICON_WORD_CLASSES} laptop:hidden!`}
           >
-            <Icon name="call" />
+            <IconWord icon="call" look="main" word={calls.callWord} />
           </a>
         )}
         <button
@@ -87,26 +86,27 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
           aria-label={calledLabel}
           disabled={isSaving}
           onClick={() => save("called", recordCall)}
-          className={ROUND_BUTTON_CLASSES[phone ? "mainOnLaptop" : "main"]}
+          className={ICON_WORD_CLASSES}
         >
-          {isSaving && tapped === "called" ? (
-            <KolamMark isDrawing size={28} />
-          ) : (
-            <Icon name="done" />
-          )}
+          <IconWord
+            icon="done"
+            look={phone ? "mainOnLaptop" : "main"}
+            word={calls.calledWord}
+            isWaiting={isSaving && tapped === "called"}
+          />
         </button>
         <button
           type="button"
           aria-label={calls.tomorrow}
           disabled={isSaving}
           onClick={() => save("tomorrow", remindTomorrow)}
-          className={ROUND_BUTTON_CLASSES.second}
+          className={ICON_WORD_CLASSES}
         >
-          {isSaving && tapped === "tomorrow" ? (
-            <KolamMark isDrawing size={28} />
-          ) : (
-            <Icon name="later" />
-          )}
+          <IconWord
+            icon="later"
+            word={calls.tomorrowWord}
+            isWaiting={isSaving && tapped === "tomorrow"}
+          />
         </button>
       </div>
     </article>

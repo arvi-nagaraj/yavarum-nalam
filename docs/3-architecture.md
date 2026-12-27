@@ -243,7 +243,7 @@ Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
 | --- | --- | --- |
 | 1 | Question reader | Sarvam says the type, and what the words for the person mean, such as “mother”. An emergency stops here and shows the checked numbers |
 | 2 | Person finder | Our code looks up who the speaker’s “mother” is. Asks if more than one person fits. If nobody is named, the whole family’s records are used |
-| 3 | Chooser | Sarvam gets that person’s notes, medicines and tests with labels such as M1. It picks the kind of question from `server/sarvam/answer-kinds.ts`, the records that answer it, and a time of day if one is named |
+| 3 | Chooser | Sarvam gets that person’s notes, medicines and tests with labels such as M1. It picks the kind of question from `server/sarvam/answer-kinds.ts`, the records that answer it, and a time of day if one is named. When someone asks for every medicine, our code lists them all, and the answer is refused if it leaves one out |
 | 4 | Writer | Sarvam gets only the chosen records and the instructions for that kind, and writes 1 to 3 sentences in English with two questions to ask next |
 | 5 | Checker | Our code refuses an unknown name, number, time or verdict, and asks once more with the reason. Then it fills the blanks. A medicine’s blank carries its strength, purpose and caution, and a result’s carries its date |
 | 6 | Translator | Mayura puts it into the chosen language. If a medicine name or a number changed, our own sentence is shown instead |

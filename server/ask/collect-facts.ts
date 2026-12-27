@@ -131,7 +131,8 @@ export function collectFacts(
 }
 
 /** Leaves only what Sarvam chose, and only the kinds of record that such a question needs. */
-export function keepChosen(people: PersonFacts[], { kind, show, time_of_day: time }: Choice) {
+export function keepChosen(people: PersonFacts[], choice: Choice) {
+  const { kind, show, time_of_day: time } = choice;
   const { rows }: { rows: string[] } = ANSWER_KINDS[kind];
   const pick = <Row extends { id: string }>(name: string, all: Row[]) =>
     rows.includes(name) ? all.filter(({ id }) => show.includes(id)) : [];
@@ -141,11 +142,27 @@ export function keepChosen(people: PersonFacts[], { kind, show, time_of_day: tim
     // Asked only "hi", Sarvam once said there was no news of anyone, because their notes are left out.
     last_call: kind === "how_someone_is" ? person.last_call : null,
     notes: pick("notes", person.notes),
-    medicines: pick("medicines", person.medicines).filter(
-      ({ taken }) => !time || taken.includes(time),
-    ),
+    // Sarvam once left out one of two medicines taken at night, so our code lists them all.
+    medicines: (asksForEveryMedicine(choice)
+      ? person.medicines
+      : pick("medicines", person.medicines)
+    ).filter(({ taken }) => !time || taken.includes(time)),
     tests: pick("tests", person.tests),
   }));
+}
+
+/** "What does she take at night?" names no medicine, illness or doctor, so none may be missing. */
+export function asksForEveryMedicine({ kind, asked_by_name: name }: Choice) {
+  return kind === "medicines" && !name;
+}
+
+/** Given everyone's names, Sarvam once said that Appa takes a medicine that is Paati's. */
+export function leaveOutEmptyPeople(people: PersonFacts[]) {
+  const withRows = people.filter(
+    ({ notes, medicines, tests }) => notes.length + medicines.length + tests.length > 0,
+  );
+
+  return withRows.length > 0 ? withRows : people;
 }
 
 /** As it is said inside a sentence: "in the morning and at night, after food". */

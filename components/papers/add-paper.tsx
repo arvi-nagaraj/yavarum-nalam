@@ -6,6 +6,7 @@ import { useRef, useState, useTransition } from "react";
 import { shrinkPhoto } from "@/components/papers/shrink-photo";
 import { Button } from "@/components/ui/button";
 import { IconButton } from "@/components/ui/icon-button";
+import { ICON_WORD_CLASSES, IconWord } from "@/components/ui/icon-word";
 import { Message } from "@/components/ui/message";
 import { useIsReady } from "@/hooks/use-is-ready";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -79,19 +80,24 @@ export function AddPaper({ personId, isQuiet = false, isAtRightEdge = false }: A
       />
       {isQuiet && (
         <div className="flex gap-5 laptop:hidden">
-          <IconButton
-            icon="camera"
-            look="main"
-            label={papers.takePhoto}
+          <button
+            type="button"
+            aria-label={papers.takePhoto}
             disabled={!isReady}
             onClick={() => camera.current?.click()}
-          />
-          <IconButton
-            icon="file"
-            label={papers.chooseFile}
+            className={ICON_WORD_CLASSES}
+          >
+            <IconWord icon="camera" look="main" word={papers.photoWord} />
+          </button>
+          <button
+            type="button"
+            aria-label={papers.chooseFile}
             disabled={!isReady}
             onClick={() => files.current?.click()}
-          />
+            className={ICON_WORD_CLASSES}
+          >
+            <IconWord icon="file" word={papers.fileWord} />
+          </button>
         </div>
       )}
       {!isQuiet && (

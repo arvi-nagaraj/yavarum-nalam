@@ -171,7 +171,12 @@
     "titles.visitCard": "டாக்டருக்கான குறிப்பு",
     "doctors.openCard": "டாக்டர்கிட்ட காட்ட குறிப்பு",
     "doctors.printCard": "பிரிண்ட் பண்ணுங்க",
-    "menu.switchTheme": "வெளிச்சம் அல்லது இருட்டு நிறத்துக்கு மாத்துங்க"
+    "menu.switchTheme": "வெளிச்சம் அல்லது இருட்டு நிறத்துக்கு மாத்துங்க",
+    "calls.callWord": "போன்",
+    "calls.calledWord": "பேசிட்டேன்",
+    "calls.tomorrowWord": "நாளைக்கு",
+    "papers.photoWord": "போட்டோ",
+    "papers.fileWord": "ஃபைல்"
   },
   "hi": {
     "landing.title": "“छोटी सफ़ेद वाली, नाश्ते के बाद।”",
@@ -270,7 +275,12 @@
     "titles.visitCard": "डॉक्टर के लिए कार्ड",
     "doctors.openCard": "इस मुलाक़ात का कार्ड",
     "doctors.printCard": "प्रिंट करें",
-    "menu.switchTheme": "हल्का या गहरा रंग चुनें"
+    "menu.switchTheme": "हल्का या गहरा रंग चुनें",
+    "calls.callWord": "कॉल",
+    "calls.calledWord": "कॉल किया",
+    "calls.tomorrowWord": "कल",
+    "papers.photoWord": "फ़ोटो",
+    "papers.fileWord": "फ़ाइल"
   },
   "kn": {
     "landing.introduction": "ಪಾಟಿ ತಮ್ಮ ಮಾತ್ರೆಯನ್ನ ಗುರುತಿಸೋದು ಹೀಗೆ. ಇವತ್ತು ರಾತ್ರಿ ಡಾಕ್ಟರ್ ಕೇಳಿದ್ರೆ, ಅದರ ಹೆಸರು ನಿಮಗೆ ಹೇಳೋಕೆ ಆಗುತ್ತಾ?",
@@ -365,6 +375,11 @@
     "titles.visitCard": "ಡಾಕ್ಟರ್‌ಗೆ ತೋರಿಸುವ ಕಾರ್ಡ್",
     "doctors.openCard": "ಈ ಭೇಟಿಗೆ ಕಾರ್ಡ್",
     "doctors.printCard": "ಪ್ರಿಂಟ್ ಮಾಡಿ",
-    "menu.switchTheme": "ತಿಳಿ ಅಥವಾ ಗಾಢ ಬಣ್ಣಕ್ಕೆ ಬದಲಿಸಿ"
+    "menu.switchTheme": "ತಿಳಿ ಅಥವಾ ಗಾಢ ಬಣ್ಣಕ್ಕೆ ಬದಲಿಸಿ",
+    "calls.callWord": "ಕಾಲ್",
+    "calls.calledWord": "ಕಾಲ್ ಮಾಡಿದೆ",
+    "calls.tomorrowWord": "ನಾಳೆ",
+    "papers.photoWord": "ಫೋಟೋ",
+    "papers.fileWord": "ಫೈಲ್"
   }
 }

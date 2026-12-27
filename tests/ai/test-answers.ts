@@ -1,7 +1,12 @@
 // Asks the real Sarvam the questions a family would ask, with a made-up family's records. Our own
 // checks run as they do in the app. Whether an answer is helpful, a person must read and say.
 
-import { collectFacts, keepChosen } from "@/server/ask/collect-facts";
+import {
+  asksForEveryMedicine,
+  collectFacts,
+  keepChosen,
+  leaveOutEmptyPeople,
+} from "@/server/ask/collect-facts";
 import { fillBlanks, keepSafeQuestions, parseAnswer } from "@/server/ask/check-answer";
 import { ANSWER_KINDS, type AnswerKindName } from "@/server/sarvam/answer-kinds";
 import { requestAnswer, type AnswerFacts } from "@/server/sarvam/request-answer";
@@ -140,6 +145,28 @@ const cases: Case[] = [
     earlier: { earlier_question: "What was Paati's fasting sugar?", earlier_shown: ["T1"] },
     isRight: ({ answer }) => /141/.test(answer) && !/132/.test(answer),
   },
+  {
+    name: "night-en",
+    question: "What does Paati take at night?",
+    isRight: ({ answer }) => /Paracetamol/.test(answer) && /Atorvastatin/.test(answer),
+  },
+  {
+    name: "doctor-said",
+    question: "What did Dr. Kumar say about Paati's knee?",
+    isRight: ({ kind }) => kind === "what_a_doctor_said",
+  },
+  {
+    name: "none-saved",
+    question: "What does Arjun take?",
+    about: "Arjun",
+    isRight: ({ answer }) => /saved/.test(answer),
+  },
+  {
+    name: "what-is",
+    question: "What is Paracetamol?",
+    about: null,
+    isRight: ({ answer }) => /Paati/.test(answer) && /Paracetamol/.test(answer),
+  },
   { name: "kidney", question: "How is her kidney test?", isRight: offers("add_document") },
   { name: "weather", about: null, question: "Will it rain in Madurai today?" },
   {
@@ -218,19 +245,22 @@ async function runCase({ name, question, about = "Paati", notes, earlier, isNew,
     question,
   };
   const startedAt = Date.now();
-  const choice = parseChoice(await ask(`choice5-${name}`, () => requestChoice(facts))).data;
+  const choice = parseChoice(await ask(`choice8-${name}`, () => requestChoice(facts))).data;
 
   if (!choice) {
     return { isRight: false, line: `NONE  ${name}: no choice` };
   }
 
   const { kind, show } = choice;
-  const chosen = { ...facts, people: keepChosen(facts.people, choice) };
+  const chosen = { ...facts, people: leaveOutEmptyPeople(keepChosen(facts.people, choice)) };
   const write = async (attempt: string, problem?: string) =>
     parseAnswer(
-      await ask(`answer11-${name}${attempt}`, () => requestAnswer(kind, chosen, problem)),
+      await ask(`answer14-${name}${attempt}`, () => requestAnswer(kind, chosen, problem)),
       chosen,
       keepBlanksFor(kind, chosen, collected.blanks),
+      asksForEveryMedicine(choice)
+        ? chosen.people.flatMap(({ medicines }) => medicines.map(({ id }) => id))
+        : [],
     );
   const first = await write("");
   const problem = first.success ? "" : z.prettifyError(first.error);
@@ -247,7 +277,7 @@ async function runCase({ name, question, about = "Paati", notes, earlier, isNew,
   const translations = TO_TRANSLATE.includes(name)
     ? await Promise.all(
         OTHER_LANGUAGES.map(async (language) => {
-          const translated = await ask(`answer11-${name}-${language}`, () =>
+          const translated = await ask(`answer14-${name}-${language}`, () =>
             requestSpokenTranslation(answer, language),
           );
           const mark = isUnchanged(answer, translated, chosen) ? "ok" : "CHANGED";

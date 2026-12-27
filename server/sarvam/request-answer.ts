@@ -46,11 +46,16 @@ export type AnswerFacts = {
   question: string;
 };
 
+/** The blank already has the date. Given it twice, Sarvam wrote it twice. */
+function leaveOutDates(person: PersonFacts) {
+  return { ...person, tests: person.tests.map(({ id, name, lab }) => ({ id, name, lab })) };
+}
+
 export async function requestAnswer(kind: AnswerKindName, facts: AnswerFacts, problem?: string) {
   // Given empty lists, Sarvam once told a worried grandchild that nothing was noted about Paati.
   const people =
     ANSWER_KINDS[kind].rows.length > 0
-      ? facts.people
+      ? facts.people.map(leaveOutDates)
       : facts.people.map(({ id, name, relation_to_asker, is_asker }) => ({
           id,
           name,
@@ -74,7 +79,8 @@ function buildInstructions(kind: AnswerKindName, problem?: string) {
     "answer: 1 to 3 short sentences in everyday spoken English, as a kind relative would say it.",
     `What to say: ${ANSWER_KINDS[kind].say}`,
     "next_questions: 2 short questions the asker may have next about these people's calls, medicines",
-    "or results, which the records could answer. A medicine has no result. Use the person's and the medicine's names in them, never ids or blanks.",
+    "or results, which the records given could answer. Never what a doctor said, side effects, whether",
+    "someone takes a medicine regularly, or if there is anything new. A medicine has no result. Use the person's and the medicine's names in them, never ids or blanks.",
     "",
     "Tone: gentle and caring, as to someone you love, and straight to the point.",
     "- Answer in the first sentence. No greeting, no asking how the asker is, no praise, no filler.",
@@ -91,6 +97,7 @@ function buildInstructions(kind: AnswerKindName, problem?: string) {
       ? ['- {M1.when} is when to take it, straight after its medicine: "He takes {M1} {M1.when}."']
       : []),
     '- {T1} is a result with its date: "His TSH was {T1}." So never write the date yourself.',
+    "  tests are newest first.",
     "",
     "Rules:",
     "- Use only what is given. Never add a medicine, a doctor, an illness, a cause or a date.",

@@ -1,6 +1,12 @@
 // Gets the written answer from Sarvam, checks it, and puts it in the chosen language.
 
-import { fillBlanks, keepGoodSentences, parseAnswer, type Blanks } from "@/server/ask/check-answer";
+import {
+  fillBlanks,
+  findMissing,
+  keepGoodSentences,
+  parseAnswer,
+  type Blanks,
+} from "@/server/ask/check-answer";
 import { ANSWER_KINDS, type AnswerKindName } from "@/server/sarvam/answer-kinds";
 import { fillForm } from "@/server/sarvam/fill-form";
 import { requestAnswer, type AnswerFacts } from "@/server/sarvam/request-answer";
@@ -8,7 +14,13 @@ import { requestSpokenTranslation } from "@/server/sarvam/request-spoken-transla
 import type { Language } from "@/shared/languages";
 
 /** Null when Sarvam can't be reached, or nothing it wrote may be used. The records still show. */
-export async function writeAnswer(kind: AnswerKindName, facts: AnswerFacts, allBlanks: Blanks) {
+export async function writeAnswer(
+  kind: AnswerKindName,
+  facts: AnswerFacts,
+  allBlanks: Blanks,
+  /** Medicines the answer may not leave out. */
+  needed: string[] = [],
+) {
   const blanks = keepBlanksFor(kind, facts, allBlanks);
   let lastReply = "";
 
@@ -16,7 +28,7 @@ export async function writeAnswer(kind: AnswerKindName, facts: AnswerFacts, allB
     (problem) => requestAnswer(kind, facts, problem),
     (reply) => {
       lastReply = reply;
-      const answer = parseAnswer(reply, facts, blanks);
+      const answer = parseAnswer(reply, facts, blanks, needed);
 
       if (!answer.success) {
         logRefusal(kind, answer.error.issues[0].message);
@@ -27,9 +39,14 @@ export async function writeAnswer(kind: AnswerKindName, facts: AnswerFacts, allB
   ).catch(() => null);
 
   // Half an answer about changing a medicine could mislead, so there our own sentence is used.
-  return ANSWER_KINDS[kind].button === "call_doctor"
-    ? written
-    : (written ?? keepGoodSentences(lastReply, facts, blanks));
+  if (written || ANSWER_KINDS[kind].button === "call_doctor") {
+    return written;
+  }
+
+  const kept = keepGoodSentences(lastReply, facts, blanks);
+
+  // Half a list of medicines is worse than our own sentence, with the whole list below it.
+  return kept && findMissing(kept.answer, needed) ? null : kept;
 }
 
 /** Names the rule only. The quoted words and numbers could be about someone's health. */

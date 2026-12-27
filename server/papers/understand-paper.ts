@@ -1,7 +1,8 @@
 // Lets Sarvam work out what a paper's words mean, and who it could belong to.
-// Our code only refuses an answer about something the paper doesn't say.
+// Our code reads "1-0-1" itself, and refuses an answer about something the paper doesn't say.
 
 import { ApiError } from "@/server/api-error";
+import { readDoseNumbers } from "@/server/papers/read-dose-numbers";
 import { fillForm, parseReply } from "@/server/sarvam/fill-form";
 import {
   paperMeaningSchema,
@@ -51,7 +52,7 @@ export async function understandPaper(
       const found = meaning?.medicines.find((medicine) => medicine.row === row);
 
       return {
-        times: (times && found?.times) || [],
+        times: (times && (readDoseNumbers(times) ?? found?.times)) || [],
         food: (food && found?.food) || "",
         days: days && found?.days && isPossibleLength(found.days) ? String(found.days) : "",
       };

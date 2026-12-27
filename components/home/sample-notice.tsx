@@ -10,8 +10,8 @@ export function SampleNotice() {
 
   return (
     <div className="border-b border-line">
-      <div className="yn-split w-full max-w-page px-5 py-3 laptop:px-7">
-        <p className="body yn-muted">{sample.notice}</p>
+      <div className="yn-split w-full max-w-page flex-wrap gap-y-0! px-5 py-3 laptop:px-7">
+        <p className="body yn-muted min-w-0 flex-[1_1_180px]">{sample.notice}</p>
         <form action={() => leaveApp("/welcome")} className="flex-none">
           <SubmitButton look="link">{sample.startOwn}</SubmitButton>
         </form>

@@ -33,7 +33,13 @@ export function createFakeChoice({ question, people, earlier_shown: shown }) {
     small_talk: [],
   }[kind];
 
-  return JSON.stringify({ wants: question, kind, time_of_day: null, show });
+  return JSON.stringify({
+    wants: question,
+    kind,
+    time_of_day: null,
+    asked_by_name: medicines.length < list("medicines").length ? question : null,
+    show,
+  });
 }
 
 /** @param {{ people: object[] }} input */

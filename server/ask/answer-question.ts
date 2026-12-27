@@ -5,7 +5,12 @@ import { trackAiRun } from "@/server/ai-runs/track-ai-run";
 import { buildFallback } from "@/server/ask/build-fallback";
 import { keepSafeQuestions } from "@/server/ask/check-answer";
 import { chooseButtons } from "@/server/ask/choose-buttons";
-import { collectFacts, keepChosen } from "@/server/ask/collect-facts";
+import {
+  asksForEveryMedicine,
+  collectFacts,
+  keepChosen,
+  leaveOutEmptyPeople,
+} from "@/server/ask/collect-facts";
 import { findPerson } from "@/server/ask/find-person";
 import { getRecords, type PersonRecords } from "@/server/ask/get-saved-items";
 import { getSpeakerAndPeople } from "@/server/ask/get-speaker-and-people";
@@ -92,10 +97,19 @@ async function answerFromRecords(
     wants: "",
     kind: "medicines",
     time_of_day: null,
+    asked_by_name: null,
     show: [...rows.keys()],
   };
   const chosen = { ...facts, people: keepChosen(facts.people, choice) };
-  const written = await writeAnswer(choice.kind, chosen, blanks);
+  const needed = asksForEveryMedicine(choice)
+    ? chosen.people.flatMap(({ medicines }) => medicines.map(({ id }) => id))
+    : [];
+  const written = await writeAnswer(
+    choice.kind,
+    { ...chosen, people: leaveOutEmptyPeople(chosen.people) },
+    blanks,
+    needed,
+  );
   const shown = showRows(chosen.people, collected, records, family, phrases);
   const nextQuestions = written ? keepSafeQuestions(written.next_questions, chosen) : [];
   const [sentence, ...translatedQuestions] = await translateAnswer(

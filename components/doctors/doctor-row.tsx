@@ -62,7 +62,6 @@ export async function DoctorRow({ doctor, personId, isAdmin }: DoctorRowProps) {
       <div className="pt-2">
         <ButtonLink
           look="second"
-          icon="details"
           href={`/people/${personId}/visit/${id}`}
           aria-describedby={nameId}
         >
