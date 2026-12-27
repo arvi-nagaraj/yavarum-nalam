@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/ui/icon";
-import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
+import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
+import { ThemeSwitch } from "@/components/ui/theme-switch";
 import { TwoColumns } from "@/components/ui/two-columns";
 import { getPhrases } from "@/server/language/get-phrases";
 import type { ReactNode } from "react";
@@ -17,14 +18,17 @@ export async function HomeHeader({ children }: { children: ReactNode }) {
           <div className="flex flex-col gap-3">
             <div className="yn-split min-h-(--tap-min)">
               <h1 className="title">{home.title}</h1>
-              {/* A laptop has this in its side menu. */}
-              <Link
-                href="/settings"
-                aria-label={menu.settings}
-                className={`${ROUND_BUTTON_CLASSES.onHeader} laptop:hidden!`}
-              >
-                <Icon name="settings" />
-              </Link>
+              {/* A laptop has the first in its corner, and the second in its side menu. */}
+              <div className="-mr-3 flex flex-none text-on-header laptop:hidden">
+                <ThemeSwitch />
+                <Link
+                  href="/settings"
+                  aria-label={menu.settings}
+                  className={`${ROUND_BUTTON_CLASSES.onHeader} ${TIP_ON_LEFT}`}
+                >
+                  <Icon name="settings" />
+                </Link>
+              </div>
             </div>
             {children}
           </div>

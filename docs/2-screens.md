@@ -59,6 +59,8 @@ Screens 21–27. A visit is added and someone offers to go. Afterwards, prescrip
 
 ![Screens 21 to 27: visits, add a visit, doctors, add papers, check a prescription, check a report, medicines after the visit](pictures/visits.png)
 
+**The visit card is built, and drawn in [its own sketch](https://claude.ai/artifact/Y5e6PmDQLkFjHiXdyuL4TT).** “Card for this visit” under each doctor opens one page to show or print. It has what to ask that doctor, the family’s notes since that doctor’s last prescription, the medicines on every doctor’s latest prescription, and up to three results for each test. Every line is copied from what is saved, and nothing is written by Sarvam. The card is in English for the doctor, and a note stays in the language it was written in. It says “On the latest prescriptions”, not “Takes now”, because the app knows only what was prescribed. The family can’t add its own questions yet.
+
 ## On a laptop
 
 Pictures 28–31. These are the same screens on a wider page: the menu moves to the left, and details sit beside the list. Screens not drawn here follow the same pattern.

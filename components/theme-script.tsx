@@ -11,13 +11,16 @@ function setTheme() {
   const root = document.documentElement;
   const contrast = matchMedia("(prefers-contrast: more)");
   const dark = matchMedia("(prefers-color-scheme: dark)");
-  root.dataset.theme = contrast.matches ? "contrast" : dark.matches ? "dark" : "light";
+  let theme = dark.matches ? "dark" : "light";
 
   try {
+    theme = localStorage.getItem("theme") ?? theme;
     root.dataset.color = localStorage.getItem("color") ?? "neem";
   } catch {
     // A browser that blocks storage keeps the usual colours.
   }
+
+  root.dataset.theme = contrast.matches ? "contrast" : theme;
 }
 
 /** The bar around the page can't read CSS, so it is given the header colour that is in use. */
@@ -37,7 +40,7 @@ function refreshTheme() {
 export function ThemeScript() {
   // The script runs only in a page sent by the server. If React builds the page again in the
   // browser, this puts the theme back. It also follows the phone when its settings change, and the
-  // colour chosen in Settings, here or in another tab.
+  // colour or theme someone chooses, here or in another tab.
   useLayoutEffect(() => {
     const settings = ["(prefers-contrast: more)", "(prefers-color-scheme: dark)"].map((query) =>
       matchMedia(query),

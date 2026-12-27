@@ -15,7 +15,8 @@
     "ask": "पूछें",
     "notebook": "नोटबुक",
     "emergency": "आपातकालीन नंबर",
-    "settings": "सेटिंग्स"
+    "settings": "सेटिंग्स",
+    "switchTheme": "हल्का या गहरा रंग चुनें"
   },
   "landing": {
     "signIn": "लॉगिन करें",
@@ -58,6 +59,7 @@
     "medicines": "दवाएं",
     "health": "हेल्थ",
     "doctors": "डॉक्टर",
+    "visitCard": "डॉक्टर के लिए कार्ड",
     "details": "विवरण",
     "papers": "पर्चे और रिपोर्ट",
     "paper": "पर्चा या रिपोर्ट",
@@ -281,6 +283,8 @@
     "emptyText": "{name} के पर्चे पर मौजूद डॉक्टर यहाँ दिखाई देंगे।",
     "callDoctor": "{name} को कॉल करें",
     "openMap": "Google Maps में देखें",
+    "openCard": "इस मुलाक़ात का कार्ड",
+    "printCard": "प्रिंट करें",
     "addNumber": "नंबर जोड़ें",
     "addNumberFor": "{name} के लिए नंबर जोड़ें",
     "changeNumberFor": "{name} के लिए नंबर बदलें",

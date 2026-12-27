@@ -103,6 +103,7 @@ One set of Next.js pages adapts to phone and laptop. Follow the [final screens](
 | `/people/[id]/health` | 18 Health | Call notes, papers and readings, by date | `readings` |
 | `/people/[id]/visits`, not built | 21 Visits, 22 Add a visit | Appointments, notes to tell the doctor | `appointments`, `take` |
 | `/people/[id]/doctors` | 23 Doctors | Doctors | `saveDoctorPhone` action |
+| `/people/[id]/visit/[doctorId]` | Not in the final screens; see [the sketch](https://claude.ai/artifact/Y5e6PmDQLkFjHiXdyuL4TT) | The visit card: one page to show or print for that doctor | None |
 | `/people/[id]/details` | Not drawn yet | Details on `people` | `savePersonDetails` action |
 | `/people/[id]/records` | 19 All papers, 24 Add papers | Records | `records` |
 | `/records/[id]/check` | 25, 26, 31 laptop | The draft | `records/[id]/status`, `confirm` |
@@ -140,7 +141,7 @@ Screen 12 is the Telegram conversation, not a page.
 
 **Sound bars.** While listening, the bars follow the real microphone level, read in the browser with an `AnalyserNode` on the same stream the recorder uses. No library and no Sarvam call. If the level stays flat for 3 seconds, the screen says “We can’t hear you. Come closer to the phone.” If the meter fails, recording carries on with a simple pulse. While an answer plays, a fixed wave shape fills with colour as a progress bar. With Reduce Motion on, the listening bars stay still beside the word “Listening”.
 
-**Themes** follow the phone: Dark with its dark setting, High contrast with its increased contrast setting. High contrast wins if both are on. There is no switch in the app and nothing to store.
+**Themes** follow the phone: Dark with its dark setting, High contrast with its increased contrast setting. High contrast wins if both are on. A sun or moon at the top right switches between light and dark: on every page on a laptop, and on Home and the landing page on a phone. The choice stays in that browser only, as `theme` in `localStorage`. Choosing what the phone already has forgets it, so the app follows the phone again. High contrast hides the switch.
 
 ## 4. System map
 

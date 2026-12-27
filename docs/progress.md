@@ -23,6 +23,8 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- |
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
+| Dec 27 | A light and dark switch at the top right. Until someone taps it, the app follows the phone |
+| Dec 27 | The visit card, opened from a doctor. Looked at on phone, laptop and as a printed A4 page, with pretend services. The automatic tests were not run |
 | Dec 27 | A Sunday letter, written by Sarvam from the week’s call notes, was built, tried live and taken out. It felt like a cliché and not practical, and two of the letters had mistakes |
 | Dec 27 | A Tamil question gets a correct spoken answer | Partly done. Answers are shown and read aloud in the chosen language, whatever language was asked in. Speaking a question in Tamil has not been tried with the real Sarvam |
 | Dec 28 | Reminders and recaps, then Telegram | Partly done. Reminders on Home and notes after a call are live. Telegram not started |
@@ -44,7 +46,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | 7 | Doctors | P1 | Partly | Each person’s doctors from their prescriptions, with a call button, and adding or changing a number. No joining of two spellings yet |
 | 8 | Your settings | P1 | Partly | Language, a choice of three colours, who is signed in, who to be reminded to call, and sign out, which asks first in demo mode |
 | 9 | Appointments and "I'll take her" | P1 | Not started | |
-| 10 | Visit card | P1 | Not started | |
+| 10 | Visit card | P1 | Partly | One page for each doctor, to show or print, from what is saved. No Sarvam and no database change. The family can’t add its own questions yet. Seen with pretend services only |
 | 11 | After-visit update | P1 | Not started | |
 | 12 | Sample family | P1 | Partly | “Try a sample family” on the landing page gives each visitor their own copy, with no account. 20 questions and 3 papers a day. Seen working with pretend Sarvam and Supabase only |
 | 13 | Reports and health tracking | P1 | Partly | Lab reports are checked and saved, and Health lists calls, prescriptions and reports by date, with each report’s results under it. No spoken readings or problems yet |

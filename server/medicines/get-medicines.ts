@@ -11,6 +11,7 @@ const medicinesSchema = z.array(
   z.object({
     id: z.string(),
     person_id: z.string(),
+    record_id: z.string(),
     position: z.number(),
     name: z.string(),
     name_key: z.string(),

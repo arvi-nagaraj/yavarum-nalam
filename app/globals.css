@@ -79,3 +79,8 @@ button .yn-drawing {
     transition: none;
   }
 }
+
+/* On Home and a person's page, the corner is on the coloured header. */
+.yn-content:has(.yn-header) .theme-corner {
+  color: var(--on-header);
+}

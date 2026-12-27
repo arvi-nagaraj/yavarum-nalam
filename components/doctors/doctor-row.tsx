@@ -1,4 +1,5 @@
 import { DoctorPhone } from "@/components/doctors/doctor-phone";
+import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { findPhoneNumber } from "@/server/doctors/find-phone-number";
@@ -6,20 +7,23 @@ import { getPhrases } from "@/server/language/get-phrases";
 import { fill } from "@/shared/phrases/fill";
 import type { Doctor } from "@/server/doctors/get-person-doctors";
 
-type DoctorRowProps = { doctor: Doctor; isAdmin: boolean };
+type DoctorRowProps = { doctor: Doctor; personId: string; isAdmin: boolean };
 
-export async function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
+export async function DoctorRow({ doctor, personId, isAdmin }: DoctorRowProps) {
   const phrases = await getPhrases();
   const { id, name, specialty, hospital, address, phone } = doctor;
   const numberToCall = phone && findPhoneNumber(phone);
   const placeId = `place-${id}`;
+  const nameId = `doctor-${id}`;
   const place = [hospital, address].filter(Boolean).join(", ");
 
   return (
     <li className="yn-doctor">
       <div className="yn-split">
         <div className="min-w-0">
-          <h2 className="fact wrap-anywhere">{name}</h2>
+          <h2 id={nameId} className="fact wrap-anywhere">
+            {name}
+          </h2>
           {specialty && <p className="body yn-muted">{specialty}</p>}
         </div>
         {numberToCall && (
@@ -55,6 +59,16 @@ export async function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
       ) : (
         <DoctorPhone doctorId={id} name={name} phone={phone} />
       )}
+      <div className="pt-2">
+        <ButtonLink
+          look="second"
+          icon="details"
+          href={`/people/${personId}/visit/${id}`}
+          aria-describedby={nameId}
+        >
+          {phrases.doctors.openCard}
+        </ButtonLink>
+      </div>
     </li>
   );
 }

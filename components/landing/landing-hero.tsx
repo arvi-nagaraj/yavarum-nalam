@@ -1,6 +1,7 @@
 import { LanguageSelect } from "@/components/language/language-select";
 import { ButtonLink } from "@/components/ui/button";
 import { PlayableKolam } from "@/components/ui/playable-kolam";
+import { ThemeSwitch } from "@/components/ui/theme-switch";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { isDemoSignIn } from "@/server/config";
 import { startSampleFamily } from "@/server/family/start-sample-family";
@@ -10,14 +11,14 @@ export async function LandingHero() {
   const { app, landing, sample } = await getPhrases();
   return (
     <div className="yn-green">
-      <header className="yn-split mx-auto max-w-page px-5 pt-5">
+      <header className="yn-split mx-auto max-w-page gap-2! px-5 pt-5">
         <span className="fact font-serif! font-normal!">
           {app.name}{" "}
           <span lang="ta" className="yn-muted whitespace-nowrap">
             {app.nameInTamil}
           </span>
         </span>
-        <span className="flex flex-none items-center gap-4">
+        <span className="-mr-3 flex flex-none items-center laptop:gap-4">
           {!isDemoSignIn() && (
             // A phone has no room for it here, so it sits beside the button below.
             <span className="hidden laptop:inline">
@@ -27,6 +28,7 @@ export async function LandingHero() {
             </span>
           )}
           <LanguageSelect place="header" />
+          <ThemeSwitch />
         </span>
       </header>
       <section className="mx-auto flex max-w-page flex-wrap items-center gap-7 px-5 pt-7 pb-[calc(var(--space-7)*1.5)]">

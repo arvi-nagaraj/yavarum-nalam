@@ -154,7 +154,7 @@ More rules load by themselves when you work on matching files: `.claude/rules/ne
 - Safety lines and our design system always win over these three rules.
 - Phone and laptop browsers are both primary. Test at 390px and 1280px wide.
 - Buttons are at least 48px high. Body text is 18px on phones and 16px on laptops. This is for people of seventy too.
-- Themes follow the phone: dark with `prefers-color-scheme`, high contrast with `prefers-contrast: more`. Set `data-theme` on `<html>` before the page paints.
+- Themes follow the phone: dark with `prefers-color-scheme`, high contrast with `prefers-contrast: more`. The switch at the top right can choose light or dark instead, but high contrast always wins. Set `data-theme` on `<html>` before the page paints.
 - Load fonts with `next/font/google`: Tiro Tamil, Tiro Kannada, Tiro Devanagari Hindi, Hind Madurai, Anek Kannada, Hind.
 
 ## First-time setup

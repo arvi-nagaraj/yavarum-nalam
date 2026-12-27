@@ -167,7 +167,11 @@
     "medicines.otherTimes": "மத்த நேரங்கள்",
     "sample.tryIt": "மாதிரி குடும்பத்தைப் பாருங்க",
     "sample.notice": "இது ஒரு மாதிரி குடும்பம். இங்க இருக்கிறவங்க யாரும் நிஜம் இல்ல.",
-    "sample.startOwn": "உங்க குடும்பத்தைத் தொடங்குங்க"
+    "sample.startOwn": "உங்க குடும்பத்தைத் தொடங்குங்க",
+    "titles.visitCard": "டாக்டருக்கான குறிப்பு",
+    "doctors.openCard": "டாக்டர்கிட்ட காட்ட குறிப்பு",
+    "doctors.printCard": "பிரிண்ட் பண்ணுங்க",
+    "menu.switchTheme": "வெளிச்சம் அல்லது இருட்டு நிறத்துக்கு மாத்துங்க"
   },
   "hi": {
     "landing.title": "“छोटी सफ़ेद वाली, नाश्ते के बाद।”",
@@ -262,7 +266,11 @@
     "medicines.otherTimes": "अन्य समय",
     "sample.tryIt": "नमूना परिवार देखें",
     "sample.notice": "यह एक नमूना परिवार है। यहाँ कोई भी असली नहीं है।",
-    "sample.startOwn": "अपना परिवार शुरू करें"
+    "sample.startOwn": "अपना परिवार शुरू करें",
+    "titles.visitCard": "डॉक्टर के लिए कार्ड",
+    "doctors.openCard": "इस मुलाक़ात का कार्ड",
+    "doctors.printCard": "प्रिंट करें",
+    "menu.switchTheme": "हल्का या गहरा रंग चुनें"
   },
   "kn": {
     "landing.introduction": "ಪಾಟಿ ತಮ್ಮ ಮಾತ್ರೆಯನ್ನ ಗುರುತಿಸೋದು ಹೀಗೆ. ಇವತ್ತು ರಾತ್ರಿ ಡಾಕ್ಟರ್ ಕೇಳಿದ್ರೆ, ಅದರ ಹೆಸರು ನಿಮಗೆ ಹೇಳೋಕೆ ಆಗುತ್ತಾ?",
@@ -353,6 +361,10 @@
     "medicines.otherTimes": "ಇತರ ಸಮಯಗಳು",
     "sample.tryIt": "ಮಾದರಿ ಕುಟುಂಬವನ್ನು ನೋಡಿ",
     "sample.notice": "ಇದು ಮಾದರಿ ಕುಟುಂಬ. ಇಲ್ಲಿರುವವರು ಯಾರೂ ನಿಜವಲ್ಲ.",
-    "sample.startOwn": "ನಿಮ್ಮದನ್ನು ಶುರು ಮಾಡಿ"
+    "sample.startOwn": "ನಿಮ್ಮದನ್ನು ಶುರು ಮಾಡಿ",
+    "titles.visitCard": "ಡಾಕ್ಟರ್‌ಗೆ ತೋರಿಸುವ ಕಾರ್ಡ್",
+    "doctors.openCard": "ಈ ಭೇಟಿಗೆ ಕಾರ್ಡ್",
+    "doctors.printCard": "ಪ್ರಿಂಟ್ ಮಾಡಿ",
+    "menu.switchTheme": "ತಿಳಿ ಅಥವಾ ಗಾಢ ಬಣ್ಣಕ್ಕೆ ಬದಲಿಸಿ"
   }
 }

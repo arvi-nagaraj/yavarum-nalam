@@ -3,6 +3,7 @@ import { CloseAfterSignOut } from "@/components/access/close-after-sign-out";
 import { Menu } from "@/components/ui/menu";
 import { SideNav } from "@/components/ui/side-nav";
 import { TabBar } from "@/components/ui/tab-bar";
+import { ThemeSwitch } from "@/components/ui/theme-switch";
 import type { ReactNode } from "react";
 
 type AppLayoutProps = {
@@ -20,16 +21,20 @@ export function AppLayout({ children, menu }: AppLayoutProps) {
     <div className="yn-app">
       <CloseAfterSignOut />
       {menu !== "none" && (
-        <div className="hidden laptop:contents">
+        <div className="hidden laptop:contents print:hidden!">
           <Suspense fallback={<SideNav openSection={null} />}>
             <Menu place="left" />
           </Suspense>
         </div>
       )}
-      <div className="yn-content">
+      <div className="yn-content relative">
+        {/* A phone has it on Home, beside Settings, where it can't cover a long title. */}
+        <div className="theme-corner absolute top-3 right-3 z-10 hidden text-action laptop:block print:hidden!">
+          <ThemeSwitch />
+        </div>
         <main className="flex flex-1 flex-col">{children}</main>
         {menu === "full" && (
-          <div className="sticky bottom-0 bg-surface pt-6 laptop:hidden">
+          <div className="sticky bottom-0 bg-surface pt-6 laptop:hidden print:hidden">
             <Suspense fallback={<TabBar openSection={null} />}>
               <Menu place="bottom" />
             </Suspense>
