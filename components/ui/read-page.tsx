@@ -10,7 +10,7 @@ type ReadPageProps = {
 export function ReadPage({ children, isWide = false }: ReadPageProps) {
   return (
     <div
-      className={`${isWide ? "max-w-page" : "max-w-read-width"} flex w-full flex-1 flex-col gap-4 px-5 pt-7 pb-5 laptop:px-7`}
+      className={`${isWide ? "max-w-page" : "max-w-read-width"} flex w-full flex-1 flex-col gap-4 px-5 pt-7 pb-5 laptop:px-7 print:p-0!`}
     >
       {children}
     </div>
