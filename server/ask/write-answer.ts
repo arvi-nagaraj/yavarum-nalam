@@ -1,18 +1,40 @@
 // Gets the written answer from Sarvam, checks it, and puts it in the chosen language.
 
-import { fillBlanks, parseAnswer, type Blanks } from "@/server/ask/check-answer";
+import { fillBlanks, keepGoodSentences, parseAnswer, type Blanks } from "@/server/ask/check-answer";
+import { ANSWER_KINDS, type AnswerKindName } from "@/server/sarvam/answer-kinds";
 import { fillForm } from "@/server/sarvam/fill-form";
 import { requestAnswer, type AnswerFacts } from "@/server/sarvam/request-answer";
 import { requestSpokenTranslation } from "@/server/sarvam/request-spoken-translation";
 import type { Language } from "@/shared/languages";
-import type { AnswerKindName } from "@/server/sarvam/answer-kinds";
 
-/** Null when Sarvam can't be reached, or breaks a rule twice. The records are still shown. */
-export async function writeAnswer(kind: AnswerKindName, facts: AnswerFacts, blanks: Blanks) {
-  return fillForm(
+/** Null when Sarvam can't be reached, or nothing it wrote may be used. The records still show. */
+export async function writeAnswer(kind: AnswerKindName, facts: AnswerFacts, allBlanks: Blanks) {
+  const blanks = keepBlanksFor(kind, facts, allBlanks);
+  let lastReply = "";
+
+  const written = await fillForm(
     (problem) => requestAnswer(kind, facts, problem),
-    (reply) => parseAnswer(reply, facts, keepBlanksFor(kind, facts, blanks)),
+    (reply) => {
+      lastReply = reply;
+      const answer = parseAnswer(reply, facts, blanks);
+
+      if (!answer.success) {
+        logRefusal(kind, answer.error.issues[0].message);
+      }
+
+      return answer;
+    },
   ).catch(() => null);
+
+  // Half an answer about changing a medicine could mislead, so there our own sentence is used.
+  return ANSWER_KINDS[kind].button === "call_doctor"
+    ? written
+    : (written ?? keepGoodSentences(lastReply, facts, blanks));
+}
+
+/** Names the rule only. The quoted words and numbers could be about someone's health. */
+function logRefusal(kind: AnswerKindName, problem: string) {
+  console.warn(`ask answer refused, ${kind}: ${problem.replace(/"[^"]*"|\p{N}+/gu, "…")}`);
 }
 
 /**

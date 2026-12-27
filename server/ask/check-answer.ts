@@ -8,14 +8,15 @@ import {
   type AnswerForm,
 } from "@/server/sarvam/request-answer";
 import { parseReply } from "@/server/sarvam/fill-form";
-import { hasContact } from "@/server/sarvam/plain-words";
+import { findNames, hasContact } from "@/server/sarvam/plain-words";
 
 const BLANK = /\{([A-Z]\d+(?:\.when)?)\}/g;
 // A verdict, or a word about ending a medicine, is for a doctor.
 const VERDICTS =
   /\b(stop(?:s|ped|ping)?|safe(?:ly)?|normal|high|low|dangerous|once a|twice|double|(?:doing|is|seems) (?:well|fine|okay|good))\b/i;
 
-const TIMES_OF_DAY = /\b(?:morning|noon|afternoon|evening|night|bedtime)\b/i;
+// "Ask how he slept last night" is about sleep, not about when a medicine is taken.
+const TIMES_OF_DAY = /(?<!\blast )\b(?:morning|noon|afternoon|evening|night|bedtime)\b/i;
 const FALSE_PROMISE = /\bI(?:['’]ve| have| will|['’]ll)? (?:set|save|add|note|remind)/i;
 
 // Not names from the records, but words any answer may use.
@@ -27,7 +28,7 @@ export type Blanks = Record<string, string | undefined>;
 export function parseAnswer(reply: string, facts: AnswerFacts, blanks: Blanks) {
   return parseReply(
     answerFormSchema
-      .transform((form) => ({ ...form, answer: useBlanks(form.answer, facts) }))
+      .transform((form) => ({ ...form, answer: putBlanks(form.answer, facts) }))
       .superRefine((form, context) => {
         const problem = findProblem(form.answer, facts, blanks);
 
@@ -39,11 +40,22 @@ export function parseAnswer(reply: string, facts: AnswerFacts, blanks: Blanks) {
   );
 }
 
+/** The sentences that break no rule, so one bad phrase doesn't cost the family a whole answer. */
+export function keepGoodSentences(reply: string, facts: AnswerFacts, blanks: Blanks) {
+  const form = parseReply(answerFormSchema, reply).data;
+  const sentences = putBlanks(form?.answer ?? "", facts)
+    // "Dr. Kumar" is not the end of a sentence.
+    .split(/(?<=(?<!\bDr)[.?])\s+(?=[\p{Lu}{])/u)
+    .filter((sentence) => sentence && !findProblem(sentence, facts, blanks));
+
+  return form && sentences.length > 0 ? { ...form, answer: sentences.join(" ") } : null;
+}
+
 /**
  * Sarvam often writes a medicine's exact name, or its name and saved purpose, instead of its blank.
  * All of them mean the same record.
  */
-function useBlanks(text: string, { people }: AnswerFacts) {
+function putBlanks(text: string, { people }: AnswerFacts) {
   return people
     .flatMap(({ medicines }) => medicines)
     .toSorted((first, second) => second.name.length - first.name.length)
@@ -103,8 +115,14 @@ function findProblem(
     return `"${inventedName}" is not in what was saved. Leave it out`;
   }
 
-  // A note once tricked Sarvam into writing that a medicine "is over".
-  if (/\{M\d+\}\s+(?:is|was|are|were|has|had|isn|wasn)\b/i.test(text)) {
+  // A note once tricked Sarvam into writing that a medicine "is over". Saying that nobody saved what
+  // it is for is true, and the only thing it may say about a medicine itself.
+  const withoutUnknownPurpose = text.replace(
+    /\bnobody has saved what [^.]*? (?:is|are) for\b(?= yet\b)/i,
+    "",
+  );
+
+  if (/\{M\d+\}\s+(?:is|was|are|were|has|had|isn|wasn)\b/i.test(withoutUnknownPurpose)) {
     return "Never say anything about the state of a medicine, only that the person takes it";
   }
 
@@ -156,12 +174,5 @@ function hasMixedUpTimes(text: string) {
 
   return labels.some(
     (label, index) => label.endsWith(".when") && labels[index - 1] !== label.replace(".when", ""),
-  );
-}
-
-/** Words with a capital letter inside a sentence, which are names of people, doctors or medicines. */
-function findNames(text: string) {
-  return [...text.matchAll(/(?<=(?:[\p{Ll}\d,;:]['’]?|\bDr\.?)\s+)\p{Lu}[\p{L}\d]+/gu)].map(
-    ([name]) => name,
   );
 }

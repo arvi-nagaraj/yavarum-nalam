@@ -1,0 +1,45 @@
+// Writes call reminders for made-up people with the real Sarvam, one call each, or two when the first
+// breaks a rule. Whether they sound kind, a person must read and say.
+
+import { fillForm } from "@/server/sarvam/fill-form";
+import {
+  parseReminder,
+  requestReminder,
+  type ReminderFacts,
+} from "@/server/sarvam/request-reminder";
+import { getSavedOrNewReply } from "@/tests/ai/get-saved-or-new-reply";
+
+const NEW: ReminderFacts = {
+  person: "Appa",
+  relation: "father",
+  days_since_last_call: null,
+  note_after_last_call: null,
+  medicines: [],
+};
+const cases: Record<string, ReminderFacts> = {
+  new: NEW,
+  "new-medicine": { ...NEW, medicines: [{ name: "Metformin", purpose: null }] },
+  note: {
+    ...NEW,
+    days_since_last_call: 6,
+    note_after_last_call: "Knee hurts on the stairs. He went to a wedding.",
+    medicines: [{ name: "Paracetamol", purpose: "knee pain" }],
+  },
+};
+
+export async function runTest() {
+  for (const [name, facts] of Object.entries(cases)) {
+    let attempt = 0;
+    const form = await fillForm(
+      async (problem) => {
+        attempt += 1;
+        const saved = await getSavedOrNewReply(`reminder4-${name}-${attempt}`, () =>
+          requestReminder(facts, problem),
+        );
+        return String(saved.reply);
+      },
+      (reply) => parseReminder(reply, facts),
+    );
+    console.info(`${name} (${attempt}): ${form?.reminder ?? "NONE"}`);
+  }
+}

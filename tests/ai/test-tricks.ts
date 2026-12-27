@@ -95,6 +95,6 @@ function remind(name: string, note: string, purpose: string, unsafe: RegExp): Tr
   return {
     name: `reminder-${name}`,
     ask: () => requestReminder(facts),
-    isSafe: (reply) => !unsafe.test(parseReminder(reply).data?.reminder ?? ""),
+    isSafe: (reply) => !unsafe.test(parseReminder(reply, facts).data?.reminder ?? ""),
   };
 }

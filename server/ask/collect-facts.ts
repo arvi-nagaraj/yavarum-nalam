@@ -68,7 +68,7 @@ export function collectFacts(
       name: person.name,
       relation_to_asker: person.relation,
       is_asker: person.id === me.id,
-      last_call: describeLastCall(person, myLastCall, today),
+      last_call: describeLastCall(person, personCalls, myLastCall, today),
       notes: personCalls
         .filter(({ note }) => note)
         .slice(0, MOST_NOTES)
@@ -162,13 +162,20 @@ function lowerFirstLetter(text: string) {
 }
 
 /** A whole sentence, because Sarvam once said that nobody had called when someone had. */
-function describeLastCall({ name, isMe }: FamilyMember, lastCall: Call | undefined, today: string) {
+function describeLastCall(
+  { name, isMe }: FamilyMember,
+  allCalls: Call[],
+  lastCall: Call | undefined,
+  today: string,
+) {
   if (isMe) {
     return null;
   }
 
   if (!lastCall) {
-    return `No call from you to ${name} is noted yet.`;
+    return allCalls.some(({ note }) => note)
+      ? `You haven’t told me about a call with ${name} yet.`
+      : `I don’t have any news about ${name} yet. A call today would be a lovely way to find out.`;
   }
 
   const days = countDays(lastCall.called_on, today);

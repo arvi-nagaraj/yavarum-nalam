@@ -23,7 +23,7 @@ import { phrases } from "@/shared/phrases/en";
 import type { Language } from "@/shared/languages";
 
 /** Raise it when the instructions change, so every reminder is written again. */
-const RULES_VERSION = 2;
+const RULES_VERSION = 3;
 
 /** Null when it must be written, because it is a new day or something was saved since. */
 export function findSavedReminder(
@@ -46,7 +46,10 @@ export async function writeReminder() {
   const language = await getRequestLanguage();
   const facts = collectFacts(due, await getMedicines(due.person.id));
   const reminder = await trackAiRun({ pipeline: "home", model: REMINDER_MODEL }, async () => {
-    const written = await fillForm((problem) => requestReminder(facts, problem), parseReminder);
+    const written = await fillForm(
+      (problem) => requestReminder(facts, problem),
+      (reply) => parseReminder(reply, facts),
+    );
     return written && requestSpokenTranslation(written.reminder, language);
   });
 

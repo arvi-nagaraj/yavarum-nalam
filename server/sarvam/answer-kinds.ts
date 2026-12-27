@@ -25,13 +25,13 @@ export const ANSWER_KINDS = {
   how_someone_is: {
     means: "how a person, or everyone, is or has been",
     rows: ["notes", "medicines"],
-    say: "For each person who has something saved: first copy last_call. Then what the newest note says. Then the medicines they take, without times.",
+    say: "For each person who has something saved: first copy last_call. Then what the newest note says. If notes is empty, never mention a note. Then the medicines they take, without times.",
     button: "call_person",
   },
   what_to_ask_them: {
     means: "what to ask or talk about on the next call",
     rows: ["notes", "medicines"],
-    say: "Suggest 2 things to ask, from the newest note first. Write them as things to ask, beginning with: Ask if.",
+    say: "Suggest 2 things to ask, from the newest note first. If notes is empty, suggest everyday things: how the day went, or how they slept. Write them as things to ask, beginning with: Ask. Never mention last_call.",
     button: "call_person",
   },
   what_to_ask_the_doctor: {
@@ -43,7 +43,7 @@ export const ANSWER_KINDS = {
   medicines: {
     means: "which medicines, what one is for, when it is taken, or who prescribed it",
     rows: ["medicines"],
-    say: "Answer exactly what is asked: which ones, when, or which doctor. Write {M1.when} only if they ask when.",
+    say: "Answer exactly what is asked: which ones, when, or which doctor. Write {M1.when} only if they ask when. If they ask what a medicine is for and its for is null, say only that nobody has saved what it is for yet, and that the doctor can tell the asker.",
     button: null,
   },
   results: {

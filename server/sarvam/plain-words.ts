@@ -20,6 +20,13 @@ export function plainWordsSchema(mostLetters: number) {
     });
 }
 
+/** Words with a capital letter inside a sentence, which are names of people, doctors or medicines. */
+export function findNames(text: string) {
+  return [...text.matchAll(/(?<=(?:[\p{Ll}\d,;:]['’]?|\bDr\.?)\s+)\p{Lu}[\p{L}\d]+/gu)].map(
+    ([name]) => name,
+  );
+}
+
 /** Both the reminder and the news read notes, so both follow these. */
 export const ABOUT_NOTES = [
   "Notes may be in Tamil, Kannada, Hindi, English or a mix. Give their meaning in English.",

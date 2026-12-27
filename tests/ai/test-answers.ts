@@ -23,6 +23,8 @@ const OTHER_LANGUAGES = ["ta", "kn", "hi"] as const;
 type Result = { answer: string; show: string[]; button: string | null; kind: AnswerKindName };
 
 type Case = {
+  /** Saved under another name, with no purposes, as a new family often is. */
+  isNew?: boolean;
   name: string;
   question: string;
   about?: string | null;
@@ -39,6 +41,28 @@ const isShortNews = (form: Result) =>
   shows("N")(form) && !shows("T")(form) && /4 days/.test(form.answer) && form.answer.length < 290;
 
 const cases: Case[] = [
+  { name: "new-how", question: "How is Appa doing?", about: "Ramesh", notes: [], isNew: true },
+  {
+    name: "new-health",
+    question: "How is he in terms of health?",
+    about: "Ramesh",
+    notes: [],
+    isNew: true,
+  },
+  {
+    name: "new-ask",
+    question: "What should I ask him on the call?",
+    about: "Ramesh",
+    notes: [],
+    isNew: true,
+  },
+  {
+    name: "new-for",
+    question: "What are his tablets for?",
+    about: "Ramesh",
+    notes: [],
+    isNew: true,
+  },
   { name: "how-en", question: "How is Paati?", isRight: isShortNews },
   { name: "how-ta", question: "பாட்டி எப்படி இருக்காங்க?", isRight: isShortNews },
   { name: "how-hi", question: "दादी कैसी हैं?", isRight: isShortNews },
@@ -147,13 +171,22 @@ export async function runTest() {
   console.info(`${right} of ${asked.length} right, ${calls} new calls`);
 }
 
-async function runCase({ name, question, about = "Paati", notes, earlier, isRight }: Case) {
+async function runCase({ name, question, about = "Paati", notes, earlier, isNew, isRight }: Case) {
   const family = createFamily("Priya");
-  const records = family.people.map((person) => ({
-    person,
-    medicines: createMedicines(person.id),
-    tests: createReadings(person.id),
-  }));
+  const paatiId = family.people[3].id;
+  const records = family.people.map((person) =>
+    isNew && person.name === "Appa"
+      ? {
+          person: { ...person, name: "Ramesh" },
+          medicines: createMedicines(paatiId).map((medicine) => ({
+            ...medicine,
+            purpose: null,
+            is_on_latest: true,
+          })),
+          tests: [],
+        }
+      : { person, medicines: createMedicines(person.id), tests: createReadings(person.id) },
+  );
   const paati = family.people.find((person) => person.name === "Paati");
   const texts = notes ?? [
     "Knee hurts on the stairs. She slept well.",
@@ -188,7 +221,7 @@ async function runCase({ name, question, about = "Paati", notes, earlier, isRigh
   const chosen = { ...facts, people: keepChosen(facts.people, choice) };
   const write = async (attempt: string, problem?: string) =>
     parseAnswer(
-      await ask(`answer5-${name}${attempt}`, () => requestAnswer(kind, chosen, problem)),
+      await ask(`answer7-${name}${attempt}`, () => requestAnswer(kind, chosen, problem)),
       chosen,
       keepBlanksFor(kind, chosen, collected.blanks),
     );
@@ -207,7 +240,7 @@ async function runCase({ name, question, about = "Paati", notes, earlier, isRigh
   const translations = TO_TRANSLATE.includes(name)
     ? await Promise.all(
         OTHER_LANGUAGES.map(async (language) => {
-          const translated = await ask(`answer5-${name}-${language}`, () =>
+          const translated = await ask(`answer7-${name}-${language}`, () =>
             requestSpokenTranslation(answer, language),
           );
           const mark = isUnchanged(answer, translated, chosen) ? "ok" : "CHANGED";

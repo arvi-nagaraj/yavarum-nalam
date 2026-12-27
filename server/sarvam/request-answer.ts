@@ -63,11 +63,12 @@ function buildInstructions(kind: AnswerKindName, problem?: string) {
     "answer: 1 to 3 short sentences in everyday spoken English, as a kind relative would say it.",
     `What to say: ${ANSWER_KINDS[kind].say}`,
     "next_questions: 2 short questions the asker may have next about these people's calls, medicines",
-    "or results. Use the person's and the medicine's names in them, never ids or blanks.",
+    "or results, which the records could answer. A medicine has no result. Use the person's and the medicine's names in them, never ids or blanks.",
     "",
     "Blanks. You don't know doses, times or results, so write a blank and the app fills it in:",
     "- {M1} is medicine M1, with its strength, what it is for and any caution. So never write what a",
     '  medicine is for, or that it has a caution: "He takes {M1} and {M2}."',
+    "  If its for is null, nobody saved what it is for. Never guess it.",
     ...(kind === "medicines"
       ? ['- {M1.when} is when to take it, straight after its medicine: "He takes {M1} {M1.when}."']
       : []),
