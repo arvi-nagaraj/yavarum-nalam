@@ -123,7 +123,7 @@ Screen 12 is the Telegram conversation, not a page.
 
 ### Motion
 
-- **Motion must do a job:** a tap was heard, work is going on, or something is done. Otherwise the screen stays still. The one exception is the Sunday letter: an envelope opens, the letter comes out and unfolds, and the small kolam signs it, in about 3 seconds. No other entrances, no lists arriving one by one, no bounce, no glow.
+- **Motion must do a job:** a tap was heard, work is going on, or something is done. Otherwise the screen stays still. The one exception is the Sunday letter: the lower half of its paper unfolds once, in 800 ms, and the small kolam signs it. The news above the fold doesn’t move. An envelope was tried, and was too much. No other entrances, no lists arriving one by one, no bounce, no glow.
 - **One line is drawn at a time.** The small kolam draws again and again while someone waits, and once when a call is saved.
 - **Touch takes 160 ms, a line drawn once 900 ms, and the sign that follows a voice 100 ms.** The rules are at the end of `app/globals.css`.
 - **Always still:** emergency numbers, answers, medicines, doses and test results. With `prefers-reduced-motion`, nothing moves, and the words say what is happening.

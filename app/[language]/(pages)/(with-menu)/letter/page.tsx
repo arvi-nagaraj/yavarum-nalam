@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Envelope } from "@/components/letters/envelope";
 import { LetterCall } from "@/components/letters/letter-call";
 import { LetterListen } from "@/components/letters/letter-listen";
 import { KolamMark } from "@/components/ui/kolam-mark";
@@ -61,13 +60,9 @@ async function SavedLetter() {
         <p className="body yn-muted">{formatDate(letter.date, getToday(), language)}</p>
         <LetterListen text={body} />
       </div>
-      {/* The envelope opens, the letter comes out and unfolds, and the kolam signs it. */}
-      <div className="letter relative pb-3">
-        <Envelope />
-        <div
-          className="letter-paper letter-top flex flex-col gap-4 rounded-t-lg p-5 pb-4"
-          lang={language}
-        >
+      {/* The news is there at once. Only the paper below it unfolds, and then the kolam signs it. */}
+      <div className="letter pb-3">
+        <div className="letter-paper flex flex-col gap-4 rounded-t-lg p-5 pb-4" lang={language}>
           {paragraphs.slice(0, -1).map((paragraph) => (
             <p key={paragraph} className="wrap-anywhere">
               {paragraph}
