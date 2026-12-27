@@ -15,6 +15,6 @@ test("says so when Supabase can't be reached, and keeps the page they wanted", a
   const response = await guardPage(new NextRequest("http://localhost/home"));
 
   expect(response.headers.get("location")).toBe(
-    "http://localhost/welcome?problem=connection&next=%2Ffamily",
+    "http://localhost/welcome?problem=connection&next=%2Fhome",
   );
 });

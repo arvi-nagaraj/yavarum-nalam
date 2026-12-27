@@ -3,7 +3,7 @@ import { phrases } from "@/shared/phrases/en";
 import { fill } from "@/shared/phrases/fill";
 import { addByTyping, startFamily } from "@/tests/pages/start-family";
 
-const { ask, check, home, papers, voice } = phrases;
+const { ask, check, home, papers, start, voice } = phrases;
 
 test("Home asks ready and typed questions, and adds a paper", async ({ page }) => {
   await startFamily(page);
@@ -22,7 +22,7 @@ test("Home asks ready and typed questions, and adds a paper", async ({ page }) =
     });
   await page.getByLabel(check.whose).selectOption({ label: "Paati" });
   await page.getByRole("button", { name: fill(check.save, { name: "Paati" }) }).click();
-  await expect(page).toHaveURL(/\/medicines$/);
+  await expect(page).toHaveURL(/\/medicines\?saved=yes$/);
 
   await page.goto("/home");
   // Her 60 days are over, so there is something to ask the doctor.
@@ -34,6 +34,10 @@ test("Home asks ready and typed questions, and adds a paper", async ({ page }) =
   ).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("home.png"), fullPage: true });
 
+  // The first steps ask the first question. After that, Home has the box and ready questions.
+  await page.getByRole("link", { name: fill(start.question, { person: "Paati" }) }).click();
+  await expect(page.getByText("Amlodipine 2.5 mg").first()).toBeVisible();
+  await page.goto("/home");
   await page.getByRole("link", { name: "When does Paati take Amlodipine?" }).click();
   await expect(page.getByText("Amlodipine 2.5 mg").first()).toBeVisible();
 

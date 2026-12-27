@@ -23,6 +23,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- |
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
+| Dec 27 | The automatic tests are up to date again. The phone sign-in failures came from Next.js’s own developer badge covering the button, so it is switched off |
 | Dec 27 | The printed visit card has the app’s name at the top and its address at the bottom, on one A4 page |
 | Dec 27 | Tested the live site with the sample family, then fixed what it showed. When someone asks for every medicine, our code lists them all, and the answer must name each one. “0-1-0” is read by our code. New kind of question: what a doctor said. A word now sits under the call and photo icons |
 | Dec 27 | A light and dark switch at the top right. Until someone taps it, the app follows the phone |

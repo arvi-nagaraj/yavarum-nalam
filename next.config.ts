@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // On a phone's width, its round button covered our own, so neither a test nor a person could tap them.
+  devIndicators: false,
   // A mistake in a test must not stop a release. `npm run check` still checks the tests.
   typescript: { tsconfigPath: "tsconfig.build.json" },
   // The dev server prints each address, and these hold a sign-in code or an invite.

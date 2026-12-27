@@ -14,6 +14,11 @@ export async function startFamily(page: Page) {
 /** Adds one person by typing, ending at Home. */
 export async function addByTyping(page: Page, name: string, relation: string) {
   await page.getByRole("button", { name: voice.typeInstead }).click();
+  await fillPerson(page, name, relation);
+}
+
+/** From the list to check, which is where adding one more person starts. */
+export async function fillPerson(page: Page, name: string, relation: string) {
   await page.getByLabel(setup.personName).fill(name);
   await page.getByLabel(setup.relation).selectOption(relation);
   await page.getByLabel(setup.agree).check();

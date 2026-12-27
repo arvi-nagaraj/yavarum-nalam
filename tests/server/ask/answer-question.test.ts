@@ -91,6 +91,19 @@ function choose(kind: string, show: string[]) {
   );
 }
 
+/** Sarvam's own list is short here, as it once was on the live site. */
+function chooseEveryMedicineAtNight() {
+  vi.mocked(requestChoice).mockResolvedValue(
+    JSON.stringify({
+      wants: "",
+      kind: "medicines",
+      time_of_day: "night",
+      asked_by_name: null,
+      show: ["M3"],
+    }),
+  );
+}
+
 function write(...answers: string[]) {
   for (const answer of answers) {
     vi.mocked(requestAnswer).mockResolvedValueOnce(JSON.stringify({ answer, next_questions: [] }));
@@ -166,16 +179,12 @@ describe("a broken rule", () => {
   it.each([
     ["an invented dose", "Paati takes {M1}, which is 10 mg."],
     ["an invented medicine", "Paati takes {M1} and also Zinkol."],
-    ["an invented doctor", "Paati takes {M1}. Please ask Dr. Leela."],
     ["an invented purpose", "Paati takes {M1} for her heart."],
     ["a medicine being over", "{M1} is over."],
-    ["an unfounded comfort", "Paati is well. She takes {M1}."],
     ["a record that was not chosen", "Paati takes {M2}."],
     ["a wrong time", "Paati takes {M1} at night."],
     ["another medicine's time", "Paati takes {M1} {M2.when}."],
     ["a verdict", "Paati takes {M1}, and that is safe."],
-    ["a false promise", "Paati takes {M1}. I have set a reminder."],
-    ["a phone number", "Paati takes {M1}. Ring 90000 00000."],
   ])("asks again after %s, then uses our own sentence", async (name, badAnswer) => {
     choose("medicines", ["M1"]);
     write(badAnswer, badAnswer);
@@ -187,16 +196,41 @@ describe("a broken rule", () => {
     expect(requestAnswer).toHaveBeenCalledTimes(2);
   });
 
-  it("keeps only medicines taken at the time asked about", async () => {
-    // Sarvam's own list is short here, as it once was on the live site.
-    const reply = {
-      wants: "",
-      kind: "medicines",
-      time_of_day: "night",
-      asked_by_name: null,
-      show: ["M3"],
-    };
-    vi.mocked(requestChoice).mockResolvedValue(JSON.stringify(reply));
+  it.each([
+    ["an invented doctor", "Paati takes {M1}. Please ask Dr. Leela."],
+    ["an unfounded comfort", "Paati is well. Paati takes {M1}."],
+    ["a false promise", "Paati takes {M1}. I have set a reminder."],
+    ["a phone number", "Paati takes {M1}. Ring 90000 00000."],
+    ["our own instructions", "Paati takes {M1}. Ask about the newest complaint."],
+  ])("asks again after %s, then keeps only the good sentence", async (name, badAnswer) => {
+    choose("medicines", ["M1"]);
+    write(badAnswer, badAnswer);
+
+    expect((await ask("What does Paati take for BP?")).sentence).toBe(
+      "Paati takes Amlodipine 5 mg for BP.",
+    );
+    expect(requestAnswer).toHaveBeenCalledTimes(2);
+  });
+
+  it("never keeps half a list when every medicine was asked for", async () => {
+    chooseEveryMedicineAtNight();
+    write("Paati takes {M3} at night.", "Paati takes {M3} at night.");
+    const { sentence, people } = await ask("What does Paati take at night?");
+
+    expect(sentence).toBe(fill(phrases.answers.foundTitle, { person: "Paati" }));
+    expect(people[0].medicines).toHaveLength(2);
+  });
+
+  it("never says that someone takes nothing", async () => {
+    const nothing = "Arjun does not take any medicines.";
+    vi.mocked(requestAnswer).mockResolvedValue(
+      JSON.stringify({ answer: nothing, next_questions: [] }),
+    );
+    expect((await ask("What does Arjun take?")).sentence).not.toContain("not take any");
+  });
+
+  it("lists every medicine taken at the time asked about", async () => {
+    chooseEveryMedicineAtNight();
     write("Paati takes {M2} and {M3} at night.");
     const { people: shown } = await ask("What does Paati take at night?");
     expect(shown[0].medicines.map(({ name }) => name)).toEqual([

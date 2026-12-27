@@ -4,9 +4,10 @@ import { languageDetails } from "@/shared/languages";
 import { phrases } from "@/shared/phrases/en";
 import { fill } from "@/shared/phrases/fill";
 import { openInEnglish } from "@/tests/pages/open-in-language";
+import { listPeople } from "@/tests/pages/list-people";
 import { makeInvite } from "@/tests/pages/make-invite";
 import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
-import { addByTyping, startFamily } from "@/tests/pages/start-family";
+import { addByTyping, fillPerson, startFamily } from "@/tests/pages/start-family";
 
 const { family, home, join, relations, settings, setup, voice } = phrases;
 
@@ -32,7 +33,7 @@ test("talking makes a list to check, and nothing is saved before that", async ({
   // Leaving now must save nobody.
   const secondPage = await page.context().newPage();
   await secondPage.goto("/home");
-  await expect(secondPage.getByRole("listitem")).toHaveCount(1);
+  await expect(listPeople(secondPage)).toHaveCount(1);
   await secondPage.close();
 
   await names.nth(2).fill("Arjun");
@@ -42,7 +43,7 @@ test("talking makes a list to check, and nothing is saved before that", async ({
   await expect(page).toHaveURL("/home");
   await page.goto("/home");
   for (const name of ["Priya", "Appa", "Paati", "Arjun"]) {
-    await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
+    await expect(listPeople(page).filter({ hasText: name })).toBeVisible();
   }
 });
 
@@ -143,10 +144,8 @@ test("an invite works once, on another phone, without an account", async ({ page
   await appaPage.getByRole("button", { name: join.withoutAccount }).click();
   await expect(appaPage).toHaveURL("/home");
   await appaPage.goto("/home");
-  await expect(appaPage.getByRole("listitem").filter({ hasText: "Priya" })).toBeVisible();
-  await expect(appaPage.getByRole("listitem").filter({ hasText: "Appa" })).toContainText(
-    family.you,
-  );
+  await expect(listPeople(appaPage).filter({ hasText: "Priya" })).toBeVisible();
+  await expect(listPeople(appaPage).filter({ hasText: "Appa" })).toContainText(family.you);
   // Only the admin can invite or add people.
   await expect(appaPage.getByRole("button", { name: family.invite })).toHaveCount(0);
   await expect(appaPage.getByRole("link", { name: family.addMember })).toHaveCount(0);
@@ -179,9 +178,7 @@ test("an invite can be joined with Google", async ({ page, browser }) => {
   await appaPage.getByRole("button", { name: join.withGoogle }).click();
   await expect(appaPage).toHaveURL("/home");
   await appaPage.goto("/home");
-  await expect(appaPage.getByRole("listitem").filter({ hasText: "Appa" })).toContainText(
-    family.you,
-  );
+  await expect(listPeople(appaPage).filter({ hasText: "Appa" })).toContainText(family.you);
   await laptop.close();
 });
 
@@ -233,12 +230,12 @@ test("a new family member can be added later", async ({ page }) => {
   await startFamily(page);
   await addByTyping(page, "Appa", "father");
   await page.getByRole("link", { name: family.addMember }).click();
-  await addByTyping(page, "Paati", "grandmother");
+  await fillPerson(page, "Paati", "grandmother");
   await expect(page.getByRole("heading", { name: home.title })).toBeVisible();
-  await expect(page.getByRole("listitem")).toHaveCount(3);
+  await expect(listPeople(page)).toHaveCount(3);
 
   // The page starts fresh each time, without the person added before.
   await page.getByRole("link", { name: family.addMember }).click();
-  await addByTyping(page, "Arjun", "brother");
-  await expect(page.getByRole("listitem")).toHaveCount(4);
+  await fillPerson(page, "Arjun", "brother");
+  await expect(listPeople(page)).toHaveCount(4);
 });

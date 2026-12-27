@@ -25,9 +25,10 @@ export function createFakeChoice({ question, people, earlier_shown: shown }) {
   };
 
   const medicines = choose(list("medicines"), (row) => `${row.name} ${row.for ?? ""}`);
+  const isAboutLast = shown.length > 0 && /\b(that|it)\b/i.test(question);
   const show = {
     how_someone_is: [...list("notes").map(({ id }) => id), ...medicines],
-    medicines: shown.length > 0 && /\b(that|it)\b/i.test(question) ? shown : medicines,
+    medicines: isAboutLast ? shown : medicines,
     medicine_decision: medicines,
     results: choose(list("tests"), ({ name }) => name),
     small_talk: [],
@@ -37,7 +38,7 @@ export function createFakeChoice({ question, people, earlier_shown: shown }) {
     wants: question,
     kind,
     time_of_day: null,
-    asked_by_name: medicines.length < list("medicines").length ? question : null,
+    asked_by_name: isAboutLast || medicines.length < list("medicines").length ? question : null,
     show,
   });
 }

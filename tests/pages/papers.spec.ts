@@ -82,9 +82,8 @@ test("two prescriptions become a medicine list, with the old dose replaced", asy
   await expect(page.getByRole("region").filter({ hasText: "Atorvastatin" })).toContainText(
     fill(answers.notOnLatest, { doctor: "Dr. Kumar" }),
   );
-  await expect(page.getByRole("listitem").filter({ hasText: "Paracetamol" })).toContainText(
-    "Morning and night, after food",
-  );
+  // Once under morning, and once under night.
+  await expect(page.getByRole("listitem").filter({ hasText: "Paracetamol" })).toHaveCount(2);
 
   // The same paper again asks first.
   await addAnother(page, "printed-2-paati-december");
@@ -134,13 +133,15 @@ test("a lab report fills Health, with the value before it", async ({ page }) => 
   await chooseWhose(page);
   await save(page);
   await expect(page).toHaveURL(/\/health\?saved=yes$/);
-  await expect(page.getByRole("listitem")).toHaveCount(4);
+  // The report, with its four results inside.
+  await expect(page.getByRole("listitem")).toHaveCount(5);
 
   await page.getByRole("link", { name: health.add }).click();
   await addPaper(page, "report-2-paati-december-28", daysAgo(5));
   await save(page);
 
-  const sugar = page.getByRole("listitem").filter({ hasText: health.kinds.sugar_fasting });
+  // The newest report comes first.
+  const sugar = page.getByRole("listitem").filter({ hasText: health.kinds.sugar_fasting }).first();
   await expect(sugar).toContainText("128 mg/dL");
   await expect(sugar).toContainText("City Lab");
   await expect(sugar).toContainText("Before that, 132 mg/dL");
@@ -172,7 +173,9 @@ test("a paper that can't be read can be typed in", async ({ page }) => {
   await page.getByRole("button", { name: check.done, exact: true }).click();
   await save(page);
 
-  await expect(page.getByRole("region").filter({ hasText: "Calcium" })).toContainText("Dr. Meena");
+  await expect(page.getByRole("listitem").filter({ hasText: "Calcium" })).toContainText(
+    "Dr. Meena",
+  );
 });
 
 test("a bill is not saved as a prescription", async ({ page }) => {
@@ -225,11 +228,13 @@ test("trouble reading keeps the photo, and it can be read later", async ({ page 
 
   await page.goto("/home");
   await page.unroute("**/status");
-  await page.getByRole("link", { name: papers.continueReading }).click();
+  // The first steps offer the only paper that waits.
+  await page.getByRole("link", { name: start.checkNow }).click();
   await expect(page.getByRole("heading", { name: check.title })).toBeVisible();
 
-  // Once read, it is named on Home by what the paper says.
+  // Without the first steps, it is named on Home by what the paper says.
   await page.goto("/home");
+  await page.getByRole("button", { name: start.close }).click();
   const name = fill(papers.from, { type: papers.types.prescription, writer: "Dr. Kumar" });
   await expect(page.getByRole("link", { name })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("to-check.png") });
