@@ -45,6 +45,8 @@ Screens 12 and 13. The reminder is on Home first (screen 7). Screen 12 shows the
 3. “I called” saves the call, with Undo. Then “How was the call?” takes a spoken or typed note, which is checked before it is saved. It can be skipped.
 4. The family reads notes on the person’s Health tab, and Ask uses them for “How has Paati been?”.
 
+**The Sunday letter** is drawn in [its own sketch](https://claude.ai/artifact/34GGk6KAXw9PbBaY1cdEib). One line at the top of Home’s list opens a short letter about the week, made from the family’s call notes. It has Listen, and one call to make next: “Call Appa” on a phone, and “I called Appa” on a laptop or when no number is saved. A quiet week has no letter, and nobody is told off. The letter names days, such as “on Saturday”, because it is read all week.
+
 ## Family and medicines
 
 Screens 14–20. Tapping a person on Home opens their medicines, with Health beside it for calls, prescriptions, reports and test results, newest first. Tapping your own name opens your own.

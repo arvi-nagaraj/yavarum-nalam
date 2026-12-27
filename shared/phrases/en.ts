@@ -66,6 +66,7 @@ export const phrases = {
     home: "Home",
     ask: "Ask Nalam AI",
     afterCall: "After the call",
+    letter: "Your Sunday letter",
     notebook: "Notebook",
     medicines: "Medicines",
     health: "Health",
@@ -239,6 +240,11 @@ export const phrases = {
   },
   notebook: {
     emptyText: "Notes after calls, prescriptions and reports show here, newest first.",
+  },
+  letter: {
+    about: "What everyone said this week",
+    writing: "Nalam AI is writing your Sunday letter",
+    writtenBy: "Written by Nalam AI from your family’s call notes",
   },
   calls: {
     whoToCall: "Who do you want to call?",

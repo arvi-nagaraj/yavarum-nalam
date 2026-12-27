@@ -11,3 +11,21 @@ export function createFakeReminder({ person, days_since_last_call: days, medicin
 
   return JSON.stringify({ aboutPersonNow: null, reminder: `${since} ${ask}` });
 }
+
+/** Repeats the notes, so a test can see which ones were sent. */
+export function createFakeLetter({ people, notes }) {
+  const next = people.at(-1);
+
+  return JSON.stringify({
+    paragraphs: [
+      notes
+        .map(({ day, caller, spoke_with: name, note }) => {
+          return `On ${day}, ${caller} spoke with ${name}. ${note}`;
+        })
+        .join(" ")
+        .slice(0, 390),
+    ],
+    callNext: next.id,
+    whatToAsk: `When you next call ${next.name}, ask how the week went.`,
+  });
+}

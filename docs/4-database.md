@@ -225,6 +225,7 @@ Voice itself has no field, because it is never stored.
 | `telegram_links` | `person_id`, `token_hash`, `expires_at`, `used_at`, `chat_id`, `stopped_at` | Connects one person to one Telegram chat. Only the token’s hash is kept, and it lasts 15 minutes. A chat belongs to one person; a new link replaces the old one. stopped\_at is set when they block the bot. Kept out of `people` so the family cannot read anyone’s chat ID |
 | `telegram_inbox` | `update_id`, `person_id`, `kind`, `handled_at` | No `family_id`; stops a repeated message being handled twice. Also has file\_id (Telegram’s own ID for a voice note, never the sound), button\_reply, attempts and claimed\_until, so an unfinished message can be picked up again |
 | `ready_questions` | `family_id`, `language`, `made_from`, `questions`, `made_at` | The questions on Home, written by Sarvam from the names of saved medicines and tests. One row per family and language. The family reads its own rows; only `save_ready_questions` writes it. `made_from` is a hash that shows when they are out of date |
+| `sunday_letters` | `person_id`, `family_id`, `made_from`, `body`, `about_id` | The Sunday letter, written by Sarvam for one person from the week’s call notes. Only the newest is kept. `made_from` is a hash of the week, the notes and the language, so a letter is never shown after a note in it is changed or removed. `body` is null when Sarvam’s words broke our rules twice. `about_id` is who to call next |
 | `ai_runs` | `family_id`, `person_id`, `pipeline`, `model`, `milliseconds`, `result`, `error_code` | Also counts daily use per person, per family and for the whole app; no health content |
 
 ## Who can read and change what
@@ -244,6 +245,7 @@ Every table starts closed. This table lists everything that is then opened to si
 | `appointments` | Own family | Add as themselves; the admin or whoever added it can change it |
 | `nudges` | Own rows | Own gap, snooze, the reminder’s words, what they call the person, and what that person is to them |
 | `calls`, `updates` | Own family | Nothing; uses functions |
+| `sunday_letters` | Own letter only, not the family’s | Nothing; uses `save_sunday_letter` |
 | `deliveries` | Own rows | Nothing |
 | `answers`, `telegram_links`, `telegram_inbox`, `ai_runs` | Nobody | Server only |
 
@@ -457,8 +459,9 @@ The other two claim functions follow the same pattern.
 | 11. Family size | `add_person` stops at 30 people | Written in `supabase/migrations/20261228100000_family_size.sql` and tested. On the Supabase project since December 27, 2026 |
 | 12. Call every 2 days | New people start with a reminder every 2 days | Written in `supabase/migrations/20261228110000_call_every_two_days.sql`. On the Supabase project since December 27, 2026 |
 | 13. Sample family | `create_sample_family`, and lower daily limits for it | Written in `supabase/migrations/20261228120000_sample_family.sql`. On the Supabase project since December 27, 2026 |
-| 14. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
-| 15. Visits | `appointments`, `health_notes` | Later |
+| 14. Sunday letter | `sunday_letters` and `save_sunday_letter` | Written in `supabase/migrations/20261228140000_sunday_letters.sql`. On the Supabase project since December 27, 2026 |
+| 15. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
+| 16. Visits | `appointments`, `health_notes` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 

@@ -9,6 +9,7 @@ const PAGES_THAT_NEED_LOGIN = [
   "/people",
   "/records",
   "/calls",
+  "/letter",
 ];
 const FIRST_PAGE = "/setup";
 // Any address works here. It only shows whether "next" stays on the site it starts from.

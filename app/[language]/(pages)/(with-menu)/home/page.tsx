@@ -8,6 +8,7 @@ import { PeopleList } from "@/components/home/people-list";
 import { ReadyQuestions } from "@/components/home/ready-questions";
 import { SampleNotice } from "@/components/home/sample-notice";
 import { StartList } from "@/components/home/start-list";
+import { LetterLine } from "@/components/letters/letter-line";
 import { AddPaper } from "@/components/papers/add-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
 import { ButtonLink } from "@/components/ui/button";
@@ -74,7 +75,8 @@ async function HomeAsk() {
 
 async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
   const [phrases, home, { note }] = await Promise.all([getPhrases(), getHome(), searchParams]);
-  const { family, toCheck, saved, doctors, plan, records, steps, openStep, reminder } = home;
+  const { family, toCheck, saved, doctors, plan, records, steps, openStep, reminder, letter } =
+    home;
   const { me, people } = family;
   // Nobody real should join a family that is made up and gone tomorrow.
   const canInvite = me.isAdmin && !family.isSample;
@@ -109,6 +111,12 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
         )}
         <TwoColumns>
           <div className="flex flex-col gap-4">
+            {letter && (
+              <LetterLine
+                key={`${letter.date} ${letter.written !== null}`}
+                isWritten={letter.written !== null}
+              />
+            )}
             <PeopleList
               family={family}
               plan={plan}

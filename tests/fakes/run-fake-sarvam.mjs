@@ -9,7 +9,7 @@ import { createFakeIntent } from "./fake-intent.mjs";
 import { createFakeAnswer, createFakeChoice } from "./fake-answer.mjs";
 import { createFakeMeaning } from "./fake-meaning.mjs";
 import { createFakeQuestions } from "./fake-questions.mjs";
-import { createFakeReminder } from "./fake-calls.mjs";
+import { createFakeLetter, createFakeReminder } from "./fake-calls.mjs";
 import { answerPaperRequest } from "./fake-papers.mjs";
 
 const PORT = 3101;
@@ -62,6 +62,7 @@ const server = createServer(async (request, response) => {
     family_answer: () => createFakeAnswer(input),
     paper_meaning: () => createFakeMeaning(input),
     call_reminder: () => createFakeReminder(input),
+    sunday_letter: () => createFakeLetter(input),
     ready_questions: () => createFakeQuestions(input.people),
   };
 

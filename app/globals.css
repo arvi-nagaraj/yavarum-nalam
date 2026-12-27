@@ -79,3 +79,10 @@ button .yn-drawing {
     transition: none;
   }
 }
+
+/* The Sunday letter is read slowly, so it gets the titles' type at a reading size. */
+.letter {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.6;
+}
