@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { markQuestion } from "@/components/ask/question-from-home";
 import { Icon } from "@/components/ui/icon";
+import { KolamMark } from "@/components/ui/kolam-mark";
 import { usePhrases } from "@/hooks/use-phrases";
 import { readyQuestionsSchema } from "@/shared/schemas/ask";
 import { sendToApi } from "@/shared/send-to-api";
@@ -29,7 +30,8 @@ export function ReadyQuestions({ questions }: { questions: string[] | null }) {
 
   if (!shown) {
     return (
-      <p role="status" className="yn-ready body">
+      <p role="status" className="yn-ready body justify-start! gap-3!">
+        <KolamMark isDrawing size={28} />
         {phrases.home.writingQuestions}
       </p>
     );

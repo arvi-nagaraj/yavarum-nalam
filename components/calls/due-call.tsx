@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Icon } from "@/components/ui/icon";
 import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { recordCall, remindTomorrow } from "@/server/calls/call-actions";
+import { KolamMark } from "@/components/ui/kolam-mark";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
 import { reminderSchema } from "@/shared/schemas/call";
@@ -54,7 +55,12 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
             {name}
           </Link>
         </h3>
-        {written === null && <p className="body yn-muted">{calls.writing}</p>}
+        {written === null && (
+          <p className="body yn-muted flex items-center gap-3">
+            <KolamMark isDrawing size={28} />
+            {calls.writing}
+          </p>
+        )}
         {written && (
           <p className="body wrap-anywhere" lang={language}>
             {written}

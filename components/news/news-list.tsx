@@ -44,10 +44,21 @@ export async function NewsList(props: NewsListProps) {
           return (
             <NoteRow
               key={entry.id}
-              name={name}
+              person={name ? { name, href: `/people/${entry.personId}/health` } : undefined}
               note={describeNote(entry.call, family.people, today, phrases)}
             >
               <NoteButton call={entry.call} family={family} page={page} />
+              {name && (
+                <Link
+                  href={`/people/${entry.personId}/health`}
+                  // The words beside it are the same link.
+                  aria-hidden="true"
+                  tabIndex={-1}
+                  className="flex-none text-action"
+                >
+                  <Icon name="open" />
+                </Link>
+              )}
             </NoteRow>
           );
         }

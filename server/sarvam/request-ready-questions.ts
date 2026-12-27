@@ -18,7 +18,11 @@ export type PersonToAskAbout = {
 };
 
 const readyQuestionsSchema = z.object({
-  questions: z.array(z.object({ person: z.string(), item: z.string(), text: z.string() })).max(20),
+  // Asked a second time, Sarvam once gave an empty list, and Home showed nothing.
+  questions: z
+    .array(z.object({ person: z.string(), item: z.string(), text: z.string() }))
+    .min(1)
+    .max(20),
 });
 
 export type WrittenQuestion = z.infer<typeof readyQuestionsSchema>["questions"][number];
@@ -34,6 +38,9 @@ export async function requestReadyQuestions(
     {
       name: "ready_questions",
       schema: readyQuestionsSchema,
+      // With seven saved items, it once thought past 2,048 and its reply was cut off.
+      maxTokens: 4_096,
+      timeoutMilliseconds: 15_000,
     },
   );
 }

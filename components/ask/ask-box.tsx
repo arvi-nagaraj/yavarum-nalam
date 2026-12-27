@@ -2,7 +2,6 @@
 
 import { useState, type SubmitEvent } from "react";
 import { Icon } from "@/components/ui/icon";
-import { IconButton } from "@/components/ui/icon-button";
 import { KolamMark } from "@/components/ui/kolam-mark";
 import { ICON_TIP, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { useSpeech } from "@/hooks/use-speech";
@@ -45,8 +44,20 @@ export function AskBox(props: AskBoxProps) {
     <form onSubmit={handleSubmit} className="flex flex-col items-start gap-2">
       <div className="flex w-full items-center gap-3">
         {isTalking ? (
-          <div role="status" className="yn-type body-strong flex min-w-0 flex-1 items-center">
-            {speech.status}
+          <div className="yn-type body-strong flex min-w-0 flex-1 items-center justify-between gap-2">
+            <span role="status">{speech.status}</span>
+            {/* Inside the box, so it can be seen on any colour and nothing moves. */}
+            {speech.isRecording && (
+              <button
+                type="button"
+                aria-label={voice.cancel}
+                // The same colour as the words beside it, which suits the white box in dark mode too.
+                className={`-my-2 -mr-4 flex size-(--tap-min) flex-none cursor-pointer items-center justify-center rounded-pill border-0 bg-transparent p-0 text-inherit ${ICON_TIP} ${TIP_ON_LEFT}`}
+                onClick={speech.cancel}
+              >
+                <Icon name="close" />
+              </button>
+            )}
           </div>
         ) : (
           <input
@@ -81,9 +92,6 @@ export function AskBox(props: AskBoxProps) {
           </button>
         )}
       </div>
-      {speech.isRecording && (
-        <IconButton icon="close" label={voice.cancel} onClick={speech.cancel} />
-      )}
       <div aria-live="polite">
         {speech.isTooQuiet && <p className="body">{voice.tooQuiet}</p>}
         {speech.problem && <p className="body-strong">{speech.problem}</p>}

@@ -128,6 +128,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 27 | Every line in the Notebook opens. Cancel can be seen while talking on Home. Questions on Home get more room, because Sarvam’s reply was cut off for the sample family. A small kolam draws itself while Nalam AI writes |
 | Dec 27 | A sample family for each visitor, made by one database function that needs no secret key |
 | Dec 27 | Home asks “How is everyone?”: papers waiting to be checked, each person’s newest news, and one-tap invites. Medicines go by time of day, Health is one dated list, and Notebook replaces the Family page |
 | Dec 27 | A choice of three colours in Settings. When an answer fails, calling 112 comes before trying again. The unfinished Visits page is gone |
