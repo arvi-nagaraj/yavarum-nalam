@@ -69,11 +69,11 @@ The card links family calls to the doctor visit. It lists confirmed health notes
 4. Zod checks the JSON. If it is invalid or unclear, the app asks the person to repeat or choose.
 5. For a question, the server runs a fixed database query. For a reading or appointment, it creates a draft to confirm.
 6. A checked phrase template in the person’s language is filled with the result.
-7. Sarvam words the answer in the person’s chosen language around blanks, and our code fills in the facts. The sentence appears with the saved records below it, and Bulbul reads it aloud. Reading starts by itself when the question was spoken.
+7. Sarvam writes the answer around blanks from the records it chose, our code checks it and fills in the facts, and Mayura translates it. It appears with the saved records below it, and Bulbul reads it aloud.
 
 Besides the emergency request described below, the intents are `ask_medicines`, `ask_prescriber`, `ask_readings`, `ask_appointments`, `call_recap`, `log_reading`, `add_appointment`, `change_language` and `unknown`.
 
-Two more types cover common questions. `ask_recent_news` answers “How is Paati?” from confirmed health notes, readings and calls. `ask_advice` catches questions such as “Can she take two?” and replies that the app cannot advise, with the doctor’s call button.
+Questions such as “How is Paati?” and “Can she take two?” get a helpful answer too: what is saved about it, and a button to call the person or the doctor. Section “Ask” in `3-architecture.md` lists every kind.
 
 ## How an upload works
 

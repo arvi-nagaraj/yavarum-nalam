@@ -1,0 +1,185 @@
+// Gathers what the family has saved for a question, and gives each row a short label. Doses, times
+// and values stay here, as what each blank stands for.
+
+import { getTestName, formatValue } from "@/server/health/describe-reading";
+import { describePrescribed, getCaution } from "@/server/medicines/describe-medicine";
+import { formatDate } from "@/shared/format-date";
+import { phrases } from "@/shared/phrases/en";
+import { joinNames } from "@/shared/phrases/join-names";
+import { ANSWER_KINDS } from "@/server/sarvam/answer-kinds";
+import type { Blanks } from "@/server/ask/check-answer";
+import type { PersonRecords } from "@/server/ask/get-saved-items";
+import type { Call } from "@/server/calls/get-calls";
+import type { Family, FamilyMember } from "@/server/family/get-family";
+import type { Reading } from "@/server/health/get-readings";
+import type { PersonMedicine } from "@/server/medicines/get-medicines";
+import type { Choice } from "@/server/sarvam/request-choice";
+import type { PersonFacts } from "@/server/sarvam/request-answer";
+
+const MOST_NOTES = 5;
+const MOST_RESULTS_OF_ONE_TEST = 6;
+
+// In English only: the whole sentence is translated afterwards.
+const TIMES_IN_WORDS = {
+  morning: "in the morning",
+  noon: "at noon",
+  evening: "in the evening",
+  night: "at night",
+  as_needed: "when needed",
+};
+
+type LabelledRow = { personId: string } & (
+  | { kind: "note"; row: Call }
+  | { kind: "medicine"; row: PersonMedicine }
+  | { kind: "result"; row: Reading; before?: Reading }
+);
+
+export type CollectedFacts = {
+  people: PersonFacts[];
+  rows: Map<string, LabelledRow>;
+  blanks: Blanks;
+};
+
+/** `me` is whoever is asking, because "last call" means their own. */
+export function collectFacts(
+  records: PersonRecords<FamilyMember>[],
+  calls: Call[],
+  { me, people: family }: Family,
+  today: string,
+): CollectedFacts {
+  const rows: CollectedFacts["rows"] = new Map();
+  const blanks: Blanks = {};
+  const counts = { N: 0, M: 0, T: 0 };
+
+  function addRow(letter: keyof typeof counts, row: LabelledRow) {
+    counts[letter] += 1;
+    const label = `${letter}${counts[letter]}`;
+    rows.set(label, row);
+
+    return label;
+  }
+
+  const people = records.map(({ person, medicines, tests }): PersonFacts => {
+    const personCalls = calls.filter((call) => call.about_id === person.id);
+    const myLastCall = personCalls.find((call) => call.caller_id === me.id);
+
+    return {
+      id: `P${family.findIndex(({ id }) => id === person.id) + 1}`,
+      name: person.name,
+      relation_to_asker: person.relation,
+      is_asker: person.id === me.id,
+      last_call: describeLastCall(person, myLastCall, today),
+      notes: personCalls
+        .filter(({ note }) => note)
+        .slice(0, MOST_NOTES)
+        .map((call) => ({
+          id: addRow("N", { kind: "note", personId: person.id, row: call }),
+          date: formatDate(call.called_on, today),
+          written_by:
+            call.caller_id === me.id
+              ? "you"
+              : (family.find(({ id }) => id === call.caller_id)?.name ?? null),
+          note: call.note ?? "",
+        })),
+      medicines: medicines.map((medicine) => {
+        const id = addRow("M", { kind: "medicine", personId: person.id, row: medicine });
+        const caution = getCaution(medicine, today, phrases);
+        // Sarvam once invented what a medicine is for, and once gave a caution to the wrong one.
+        // So both travel with the name.
+        blanks[id] = [
+          describePrescribed(medicine, phrases).name,
+          medicine.purpose && `for ${medicine.purpose}`,
+          caution && `(${lowerFirstLetter(caution.split(". ")[0])})`,
+        ]
+          .filter(Boolean)
+          .join(" ");
+        blanks[`${id}.when`] = describeWhen(medicine);
+
+        return {
+          id,
+          name: medicine.name,
+          for: medicine.purpose,
+          taken: medicine.times,
+          doctor: medicine.doctor_name,
+          prescribed_on: formatDate(medicine.document_date, today),
+          has_caution: caution !== null,
+        };
+      }),
+      tests: tests.flatMap((group) =>
+        group.slice(0, MOST_RESULTS_OF_ONE_TEST).map((reading, index) => {
+          const id = addRow("T", {
+            kind: "result",
+            personId: person.id,
+            row: reading,
+            before: group[index + 1],
+          });
+          // The date travels with the value, because Sarvam once put one test's value on another's date.
+          blanks[id] = `${formatValue(reading)} on ${formatDate(reading.measured_on, today)}`;
+
+          return {
+            id,
+            name: getTestName(reading, phrases),
+            date: formatDate(reading.measured_on, today),
+            lab: reading.lab_name,
+          };
+        }),
+      ),
+    };
+  });
+
+  return { people, rows, blanks };
+}
+
+/** Leaves only what Sarvam chose, and only the kinds of record that such a question needs. */
+export function keepChosen(people: PersonFacts[], { kind, show, time_of_day: time }: Choice) {
+  const { rows }: { rows: string[] } = ANSWER_KINDS[kind];
+  const pick = <Row extends { id: string }>(name: string, all: Row[]) =>
+    rows.includes(name) ? all.filter(({ id }) => show.includes(id)) : [];
+
+  return people.map((person) => ({
+    ...person,
+    notes: pick("notes", person.notes),
+    medicines: pick("medicines", person.medicines).filter(
+      ({ taken }) => !time || taken.includes(time),
+    ),
+    tests: pick("tests", person.tests),
+  }));
+}
+
+/** As it is said inside a sentence: "in the morning and at night, after food". */
+function describeWhen({ times, times_written: timesWritten, food }: PersonMedicine) {
+  const names = joinNames(
+    times.map((time) => TIMES_IN_WORDS[time]),
+    "en",
+  );
+  const written = timesWritten ? `as written: ${timesWritten}` : "with no time written";
+
+  return [names || written, food && `${food} food`].filter(Boolean).join(", ");
+}
+
+function lowerFirstLetter(text: string) {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** A whole sentence, because Sarvam once said that nobody had called when someone had. */
+function describeLastCall({ name, isMe }: FamilyMember, lastCall: Call | undefined, today: string) {
+  if (isMe) {
+    return null;
+  }
+
+  if (!lastCall) {
+    return `No call from you to ${name} is noted yet.`;
+  }
+
+  const days = countDays(lastCall.called_on, today);
+
+  if (days === 0) {
+    return `You called ${name} today.`;
+  }
+
+  return `You last called ${name} ${days === 1 ? "yesterday" : `${days} days ago`}.`;
+}
+
+function countDays(from: string, to: string) {
+  return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+}

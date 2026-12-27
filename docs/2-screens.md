@@ -24,6 +24,8 @@ The app has moved on from these pictures. The assistant is called Nalam AI, and 
 
 ![Screens 7 to 11: Home with a text box, listening, medicines answer, BP answer, nothing recorded](pictures/ask.png)
 
+An answer starts with Sarvam’s sentence, then one button for the next step, such as “Call Dr. Kumar”, then the saved facts it came from. A link from outside only fills the question box, and nothing is sent until someone taps. A saved prescription or report lists its confirmed facts beside the photo.
+
 Below the question box, Home has one list called “For you today”: papers to check, and medicines to ask the doctor about. A call reminder goes at the top of it. Saved papers are beside it on a laptop and under it on a phone. With nothing to do, saved papers take its place.
 
 ## Call and remember

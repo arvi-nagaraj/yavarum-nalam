@@ -5,11 +5,11 @@ import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { json } from "node:stream/consumers";
 import { createFakeFamily } from "./fake-family.mjs";
-import { createFakeIntent, createFakeItems } from "./fake-intent.mjs";
+import { createFakeIntent } from "./fake-intent.mjs";
+import { createFakeAnswer, createFakeChoice } from "./fake-answer.mjs";
 import { createFakeMeaning } from "./fake-meaning.mjs";
-import { createFakeWording } from "./fake-wording.mjs";
 import { createFakeQuestions } from "./fake-questions.mjs";
-import { createFakeNews, createFakeReminder } from "./fake-calls.mjs";
+import { createFakeReminder } from "./fake-calls.mjs";
 import { answerPaperRequest } from "./fake-papers.mjs";
 
 const PORT = 3101;
@@ -58,11 +58,10 @@ const server = createServer(async (request, response) => {
   const replies = {
     family: () => createFakeFamily(input.spoken_text),
     question: () => createFakeIntent(input),
-    asked_items: () => createFakeItems(input),
-    answer_wording: () => createFakeWording(input),
+    answer_choice: () => createFakeChoice(input),
+    family_answer: () => createFakeAnswer(input),
     paper_meaning: () => createFakeMeaning(input),
     call_reminder: () => createFakeReminder(input),
-    family_news: () => createFakeNews(input),
     ready_questions: () => createFakeQuestions(input.people),
   };
 

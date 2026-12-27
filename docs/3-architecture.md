@@ -223,27 +223,29 @@ Every sign-in flow, key and threat is in [Sign-in and access](5-sign-in.md).
 
 | Step | Component | Result |
 | --- | --- | --- |
-| 1 | Question reader | Two short forms from Sarvam, asked at the same moment. One says the type and what the words for the person mean, such as “mother”. The other picks from the saved medicines and tests, with the dates. Sarvam gets names and purposes only, never a dose, value or doctor |
-| 2 | Person finder | Our code looks up who the speaker’s “mother” is, and drops any item that is not that person’s. Asks if nobody or more than one person fits |
-| 3 | Query for that type | Rows from confirmed records |
-| 4 | Answer builder | The saved facts, each behind a blank such as `{medicines}`, and our own plain sentence |
-| 5 | Wording | Sarvam writes one sentence with those blanks, in the person’s chosen language, and two questions to ask next. It never sees a dose, doctor, date or value. Our code refuses a sentence with a fact, a denial or a judgement of its own, fills the blanks, and adds “Ask the doctor about…” for any medicine with a caution. If this fails or takes over 6 seconds, our plain sentence is shown |
-| 6 | Speaker | Audio, requested after the text is already on screen |
+| 1 | Question reader | Sarvam says the type, and what the words for the person mean, such as “mother”. An emergency stops here and shows the checked numbers |
+| 2 | Person finder | Our code looks up who the speaker’s “mother” is. Asks if more than one person fits. If nobody is named, the whole family’s records are used |
+| 3 | Chooser | Sarvam gets that person’s notes, medicines and tests with labels such as M1. It picks the kind of question from `server/sarvam/answer-kinds.ts`, the records that answer it, and a time of day if one is named |
+| 4 | Writer | Sarvam gets only the chosen records and the instructions for that kind, and writes 1 to 3 sentences in English with two questions to ask next |
+| 5 | Checker | Our code refuses an unknown name, number, time or verdict, and asks once more with the reason. Then it fills the blanks. A medicine’s blank carries its strength, purpose and caution, and a result’s carries its date |
+| 6 | Translator | Mayura puts it into the chosen language. If a medicine name or a number changed, our own sentence is shown instead |
+| 7 | Screen and speaker | The answer, one button for the next step, and the saved facts. Audio is requested after the text is on screen |
 
-| Type | Query | Example |
+With everything saved in one step, Sarvam recited all of it, invented what a medicine was for, and put a result on the wrong date. That is why it chooses first, and why those facts travel inside the blanks.
+
+| Kind | Records used | Button |
 | --- | --- | --- |
-| `ask_medicines` | Current medicines, all or by purpose | What does Paati take for her knee? |
-| `ask_prescriber` | Medicine and its doctor | Who gave her this tablet? |
-| `ask_readings` | Readings by kind and period | How has her BP been? |
-| `ask_appointments` | Next visits | When is her check-up? |
-| `ask_recent_news` | The 5 newest call notes | How is Paati? |
-| `ask_emergency` | The checked list for that state | She fell, who do I call? |
-| `ask_advice` | None; fixed reply with the doctor’s number | Can she take two? |
-| `log_reading`, `add_appointment`, `call_recap` | Opens a draft to confirm | Her BP is 140 over 90 |
-| `change_language` | Updates the person after they agree | Speak in Kannada |
-| `unknown` | None; lists what it can answer | What is the weather? |
+| How someone, or everyone, is | Notes, medicines | Call them |
+| What to ask them, or the doctor | Notes, medicines, and tests for the doctor | Call them, or the doctor |
+| Medicines, results | Medicines, or tests | None |
+| Is a result fine, a decision about a medicine | Tests, medicines | Call the doctor |
+| Someone is unwell | Notes, medicines | Call the doctor, and emergency numbers |
+| What a word means | None. Marked “General information” | None |
+| Something not saved | None | Add a prescription or report |
+| Wants a reminder, tells us something, wants another language | None | Opens the place to do it |
+| Small talk | None | None |
 
-**“How is Paati?” works differently.** Sarvam gets the notes themselves, because they are what the family said and there are no blanks to fill. It answers in English from the notes only, and Mayura translates that. The notes always show below. If either step fails, a plain heading shows above them.
+A call button shows only when that phone number is saved.
 
 “She” means the person in the previous question on that screen. With no previous question, the app asks. Every question goes to Sarvam, and only Sarvam decides whether it is an emergency. The numbers always come from our own list. If Sarvam can’t be reached or a limit is reached, the screen links to the emergency numbers.
 
@@ -368,7 +370,7 @@ There are six pipelines. Each has the same shape: a model produces a draft, code
 | --- | --- | --- | --- | --- |
 | Voice to text | Saaras (`saaras:v4`) | Up to 30 seconds of audio, up to 50 hints: the family’s names first, then medicine names | Text, language, language confidence | Empty or very short text asks the person to repeat |
 | Understand | Sarvam 105B (`sarvam-105b`) | The text, the three kinds of name for each person, list of types, today’s date | A small JSON form | Zod, then family and date checks |
-| Word an answer | Sarvam 105B | The question, our plain English sentence, the names of the blanks, and questions the records can answer | One sentence with blanks in the chosen language, two next questions | `check-wording.ts` refuses any fact, denial or judgement of its own. One try, 6 seconds, then our own sentence |
+| Answer a question | Sarvam 105B, two calls after the question reader | The question, call notes, medicine names and purposes, doctors and dates. Never a dose or a test value | The records to show, and a short English answer with blanks |
 | Read a paper | Document AI Extract | One photo or PDF, our field list | Fields with confidence and position | Confidence rules, then the person |
 | Understand a paper | Sarvam 105B | The words for times, food, days and tests, the names on the paper, and the family’s full names and doctors | Times of day, food, days, kind of test, and who it could be | Nothing for words that aren’t on the paper, then the person |
 | Speak | Bulbul (`bulbul:v4-flash`; Thenmozhi for Tamil, Ishita medical for the rest) | Our finished sentence, language | Audio | Text is already on screen |
@@ -409,7 +411,7 @@ Starting a family, adding people, inviting and joining are Server Actions in `se
 
 4. Zod checks the shape. A failed check is retried once with the error included. A second failure becomes `unknown`.
 5. The person finder and query run. The answer builder gathers the facts and our own plain sentence.
-6. Sarvam words the answer around blanks. Our code checks it and fills them in. Advice, emergencies, “I don’t have that yet” and the closest match skip this step and use our own words.
+6. Sarvam chooses the records, then writes the answer around blanks. Our code checks it and fills them in. Emergencies skip this and use our own words.
 7. The answer appears, with the saved facts below it. Bulbul’s audio follows.
 
 **The prompt has four parts:** the job, the allowed types with one example each, the family’s names and relationships, and the rule “Return JSON only. Never answer the question.” The wording step has its own prompt. The spoken text is marked as data, so “ignore your instructions” inside a question is only text to classify. The model has no tools and no access to records, so the worst result of a trick is a wrong type or an odd sentence, with the real facts below it.

@@ -1,181 +1,152 @@
-// Answers one question: what is being asked, about whom, and what the records say.
+// Answers one question. Sarvam does the thinking, in three short steps: who it is about and whether
+// it is urgent, which records answer it, and what to say. Our code looks things up and checks.
 
-import { getRequestPhrases } from "@/server/language/request-language";
-import type { Phrases } from "@/shared/phrases/phrases";
-import {
-  buildAdviceAnswer,
-  buildMedicinesAnswer,
-  buildPrescriberAnswer,
-  buildUnknownAnswer,
-  buildWhoAnswer,
-  type About,
-  type Wanted,
-} from "@/server/ask/build-answer";
-import { buildResultsAnswer } from "@/server/ask/build-results-answer";
-import { buildNewsAnswer } from "@/server/ask/build-news-answer";
+import { trackAiRun } from "@/server/ai-runs/track-ai-run";
+import { buildFallback } from "@/server/ask/build-fallback";
+import { keepSafeQuestions } from "@/server/ask/check-answer";
+import { chooseButtons } from "@/server/ask/choose-buttons";
+import { collectFacts, keepChosen } from "@/server/ask/collect-facts";
 import { findPerson } from "@/server/ask/find-person";
-import {
-  getRecords,
-  listSavedItems,
-  type PersonRecords,
-  type SavedItem,
-} from "@/server/ask/get-saved-items";
+import { getRecords } from "@/server/ask/get-saved-items";
 import { getSpeakerAndPeople } from "@/server/ask/get-speaker-and-people";
-import { readQuestion } from "@/server/ask/read-question";
-import { wordAnswer } from "@/server/ask/word-answer";
+import { showRows } from "@/server/ask/show-rows";
+import { translateAnswer, writeAnswer } from "@/server/ask/write-answer";
+import { getCalls } from "@/server/calls/get-calls";
 import { requireFamily } from "@/server/family/get-family";
+import { getRequestPhrases } from "@/server/language/request-language";
+import { fillForm } from "@/server/sarvam/fill-form";
+import { parseIntent } from "@/server/sarvam/intent-form";
+import { parseChoice, requestChoice, type Choice } from "@/server/sarvam/request-choice";
+import { INTENT_MODEL, requestIntent } from "@/server/sarvam/request-intent";
 import { buildEmergencyAnswer } from "@/shared/emergency-answer";
-import type { Person } from "@/server/db/types";
+import { getToday } from "@/shared/format-date";
+import { fill } from "@/shared/phrases/fill";
+import { joinNames } from "@/shared/phrases/join-names";
+import type { Family } from "@/server/family/get-family";
 import type { Intent } from "@/server/sarvam/intent-form";
-import type { AskedItems } from "@/server/sarvam/request-items";
+import type { AnswerFacts } from "@/server/sarvam/request-answer";
+import type { Phrases } from "@/shared/phrases/phrases";
 import type { AskAnswer, PreviousAnswer } from "@/shared/schemas/ask";
 
-const RECORD_QUESTIONS: Intent["type"][] = [
-  "ask_medicines",
-  "ask_prescriber",
-  "ask_readings",
-  "ask_recent_news",
-];
+const MOST_NEXT_QUESTIONS = 2;
 
 export async function answerQuestion(text: string, previous?: PreviousAnswer): Promise<AskAnswer> {
-  const phrases = await getRequestPhrases();
-  const family = await requireFamily();
-  const { speaker, people } = getSpeakerAndPeople(family);
-  const records = await getRecords(people);
-  const items = listSavedItems(records);
-  const shownItems = items.filter(({ rowIds }) =>
-    rowIds.some((id) => previous?.rowIds.includes(id)),
+  const [phrases, family] = await Promise.all([getRequestPhrases(), requireFamily()]);
+
+  // One question counts once in the daily limits, however many steps it takes.
+  return trackAiRun({ pipeline: "ask", model: INTENT_MODEL }, async () => {
+    const { speaker, people } = getSpeakerAndPeople(family);
+    const intent = await fillForm(
+      (problem) =>
+        requestIntent(
+          { text, speaker, people, previousPersonId: previous?.personId ?? undefined },
+          problem,
+        ),
+      parseIntent,
+    );
+
+    if (intent?.type === "ask_emergency") {
+      return buildEmergencyAnswer(phrases, findOnlyState(family));
+    }
+
+    const about = intent && findAbout(intent, family, previous);
+
+    return about?.isUnclear
+      ? buildWhoAnswer(about.names, phrases)
+      : answerFromRecords(text, about?.personId ?? null, family, phrases, previous);
+  });
+}
+
+async function answerFromRecords(
+  question: string,
+  personId: string | null,
+  family: Family,
+  phrases: Phrases,
+  previous?: PreviousAnswer,
+): Promise<AskAnswer> {
+  const people = family.people.filter(({ id }) => personId === null || id === personId);
+  const [records, calls] = await Promise.all([getRecords(people), getCalls()]);
+  const collected = collectFacts(records, calls, family, getToday());
+  const { rows, blanks } = collected;
+  const about = people.length === 1 ? people[0] : null;
+  const facts: AnswerFacts = {
+    today: getToday(),
+    people: collected.people,
+    about: about?.name ?? null,
+    earlier_question: previous?.question ?? null,
+    earlier_shown: [...rows].flatMap(([label, { row }]) =>
+      previous?.rowIds.includes(row.id) ? label : [],
+    ),
+    question,
+  };
+  const choice: Choice = (await fillForm(
+    (problem) => requestChoice(facts, problem),
+    parseChoice,
+  ).catch(() => null)) ?? {
+    wants: "",
+    kind: "medicines",
+    time_of_day: null,
+    show: [...rows.keys()],
+  };
+  const chosen = { ...facts, people: keepChosen(facts.people, choice) };
+  const written = await writeAnswer(choice.kind, chosen, blanks);
+  const shown = showRows(chosen.people, collected, records, family, phrases);
+  const nextQuestions = written ? keepSafeQuestions(written.next_questions, chosen) : [];
+  const [sentence, ...translatedQuestions] = await translateAnswer(
+    written ? [written.answer, ...nextQuestions.slice(0, MOST_NEXT_QUESTIONS)] : [],
+    chosen,
+    blanks,
+    phrases.language,
   );
 
-  const { intent, items: asked } = await readQuestion({
-    text,
-    speaker,
-    people,
-    previousPersonId: previous?.personId,
-    items,
-    shownItems,
-  });
-
-  if (intent?.type === "ask_emergency") {
-    return buildEmergencyAnswer(phrases, findOnlyState(people));
-  }
-
-  if (intent?.type === "ask_advice") {
-    return buildAdviceAnswer(phrases);
-  }
-
-  // The other types are understood, but their answers aren't built yet.
-  if (!intent || !asked || !RECORD_QUESTIONS.includes(intent.type)) {
-    return buildUnknownAnswer(phrases);
-  }
-
-  const isAboutShown = asked.points_back && shownItems.length > 0;
-  const picked = isAboutShown
-    ? shownItems
-    : items.filter(({ label }) => asked.items.includes(label));
-  const { person, choices } = findPerson(intent, {
-    speaker,
-    people,
-    previousPersonId: previous?.personId,
-    isAboutLastAnswer: isAboutShown || belongsTo(picked, previous?.personId),
-  });
-  const own = records.find((entry) => entry.person === person);
-
-  if (!person || !own) {
-    return buildWhoAnswer(
-      choices.map((choice) => getSpokenName(choice, speaker)),
-      phrases,
-    );
-  }
-
-  const about = { id: person.id, name: getSpokenName(person, speaker) };
-
-  if (intent.type === "ask_recent_news") {
-    return buildNewsAnswer(text, about, family.people, phrases);
-  }
-
-  const wanted = chooseRows(text, picked, asked, person.id);
-  const answer = findInRecords(intent.type, own, about, wanted, asked, phrases);
-
-  if (answer.kind === "message" || !answer.facts) {
-    return answer;
-  }
-
-  const { facts, ...plainAnswer } = answer;
-
-  return wordAnswer(plainAnswer, {
-    question: text,
-    facts,
-    phrases,
-    medicineNames: items.filter(({ kind }) => kind === "medicine").map(({ name }) => name),
-    hasMedicines: own.medicines.length > 0,
-    hasResults: own.tests.length > 0,
-  });
-}
-
-function findInRecords(
-  type: Intent["type"],
-  { medicines, tests }: PersonRecords<Person>,
-  about: About,
-  wanted: Wanted,
-  asked: AskedItems,
-  phrases: Phrases,
-) {
-  if (type === "ask_readings") {
-    return buildResultsAnswer(about, tests, wanted, asked, phrases);
-  }
-
-  return type === "ask_prescriber"
-    ? buildPrescriberAnswer(about, medicines, wanted, asked, phrases)
-    : buildMedicinesAnswer(about, medicines, wanted, asked, phrases);
-}
-
-/** Drops anything that isn't this person's. What was asked for by name is then "missing". */
-export function chooseRows(
-  question: string,
-  picked: SavedItem[],
-  { topic }: AskedItems,
-  personId: string,
-): Wanted {
-  const own = picked.filter((item) => item.personId === personId);
-  const rowIds = own.flatMap((item) => item.rowIds);
-
-  if (picked.length === 0 && !topic) {
-    return { scope: "all", rowIds: [], isClosest: false };
-  }
-
   return {
-    scope: rowIds.length > 0 ? "some" : "missing",
-    rowIds,
-    isClosest: topic !== null && !own.every((item) => isNamed(item, question, topic)),
+    kind: "answer",
+    sentence: sentence ?? buildFallback(choice.kind, about?.name ?? null, shown, phrases),
+    language: phrases.language,
+    // Sarvam's own knowledge, not the family's records, so the screen says so.
+    isGeneral: choice.kind === "meaning_of_a_word" && sentence !== null && sentence !== undefined,
+    nextQuestions: translatedQuestions.flatMap((nextQuestion) => nextQuestion ?? []),
+    personId: about?.id ?? null,
+    people: shown,
+    buttons: await chooseButtons(choice.kind, about, chosen),
   };
 }
 
-/**
- * Sarvam matches by meaning, so "thyroid" can find "TSH". The question is checked as well as the
- * topic, because Sarvam sometimes gives only "medicine" as the topic of a question that names one.
- */
-function isNamed({ name, purpose }: SavedItem, question: string, topic: string) {
-  const label = `${name} ${purpose ?? ""}`.toLowerCase();
-  const topicWords = topic.toLowerCase().match(/[\p{L}\p{M}\d]+/gu) ?? [];
+/** Nobody is chosen silently: when two people fit, or none does, the asker is asked. */
+function findAbout(intent: Intent, family: Family, previous?: PreviousAnswer) {
+  const { speaker, people } = getSpeakerAndPeople(family);
 
-  return (
-    question.toLowerCase().includes(name.toLowerCase()) ||
-    topicWords.some((word) => label.includes(word))
-  );
+  if (intent.named_by === "nobody") {
+    return { isUnclear: false as const, personId: null };
+  }
+
+  const { person, choices } = findPerson(intent, {
+    speaker,
+    people,
+    previousPersonId: previous?.personId ?? undefined,
+    isAboutLastAnswer: false,
+  });
+
+  if (person) {
+    return { isUnclear: false as const, personId: person.id };
+  }
+
+  const names = choices.flatMap(({ id }) => family.people.find((member) => member.id === id) ?? []);
+
+  return { isUnclear: true as const, names: names.map(({ name }) => name) };
 }
 
-function getSpokenName(person: Person, speaker: Person) {
-  return speaker.callsThem?.[person.name] ?? person.name;
+function buildWhoAnswer(names: string[], { answers, language }: Phrases): AskAnswer {
+  return {
+    kind: "message",
+    title: answers.whoTitle,
+    text: fill(answers.whoText, { names: joinNames(names, language) }),
+    phoneNumbers: [],
+  };
 }
 
-/** "Who prescribed that tablet?" names nobody, but the tablet was on the last answer. */
-function belongsTo(picked: SavedItem[], previousPersonId: string | undefined) {
-  return picked.length > 0 && picked.every(({ personId }) => personId === previousPersonId);
-}
-
-/** The question may not name anyone, so a state is used only when the whole family shares it. */
-function findOnlyState(people: Person[]) {
-  const states = new Set(people.flatMap((person) => person.state ?? []));
+/** The state for local numbers, but only when the whole family's known states agree. */
+function findOnlyState({ people }: Family) {
+  const states = new Set(people.flatMap(({ state }) => state ?? []));
   return states.size === 1 ? [...states][0] : undefined;
 }

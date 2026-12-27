@@ -1,4 +1,4 @@
-// Stands in for Sarvam writing a reminder to call, and saying how someone has been.
+// Stands in for Sarvam writing a reminder to call.
 
 export function createFakeReminder({ person, days_since_last_call: days, medicines }) {
   const since =
@@ -10,8 +10,4 @@ export function createFakeReminder({ person, days_since_last_call: days, medicin
     : `Ask how ${person} has been.`;
 
   return JSON.stringify({ aboutPersonNow: null, reminder: `${since} ${ask}` });
-}
-
-export function createFakeNews({ notes: [{ written_by: writer, date, note }] }) {
-  return JSON.stringify({ aboutPersonNow: null, answer: `${writer} wrote on ${date}: ${note}` });
 }

@@ -68,18 +68,17 @@ December 25's goal was for two people to join one family. It is built and passes
 
 ## Known gaps
 
-- From the security review, not fixed yet: all demo visitors share one daily limit, so about 15 of them could use up the papers for everyone. An answer that says “I can help with your family’s records” has no Emergency numbers button. Reading a paper’s meaning is not counted in the limits. A doctor’s phone number that was hard to read is not marked for checking.
+- Nalam AI, with the real Sarvam: a note that hides an order still made Sarvam write “stopped” twice. Our check refused it, so the family sees our own line and the saved facts. Suggested next questions are often missing or weak. Translations mix in English words, and one Tamil answer said leg for knee.
+- From the security review, not fixed yet: all demo visitors share one daily limit, so about 15 of them could use up the papers for everyone.
 - PDFs can't be added in demo mode, because Sarvam charges for each page and pages are not counted. Google sign-in still accepts them.
 - If a patient's name on a paper tells Sarvam it matches, Sarvam believes it. The person checking still sees both names.
 - On a phone, an icon has no tooltip, so a new person must know it or try it. Nobody of seventy has tried the new icons yet.
 - An old link that ends in `/papers` shows “We couldn’t find that page”. The page is now at `/records`.
-- Call reminders: the calendar icon has not been tried on a real iPhone or Android phone. Ask's answer from call notes has only been tried with the stand-in for Sarvam.
+- Call reminders: the calendar icon has not been tried on a real iPhone or Android phone.
 - The reminder is shown exactly as Sarvam writes it. In 4 made-up cases the English was right each time, and Mayura kept the facts in all 12 translations. It mixes in English words, such as “5 days”.
 - A name typed in English letters, such as “Paati”, may be spoken wrongly in a Tamil answer. It could be heard as “half”.
 - Aravindh tried the new way of understanding prescriptions with the real Sarvam on December 26. It was then changed and scored on the test papers: 66 of 73 right. Six of the seven misses are blanks for a person to fill in. The other gave times for “once daily morning and night”, which contradicts itself. The new way of reading recaps has not been tried, and no screen uses it yet.
-- Sarvam sometimes words a next question in Ask badly. Aravindh chose to leave this as it is on December 26.
-- `test-wording` with the real Sarvam: 10 of 12 sentences passed our check, and the other 2 showed our own. Changes made after that run, for “what is it for” and for Tamil and Hindi verbs, are not tested with the real Sarvam yet.
-- The Tamil question and answer on the landing page, and the Tamil, Kannada and Hindi words in `shared/phrases/answer-words.ts`, need checking by someone who speaks them.
+- The Tamil question and answer on the landing page needs checking by someone who speaks Tamil.
 - Sarvam translated the app’s words, and Claude corrected 233 of them in `shared/phrases/corrections.json`. Aravindh must read the Tamil, and fluent speakers the Kannada and Hindi, which stay labelled beta.
 - Words copied from a prescription, such as “for BP” or a specialty, are shown as printed, not translated.
 - The speech route takes text, not an answer’s ID. Only the daily limits stop a signed-in person from sending other words.
@@ -125,6 +124,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 27 | Nalam AI answers almost any question about the family: Sarvam now chooses the records and writes the answer, with a button for the next step. Scores are in `test-results.md`. The last changes to its instructions have not been run with the real Sarvam |
 | Dec 27 | A saved prescription or report now lists its medicines or results beside the photo, from what the family confirmed. The Details icon sits beside the person’s name, and Home lost a repeated title |
 | Dec 27 | After an AI security review: a link from outside can no longer ask a question by itself, reminders and “How is Paati?” answers refuse phone numbers and links and treat notes as quotes, only photos can be added in demo mode, and a family has at most 30 people |
 | Dec 27 | Four other prompt changes were tried with the real Sarvam and dropped, because each scored lower than before. See [Sarvam test results](test-results.md) |

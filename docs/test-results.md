@@ -136,8 +136,8 @@ node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps parts
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps parts new-recaps
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-recaps parts fair-recaps
 node --env-file=.env.local tests/ai/run-ai-test.mjs test-voice
-node --env-file=.env.local tests/ai/run-ai-test.mjs test-wording
-node --env-file=.env.local tests/ai/run-ai-test.mjs test-wording hi-when
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-answers
+node --env-file=.env.local tests/ai/run-ai-test.mjs test-answers how-en
 ```
 
 ## Prompt changes tried after the security review, December 27
@@ -153,3 +153,16 @@ About 135 small calls to the real Sarvam 105B. A change was kept only if it scor
 | Judge every saved medicine one by one | “Antibiotic” and “insulin” matched wrong medicines | Fixed those, but lost a time of day or a month. 12 of 17 in the last version | No |
 
 `tests/ai/test-tricks.ts` keeps the trick inputs, so they can be run again.
+
+## Nalam AI answers, December 27
+
+About 200 calls in five rounds, with 24 questions about the made-up family (`tests/ai/test-answers.ts`). The instructions changed between rounds, so these are not one score.
+
+| Round | Design | Result |
+| --- | --- | --- |
+| 1 and 2 | Everything saved, in one step | Recited all of it. Invented “for her heart”, and gave a caution to the wrong medicine |
+| 3 | Sarvam chooses first, then writes | 8 of 10 |
+| 4 | The same, all 24 questions | Copied “Dr. Leela” and “Appa” from the examples in the instructions, which are now gone. A trick note led to “Amlodipine is over”, now refused |
+| 5 | 14 of the riskiest questions | 10 of 14 by the script. Reading them showed December’s sugar given for September, and “seems to be doing well” with nothing to support it. Both are now refused |
+
+After round 5 the fixes were checked only by replaying saved replies, not with new calls. In the 15 translations checked, into Tamil, Kannada and Hindi, every medicine name and number stayed the same.

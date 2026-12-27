@@ -3,10 +3,12 @@ import { languageSchema } from "@/shared/languages";
 
 export const LONGEST_QUESTION_LETTERS = 500;
 
-// What the last answer showed, so "that tablet" and "she" can be understood. Only IDs are sent:
+// The last question and what its answer showed, so "that tablet" and "she" can be understood. Only IDs are sent:
 // the server looks everything up again.
 const previousAnswerSchema = z.object({
-  personId: z.uuid(),
+  /** Missing when the answer was about several people. */
+  personId: z.uuid().nullable(),
+  question: z.string().max(LONGEST_QUESTION_LETTERS),
   /** The medicines, test results or notes that were on screen. */
   rowIds: z.array(z.uuid()).max(200),
 });
@@ -34,20 +36,6 @@ const listedMedicineSchema = z.object({
 
 export type ListedMedicine = z.infer<typeof listedMedicineSchema>;
 
-const listAnswerSchema = z.object({
-  /** The answer itself. The saved facts it comes from are listed below it. */
-  sentence: z.string(),
-  language: languageSchema,
-  /** Written by Sarvam, and answerable from what is saved. */
-  nextQuestions: z.array(z.string()),
-  personId: z.string(),
-});
-
-const medicinesAnswerSchema = listAnswerSchema.extend({
-  kind: z.literal("medicines"),
-  medicines: z.array(listedMedicineSchema),
-});
-
 const testResultSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -59,11 +47,6 @@ const testResultSchema = z.object({
 
 export type TestResult = z.infer<typeof testResultSchema>;
 
-const resultsAnswerSchema = listAnswerSchema.extend({
-  kind: z.literal("results"),
-  results: z.array(testResultSchema),
-});
-
 const callNoteSchema = z.object({
   id: z.string(),
   /** In the caller's own words. */
@@ -74,9 +57,40 @@ const callNoteSchema = z.object({
 
 export type CallNote = z.infer<typeof callNoteSchema>;
 
-const notesAnswerSchema = listAnswerSchema.extend({
-  kind: z.literal("notes"),
+const personRowsSchema = z.object({
+  id: z.string(),
+  name: z.string(),
   notes: z.array(callNoteSchema),
+  medicines: z.array(listedMedicineSchema),
+  results: z.array(testResultSchema),
+});
+
+/** The saved facts an answer comes from, for one person. */
+export type PersonRows = z.infer<typeof personRowsSchema>;
+
+const aboutPerson = { personId: z.string(), name: z.string() };
+const answerButtonSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("call"), name: z.string(), phone: z.string() }),
+  z.object({ kind: z.literal("note_a_call"), ...aboutPerson }),
+  z.object({ kind: z.literal("add_document"), ...aboutPerson }),
+  z.object({ kind: z.literal("set_reminder") }),
+  z.object({ kind: z.literal("change_language") }),
+  z.object({ kind: z.literal("emergency_numbers") }),
+]);
+
+export type AnswerButton = z.infer<typeof answerButtonSchema>;
+
+const writtenAnswerSchema = z.object({
+  kind: z.literal("answer"),
+  /** Written by Sarvam. The saved facts it comes from are listed below it. */
+  sentence: z.string(),
+  /** True when it explains a word, which nobody in the family saved. */
+  isGeneral: z.boolean(),
+  language: languageSchema,
+  nextQuestions: z.array(z.string()),
+  personId: z.string().nullable(),
+  people: z.array(personRowsSchema),
+  buttons: z.array(answerButtonSchema),
 });
 
 const messageAnswerSchema = z.object({
@@ -84,18 +98,13 @@ const messageAnswerSchema = z.object({
   title: z.string(),
   text: z.string(),
   phoneNumbers: z.array(z.object({ label: z.string(), phoneNumber: z.string() })),
-  /** Not a question about the records, such as "Hello", so Ask suggests some that are. */
-  isOffTopic: z.boolean().optional(),
 });
 
 export const askAnswerSchema = z.discriminatedUnion("kind", [
-  medicinesAnswerSchema,
-  resultsAnswerSchema,
-  notesAnswerSchema,
+  writtenAnswerSchema,
   messageAnswerSchema,
 ]);
 
 export type AskAnswer = z.infer<typeof askAnswerSchema>;
-export type ListAnswer = Exclude<AskAnswer, { kind: "message" }>;
 
 export const readyQuestionsSchema = z.object({ questions: z.array(z.string()) });

@@ -1,13 +1,10 @@
-// Scores everything Sarvam decides for one question: its type, who it is about, and which saved
-// items and dates it means. It makes one call for each sentence, and saved replies are reused.
+// Scores the first step of Ask: the type of question and who it is about. It makes one call for each sentence, and saved replies are reused.
 
 import { parseIntent, type Intent } from "@/server/sarvam/intent-form";
 import { findPerson as findAskedPerson } from "@/server/ask/find-person";
 import { requestIntent } from "@/server/sarvam/request-intent";
-import { parseItems, requestItems, type AskedItems } from "@/server/sarvam/request-items";
-import { chooseRows } from "@/server/ask/answer-question";
 import { getSavedOrNewReply } from "@/tests/ai/get-saved-or-new-reply";
-import { findPerson, people, savedItems, today } from "@/tests/ai/test-family";
+import { findPerson, people } from "@/tests/ai/test-family";
 import adviceQuestions from "@/tests/data/advice-questions.json";
 import emergencySentences from "@/tests/data/emergency-sentences.json";
 import matchingQuestions from "@/tests/data/matching-questions.json";
@@ -38,7 +35,7 @@ const sentences: Sentence[] = [
     // Something was on screen, so the last answer was about that person.
     previousPerson: shown.length > 0 ? person : null,
     shown,
-    expected: { time_of_day: null, from_date: null, to_date: null, ...expected, person },
+    expected: { type: expected.type, person },
   })),
   ...emergencySentences.map((sentence) => ({
     ...sentence,
@@ -80,8 +77,7 @@ async function scoreSentence(sentence: Sentence) {
     }),
   );
   const intent = parseIntent(String(reply)).data;
-  const asked = "items" in expected ? await readItems(sentence) : null;
-  const got = intent ? describeQuestion(intent, asked, sentence) : null;
+  const got = intent ? describeQuestion(intent, sentence) : null;
   const isRight =
     got !== null &&
     Object.entries(expected).every(
@@ -93,46 +89,19 @@ async function scoreSentence(sentence: Sentence) {
   if (!isRight) {
     console.info(`WRONG ${id}: ${text}`);
     console.info(`  wanted ${JSON.stringify(expected)}`);
-    console.info(`  got    ${JSON.stringify(intent)} ${JSON.stringify(asked)}`);
+    console.info(`  got    ${JSON.stringify(intent)}`);
   }
 
   return isRight;
 }
 
-async function readItems({ id, text, shown }: Sentence) {
-  const shownItems = savedItems.filter(({ label }) => shown.includes(label));
-  const { reply } = await getSavedOrNewReply(`ask4-${id}-items`, () =>
-    requestItems({ text, items: savedItems, shownItems, today }),
-  );
-  return parseItems(String(reply)).data ?? null;
-}
-
-/** What the family would see, after our own code has dropped what doesn't belong. */
-function describeQuestion(
-  intent: Intent,
-  asked: AskedItems | null,
-  { text, speaker, previousPerson, shown }: Sentence,
-) {
-  const isAboutShown = asked?.points_back === true && shown.length > 0;
+function describeQuestion(intent: Intent, { speaker, previousPerson }: Sentence) {
   const { person } = findAskedPerson(intent, {
     speaker: findPerson(speaker),
     people,
     previousPersonId: previousPerson ?? undefined,
-    isAboutLastAnswer: isAboutShown,
+    isAboutLastAnswer: previousPerson !== null,
   });
 
-  if (!asked || !person) {
-    return { ...intent, person: person?.name ?? null };
-  }
-
-  const labels = isAboutShown ? shown : asked.items;
-  const picked = savedItems.filter(({ label }) => labels.includes(label));
-  const { scope, rowIds } = chooseRows(text, picked, asked, person.id);
-  const kind = intent.type === "ask_readings" ? "test" : "medicine";
-  const items = savedItems
-    .filter((item) => item.personId === person.id && item.kind === kind)
-    .filter(({ label }) => scope === "all" || rowIds.includes(label))
-    .map(({ label }) => label);
-
-  return { ...intent, ...asked, person: person.name, items };
+  return { type: intent.type, person: person?.name ?? null };
 }

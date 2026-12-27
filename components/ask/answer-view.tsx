@@ -1,5 +1,6 @@
 "use client";
 
+import { AnswerButtons } from "@/components/ask/answer-buttons";
 import { MedicineList } from "@/components/medicines/medicine-list";
 import { NoteRow } from "@/components/calls/note-row";
 import { Icon } from "@/components/ui/icon";
@@ -7,7 +8,7 @@ import { Message } from "@/components/ui/message";
 import { ResultRow } from "@/components/ui/result-row";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
-import type { AskAnswer } from "@/shared/schemas/ask";
+import type { AskAnswer, PersonRows } from "@/shared/schemas/ask";
 
 export function AnswerView({ answer }: { answer: AskAnswer }) {
   const phrases = usePhrases();
@@ -32,23 +33,37 @@ export function AnswerView({ answer }: { answer: AskAnswer }) {
       <p className="title wrap-anywhere" lang={answer.language}>
         {answer.sentence}
       </p>
-      {answer.kind === "medicines" && (
-        <MedicineList medicines={answer.medicines} headingLevel={3} />
-      )}
-      {answer.kind === "notes" && (
+      {answer.isGeneral && <p className="body yn-muted">{phrases.answers.general}</p>}
+      {answer.buttons.length > 0 && <AnswerButtons buttons={answer.buttons} />}
+      {answer.people.map((person) => (
+        <PersonFacts key={person.id} person={person} hasName={answer.people.length > 1} />
+      ))}
+    </section>
+  );
+}
+
+/** What the family saved, word for word, so the answer above can be checked. */
+function PersonFacts({ person, hasName }: { person: PersonRows; hasName: boolean }) {
+  const { name, notes, medicines, results } = person;
+
+  return (
+    <div className="flex flex-col gap-5">
+      {hasName && <h3 className="fact wrap-anywhere">{name}</h3>}
+      {notes.length > 0 && (
         <ul>
-          {answer.notes.map((note) => (
+          {notes.map((note) => (
             <NoteRow key={note.id} note={note} />
           ))}
         </ul>
       )}
-      {answer.kind === "results" && (
+      {medicines.length > 0 && <MedicineList medicines={medicines} headingLevel={3} />}
+      {results.length > 0 && (
         <ul>
-          {answer.results.map(({ id, ...result }) => (
+          {results.map(({ id, ...result }) => (
             <ResultRow key={id} {...result} />
           ))}
         </ul>
       )}
-    </section>
+    </div>
   );
 }

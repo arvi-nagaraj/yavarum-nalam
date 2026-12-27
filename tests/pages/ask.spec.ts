@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { phrases } from "@/shared/phrases/en";
-import { fill } from "@/shared/phrases/fill";
 import { loadPhrases } from "@/server/language/load-phrases";
 import { chooseLanguage } from "@/tests/pages/open-in-language";
 import { addByTyping, startFamily } from "@/tests/pages/start-family";
+
+// What the fake Sarvam says when nothing fits. The fake translation gives the same words back.
+const NOTHING_SAVED = "I can help with what your family has saved.";
 
 test("emergency numbers are one tap away when Ask can't answer", async ({ page }) => {
   await startFamily(page);
@@ -21,7 +23,7 @@ test("emergency numbers are one tap away when Ask can't answer", async ({ page }
 });
 
 test("a spoken question is answered, and misheard words can be changed", async ({ page }) => {
-  const { answers, ask, voice } = phrases;
+  const { ask, voice } = phrases;
   let heardText = "What does Party take?";
   await page.route("**/api/voice", (route) =>
     route.fulfill({ json: { data: { text: heardText } } }),
@@ -45,16 +47,14 @@ test("a spoken question is answered, and misheard words can be changed", async (
   await expect(page.getByRole("textbox")).toHaveValue(heardText);
   await page.getByRole("textbox").fill("What does Paati take?");
   await page.getByRole("button", { name: ask.send, exact: true }).click();
-  await expect(page.getByText(fill(answers.nothingText, { person: "Paati" }))).toBeVisible();
+  await expect(page.getByText(NOTHING_SAVED)).toBeVisible();
 
   heardText = "பாட்டி கீழே விழுந்துட்டாங்க";
   await speak();
   await expect(page.getByRole("link", { name: /112/ })).toBeVisible();
 });
 
-test("the answer is shown and spoken in the chosen language, not the one asked in", async ({
-  page,
-}) => {
+test("an answer to a spoken question is shown and spoken in a Tamil app", async ({ page }) => {
   const inTamil = loadPhrases("ta");
   await page.route("**/api/voice", (route) =>
     route.fulfill({ json: { data: { text: "What does Paati take?" } } }),
@@ -67,8 +67,7 @@ test("the answer is shown and spoken in the chosen language, not the one asked i
   const speech = page.waitForRequest("**/api/speech");
   await page.getByRole("button", { name: inTamil.voice.start }).click();
   await page.getByRole("button", { name: inTamil.voice.stop }).click();
-  const sentence = fill(inTamil.answers.nothingText, { person: "Paati" });
-  await expect(page.getByText(sentence)).toBeVisible();
+  await expect(page.getByText(NOTHING_SAVED)).toBeVisible();
   // A spoken question is answered aloud without another tap.
-  expect((await speech).postDataJSON().text).toContain(sentence);
+  expect((await speech).postDataJSON().text).toContain(NOTHING_SAVED);
 });

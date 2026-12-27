@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Header } from "@/components/ui/header";
 import { VoiceRecorder } from "@/components/voice/voice-recorder";
 import { usePhrases } from "@/hooks/use-phrases";
-import type { ListAnswer, PreviousAnswer } from "@/shared/schemas/ask";
+import type { PersonRows, PreviousAnswer } from "@/shared/schemas/ask";
 
 /** Equal room above and below. A short phone still keeps enough above for the sound bars. */
 const MIDDLE_OF_PAGE =
@@ -117,7 +117,6 @@ export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskS
               key={index}
               turn={turn}
               isLast={turn === lastTurn}
-              readyQuestions={readyQuestions}
               readAloud={readAloud}
               element={turn === lastTurn ? lastTurnElement : undefined}
               onAsk={askNext}
@@ -173,22 +172,17 @@ function createTurn(question: string, wasSpoken: boolean): Turn {
 
 /** A message shows nothing saved, so after one, "that tablet" still means the ones before it. */
 function findPreviousAnswer(turns: Turn[]): PreviousAnswer | undefined {
-  const answers = turns.flatMap(({ state }) =>
-    state.step === "answered" && state.answer.kind !== "message" ? state.answer : [],
-  );
-  const answer = answers.at(-1);
-
-  if (!answer) {
-    return undefined;
-  }
-
-  return { personId: answer.personId, rowIds: listRows(answer).map(({ id }) => id) };
+  return turns
+    .flatMap(({ question, state }) =>
+      state.step === "answered" && state.answer.kind === "answer"
+        ? { question, personId: state.answer.personId, rowIds: listRowIds(state.answer.people) }
+        : [],
+    )
+    .at(-1);
 }
 
-function listRows(answer: ListAnswer) {
-  if (answer.kind === "medicines") {
-    return answer.medicines;
-  }
-
-  return answer.kind === "results" ? answer.results : answer.notes;
+function listRowIds(people: PersonRows[]) {
+  return people.flatMap(({ notes, medicines, results }) =>
+    [...notes, ...medicines, ...results].map(({ id }) => id),
+  );
 }

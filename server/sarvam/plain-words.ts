@@ -6,12 +6,16 @@ import { z } from "zod";
 const PHONE_NUMBER = /\p{N}(?:[\s().-]*\p{N}){6,}/u;
 const LINK = /https?:|www\.|\w\.(?:com|in|org|net|app)\b/i;
 
+export function hasContact(text: string) {
+  return PHONE_NUMBER.test(text) || LINK.test(text);
+}
+
 export function plainWordsSchema(mostLetters: number) {
   return z
     .string()
     .min(1)
     .max(mostLetters)
-    .refine((text) => !PHONE_NUMBER.test(text) && !LINK.test(text), {
+    .refine((text) => !hasContact(text), {
       error: "Leave out phone numbers and links",
     });
 }
