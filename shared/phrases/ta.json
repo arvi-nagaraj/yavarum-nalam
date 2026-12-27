@@ -280,6 +280,7 @@
     "emptyTitle": "இன்னும் டாக்டர்கள் இல்லை",
     "emptyText": "{name} பிரிஸ்கிரிப்ஷன்ல இருக்கிற டாக்டர்கள் இங்க காட்டும்.",
     "callDoctor": "{name} க்கு போன் பண்ணுங்க",
+    "openMap": "Google Maps-ல பாருங்க",
     "addNumber": "நம்பர் சேருங்க",
     "addNumberFor": "{name}-க்கு நம்பர் சேருங்க",
     "changeNumberFor": "{name}-க்கு நம்பர் மாத்துங்க",

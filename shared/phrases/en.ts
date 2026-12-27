@@ -291,6 +291,7 @@ export const phrases = {
     emptyTitle: "No doctors yet",
     emptyText: "The doctors on {name}’s prescriptions will show here.",
     callDoctor: "Call {name}",
+    openMap: "Open in Google Maps",
     addNumber: "Add number",
     addNumberFor: "Add number for {name}",
     changeNumberFor: "Change number for {name}",

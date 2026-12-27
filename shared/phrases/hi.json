@@ -280,6 +280,7 @@
     "emptyTitle": "अभी तक कोई डॉक्टर नहीं",
     "emptyText": "{name} के पर्चे पर मौजूद डॉक्टर यहाँ दिखाई देंगे।",
     "callDoctor": "{name} को कॉल करें",
+    "openMap": "Google Maps में देखें",
     "addNumber": "नंबर जोड़ें",
     "addNumberFor": "{name} के लिए नंबर जोड़ें",
     "changeNumberFor": "{name} के लिए नंबर बदलें",

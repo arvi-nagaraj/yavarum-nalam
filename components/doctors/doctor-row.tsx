@@ -1,8 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import { DoctorPhone } from "@/components/doctors/doctor-phone";
 import { Icon } from "@/components/ui/icon";
-import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
+import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { findPhoneNumber } from "@/server/doctors/find-phone-number";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -12,6 +13,7 @@ type DoctorRowProps = { doctor: Doctor; isAdmin: boolean };
 
 export function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
   const phrases = usePhrases();
+  const placeId = useId();
   const { id, name, specialty, hospital, address, phone } = doctor;
   const numberToCall = phone && findPhoneNumber(phone);
   const place = [hospital, address].filter(Boolean).join(", ");
@@ -33,7 +35,23 @@ export function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
           </a>
         )}
       </div>
-      {place && <p className="body wrap-anywhere">{place}</p>}
+      {place && (
+        <div className="flex items-center gap-1">
+          <p id={placeId} className="body min-w-0 wrap-anywhere">
+            {place}
+          </p>
+          <a
+            href={getMapAddress(place)}
+            target="_blank"
+            rel="noreferrer"
+            className={`${ROUND_BUTTON_CLASSES.plain} ${TIP_ON_LEFT}`}
+            aria-label={phrases.doctors.openMap}
+            aria-describedby={placeId}
+          >
+            <Icon name="place" />
+          </a>
+        </div>
+      )}
       {phone && !isAdmin ? (
         <p className="body">{phone}</p>
       ) : (
@@ -41,4 +59,10 @@ export function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
       )}
     </li>
   );
+}
+
+/** A search, not a pin. Google gets the clinic only, never the doctor, the family or a medicine. */
+function getMapAddress(place: string) {
+  const query = new URLSearchParams({ api: "1", query: place });
+  return `https://www.google.com/maps/search/?${query}`;
 }
