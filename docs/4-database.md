@@ -171,7 +171,7 @@ One row for each pair, such as “Arjun, about Paati”.
 | `owner_id`, `about_id` | person | Yes | Unique pair; cannot be the same person |
 | `calls_them` | text | No | What the owner calls them, such as “Amma”. Used for display. Empty means use their name at home |
 | `relation` | text | No | What they are to the owner, from a fixed list, such as `mother`. Used to find who “Mom” or “my son” is. Never shown |
-| `every_days` | number | No | Empty means “Never” |
+| `every_days` | number | No | Starts as 2 for someone just added. Empty means “Never” |
 | `snoozed_until` | date | No | “Remind me tomorrow” |
 | `reminder` | text | No | Today’s reminder, as Sarvam wrote it. Only its owner can read it |
 | `reminder_made_from` | text | No | A hash of the facts and language behind it, which shows when it must be written again |

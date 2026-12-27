@@ -1,8 +1,7 @@
 "use client";
 
-import { useTransition } from "react";
+import { useId, useTransition } from "react";
 import { Icon } from "@/components/ui/icon";
-import { SelectField } from "@/components/ui/select-field";
 import { usePhrases } from "@/hooks/use-phrases";
 import { changeLanguage } from "@/server/language/language-actions";
 import { languageDetails, LANGUAGES } from "@/shared/languages";
@@ -10,6 +9,7 @@ import { languageDetails, LANGUAGES } from "@/shared/languages";
 /** "header" is the small one on the landing page. */
 export function LanguageSelect({ place }: { place: "header" | "settings" }) {
   const { language, settings, welcome } = usePhrases();
+  const selectId = useId();
   const [isChanging, startChanging] = useTransition();
 
   function change(newLanguage: string) {
@@ -33,7 +33,14 @@ export function LanguageSelect({ place }: { place: "header" | "settings" }) {
   };
 
   return place === "settings" ? (
-    <SelectField label={settings.language} {...selectProps} />
+    <div className="yn-split flex-wrap border-b border-line py-2">
+      <label htmlFor={selectId} className="body-strong">
+        {settings.language}
+      </label>
+      <span className="yn-field ml-auto flex-none">
+        <select id={selectId} className="body" {...selectProps} />
+      </span>
+    </div>
   ) : (
     <span className="relative inline-flex items-center">
       <select

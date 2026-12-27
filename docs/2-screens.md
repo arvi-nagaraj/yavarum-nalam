@@ -24,7 +24,7 @@ The app has moved on from these pictures. The assistant is called Nalam AI, and 
 
 ![Screens 7 to 11: Home with a text box, listening, medicines answer, BP answer, nothing recorded](pictures/ask.png)
 
-A new person sees “Get started” on Home: add your family, add a prescription, ask Nalam AI, choose who to call, and invite your family. Someone who joined by invite sees only asking and calling. A step is ticked from what is saved, and only the next step is open. The list goes when every step is done, or when it is closed. Closing it, and having asked a question, are remembered on that phone or laptop only. Adding the first people, and joining, both open Home.
+A new person sees “Get started” on Home: add your family, add a prescription, ask Nalam AI, and invite your family. Someone who joined by invite sees only asking. A step is ticked from what is saved, and only the next step is open. The list goes when every step is done, or when it is closed. Closing it, and having asked a question, are remembered on that phone or laptop only. Adding the first people, and joining, both open Home.
 
 An answer starts with Sarvam’s sentence, then one button for the next step, such as “Call Dr. Kumar”, then the saved facts it came from. A link from outside only fills the question box, and nothing is sent until someone taps. A saved prescription or report lists its confirmed facts beside the photo.
 
@@ -38,7 +38,7 @@ Screens 12 and 13. The reminder is on Home first (screen 7). Screen 12 shows the
 
 **This part has changed, and is drawn in [Call reminders](https://claude.ai/artifact/TwznpudEbBoi6aNyjAU6jB).** The app has version 3B, with icons only:
 
-1. Home asks “Who do you want to call?” until someone is chosen. Settings has a list for each person, from “Never” to “Every 2 weeks”, and “Pause all”. A calendar icon adds a repeating 6 PM event to the phone’s own calendar, which says only “Call Paati”.
+1. Someone just added is called every 2 days. Settings changes that for each person, from “Never” to “Every 2 weeks”, and shows “Pause all reminders” when there are two or more. If everyone is on “Never”, Home asks “Who do you want to call?”. “Add to my calendar, 6 PM” adds a repeating 6 PM event to the phone’s own calendar, which says only “Call Paati”.
 2. When a call is due, Home shows the person’s name, a reminder written by Sarvam, and three round icons: call, “I called”, and “Remind me tomorrow”. A laptop shows the names of the icons as tooltips, and the phone number in place of the call icon. Screen readers read the names.
 3. “I called” saves the call, with Undo. Then “How was the call?” takes a spoken or typed note, which is checked before it is saved. It can be skipped.
 4. The family reads notes on the person’s Health tab, and Ask uses them for “How has Paati been?”.

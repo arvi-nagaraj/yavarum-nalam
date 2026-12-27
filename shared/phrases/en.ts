@@ -211,7 +211,6 @@ export const phrases = {
       family: "Add your family",
       joined: "Join your family",
       paper: "Add a prescription",
-      call: "Choose who to call",
       invite: "Invite your family",
     },
   },
@@ -241,9 +240,8 @@ export const phrases = {
   calls: {
     whoToCall: "Who do you want to call?",
     remindTitle: "Remind me to call",
-    aboutReminders: "About reminders",
-    remindText:
-      "Home shows who to call. To get a reminder at 6 PM too, tap the calendar beside a name.",
+    remindersTitle: "Call reminders",
+    remindText: "On the day, we remind you to call.",
     gaps: {
       never: "Never",
       days2: "Every 2 days",
@@ -252,9 +250,9 @@ export const phrases = {
       days7: "Every week",
       days14: "Every 2 weeks",
     },
-    addToCalendar: "Add {name} to my calendar",
+    addToCalendar: "Add to my calendar, 6 PM",
     calendarTitle: "Call {name}",
-    pauseAll: "Pause all",
+    pauseAll: "Pause all reminders",
     writing: "Nalam AI is writing your reminder",
     call: "Call {name}",
     called: "I called {name}",
@@ -446,7 +444,7 @@ export const phrases = {
   },
   settings: {
     language: "Language",
-    signedInAs: "Signed in as {name}",
+    account: "Your account",
     signOut: "Sign out",
     signOutQuestion: "Do you want to sign out?",
     staySignedIn: "Stay signed in",

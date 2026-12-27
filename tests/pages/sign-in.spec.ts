@@ -2,7 +2,6 @@ import { expect, test, type BrowserContext } from "@playwright/test";
 import { loadPhrases } from "@/server/language/load-phrases";
 import { languageDetails } from "@/shared/languages";
 import { phrases } from "@/shared/phrases/en";
-import { fill } from "@/shared/phrases/fill";
 import { signInAsPriya } from "@/tests/pages/sign-in-as-priya";
 import { addByTyping, startFamily } from "@/tests/pages/start-family";
 
@@ -42,7 +41,7 @@ test("signing in shows the person's name, and signing out ends it", async ({ pag
   await signInAsPriya(page);
   await expect(page).toHaveURL("/setup");
   await page.goto("/settings");
-  await expect(page.getByText(fill(settings.signedInAs, { name: "Priya R" }))).toBeVisible();
+  await expect(page.getByRole("main").getByText("Priya R")).toBeVisible();
 
   await page.getByRole("button", { name: settings.signOut }).click();
   await expect(page).toHaveURL("/");

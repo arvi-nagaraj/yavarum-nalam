@@ -13,7 +13,6 @@ import { reopenStartList } from "@/server/home/start-actions";
 import { hasChoice } from "@/server/home/start-choices";
 import { createTitle } from "@/server/language/create-title";
 import { getPhrases } from "@/server/language/get-phrases";
-import { fill } from "@/shared/phrases/fill";
 
 export const generateMetadata = createTitle("settings");
 
@@ -65,8 +64,13 @@ async function SignedInPerson() {
           </button>
         </form>
       )}
-      <p className="body">{fill(settings.signedInAs, { name })}</p>
-      <SignOutButton warning={user.isAnonymous ? warning : undefined} />
+      <section className="pt-4">
+        <h2 className="fact">{settings.account}</h2>
+        <div className="yn-split flex-wrap border-b border-line py-2">
+          <p className="body min-w-0 wrap-anywhere">{name}</p>
+          <SignOutButton warning={user.isAnonymous ? warning : undefined} />
+        </div>
+      </section>
     </>
   );
 }

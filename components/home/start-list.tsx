@@ -102,7 +102,7 @@ function NextStep({ name, myId, question }: NextStepProps) {
 }
 
 function StepButton({ name, myId, question }: NextStepProps) {
-  const { ask, check, family } = usePhrases();
+  const { ask, family } = usePhrases();
 
   switch (name) {
     case "paper":
@@ -121,8 +121,6 @@ function StepButton({ name, myId, question }: NextStepProps) {
           {ask.send}
         </ButtonLink>
       );
-    case "call":
-      return <ButtonLink href={getStepPath(name, myId)}>{check.choose}</ButtonLink>;
     case "invite":
       return (
         <ButtonLink icon="share" href={getStepPath(name, myId)}>
@@ -145,7 +143,6 @@ function getStepPath(name: StartStepName, myId: string) {
     joined: "/family",
     paper: `/people/${myId}/records`,
     ask: "/ask",
-    call: "/settings",
     invite: "/family",
   }[name];
 }

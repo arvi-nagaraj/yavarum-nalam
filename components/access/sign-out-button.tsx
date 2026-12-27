@@ -28,14 +28,14 @@ export function SignOutButton({ warning }: SignOutButtonProps) {
   if (!warning) {
     return (
       <form action={leave}>
-        <SubmitButton look="second">{settings.signOut}</SubmitButton>
+        <SubmitButton look="link">{settings.signOut}</SubmitButton>
       </form>
     );
   }
 
   return (
     <div>
-      <Button look="second" onClick={() => dialog.current?.showModal()}>
+      <Button look="link" onClick={() => dialog.current?.showModal()}>
         {settings.signOut}
       </Button>
       <QuestionDialog element={dialog} question={settings.signOutQuestion}>

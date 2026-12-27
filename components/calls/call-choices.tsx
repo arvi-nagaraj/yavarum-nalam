@@ -3,8 +3,6 @@
 import { useId, useState, useTransition } from "react";
 import { Choice } from "@/components/ui/choice";
 import { Icon } from "@/components/ui/icon";
-import { InfoTip } from "@/components/ui/info-tip";
-import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
 import { changeCallGap, pauseReminders } from "@/server/calls/call-actions";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -27,9 +25,9 @@ export function CallChoices({ people, isPaused }: CallChoicesProps) {
 
   return (
     <section className="flex flex-col gap-2 pt-4">
-      <div className="flex items-center">
-        <h2 className="fact">{calls.remindTitle}</h2>
-        <InfoTip label={calls.aboutReminders} text={calls.remindText} />
+      <div>
+        <h2 className="fact">{calls.remindersTitle}</h2>
+        <p className="body yn-muted">{calls.remindText}</p>
       </div>
       <ul>
         {people.map(({ id, name, everyDays }) => (
@@ -43,17 +41,20 @@ export function CallChoices({ people, isPaused }: CallChoicesProps) {
           />
         ))}
       </ul>
-      <Choice
-        type="checkbox"
-        checked={isPaused}
-        disabled={isSaving}
-        onChange={(event) => {
-          const { checked } = event.target;
-          save(() => pauseReminders(checked));
-        }}
-      >
-        {calls.pauseAll}
-      </Choice>
+      {/* With one person, Never does the same. Once paused, it stays, so it can be undone. */}
+      {(people.length > 1 || isPaused) && (
+        <Choice
+          type="checkbox"
+          checked={isPaused}
+          disabled={isSaving}
+          onChange={(event) => {
+            const { checked } = event.target;
+            save(() => pauseReminders(checked));
+          }}
+        >
+          {calls.pauseAll}
+        </Choice>
+      )}
       <div aria-live="polite">{hasFailed && <p className="body-strong">{calls.failed}</p>}</div>
     </section>
   );
@@ -70,15 +71,14 @@ type PersonChoiceProps = {
 function PersonChoice({ id, name, everyDays, isSaving, onChange }: PersonChoiceProps) {
   const { calls } = usePhrases();
   const selectId = useId();
-  const calendarLabel = fill(calls.addToCalendar, { name });
 
   return (
-    <li className="yn-split flex-wrap border-b border-line py-2">
-      <label htmlFor={selectId} className="fact min-w-0 wrap-anywhere">
-        {name}
-      </label>
-      <span className="ml-auto flex flex-none items-center gap-2">
-        <span className="yn-field">
+    <li className="flex flex-col border-b border-line py-2">
+      <div className="yn-split flex-wrap">
+        <label htmlFor={selectId} className="body-strong min-w-0 wrap-anywhere">
+          {fill(calls.call, { name })}
+        </label>
+        <span className="yn-field ml-auto flex-none">
           <select
             id={selectId}
             className="body"
@@ -94,19 +94,17 @@ function PersonChoice({ id, name, everyDays, isSaving, onChange }: PersonChoiceP
             ))}
           </select>
         </span>
-        {/* The empty place keeps every list in line. */}
-        <span className="flex size-(--tap-min) flex-none">
-          {everyDays && (
-            <a
-              href={`/api/calendar/${id}`}
-              aria-label={calendarLabel}
-              className={`${ROUND_BUTTON_CLASSES.plain} ${TIP_ON_LEFT}`}
-            >
-              <Icon name="calendar" />
-            </a>
-          )}
-        </span>
-      </span>
+      </div>
+      {everyDays && (
+        <a
+          href={`/api/calendar/${id}`}
+          aria-label={`${calls.addToCalendar}, ${name}`}
+          className="body-strong flex min-h-tap-main items-center gap-3 self-start text-action no-underline"
+        >
+          <Icon name="calendar" size={22} />
+          {calls.addToCalendar}
+        </a>
+      )}
     </li>
   );
 }

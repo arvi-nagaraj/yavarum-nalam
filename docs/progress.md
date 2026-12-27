@@ -124,6 +124,7 @@ Newest first. One line for each finished piece of work.
 
 | Date | Done |
 | --- | --- |
+| Dec 27 | Settings reads one way: what it is on the left, the choice on the right, with words beside the calendar icon. Someone just added is called every 2 days, so “Choose who to call” left the first steps |
 | Dec 27 | Nalam AI is told to be gentle and straight to the point, with no greetings or filler. 23 phrases in the app are kinder, in all four languages |
 | Dec 27 | Call reminders sound like family, not a form, and no longer borrow facts from the examples in our instructions. Nalam AI drops only the sentence that breaks a rule, instead of the whole answer |
 | Dec 27 | Home shows a new person what to do first: a “Get started” list that ticks itself, with one big button for the next step. Someone who joined by invite sees a shorter list. Settings can bring a closed list back |

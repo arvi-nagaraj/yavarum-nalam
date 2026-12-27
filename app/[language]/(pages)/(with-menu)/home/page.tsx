@@ -62,7 +62,6 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
     ...family,
     hasSavedPaper: saved.length > 0,
     hasAsked: await hasChoice("asked", family.me.id),
-    hasChosenCalls: plan.isPaused || plan.people.some(({ everyDays }) => everyDays !== null),
   });
   const nextStep = steps.find(({ isDone }) => !isDone);
   const isStarting = nextStep !== undefined && !(await hasChoice("closed", family.me.id));
@@ -74,9 +73,7 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
     />
   );
   const hasSavedNote = note === "saved";
-  // The list of first steps asks the same thing.
   const canChoose =
-    !isStarting &&
     !plan.isPaused &&
     plan.people.length > 0 &&
     plan.people.every(({ everyDays }) => everyDays === null);

@@ -3,7 +3,7 @@
 
 import type { FamilyMember } from "@/server/family/get-family";
 
-export type StartStepName = "family" | "joined" | "paper" | "ask" | "call" | "invite";
+export type StartStepName = "family" | "joined" | "paper" | "ask" | "invite";
 export type StartStep = { name: StartStepName; isDone: boolean };
 
 type Progress = {
@@ -11,25 +11,21 @@ type Progress = {
   people: FamilyMember[];
   hasSavedPaper: boolean;
   hasAsked: boolean;
-  /** They chose how often to call someone, or paused every reminder. */
-  hasChosenCalls: boolean;
 };
 
 export function listStartSteps(progress: Progress): StartStep[] {
-  const { me, people, hasSavedPaper, hasAsked, hasChosenCalls } = progress;
+  const { me, people, hasSavedPaper, hasAsked } = progress;
   const others = people.filter(({ isMe }) => !isMe);
   const ask: StartStep = { name: "ask", isDone: hasAsked };
-  const call: StartStep = { name: "call", isDone: hasChosenCalls };
 
   if (!me.isAdmin) {
-    return [{ name: "joined", isDone: true }, ask, call];
+    return [{ name: "joined", isDone: true }, ask];
   }
 
   return [
     { name: "family", isDone: others.length > 0 },
     { name: "paper", isDone: hasSavedPaper },
     ask,
-    call,
     {
       name: "invite",
       isDone: others.some(({ hasJoined, hasLiveInvite }) => hasJoined || hasLiveInvite),
