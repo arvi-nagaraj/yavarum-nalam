@@ -17,16 +17,17 @@ import {
   parseLetter,
   requestLetter,
   type LetterFacts,
+  type WrittenLetter,
 } from "@/server/sarvam/request-letter";
 import { requestSpokenTranslation } from "@/server/sarvam/request-spoken-translation";
 import { getToday } from "@/shared/format-date";
 import type { Language } from "@/shared/languages";
 
 /** Raise it when the instructions change, so every letter is written again. */
-const RULES_VERSION = 2;
+const RULES_VERSION = 3;
 const FEWEST_NOTES = 2;
-/** A big family's week still makes one short letter. */
-const MOST_NOTES = 20;
+/** A big family's week still makes one short letter, about those heard from last. */
+const MOST_PEOPLE = 6;
 
 const WEEKDAY = new Intl.DateTimeFormat("en-IN", { weekday: "long", timeZone: "UTC" });
 
@@ -95,11 +96,9 @@ export async function writeLetter() {
   return { isWritten: written !== null };
 }
 
-type LetterForm = { paragraphs: string[]; callNext: string; whatToAsk: string };
-
 /** One paragraph at a time, so none can be lost or joined to the next. */
-async function translateLetter(form: LetterForm, language: Language) {
-  const paragraphs = [...form.paragraphs, form.whatToAsk];
+async function translateLetter(form: WrittenLetter, language: Language) {
+  const paragraphs = [...form.paragraphs.map(({ text }) => text), form.whatToAsk];
   const translated = await Promise.all(
     paragraphs.map((paragraph) => requestSpokenTranslation(paragraph, language)),
   );
@@ -120,7 +119,6 @@ function collectWeek({ me, people, isSample }: Family, calls: Call[]): LetterWee
     .filter(({ about_id: aboutId }) => aboutId !== me.id)
     .filter(({ about_id: aboutId }) => people.some(({ id }) => id === aboutId))
     .filter((call) => call.note && isInLetterWeek(call.called_on, date))
-    .slice(0, MOST_NOTES)
     // The same order every time, or two notes from one day could look like a change.
     .toSorted((first, second) =>
       `${first.called_on} ${first.id}`.localeCompare(`${second.called_on} ${second.id}`),
@@ -131,7 +129,12 @@ function collectWeek({ me, people, isSample }: Family, calls: Call[]): LetterWee
   }
 
   const inNotes = people
-    .filter(({ id }) => notes.some(({ about_id: aboutId }) => aboutId === id))
+    .flatMap((person) => {
+      const newest = notes.findLast(({ about_id: aboutId }) => aboutId === person.id);
+      return newest ? [{ ...person, heardOn: newest.called_on }] : [];
+    })
+    .toSorted((first, second) => second.heardOn.localeCompare(first.heardOn))
+    .slice(0, MOST_PEOPLE)
     .map((person, index) => ({ ...person, label: `P${index + 1}` }));
   const findName = (personId: string) =>
     people.find(({ id }) => id === personId)?.name ?? "a relative";
