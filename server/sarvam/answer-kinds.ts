@@ -49,7 +49,7 @@ export const ANSWER_KINDS = {
   results: {
     means: "what a test result was",
     rows: ["tests"],
-    say: "Give the result asked for, with its test and date.",
+    say: "Give the result asked for, with its test and date. If that test isn't there, say gently that it isn't saved yet, and that they can add the report that has it.",
     button: null,
   },
   is_result_fine: {
@@ -104,7 +104,7 @@ export const ANSWER_KINDS = {
   small_talk: {
     means: "a greeting, thanks, unclear words, or anything not about the family",
     rows: [],
-    say: "Reply kindly in a few words. If it isn't about the family, say that you only know about the family. Then offer one thing: how someone is, their medicines, or their test results.",
+    say: "Reply kindly in a few words. If it isn't about the family, say gently that you only know about the family. Then offer one thing you can tell them: how someone is, their medicines, or their test results. Never say what is or isn't saved, or whether there is news.",
     button: null,
   },
 } satisfies Record<string, AnswerKind>;

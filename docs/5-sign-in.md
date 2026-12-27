@@ -190,7 +190,7 @@ The publishable key is visible to anyone, and anyone can create an anonymous log
 | --- | --- | --- |
 | `not_signed_in` | Please sign in to continue | Sign-in page, then back to where they were |
 | `no_family` | You are not in a family yet | Start one, or ask for a link |
-| `invite_invalid` | This link has already been used or has expired | Ask Priya for a new one |
+| `invite_invalid` | Sorry, this link doesn’t work any more | Ask Priya for a new one |
 | `already_in_family` | You are already in a family | Go to Home |
 | `not_allowed` | Only Priya can do this | Ask Priya |
 | `disconnected` | This phone is no longer connected | Ask Priya for a new link |

@@ -138,6 +138,8 @@ export function keepChosen(people: PersonFacts[], { kind, show, time_of_day: tim
 
   return people.map((person) => ({
     ...person,
+    // Asked only "hi", Sarvam once said there was no news of anyone, because their notes are left out.
+    last_call: kind === "how_someone_is" ? person.last_call : null,
     notes: pick("notes", person.notes),
     medicines: pick("medicines", person.medicines).filter(
       ({ taken }) => !time || taken.includes(time),

@@ -47,7 +47,18 @@ export type AnswerFacts = {
 };
 
 export async function requestAnswer(kind: AnswerKindName, facts: AnswerFacts, problem?: string) {
-  return callChat(buildInstructions(kind, problem), JSON.stringify(facts), {
+  // Given empty lists, Sarvam once told a worried grandchild that nothing was noted about Paati.
+  const people =
+    ANSWER_KINDS[kind].rows.length > 0
+      ? facts.people
+      : facts.people.map(({ id, name, relation_to_asker, is_asker }) => ({
+          id,
+          name,
+          relation_to_asker,
+          is_asker,
+        }));
+
+  return callChat(buildInstructions(kind, problem), JSON.stringify({ ...facts, people }), {
     name: "family_answer",
     schema: answerFormSchema,
     effort: "medium",
@@ -64,6 +75,13 @@ function buildInstructions(kind: AnswerKindName, problem?: string) {
     `What to say: ${ANSWER_KINDS[kind].say}`,
     "next_questions: 2 short questions the asker may have next about these people's calls, medicines",
     "or results, which the records could answer. A medicine has no result. Use the person's and the medicine's names in them, never ids or blanks.",
+    "",
+    "Tone: gentle and caring, as to someone you love, and straight to the point.",
+    "- Answer in the first sentence. No greeting, no asking how the asker is, no praise, no filler.",
+    "- Never blunt, cold, impatient or blaming, even if the question is rude or asked again. Never make",
+    "  the asker feel bad for not calling, not knowing or not saving something.",
+    "- When something isn't saved, or a doctor must say, tell them so gently, with what they can do next.",
+    "- Never sound like a form or a machine.",
     "",
     "Blanks. You don't know doses, times or results, so write a blank and the app fills it in:",
     "- {M1} is medicine M1, with its strength, what it is for and any caution. So never write what a",

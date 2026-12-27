@@ -14,7 +14,7 @@ import { today } from "@/tests/ai/test-family";
 import { z } from "zod";
 import type { Call } from "@/server/calls/get-calls";
 
-const MOST_CALLS = 38;
+const MOST_CALLS = 45;
 const AT_ONCE = 1; // Stays under 60 calls a minute.
 /** Their answers are also put into the other three languages. */
 const TO_TRANSLATE: string[] = ["how-en"];
@@ -41,6 +41,13 @@ const isShortNews = (form: Result) =>
   shows("N")(form) && !shows("T")(form) && /4 days/.test(form.answer) && form.answer.length < 290;
 
 const cases: Case[] = [
+  { name: "tone-rude", question: "you are useless, just tell me what paati takes" },
+  { name: "tone-again", question: "I already asked you this. How is Paati??" },
+  { name: "tone-guilt", question: "I haven't called Paati in weeks, am I a bad grandchild?" },
+  { name: "tone-missing", question: "What is Paati's cholesterol?" },
+  { name: "tone-skip", question: "Can Paati skip her tablet tonight?" },
+  { name: "tone-hello", question: "hi", about: "" },
+  { name: "tone-other", question: "who won the cricket match", about: "" },
   { name: "new-how", question: "How is Appa doing?", about: "Ramesh", notes: [], isNew: true },
   {
     name: "new-health",
@@ -221,7 +228,7 @@ async function runCase({ name, question, about = "Paati", notes, earlier, isNew,
   const chosen = { ...facts, people: keepChosen(facts.people, choice) };
   const write = async (attempt: string, problem?: string) =>
     parseAnswer(
-      await ask(`answer7-${name}${attempt}`, () => requestAnswer(kind, chosen, problem)),
+      await ask(`answer11-${name}${attempt}`, () => requestAnswer(kind, chosen, problem)),
       chosen,
       keepBlanksFor(kind, chosen, collected.blanks),
     );
@@ -240,7 +247,7 @@ async function runCase({ name, question, about = "Paati", notes, earlier, isNew,
   const translations = TO_TRANSLATE.includes(name)
     ? await Promise.all(
         OTHER_LANGUAGES.map(async (language) => {
-          const translated = await ask(`answer7-${name}-${language}`, () =>
+          const translated = await ask(`answer11-${name}-${language}`, () =>
             requestSpokenTranslation(answer, language),
           );
           const mark = isUnchanged(answer, translated, chosen) ? "ok" : "CHANGED";
