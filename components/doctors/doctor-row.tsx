@@ -36,7 +36,8 @@ export function DoctorRow({ doctor, isAdmin }: DoctorRowProps) {
         )}
       </div>
       {place && (
-        <div className="flex items-center gap-1">
+        // The tap area is taller than one line, so without this a laptop shows uneven gaps.
+        <div className="laptop:-my-2 flex items-center gap-2">
           <p id={placeId} className="body min-w-0 wrap-anywhere">
             {place}
           </p>
