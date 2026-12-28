@@ -4,8 +4,9 @@
 import type { Phrases } from "@/shared/phrases/phrases";
 import { useState } from "react";
 import { useIsReady } from "@/hooks/use-is-ready";
-import { useRecorder } from "@/hooks/use-recorder";
+import { useRecorder, WARNING_SECONDS } from "@/hooks/use-recorder";
 import { usePhrases } from "@/hooks/use-phrases";
+import { fill } from "@/shared/phrases/fill";
 import { heardSpeechSchema } from "@/shared/schemas/voice";
 import { sendToApi } from "@/shared/send-to-api";
 
@@ -22,6 +23,7 @@ export function useSpeech(onHeard: (text: string) => void) {
     onProblem: setProblem,
   });
   const isRecording = recorder.step === "recording";
+  const isBusy = isHearing || recorder.step === "asking";
 
   async function hear(recording: Blob) {
     setIsHearing(true);
@@ -38,6 +40,11 @@ export function useSpeech(onHeard: (text: string) => void) {
   }
 
   function startOrStop() {
+    // The button only looks switched off then. If it were, it would lose the keyboard's place.
+    if (isBusy) {
+      return;
+    }
+
     if (isRecording) {
       recorder.stop();
     } else {
@@ -51,9 +58,18 @@ export function useSpeech(onHeard: (text: string) => void) {
     isRecording,
     isHearing,
     isAsking: recorder.step === "asking",
-    canTap: isReady && !isHearing && recorder.step !== "asking",
+    /** Waiting for the microphone, or for the words. */
+    isBusy,
     isTooQuiet: recorder.isTooQuiet,
     levels: recorder.levels,
+    /** Changes every second, so it is only for the eyes. */
+    secondsLeft:
+      recorder.secondsLeft === null
+        ? null
+        : fill(voice.secondsLeft, { seconds: recorder.secondsLeft }),
+    /** The same words until the end, so a screen reader says them once. */
+    timeWarning:
+      recorder.secondsLeft === null ? null : fill(voice.secondsLeft, { seconds: WARNING_SECONDS }),
     problem: problem && voice.problems[problem],
     status: getStatus(recorder.step, isHearing, voice),
     startOrStop,

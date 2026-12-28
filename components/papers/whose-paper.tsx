@@ -5,6 +5,7 @@ import { isOtherName, type PaperReview, type PersonChoice } from "@/components/p
 import { SelectField } from "@/components/ui/select-field";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
+import { nameApart } from "@/shared/phrases/name-apart";
 import { removeTitle } from "@/shared/remove-title";
 
 type WhosePaperProps = {
@@ -19,6 +20,7 @@ export function WhosePaper({ review, people, onChoose }: WhosePaperProps) {
   const { patientName, personId } = review;
   const person = people.find(({ id }) => id === personId);
   const nameOnPaper = removeTitle(patientName);
+  const names = nameApart(people, phrases);
 
   return (
     <div className="flex flex-col gap-2">
@@ -30,9 +32,9 @@ export function WhosePaper({ review, people, onChoose }: WhosePaperProps) {
         <option value="" disabled>
           {check.choose}
         </option>
-        {people.map(({ id, name }) => (
+        {people.map(({ id }, index) => (
           <option key={id} value={id}>
-            {name}
+            {names[index]}
           </option>
         ))}
       </SelectField>

@@ -262,6 +262,30 @@ describe("saving a prescription", () => {
 });
 
 describe("the newest medicines", () => {
+  it("give both lines when one prescription lists a medicine twice", async () => {
+    const family = await createFamily();
+    const metformin = (strength: string, time: string) => ({
+      name: "Metformin",
+      strength,
+      times: [time],
+    });
+    const older = [metformin("250 mg", "noon")];
+    const newer = [metformin("1000 mg", "night"), metformin("500 mg", "morning")];
+    await savePrescription(family, { medicines: older, new_doctor: DR_KUMAR });
+    const doctorId = await findDoctorId(family.admin);
+    await savePrescription(family, {
+      medicines: newer,
+      doctor_id: doctorId,
+      document_date: daysAgo(2),
+    });
+
+    expect(await readMedicines(family.admin)).toMatchObject([
+      { strength: "1000 mg", is_on_latest: true },
+      { strength: "500 mg", is_on_latest: true },
+    ]);
+    expect(await readMedicines((await createFamily()).admin)).toEqual([]);
+  });
+
   it("replace an old dose, and mark one that was left out", async () => {
     const family = await createFamily();
     await savePrescription(family, {

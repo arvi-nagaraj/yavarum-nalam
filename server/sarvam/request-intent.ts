@@ -28,7 +28,9 @@ export async function requestIntent(question: IntentQuestion, problem?: string) 
     })),
     last_answer_person: previousPersonId ? getPersonLabel(people, previousPersonId) : null,
   });
-  return callChat(buildInstructions(problem), text, {
+  const hasOwnWords = people.some(({ name }) => speaker.callsThem?.[name]);
+
+  return callChat(buildInstructions(hasOwnWords, problem), text, {
     name: "question",
     schema: intentSchema,
     effort: "medium",
@@ -41,7 +43,7 @@ export function getPersonLabel(people: { id: string }[], personId: string) {
   return `P${people.findIndex(({ id }) => id === personId) + 1}`;
 }
 
-function buildInstructions(problem?: string) {
+function buildInstructions(hasOwnWords: boolean, problem?: string) {
   return [
     "You sort what a family member says to an app that keeps the family's health records.",
     "The text may be in Tamil, Kannada, Hindi, English or a mix.",
@@ -53,7 +55,9 @@ function buildInstructions(problem?: string) {
     '- "ask_appointments": a coming doctor visit. "Is he seeing the dentist soon?"',
     '- "ask_recent_news": how a person has been. "Any update on him?"',
     '- "ask_emergency": someone may need urgent help now, however it is said: a fall, fainting, chest',
-    "  pain, trouble breathing, heavy bleeding, a fit, or not waking up. The numbers are shown, so",
+    "  pain, trouble breathing, heavy bleeding, a fit, not waking up, sudden weakness on one side,",
+    "  slurred speech, poison, too many tablets or someone else's tablets taken by mistake, or",
+    "  someone who wants to hurt themselves or to die. The numbers are shown, so",
     "  choose this if in doubt about someone's health. Not for something long over, and not when",
     '  nobody is unwell. "He is unconscious, get help!"',
     '- "ask_advice": wants a medical opinion: whether something is safe, allowed, right, enough or',
@@ -67,7 +71,15 @@ function buildInstructions(problem?: string) {
     '- "unknown": anything else, such as the weather, or unclear speech. "Who won the match?"',
     "",
     "Now say who the text is about:",
-    'person_words: copy the words for that person from the text, such as "அம்மாவுக்கு". Null if none.',
+    'person_words: copy the words for each person from the text, such as ["அம்மாவுக்கு"]. Two people',
+    '  named are two: ["Appa", "Paati"]. [] if none.',
+    ...(hasOwnWords
+      ? [
+          "own_word: the speaker_calls_them in family that is the same word as one in person_words, even",
+          '  in another alphabet: "அம்மாவுக்கு" is Amma. Copy it from family, in its letters. Null if none',
+          "  is the same word. It changes nothing below: a family word still has its relation.",
+        ]
+      : ["own_word: null."]),
     "named_by: how those words name the person.",
     '- "relation": a family word in any language, such as Amma, माँ, ಅಜ್ಜಿ, Dad or "my wife".',
     '- "name": a name, in any spelling or alphabet. A doctor is never the person.',
@@ -77,7 +89,8 @@ function buildInstructions(problem?: string) {
     "relation: for a family word, what it means in general: Amma and माँ are mother, Paati and दादी are",
     "grandmother. Never what someone in the family list is. Null if the word is not in the choices.",
     "people: the ids in family whose name, full_name or speaker_calls_them fits person_words, in any",
-    "spelling, alphabet or word ending. All of them if several fit. [] if none fits. Never guess.",
+    "spelling, alphabet or word ending. All of them if several fit or several are named. [] if none",
+    "fits. Never guess.",
     "sure: false if the text is unclear or two types fit equally well.",
     "",
     "Return JSON only. Never answer the question.",

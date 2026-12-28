@@ -57,3 +57,51 @@ it("offers no next question that the records can't answer", () => {
 
   expect(keepSafeQuestions(questions, facts)).toEqual(["When does Paati take Amlodipine?"]);
 });
+
+it.each([
+  "It's okay to skip {M1} today.",
+  "Give her {M1} now.",
+  "She no longer takes {M1}.",
+  "She doesn't need {M1}.",
+  "Paati takes 2 tablets of {M1}.",
+  "Paati takes two tablets of {M1}.",
+  "Paati takes {M1} three times a day.",
+  "Paati takes {M1} in the morning and at night.",
+  "That looks good.",
+])("refuses advice, an amount or a wrong time: %s", (answer) => {
+  expect(isAllowed(answer)).toBe(false);
+});
+
+it.each([
+  "Ask Dr. Kumar whether Paati should still take {M1}.",
+  "Paati takes {M1}. Please ask Dr. Kumar before you change it.",
+  "A doctor should say what to give her.",
+  "Give her a call today.",
+])("allows what leaves the choice to a doctor: %s", (answer) => {
+  expect(isAllowed(answer)).toBe(true);
+});
+
+it("tells Amma and Ammamma apart", () => {
+  const people = [
+    createPerson("Amma", "Amlodipine", "M1"),
+    createPerson("Ammamma", "Metformin", "M2"),
+  ];
+  const check = (answer: string) =>
+    parseAnswer(JSON.stringify({ answer, next_questions: [] }), { ...facts, people }, blanks)
+      .success;
+
+  expect(check("Amma takes {M1} and Ammamma takes {M2}.")).toBe(true);
+  expect(check("Ammamma takes {M1}.")).toBe(false);
+  expect(check("Amma takes {M2} and Ammamma takes {M1}.")).toBe(false);
+});
+
+it("gives both doses when one name stands for two", () => {
+  const paati = createPerson("Paati", "Metformin", "M1");
+  const [morning] = paati.medicines;
+  const people = [{ ...paati, medicines: [morning, { ...morning, id: "M2", taken: ["night"] }] }];
+  const reply = JSON.stringify({ answer: "Paati takes Metformin.", next_questions: [] });
+
+  expect(parseAnswer(reply, { ...facts, people }, blanks).data?.answer).toBe(
+    "Paati takes {M1} and {M2}.",
+  );
+});

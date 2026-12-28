@@ -35,12 +35,14 @@ export function VoiceRecorder({ onHeard, onTypeInstead, children }: VoiceRecorde
       <div aria-live="polite" className="flex flex-col items-center gap-3">
         {speech.isTooQuiet && <p className="body">{voice.tooQuiet}</p>}
         {speech.problem && <p className="body-strong">{speech.problem}</p>}
+        <p className="sr-only">{speech.timeWarning}</p>
       </div>
       <button
         type="button"
         className="yn-ask"
         aria-label={isRecording ? voice.stop : voice.start}
-        disabled={!speech.canTap}
+        disabled={!speech.isReady}
+        aria-disabled={speech.isBusy}
         onClick={speech.startOrStop}
       >
         {speech.isHearing ? (
@@ -54,6 +56,11 @@ export function VoiceRecorder({ onHeard, onTypeInstead, children }: VoiceRecorde
         <p className="body-strong" role="status">
           {speech.status}
         </p>
+        {speech.secondsLeft && (
+          <p aria-hidden="true" className="fact">
+            {speech.secondsLeft}
+          </p>
+        )}
         {/* Beside the words, so they stay in the middle under the microphone. */}
         {isIdle && (
           <div className="absolute top-1/2 left-full -translate-y-1/2">

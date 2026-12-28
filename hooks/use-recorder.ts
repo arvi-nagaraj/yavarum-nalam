@@ -10,6 +10,8 @@ const SOUND_TYPES = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=op
 const LEVEL_EVERY_MILLISECONDS = 100;
 const QUIET_AFTER_MILLISECONDS = 3_000;
 const QUIET_LEVEL = 0.02;
+/** Long enough to finish a sentence once the seconds show. */
+export const WARNING_SECONDS = 10;
 export const LEVEL_COUNT = 24;
 
 const NO_LEVELS: number[] = Array(LEVEL_COUNT).fill(0);
@@ -27,6 +29,8 @@ export function useRecorder({ onRecorded, onProblem }: RecorderSettings) {
   /** How loud it was lately, from 0 to 1. The newest is last. */
   const [levels, setLevels] = useState(NO_LEVELS);
   const [isTooQuiet, setIsTooQuiet] = useState(false);
+  /** Null until the last seconds, because a clock from the start would hurry people. */
+  const [secondsLeft, setSecondsLeft] = useState<number | null>(null);
   const endRecording = useRef<((keepsSound: boolean) => void) | null>(null);
   // Goes up when someone cancels or leaves, so a late "yes" to the microphone is ignored.
   const attempt = useRef(0);
@@ -38,6 +42,7 @@ export function useRecorder({ onRecorded, onProblem }: RecorderSettings) {
     setStep("idle");
     setLevels(NO_LEVELS);
     setIsTooQuiet(false);
+    setSecondsLeft(null);
   }, []);
 
   // Leaving the page must turn the microphone off.
@@ -77,11 +82,19 @@ export function useRecorder({ onRecorded, onProblem }: RecorderSettings) {
       setIsTooQuiet(Date.now() - quietSince > QUIET_AFTER_MILLISECONDS);
       setLevels((earlier) => [...earlier.slice(1), level]);
     });
-    const timer = setTimeout(() => finish(true), LONGEST_RECORDING_SECONDS * 1000);
+    const endsAt = Date.now() + LONGEST_RECORDING_SECONDS * 1000;
+    const timer = setInterval(() => {
+      const left = Math.ceil((endsAt - Date.now()) / 1000);
+      setSecondsLeft(left <= WARNING_SECONDS ? left : null);
+
+      if (left <= 0) {
+        finish(true);
+      }
+    }, 250);
 
     endRecording.current = (isWanted) => {
       keepsSound = isWanted;
-      clearTimeout(timer);
+      clearInterval(timer);
       stopMeter();
       recorder.stop();
       closeStream(stream);
@@ -95,6 +108,7 @@ export function useRecorder({ onRecorded, onProblem }: RecorderSettings) {
     step,
     levels,
     isTooQuiet,
+    secondsLeft,
     start: () => void start(),
     stop: () => finish(true),
     cancel: () => finish(false),

@@ -35,7 +35,7 @@ async function SavedCard({ params }: Pick<VisitPageProps, "params">) {
 
   return (
     <>
-      <div className="-ml-2 flex items-center justify-between gap-4 laptop:pr-7 print:hidden">
+      <div className="-ml-2 flex items-center justify-between gap-4 laptop:justify-start print:hidden">
         <BackLink href={`/people/${person.id}/doctors`} aria-label={titles.doctors} />
         <PrintButton />
       </div>

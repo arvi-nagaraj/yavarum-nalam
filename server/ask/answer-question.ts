@@ -6,12 +6,12 @@ import { buildFallback } from "@/server/ask/build-fallback";
 import { keepSafeQuestions } from "@/server/ask/check-answer";
 import { chooseButtons } from "@/server/ask/choose-buttons";
 import {
-  asksForEveryMedicine,
   collectFacts,
   keepChosen,
   leaveOutEmptyPeople,
+  listNeededMedicines,
 } from "@/server/ask/collect-facts";
-import { findPerson } from "@/server/ask/find-person";
+import { findPerson, findSeveral } from "@/server/ask/find-person";
 import { getRecords, type PersonRecords } from "@/server/ask/get-saved-items";
 import { getSpeakerAndPeople } from "@/server/ask/get-speaker-and-people";
 import { showRows } from "@/server/ask/show-rows";
@@ -23,10 +23,12 @@ import { fillForm } from "@/server/sarvam/fill-form";
 import { parseIntent } from "@/server/sarvam/intent-form";
 import { parseChoice, requestChoice, type Choice } from "@/server/sarvam/request-choice";
 import { INTENT_MODEL, requestIntent } from "@/server/sarvam/request-intent";
+import { limitTime } from "@/server/sarvam/time-limit";
 import { buildEmergencyAnswer } from "@/shared/emergency-answer";
 import { getToday } from "@/shared/format-date";
 import { fill } from "@/shared/phrases/fill";
 import { joinNames } from "@/shared/phrases/join-names";
+import { nameApart } from "@/shared/phrases/name-apart";
 import type { Family, FamilyMember } from "@/server/family/get-family";
 import type { Intent } from "@/server/sarvam/intent-form";
 import type { AnswerFacts } from "@/server/sarvam/request-answer";
@@ -34,6 +36,10 @@ import type { Phrases } from "@/shared/phrases/phrases";
 import type { AskAnswer, PreviousAnswer } from "@/shared/schemas/ask";
 
 const MOST_NEXT_QUESTIONS = 2;
+// The browser stops waiting after 40 seconds, and the saved records must reach it before that.
+const LONGEST_ANSWER_MILLISECONDS = 30_000;
+// Until this step is done nobody knows if it is urgent. When it fails, the screen shows 112.
+const LONGEST_SORTING_MILLISECONDS = 10_000;
 
 export async function answerQuestion(text: string, previous?: PreviousAnswer): Promise<AskAnswer> {
   const [phrases, family] = await Promise.all([getRequestPhrases(), requireFamily()]);
@@ -43,40 +49,44 @@ export async function answerQuestion(text: string, previous?: PreviousAnswer): P
   reading.catch(() => {});
 
   // One question counts once in the daily limits, however many steps it takes.
-  return trackAiRun({ pipeline: "ask", model: INTENT_MODEL }, async () => {
-    const { speaker, people } = getSpeakerAndPeople(family);
-    const intent = await fillForm(
-      (problem) =>
-        requestIntent(
-          { text, speaker, people, previousPersonId: previous?.personId ?? undefined },
-          problem,
+  return trackAiRun({ pipeline: "ask", model: INTENT_MODEL }, () =>
+    limitTime(LONGEST_ANSWER_MILLISECONDS, async () => {
+      const { speaker, people } = getSpeakerAndPeople(family);
+      const intent = await limitTime(LONGEST_SORTING_MILLISECONDS, () =>
+        fillForm(
+          (problem) =>
+            requestIntent(
+              { text, speaker, people, previousPersonId: previous?.personId ?? undefined },
+              problem,
+            ),
+          parseIntent,
         ),
-      parseIntent,
-    );
+      );
 
-    if (intent?.type === "ask_emergency") {
-      return buildEmergencyAnswer(phrases, findOnlyState(family));
-    }
+      if (intent?.type === "ask_emergency") {
+        return buildEmergencyAnswer(phrases, findOnlyState(family));
+      }
 
-    const about = intent && findAbout(intent, family, previous);
+      const about = intent && findAbout(intent, family, phrases, previous);
 
-    return about?.isUnclear
-      ? buildWhoAnswer(about.names, phrases)
-      : answerFromRecords(text, about?.personId ?? null, family, phrases, reading, previous);
-  });
+      return about?.isUnclear
+        ? buildWhoAnswer(about.names, phrases)
+        : answerFromRecords(text, about?.personIds ?? null, family, phrases, reading, previous);
+    }),
+  );
 }
 
 async function answerFromRecords(
   question: string,
-  personId: string | null,
+  personIds: string[] | null,
   family: Family,
   phrases: Phrases,
   reading: Promise<[PersonRecords<FamilyMember>[], Call[]]>,
   previous?: PreviousAnswer,
 ): Promise<AskAnswer> {
-  const people = family.people.filter(({ id }) => personId === null || id === personId);
+  const people = family.people.filter(({ id }) => personIds?.includes(id) ?? true);
   const [allRecords, calls] = await reading;
-  const records = allRecords.filter(({ person }) => personId === null || person.id === personId);
+  const records = allRecords.filter(({ person }) => personIds?.includes(person.id) ?? true);
   const collected = collectFacts(records, calls, family, getToday());
   const { rows, blanks } = collected;
   const about = people.length === 1 ? people[0] : null;
@@ -101,9 +111,7 @@ async function answerFromRecords(
     show: [...rows.keys()],
   };
   const chosen = { ...facts, people: keepChosen(facts.people, choice) };
-  const needed = asksForEveryMedicine(choice)
-    ? chosen.people.flatMap(({ medicines }) => medicines.map(({ id }) => id))
-    : [];
+  const needed = listNeededMedicines(choice, chosen.people);
   const written = await writeAnswer(
     choice.kind,
     { ...chosen, people: leaveOutEmptyPeople(chosen.people) },
@@ -137,11 +145,17 @@ async function answerFromRecords(
 }
 
 /** Nobody is chosen silently: when two people fit, or none does, the asker is asked. */
-function findAbout(intent: Intent, family: Family, previous?: PreviousAnswer) {
+function findAbout(intent: Intent, family: Family, phrases: Phrases, previous?: PreviousAnswer) {
   const { speaker, people } = getSpeakerAndPeople(family);
 
   if (intent.named_by === "nobody") {
-    return { isUnclear: false as const, personId: null };
+    return { isUnclear: false as const, personIds: null };
+  }
+
+  const several = findSeveral(intent, people);
+
+  if (several.length > 0) {
+    return { isUnclear: false as const, personIds: several.map(({ id }) => id) };
   }
 
   const { person, choices } = findPerson(intent, {
@@ -152,12 +166,14 @@ function findAbout(intent: Intent, family: Family, previous?: PreviousAnswer) {
   });
 
   if (person) {
-    return { isUnclear: false as const, personId: person.id };
+    return { isUnclear: false as const, personIds: [person.id] };
   }
 
-  const names = choices.flatMap(({ id }) => family.people.find((member) => member.id === id) ?? []);
+  const members = choices.flatMap(
+    ({ id }) => family.people.find((member) => member.id === id) ?? [],
+  );
 
-  return { isUnclear: true as const, names: names.map(({ name }) => name) };
+  return { isUnclear: true as const, names: nameApart(members, phrases) };
 }
 
 function buildWhoAnswer(names: string[], { answers, language }: Phrases): AskAnswer {

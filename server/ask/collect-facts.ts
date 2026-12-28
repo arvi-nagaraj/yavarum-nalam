@@ -136,6 +136,11 @@ export function keepChosen(people: PersonFacts[], choice: Choice) {
   const { rows }: { rows: string[] } = ANSWER_KINDS[kind];
   const pick = <Row extends { id: string }>(name: string, all: Row[]) =>
     rows.includes(name) ? all.filter(({ id }) => show.includes(id)) : [];
+  // One the paper gives no clear time for stays in, or a real night dose could be missing.
+  const isTakenThen = ({ taken }: PersonFacts["medicines"][number]) =>
+    !time || taken.length === 0 || taken.includes(time);
+  // With none at that time, all of them are shown with their times, never "no medicine is saved".
+  const isAnyTakenThen = people.some(({ medicines }) => medicines.some(isTakenThen));
 
   return people.map((person) => ({
     ...person,
@@ -143,17 +148,41 @@ export function keepChosen(people: PersonFacts[], choice: Choice) {
     last_call: kind === "how_someone_is" ? person.last_call : null,
     notes: pick("notes", person.notes),
     // Sarvam once left out one of two medicines taken at night, so our code lists them all.
-    medicines: (asksForEveryMedicine(choice)
-      ? person.medicines
-      : pick("medicines", person.medicines)
-    ).filter(({ taken }) => !time || taken.includes(time)),
+    medicines: asksForEveryMedicine(choice)
+      ? person.medicines.filter((medicine) => !isAnyTakenThen || isTakenThen(medicine))
+      : addSameMedicine(pick("medicines", person.medicines), person.medicines),
     tests: pick("tests", person.tests),
   }));
 }
 
 /** "What does she take at night?" names no medicine, illness or doctor, so none may be missing. */
-export function asksForEveryMedicine({ kind, asked_by_name: name }: Choice) {
+function asksForEveryMedicine({ kind, asked_by_name: name }: Choice) {
   return kind === "medicines" && !name;
+}
+
+/** A prescription can give one medicine in two doses. Showing one of them would hide the other. */
+function addSameMedicine(
+  picked: PersonFacts["medicines"],
+  all: PersonFacts["medicines"],
+): PersonFacts["medicines"] {
+  return all.filter(({ name }) => picked.some((medicine) => medicine.name === name));
+}
+
+/** The medicines an answer may not leave out: all of them, or every dose of the one asked about. */
+export function listNeededMedicines(choice: Choice, people: PersonFacts[]) {
+  if (choice.kind !== "medicines") {
+    return [];
+  }
+
+  return people.flatMap(({ medicines }) =>
+    medicines
+      .filter(
+        ({ id, name }) =>
+          asksForEveryMedicine(choice) ||
+          medicines.some((other) => other.id !== id && other.name === name),
+      )
+      .map(({ id }) => id),
+  );
 }
 
 /** Given everyone's names, Sarvam once said that Appa takes a medicine that is Paati's. */

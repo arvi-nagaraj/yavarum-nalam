@@ -24,7 +24,8 @@ export function createFakeIntent({ spoken_text: text, family = [] }) {
 
   return JSON.stringify({
     type: chooseType(text),
-    person_words: word ?? named[0]?.name ?? null,
+    person_words: word ? [word] : named.map(({ name }) => name),
+    own_word: null,
     named_by: word ? "relation" : named.length > 0 ? "name" : pronoun,
     relation: word ? RELATIONS[word] : null,
     people: named.map(({ id }) => id),

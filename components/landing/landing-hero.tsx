@@ -11,7 +11,7 @@ export async function LandingHero() {
   const { app, landing, sample } = await getPhrases();
   return (
     <div className="yn-green">
-      <header className="yn-split mx-auto max-w-page gap-2! px-5 pt-5">
+      <header className="yn-split mx-auto max-w-page flex-wrap gap-2! px-5 pt-5">
         <span className="fact font-serif! font-normal!">
           {app.name}{" "}
           <span lang="ta" className="yn-muted whitespace-nowrap">

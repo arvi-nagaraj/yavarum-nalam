@@ -4,7 +4,7 @@ import { z } from "zod";
 
 const errorSchema = z.object({ error: z.object({ code: z.string(), requestId: z.string() }) });
 
-// Longer than the server can take with its own retries, so this only ends a lost connection.
+// Longer than the server's own limit for an answer, so this only ends a lost connection.
 const TIMEOUT_MILLISECONDS = 40_000;
 
 type ApiResult<Data> = { data: Data } | { code: string; requestId: string | null };

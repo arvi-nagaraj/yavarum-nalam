@@ -9,6 +9,7 @@ import {
   Tiro_Kannada,
   Tiro_Tamil,
 } from "next/font/google";
+import { HideTips } from "@/components/ui/hide-tips";
 import { ThemeScript } from "@/components/theme-script";
 import { SITE_ADDRESS } from "@/shared/site-address";
 import { themeColors } from "@/shared/theme-colors";
@@ -77,6 +78,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[language]"
         <ThemeScript />
       </head>
       <body className="yn">
+        <HideTips />
         <PhrasesProvider phrases={phrases}>{children}</PhrasesProvider>
       </body>
     </html>

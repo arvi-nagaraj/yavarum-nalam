@@ -32,7 +32,12 @@ export type PaperReview = {
   results: ReviewResult[];
 };
 
-export type PersonChoice = { id: string; name: string; fullName: string | null };
+export type PersonChoice = {
+  id: string;
+  name: string;
+  fullName: string | null;
+  relation: string | null;
+};
 
 const EMPTY_DRAFT: PaperDraft = {
   type: "",

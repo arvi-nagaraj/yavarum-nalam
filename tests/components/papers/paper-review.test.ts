@@ -12,8 +12,8 @@ import { fill } from "@/shared/phrases/fill";
 
 const { first } = phrases.check;
 const TODAY = "2026-12-27";
-const PAATI = { id: "paati", name: "Paati", fullName: "Akhila R" };
-const PRIYA = { id: "priya", name: "Priya", fullName: null };
+const PAATI = { id: "paati", name: "Paati", fullName: "Akhila R", relation: null };
+const PRIYA = { id: "priya", name: "Priya", fullName: null, relation: null };
 const DR_KUMAR = { id: "kumar", name: "Dr. Kumar", hospital: "Nalam Clinic" };
 
 function createReview(changes: Partial<PaperReview> = {}): PaperReview {

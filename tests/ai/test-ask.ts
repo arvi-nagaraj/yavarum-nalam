@@ -68,7 +68,7 @@ async function scoreInOrder(list: Sentence[]) {
 
 async function scoreSentence(sentence: Sentence) {
   const { id, text, expected } = sentence;
-  const { reply } = await getSavedOrNewReply(`ask3-${id}`, () =>
+  const { reply } = await getSavedOrNewReply(`sort1-${id}`, () =>
     requestIntent({
       text,
       speaker: findPerson(sentence.speaker),

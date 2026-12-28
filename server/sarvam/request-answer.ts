@@ -46,16 +46,42 @@ export type AnswerFacts = {
   question: string;
 };
 
-/** The blank already has the date. Given it twice, Sarvam wrote it twice. */
-function leaveOutDates(person: PersonFacts) {
-  return { ...person, tests: person.tests.map(({ id, name, lab }) => ({ id, name, lab })) };
+/**
+ * A blank already has the date and the caution. Given them twice, Sarvam wrote them twice, and told
+ * someone to ask about a medicine "since it has a caution".
+ */
+function leaveOutRepeats(person: PersonFacts) {
+  return {
+    ...person,
+    medicines: person.medicines.map(({ id, name, for: purpose, taken, doctor, prescribed_on }) => ({
+      id,
+      name,
+      for: purpose,
+      taken,
+      doctor,
+      prescribed_on,
+    })),
+    tests: person.tests.map(({ id, name, lab }) => ({ id, name, lab })),
+  };
 }
 
-export async function requestAnswer(kind: AnswerKindName, facts: AnswerFacts, problem?: string) {
+/** The doctor may have ended these, so they are worth asking about. */
+function listToAskAbout(people: PersonFacts[]) {
+  return people
+    .flatMap(({ medicines }) => medicines)
+    .flatMap(({ id, has_caution: hasCaution }) => (hasCaution ? [`{${id}}`] : []));
+}
+
+export async function requestAnswer(
+  kind: AnswerKindName,
+  facts: AnswerFacts,
+  needed: string[],
+  problem?: string,
+) {
   // Given empty lists, Sarvam once told a worried grandchild that nothing was noted about Paati.
   const people =
     ANSWER_KINDS[kind].rows.length > 0
-      ? facts.people.map(leaveOutDates)
+      ? facts.people.map(leaveOutRepeats)
       : facts.people.map(({ id, name, relation_to_asker, is_asker }) => ({
           id,
           name,
@@ -63,7 +89,18 @@ export async function requestAnswer(kind: AnswerKindName, facts: AnswerFacts, pr
           is_asker,
         }));
 
-  return callChat(buildInstructions(kind, problem), JSON.stringify({ ...facts, people }), {
+  const { question, ...others } = facts;
+  const input = {
+    ...others,
+    people,
+    ...(needed.length > 0 && { must_name: needed.map((id) => `{${id}}`) }),
+    ...(kind === "what_to_ask_the_doctor" && {
+      ask_if_still_needed: listToAskAbout(facts.people),
+    }),
+    question,
+  };
+
+  return callChat(buildInstructions(kind, problem), JSON.stringify(input), {
     name: "family_answer",
     schema: answerFormSchema,
     effort: "medium",
@@ -106,7 +143,8 @@ function buildInstructions(kind: AnswerKindName, problem?: string) {
     ...(kind === "medicines"
       ? ["- Say a time of day only for a medicine that is taken then, or use its blank."]
       : ["- Never say when a medicine is taken."]),
-    "- If a note says a complaint is over, say so. Leave out what a note says about a medicine.",
+    "- A complaint in a note is still there, unless a note says that it is over. Leave out what a note",
+    "  says about a medicine.",
     "- written_by you means the asker. Name anyone else who wrote a note.",
     "- You can't set, save or send anything.",
     "- Copy names of people, medicines, doctors and tests exactly, in English letters.",

@@ -156,6 +156,7 @@ export const phrases = {
     stop: "Tap when you are done",
     askingPermission: "Allow the microphone to continue",
     listening: "Listening",
+    secondsLeft: "Seconds left: {seconds}",
     hearing: "Nalam AI is writing down what you said",
     cancel: "Cancel",
     typeInstead: "Type instead",
@@ -176,6 +177,7 @@ export const phrases = {
     notHere: "Not here yet",
     invite: "Invite",
     newLink: "New link",
+    lostSignIn: "Can’t open the app any more?",
     linkReady: "Link made. A new one replaces it.",
     linkLabel: "Link for {name}",
     linkText: "It works once, for 7 days.",
@@ -490,7 +492,7 @@ export const phrases = {
     helpText: "If someone needs help, please call now.",
     limitTitle: "Nalam AI can answer more tomorrow",
     limitText:
-      "You’ve reached today’s limit. Saved medicines are still on each person’s page, under Family.",
+      "You’ve reached today’s limit. To see saved medicines, open Home and tap a person’s name.",
     source: "{doctor}, {date}",
   },
   answers: {

@@ -3,9 +3,12 @@
 import { setTimeout as wait } from "node:timers/promises";
 import { ApiError } from "@/server/api-error";
 import { getSarvamConnection } from "@/server/config";
+import { getTimeLeft } from "@/server/sarvam/time-limit";
 
 // Never 402, which means the credits are used up.
 const RETRY_OUTCOMES = [429, 502, 503, "timeout", "network_error"];
+// Sarvam rarely answers faster, so a call with less time left would only waste it.
+const SHORTEST_TRY_MILLISECONDS = 1_000;
 
 type SendSettings = {
   /** Names the service in the log. */
@@ -17,9 +20,17 @@ type SendSettings = {
 };
 
 export async function sendToSarvam(path: string, request: RequestInit, settings: SendSettings) {
-  let result = await sendOnce(path, request, settings);
+  if (getTimeLeft() < SHORTEST_TRY_MILLISECONDS) {
+    console.warn(`sarvam ${settings.service} not asked: no time left`);
+    throw new ApiError("ai_unavailable");
+  }
 
-  if (settings.canRetry !== false && RETRY_OUTCOMES.includes(result.outcome)) {
+  let result = await sendOnce(path, request, settings);
+  const canTryAgain =
+    settings.canRetry !== false &&
+    getTimeLeft() > settings.retryWaitMilliseconds + SHORTEST_TRY_MILLISECONDS;
+
+  if (canTryAgain && RETRY_OUTCOMES.includes(result.outcome)) {
     await wait(settings.retryWaitMilliseconds);
     result = await sendOnce(path, request, settings);
   }
@@ -45,7 +56,7 @@ async function sendOnce(
     fetch(`${url}${path}`, {
       ...request,
       headers,
-      signal: AbortSignal.timeout(timeoutMilliseconds),
+      signal: AbortSignal.timeout(Math.min(timeoutMilliseconds, getTimeLeft())),
     }),
   );
   console.info(`sarvam ${service} ${Date.now() - startedAt}ms ${result.outcome}`);

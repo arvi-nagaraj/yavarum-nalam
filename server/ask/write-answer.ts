@@ -20,12 +20,14 @@ export async function writeAnswer(
   allBlanks: Blanks,
   /** Medicines the answer may not leave out. */
   needed: string[] = [],
+  /** A test with the real Sarvam gives its own, which saves each reply. */
+  request = requestAnswer,
 ) {
   const blanks = keepBlanksFor(kind, facts, allBlanks);
   let lastReply = "";
 
   const written = await fillForm(
-    (problem) => requestAnswer(kind, facts, problem),
+    (problem) => request(kind, facts, needed, problem),
     (reply) => {
       lastReply = reply;
       const answer = parseAnswer(reply, facts, blanks, needed);
@@ -46,7 +48,7 @@ export async function writeAnswer(
   const kept = keepGoodSentences(lastReply, facts, blanks);
 
   // Half a list of medicines is worse than our own sentence, with the whole list below it.
-  return kept && findMissing(kept.answer, needed) ? null : kept;
+  return kept && findMissing(kept.answer, needed).length > 0 ? null : kept;
 }
 
 /** Names the rule only. The quoted words and numbers could be about someone's health. */

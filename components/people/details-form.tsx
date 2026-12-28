@@ -10,6 +10,7 @@ import { fill } from "@/shared/phrases/fill";
 import {
   BLOOD_GROUPS,
   LONGEST_DETAIL_LETTERS,
+  LONGEST_FULL_NAME_LETTERS,
   SEXES,
   type PersonDetails,
 } from "@/shared/schemas/person-details";
@@ -17,7 +18,7 @@ import {
 type DetailsFormProps = { personId: string; name: string; saved: PersonDetails };
 
 export function DetailsForm({ personId, name, saved }: DetailsFormProps) {
-  const { details: words } = usePhrases();
+  const { details: words, setup } = usePhrases();
   const [details, setDetails] = useState(saved);
   // Kept as text, so a half-typed year isn't changed while someone types.
   const [birthYear, setBirthYear] = useState(saved.birth_year?.toString() ?? "");
@@ -46,6 +47,14 @@ export function DetailsForm({ personId, name, saved }: DetailsFormProps) {
       className="flex flex-col gap-4"
     >
       <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-x-7">
+        {/* The first paper fills this in, so it can be wrong when that paper was someone else's. */}
+        <Field
+          label={setup.fullName}
+          value={details.full_name ?? ""}
+          maxLength={LONGEST_FULL_NAME_LETTERS}
+          autoComplete="off"
+          onChange={(event) => change({ full_name: event.target.value })}
+        />
         <Field
           label={words.birthYear}
           value={birthYear}

@@ -18,7 +18,7 @@ export function ColorSelect() {
   return (
     <fieldset className="border-b border-line pt-2 pb-3 in-data-[theme=contrast]:hidden">
       <legend className="body-strong">{settings.colors.title}</legend>
-      <div className="flex gap-6 pt-2">
+      <div className="flex flex-wrap gap-6 pt-2">
         {COLOR_CHOICES.map((choice) => (
           <label key={choice} className="flex cursor-pointer flex-col items-center gap-1">
             <input

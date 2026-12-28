@@ -37,7 +37,7 @@ export const ANSWER_KINDS = {
   what_to_ask_the_doctor: {
     means: "what to ask or tell a doctor",
     rows: ["notes", "medicines", "tests"],
-    say: "Suggest 2 or 3 things to ask the doctor: what can be done about the complaint in the newest note, saying which complaint it is; whether they should still take a medicine whose has_caution is true; and what their newest result means, with the test's name before its blank. Leave out what isn't given, and never mention a note or has_caution. Write them as things to ask.",
+    say: "Suggest 2 or 3 things to ask the doctor: what can be done about the complaint in the newest note, saying which complaint it is; whether they should still take each one in ask_if_still_needed, written as its blank, without saying why; and what their newest result means, with the test's name before its blank. Leave out what isn't given, and never mention a note. Write them as things to ask.",
     button: "call_doctor",
   },
   what_a_doctor_said: {
@@ -47,9 +47,10 @@ export const ANSWER_KINDS = {
     button: null,
   },
   medicines: {
-    means: "which medicines, what a medicine is or is for, when it is taken, or who prescribed it",
+    means:
+      "which medicines, whether or when someone takes one, what a medicine is or is for, or who prescribed it",
     rows: ["medicines"],
-    say: "Answer exactly what is asked: which ones, when, or which doctor. Write {M1.when} only if they ask when. If they ask what a medicine is, say who takes it. If they ask what a medicine is for and its for is null, say only that nobody has saved what it is for yet, and that the doctor can tell the asker. If medicines is empty, say only that no medicine is saved for this person yet, and that they can add a prescription. Never say that someone takes none.",
+    say: "Answer exactly what is asked: which ones, when, or which doctor. Name every medicine in must_name. Write {M1.when} only if they ask when. If they ask about a time of day, write {M1.when} after every medicine, even one with nothing in taken, and end the sentence there: {M1} {M1.when} and {M2} {M2.when}. Never write the time yourself, and never say when someone doesn't take one. If they ask what a medicine is, say who takes it. If they ask what a medicine is for and its for is null, say only that nobody has saved what it is for yet, and that the doctor can tell the asker. If medicines is empty, say only that no medicine is saved for this person yet, and that they can add a prescription. Never say that someone takes none.",
     button: null,
   },
   results: {

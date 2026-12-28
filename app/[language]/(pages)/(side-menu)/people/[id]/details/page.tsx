@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { InviteRow } from "@/components/family/invite-row";
 import { DetailsForm } from "@/components/people/details-form";
 import { BackLink } from "@/components/ui/back-link";
 import { Loading } from "@/components/ui/loading";
@@ -24,10 +25,12 @@ export default function DetailsPage({ params }: DetailsPageProps) {
 }
 
 async function Details({ params }: Pick<DetailsPageProps, "params">) {
-  const { titles } = await getPhrases();
+  const { family: familyWords, titles } = await getPhrases();
   const { family, person } = await findPersonForPage((await params).id);
   const details = await getPersonDetails(person.id);
   const canEdit = family.me.isAdmin || person.isMe;
+  // A new phone or a cleared browser signs people out for good, unless they have an account.
+  const canGiveNewLink = family.me.isAdmin && !family.isSample && person.hasJoined && !person.isMe;
 
   return (
     <>
@@ -37,6 +40,14 @@ async function Details({ params }: Pick<DetailsPageProps, "params">) {
         <DetailsForm personId={person.id} name={person.name} saved={details} />
       ) : (
         <DetailsList details={details} />
+      )}
+      {canGiveNewLink && (
+        <section className="pt-5">
+          <h2 className="body-strong yn-muted">{familyWords.lostSignIn}</h2>
+          <ul>
+            <InviteRow person={person} />
+          </ul>
+        </section>
       )}
     </>
   );

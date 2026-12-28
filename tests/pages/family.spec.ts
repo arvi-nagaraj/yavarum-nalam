@@ -167,6 +167,35 @@ test("an invite works once, on another phone, without an account", async ({ page
   await stranger.close();
 });
 
+test("someone who lost their sign-in comes back with a new link", async ({ page, browser }) => {
+  await startFamily(page);
+  await addByTyping(page, "Appa", "father");
+  const firstLink = await makeInvite(page, "Appa");
+  const oldPhone = await openInEnglish(browser);
+  const oldPage = await oldPhone.newPage();
+  await oldPage.goto(firstLink);
+  await oldPage.getByRole("button", { name: join.withoutAccount }).click();
+  await expect(oldPage).toHaveURL("/home");
+
+  await page.goto("/home");
+  const appa = listPeople(page).filter({ hasText: "Appa" });
+  const medicinesPath = await appa.locator('a[href$="/medicines"]').first().getAttribute("href");
+  await page.goto(medicinesPath?.replace("/medicines", "/details") ?? "");
+  await expect(page.getByRole("heading", { name: family.lostSignIn })).toBeVisible();
+  await page.getByRole("button", { name: `${family.newLink}, Appa` }).click();
+  await page.getByRole("button", { name: family.copied }).waitFor();
+  const newLink = await page.evaluate(() => navigator.clipboard.readText());
+
+  const newPhone = await openInEnglish(browser);
+  const newPage = await newPhone.newPage();
+  await newPage.goto(newLink);
+  await newPage.getByRole("button", { name: join.withoutAccount }).click();
+  await expect(newPage).toHaveURL("/home");
+  await expect(listPeople(newPage).filter({ hasText: "Appa" })).toContainText(family.you);
+  await oldPhone.close();
+  await newPhone.close();
+});
+
 test("an invite can be joined with Google", async ({ page, browser }) => {
   await startFamily(page);
   await addByTyping(page, "Appa", "father");

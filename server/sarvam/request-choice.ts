@@ -62,6 +62,7 @@ const INSTRUCTIONS = [
   "",
   "Examples, with M1 for BP and M2 for back pain, T1 and T2 the same test, and note N1 on back pain:",
   '- "Can he leave out his BP tablet?" is medicine_decision, and show is ["M1"].',
+  '- "Does he take his BP tablet at night?" is medicines, and show is ["M1"].',
   '- "How is he?" is how_someone_is, and show is ["N1", "M1", "M2"].',
   '- "What does he take for his back?" is medicines, and show is ["M2"].',
   '- "What did the doctor say about his back?" is what_a_doctor_said, and show is ["M2"].',

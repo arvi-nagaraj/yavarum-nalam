@@ -96,7 +96,10 @@ function isCourseOver({ days, ends_on: endsOn }: PersonMedicine, today: string) 
 function getOtherDoctors(medicine: PersonMedicine, all: PersonMedicine[], phrases: Phrases) {
   const { language, medicines: words } = phrases;
   const doctors = all
-    .filter((other) => other.id !== medicine.id && other.name_key === medicine.name_key)
+    // One paper can list a medicine twice, in two doses. That is not another prescription.
+    .filter(
+      (other) => other.record_id !== medicine.record_id && other.name_key === medicine.name_key,
+    )
     .map((other) => other.doctor_name ?? words.unknownDoctor);
 
   return doctors.length > 0

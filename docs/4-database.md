@@ -295,7 +295,7 @@ create policy people_update_self on people for update to authenticated
 | `save_call_note` | Caller; admin | The caller writes, changes or removes the note. The admin can only remove it |
 | `take_appointment` | Member | Sets who is going, only if nobody is |
 | `save_doctor_phone` | Member; admin | A member adds a missing number. Only the admin changes a saved one |
-| `save_person_details` | Admin; the person themselves | Saves the year of birth, sex, blood group, allergies and conditions |
+| `save_person_details` | Admin; the person themselves | Saves the full name, year of birth, sex, blood group, allergies and conditions |
 | `join_doctors` | Admin | Joins two spellings. Not built |
 | `create_telegram_link` | Signed-in person, for themselves | Cancels the old link and saves a new one |
 | `connect_telegram` | Server only | Saves the chat ID and uses up the link |
@@ -307,10 +307,11 @@ The three lookup functions, `my_person`, `my_family` and `is_admin`, live in a `
 
 ## Current medicines
 
-One view, `newest_medicines`, feeds the screens, Ask and the visit card. The real one is in `supabase/migrations/20261226180000_papers.sql`, and differs from this first version in two ways:
+One view, `newest_medicines`, feeds the screens, Ask and the visit card. The real one is in `supabase/migrations/20261228180000_review_fixes.sql`, and differs from this first version in three ways:
 
 - A medicine whose days are over stays in it, and in the main list, with “The 60 days on this prescription ended on 2 December. Ask Dr. Kumar.” The paper gives a supply. Only a doctor can say that a medicine has finished.
 - Two papers that name no doctor are kept apart, because they may come from different doctors.
+- When one prescription lists a medicine twice, such as 500 mg in the morning and 1000 mg at night, both lines are given.
 
 ```sql
 create view current_medicines with (security_invoker = true) as
@@ -458,8 +459,9 @@ The other two claim functions follow the same pattern.
 | 12. Call every 2 days | New people start with a reminder every 2 days | Written in `supabase/migrations/20261228110000_call_every_two_days.sql`. On the Supabase project since December 27, 2026 |
 | 13. Sample family | `create_sample_family`, and lower daily limits for it | Written in `supabase/migrations/20261228120000_sample_family.sql`. On the Supabase project since December 27, 2026 |
 | 14. Sunday letter, removed | None | Tried and taken out on December 27, 2026. `supabase/migrations/20261228140000_sunday_letters.sql` added its table, and `20261228160000_remove_sunday_letters.sql` drops it |
-| 15. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
-| 16. Visits | `appointments`, `health_notes` | Later |
+| 15. Review fixes | Both doses of a medicine, a full name the family can correct, and separate daily limits for sample families | Written in `supabase/migrations/20261228180000_review_fixes.sql` and tested. **Not on the Supabase project yet** |
+| 16. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
+| 17. Visits | `appointments`, `health_notes` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 

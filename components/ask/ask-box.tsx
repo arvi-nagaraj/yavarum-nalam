@@ -47,7 +47,11 @@ export function AskBox(props: AskBoxProps) {
       <div className="flex w-full items-center gap-3">
         {isTalking ? (
           <div className="yn-type body-strong flex min-w-0 flex-1 items-center justify-between gap-2">
-            <span role="status">{speech.status}</span>
+            {/* A small phone has no room for both, and the seconds matter more by then. */}
+            <span role="status" className={speech.secondsLeft ? "sr-only" : undefined}>
+              {speech.status}
+            </span>
+            {speech.secondsLeft && <span aria-hidden="true">{speech.secondsLeft}</span>}
             {/* Inside the box, so it can be seen on any colour and nothing moves. */}
             {speech.isRecording && (
               <button
@@ -83,7 +87,8 @@ export function AskBox(props: AskBoxProps) {
             type="button"
             className={BUTTON_CLASSES}
             aria-label={speech.isRecording ? voice.stop : voice.start}
-            disabled={!speech.canTap || isWaiting}
+            disabled={!speech.isReady || isWaiting}
+            aria-disabled={speech.isBusy}
             onClick={speech.startOrStop}
           >
             {speech.isRecording && <VoiceRing level={speech.levels.at(-1) ?? 0} />}
@@ -98,6 +103,7 @@ export function AskBox(props: AskBoxProps) {
       <div aria-live="polite">
         {speech.isTooQuiet && <p className="body">{voice.tooQuiet}</p>}
         {speech.problem && <p className="body-strong">{speech.problem}</p>}
+        <p className="sr-only">{speech.timeWarning}</p>
       </div>
     </form>
   );

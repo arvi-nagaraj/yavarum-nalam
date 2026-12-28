@@ -45,6 +45,10 @@ html {
     left: auto;
     transform: none;
   }
+
+  [data-tips="hidden"] .yn-icon-tip::after {
+    content: none !important;
+  }
 }
 
 /* Motion has a job here: a tap was heard, work is going on, or something is done. Touch takes

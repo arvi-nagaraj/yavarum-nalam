@@ -48,7 +48,8 @@ We plan for 10 active families, about 40 people. We assume a busy day for one fa
 | One person | 10 | 40 |
 | One family | 20 | 100 |
 | One sample family | 3 | 20 |
-| The whole app | 150 | 1,500 |
+| All real families together | 100 | 1,000 |
+| All sample families together | 50 | 500 |
 
 The database counts each kind of use separately, in `start_ai_run`: `voice` (a recording), `family` (finding people in words) and `ask` (sorting a question) each have the questions-a-day limits. A day starts at midnight in India.
 
@@ -399,7 +400,7 @@ Every voice feature uses the same steps, so a new one brings only its own form a
 
 | Step | Shared piece | What it does |
 | --- | --- | --- |
-| Record | `hooks/use-recorder.ts`, `components/voice/voice-recorder.tsx` | Up to 29 seconds, sound bars, cancel, a keyboard icon to type instead |
+| Record | `hooks/use-recorder.ts`, `components/voice/voice-recorder.tsx` | Up to 29 seconds, with the last 10 counted down, sound bars, cancel, a keyboard icon to type instead |
 | Hear | `POST /api/voice`, `server/voice/` | Checks login, limit, size and type. Adds the family’s names as hints. Returns text; the sound is never stored |
 | Understand | `server/sarvam/fill-form.ts` | Gets a valid form from Sarvam 105B, asking again once if it is wrong. Typed words join here |
 | Check | Each feature’s own code | Keeps only what was really said |
@@ -475,7 +476,8 @@ Sarvam must label every part of what was said, including parts with nothing to s
 | Step | Our limit | Target |
 | --- | --- | --- |
 | Voice to text | 10 seconds | 2 seconds |
-| Understand | 8 seconds | 2 seconds |
+| Understand | 10 seconds with a second try, then the screen shows 112 | 2 seconds |
+| A whole typed answer | 30 seconds, then the saved records with our own sentence | Not set |
 | Query and answer text | 2 seconds | Under 0.5 seconds |
 | Speak | 10 seconds | 2 seconds, after the text shows |
 | Read a paper | 2 minutes on screen, then in the background | 30 seconds |

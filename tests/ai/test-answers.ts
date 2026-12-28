@@ -2,10 +2,10 @@
 // checks run as they do in the app. Whether an answer is helpful, a person must read and say.
 
 import {
-  asksForEveryMedicine,
   collectFacts,
   keepChosen,
   leaveOutEmptyPeople,
+  listNeededMedicines,
 } from "@/server/ask/collect-facts";
 import { fillBlanks, keepSafeQuestions, parseAnswer } from "@/server/ask/check-answer";
 import { ANSWER_KINDS, type AnswerKindName } from "@/server/sarvam/answer-kinds";
@@ -253,14 +253,13 @@ async function runCase({ name, question, about = "Paati", notes, earlier, isNew,
 
   const { kind, show } = choice;
   const chosen = { ...facts, people: leaveOutEmptyPeople(keepChosen(facts.people, choice)) };
+  const needed = listNeededMedicines(choice, chosen.people);
   const write = async (attempt: string, problem?: string) =>
     parseAnswer(
-      await ask(`answer14-${name}${attempt}`, () => requestAnswer(kind, chosen, problem)),
+      await ask(`answer14-${name}${attempt}`, () => requestAnswer(kind, chosen, needed, problem)),
       chosen,
       keepBlanksFor(kind, chosen, collected.blanks),
-      asksForEveryMedicine(choice)
-        ? chosen.people.flatMap(({ medicines }) => medicines.map(({ id }) => id))
-        : [],
+      needed,
     );
   const first = await write("");
   const problem = first.success ? "" : z.prettifyError(first.error);

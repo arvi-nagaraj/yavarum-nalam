@@ -64,7 +64,12 @@ async function PaperToCheck({ params }: Pick<CheckPaperPageProps, "params">) {
             recordId={paper.id}
             isReading={paper.status === "uploaded" || paper.status === "reading"}
             draft={draft}
-            people={family.people.map(({ id, name, fullName }) => ({ id, name, fullName }))}
+            people={family.people.map(({ id, name, fullName, relation }) => ({
+              id,
+              name,
+              fullName,
+              relation,
+            }))}
             doctors={doctors}
             today={getToday()}
           />

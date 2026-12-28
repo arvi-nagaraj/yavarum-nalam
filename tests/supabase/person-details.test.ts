@@ -8,6 +8,7 @@ import {
 import type { PGlite } from "@electric-sql/pglite";
 
 const DETAILS = {
+  full_name: " Akhila K ",
   birth_year: 1958,
   sex: "female",
   blood_group: "O+",
@@ -46,7 +47,7 @@ async function save(login: Login, personId: string, changes = {}) {
     ...changes,
   });
   const { rows } = await database.query(
-    "select birth_year, sex, blood_group, allergies, conditions from people where id = $1",
+    "select full_name, birth_year, sex, blood_group, allergies, conditions from people where id = $1",
     [personId],
   );
   return rows[0];
@@ -54,7 +55,7 @@ async function save(login: Login, personId: string, changes = {}) {
 
 it("lets the admin fill in anyone, and a member only themselves", async () => {
   const { admin, member, paatiId, appaId } = await createFamily();
-  const saved = { ...DETAILS, allergies: "Penicillin", conditions: null };
+  const saved = { ...DETAILS, full_name: "Akhila K", allergies: "Penicillin", conditions: null };
 
   expect(await save(admin, paatiId)).toEqual(saved);
   expect(await save(member, appaId)).toEqual(saved);
@@ -69,4 +70,12 @@ it("refuses another family, a visitor and impossible values", async () => {
   await expect(save(null, paatiId)).rejects.toThrow("permission denied");
   await expect(save(admin, paatiId, { birth_year: 2090 })).rejects.toThrow("invalid_request");
   await expect(save(admin, paatiId, { blood_group: "Z" })).rejects.toThrow("check constraint");
+});
+
+it("corrects a full name that came from someone else's paper", async () => {
+  const { admin, paatiId } = await createFamily();
+  await database.query("update people set full_name = 'Ramesh K' where id = $1", [paatiId]);
+
+  expect(await save(admin, paatiId)).toMatchObject({ full_name: "Akhila K" });
+  expect(await save(admin, paatiId, { full_name: " " })).toMatchObject({ full_name: null });
 });

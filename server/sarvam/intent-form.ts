@@ -19,8 +19,10 @@ export const intentSchema = z.object({
     "change_language",
     "unknown",
   ]),
-  /** The words for the person, copied first so that Sarvam reads them before it decides. */
-  person_words: z.string().nullable(),
+  /** The words for each person, copied first so that Sarvam reads them before it decides. */
+  person_words: z.array(z.string()),
+  /** "Amma", when that is what the speaker calls someone, whoever she is to them. */
+  own_word: z.string().nullable(),
   named_by: z.enum(["relation", "name", "she_or_he", "speaker", "nobody"]),
   /** What they are to the speaker. Our own code looks up who that is. */
   relation: z.enum(RELATIONS).nullable(),

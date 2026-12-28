@@ -9,7 +9,7 @@ export async function getPersonDetails(personId: string) {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("people")
-    .select("birth_year,sex,blood_group,allergies,conditions")
+    .select("full_name,birth_year,sex,blood_group,allergies,conditions")
     .eq("id", personId)
     .limit(1);
 
