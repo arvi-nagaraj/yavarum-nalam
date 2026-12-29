@@ -59,11 +59,10 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
             )}
           </div>
           {problem}
-          <h1 className="title">{calls.howWasIt}</h1>
-          <p className="body yn-muted">{calls.example}</p>
+          <h1 className="title pt-5 text-center">{calls.howWasIt}</h1>
+          <p className="body yn-muted text-center">{calls.example}</p>
         </div>
-        {/* The room above is for the sound bars, so they never cover the example. */}
-        <div className="mt-auto pt-[calc(var(--space-7)*1.5)] text-center laptop:pt-7">
+        <div className="pt-3">
           <VoiceRecorder
             onHeard={(text) => {
               setNote(text);
@@ -75,7 +74,7 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
               setStep("typing");
             }}
           >
-            <ButtonLink look="link" href="/home">
+            <ButtonLink look="quiet" href="/home">
               {calls.skip}
             </ButtonLink>
           </VoiceRecorder>
@@ -121,12 +120,12 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
             onClick={() => setStep("talking")}
           />
         )}
-        <Button type="submit" isWide disabled={isSaving}>
+        <Button type="submit" disabled={isSaving}>
           {isSaving ? check.saving : calls.saveNote}
         </Button>
       </div>
-      <div className="self-center">
-        <ButtonLink look="link" href={savedNote ? nextPage : "/home"}>
+      <div>
+        <ButtonLink look="quiet" href={savedNote ? nextPage : "/home"}>
           {savedNote ? voice.cancel : calls.skip}
         </ButtonLink>
       </div>

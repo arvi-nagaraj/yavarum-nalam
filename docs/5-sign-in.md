@@ -98,7 +98,7 @@ An anonymous login cannot be recovered after signing out, clearing the browser o
 - **Lost phone:** Priya taps **Disconnect** first. The old phone sees nothing from that moment, even with a valid session, because the database no longer finds a person for that login.
 - His records are untouched, because they belong to the person and not to the login.
 
-**Sign out asks first, with this warning for him:** “You will need a new link from Priya to come back.”
+**Sign out is in the side menu on a laptop, and on the Settings page on a phone. It asks first, with this warning for him:** “You will need a new link from Priya to come back.”
 
 ### A visitor tries the sample family
 

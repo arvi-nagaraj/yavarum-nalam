@@ -5,7 +5,9 @@ import { addByTyping, startFamily } from "@/tests/pages/start-family";
 
 const { ask, check, home, papers, start, voice } = phrases;
 
-test("Home asks ready and typed questions, and adds a paper", async ({ page }) => {
+test("the first steps add a paper, and questions can be tapped, typed or spoken", async ({
+  page,
+}) => {
   await startFamily(page);
   await addByTyping(page, "Paati", "grandmother");
   await page.goto("/home");
@@ -34,14 +36,15 @@ test("Home asks ready and typed questions, and adds a paper", async ({ page }) =
   ).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("home.png"), fullPage: true });
 
-  // The first steps ask the first question. After that, Home has the box and ready questions.
+  // The first steps ask the first question. After that, asking has its own page.
   await page.getByRole("link", { name: fill(start.question, { person: "Paati" }) }).click();
   await expect(page.getByText("Amlodipine 2.5 mg").first()).toBeVisible();
-  await page.goto("/home");
-  await page.getByRole("link", { name: "When does Paati take Amlodipine?" }).click();
+
+  await page.goto("/ask");
+  // Nobody has had them written yet, so this page asks for them.
+  await page.getByRole("button", { name: "When does Paati take Amlodipine?" }).click();
   await expect(page.getByText("Amlodipine 2.5 mg").first()).toBeVisible();
 
-  await page.goBack();
   await page
     .getByRole("textbox", { name: ask.fieldLabel })
     .fill("Which tablets does Paati take at night?");
@@ -58,6 +61,7 @@ test("Home asks ready and typed questions, and adds a paper", async ({ page }) =
   await page.route("**/api/voice", (route) =>
     route.fulfill({ json: { data: { text: "What does Paati take?" } } }),
   );
+  // Home has the same box, and Ask then opens with the answer.
   await page.goto("/home");
   await page.getByRole("button", { name: voice.start }).click();
   await page.getByRole("button", { name: voice.stop }).click();

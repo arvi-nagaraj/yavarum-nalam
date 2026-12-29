@@ -12,7 +12,7 @@ export function PersonTabs({ personId, name }: { personId: string; name: string 
   const pathname = usePathname();
 
   return (
-    <nav className="yn-tabs body-strong mt-2 flex-wrap gap-x-4!" aria-label={name}>
+    <nav className="yn-tabs body flex-wrap" aria-label={name}>
       {TABS.map((tab) => {
         const href = `/people/${personId}/${tab}`;
 

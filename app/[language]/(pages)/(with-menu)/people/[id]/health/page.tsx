@@ -54,26 +54,19 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
   }
 
   return (
-    <>
-      {/* The first row's own space is taken back, so every tab starts at the same height. */}
-      <div className="-mt-3 laptop:-mt-2">
-        <NewsList
-          news={news}
-          family={family}
-          doctors={doctors}
-          today={today}
-          page={`/people/${person.id}/health`}
-          results={
-            new Map(saved.map((paper) => [paper.id, listResults(paper, readings, today, phrases)]))
-          }
-        />
-      </div>
-      <div>
-        <ButtonLink icon="add" look="quiet" href={recordsPage}>
-          {health.add}
-        </ButtonLink>
-      </div>
-    </>
+    // The first row's own space is taken back, so every tab starts at the same height.
+    <div className="-mt-2">
+      <NewsList
+        news={news}
+        family={family}
+        doctors={doctors}
+        today={today}
+        page={`/people/${person.id}/health`}
+        results={
+          new Map(saved.map((paper) => [paper.id, listResults(paper, readings, today, phrases)]))
+        }
+      />
+    </div>
   );
 }
 

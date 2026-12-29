@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AskButton } from "@/components/ui/ask-button";
 import { Button } from "@/components/ui/button";
 import { KolamMark } from "@/components/ui/kolam-mark";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -61,27 +60,22 @@ export function AskDemo() {
   }, [scene]);
 
   return (
-    <div className="flex flex-col items-start gap-5">
+    <div className="flex w-full flex-col items-start gap-3">
       <div
         ref={element}
         data-scene={scene}
-        className="yn-demo grid w-full gap-5 laptop:grid-cols-2 laptop:gap-x-7"
+        className="yn-demo yn-card relative flex w-auto! flex-col gap-5 self-stretch p-5! laptop:p-6!"
       >
-        <div className="yn-note gap-4! p-5!">
-          <h3 className="fact">{landing.youAsk}</h3>
-          <div className="flex items-center gap-4">
-            <AskButton />
-            <span aria-hidden="true" className="yn-demo-bars">
-              {BAR_HEIGHTS.map((height, index) => (
-                <i
-                  key={index}
-                  style={{ height: `${height}px`, animationDelay: `${index * 90}ms` }}
-                />
-              ))}
-            </span>
-          </div>
+        {/* The voice and then the words, in the same place. */}
+        <div className="relative">
+          <span aria-hidden="true" className="yn-demo-bars absolute top-0 left-0">
+            {BAR_HEIGHTS.map((height, index) => (
+              <i key={index} style={{ height: `${height}px`, animationDelay: `${index * 90}ms` }} />
+            ))}
+          </span>
           <div className="yn-demo-question">
-            <p className="body-strong" lang={exampleLanguage}>
+            <h3 className="sr-only">{landing.youAsk}</h3>
+            <p className="body" lang={exampleLanguage}>
               {landing.exampleQuestion}
             </p>
             {language === "en" && (
@@ -89,18 +83,18 @@ export function AskDemo() {
             )}
           </div>
         </div>
-        <div className="yn-note relative gap-4! p-5!">
-          <h3 className="fact">{landing.nalamAnswers}</h3>
-          <span className="yn-demo-looking absolute inset-0 grid place-items-center">
-            <KolamMark isDrawing={scene === "looking"} size={56} />
+        <div className="relative">
+          <span className="yn-demo-looking absolute inset-0 flex items-center text-action">
+            <KolamMark isDrawing={scene === "looking"} size={48} />
           </span>
           <div className="yn-demo-answer flex flex-col gap-4">
-            <p className="title" lang={exampleLanguage}>
+            <h3 className="sr-only">{landing.nalamAnswers}</h3>
+            <p className="lead" lang={exampleLanguage}>
               {landing.exampleAnswer}
             </p>
             <div>
               <p className="body-strong">{landing.exampleMedicine}</p>
-              <p className="body yn-muted">{landing.exampleDetails}</p>
+              <p className="small yn-muted">{landing.exampleDetails}</p>
             </div>
           </div>
         </div>

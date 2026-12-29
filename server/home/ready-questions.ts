@@ -1,5 +1,5 @@
-// The questions on Home. Sarvam writes them from what is saved, once, and they are kept until the
-// family's medicines or tests change, so opening Home is quick and costs nothing.
+// The questions on Ask. Sarvam writes them from what is saved, once, and they are kept until the
+// family's medicines or tests change, so opening Ask is quick and costs nothing.
 
 import { SCRIPTS } from "@/shared/scripts";
 import type { Language } from "@/shared/languages";
@@ -21,7 +21,6 @@ import {
 } from "@/server/sarvam/request-ready-questions";
 
 const MOST_SHOWN = 4;
-const QUESTIONS_FOR_EACH_PERSON = 2;
 const LONGEST_QUESTION_LETTERS = 120;
 /** Raise it when the rules below change, so every family gets new questions. */
 const RULES_VERSION = 4;
@@ -37,7 +36,7 @@ export const readSavedQuestions = cache(async (language: Language) => {
     .select("made_from,questions")
     .eq("language", language);
 
-  // Home still works without these, so a problem here must not stop the page.
+  // Ask still works without these, so a problem here must not stop the page.
   if (error) {
     console.warn(`database ready_questions failed: ${error.code}`);
     return null;
@@ -53,19 +52,6 @@ export async function findReadyQuestions(family: Family, items: SavedItem[], lan
   return saved?.made_from === describeItems(items)
     ? showToViewer(savedQuestionsSchema.parse(saved.questions), family)
     : null;
-}
-
-/** How many are on their way, so Home can keep room for them. */
-export function countExpectedQuestions({ people }: Family, items: SavedItem[]) {
-  const counts = people
-    .filter(({ isMe }) => !isMe)
-    .map(({ id }) => items.filter(({ personId }) => personId === id).length)
-    .map((count) => Math.min(count, QUESTIONS_FOR_EACH_PERSON));
-
-  return Math.min(
-    MOST_SHOWN,
-    counts.reduce((total, count) => total + count, 0),
-  );
 }
 
 export async function writeReadyQuestions() {

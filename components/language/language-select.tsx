@@ -45,12 +45,12 @@ export function LanguageSelect({ place }: { place: "header" | "settings" }) {
     <span className="relative inline-flex items-center">
       <select
         aria-label={settings.language}
-        className="body-strong field-sizing-content min-h-(--tap-min) cursor-pointer appearance-none rounded-pill border border-on-header bg-header pr-7 pl-4 text-on-header focus-visible:outline-(--focus-on-header)!"
+        className="body field-sizing-content min-h-(--tap-min) cursor-pointer appearance-none rounded-md border-0 bg-transparent pr-5 pl-2 text-ink-muted"
         {...selectProps}
       />
       {/* The browser's own arrow sits too close to the edge. */}
-      <span className="pointer-events-none absolute right-3 rotate-90">
-        <Icon name="open" size={18} />
+      <span className="pointer-events-none absolute right-0 rotate-90 text-ink-muted">
+        <Icon name="open" size={16} />
       </span>
     </span>
   );

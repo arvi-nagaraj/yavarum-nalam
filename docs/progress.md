@@ -23,6 +23,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- |
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
+| Dec 29 | A new look and a stronger call home: a cream page, serif headings, no green header and no choice of colours. Home starts with who to call, their last words and the time in India for someone abroad. Reminders ask about life, never medicine: 4 paid calls with the real Sarvam, in English only. One big microphone for Ask and call notes. The landing page starts with calling home. Sign out is in the side menu. Database file 16 gives the sample family the visitor’s language. 382 unit and database tests and 132 browser tests pass. Not tried: a real phone, a real voice, or the new reminders in Tamil, Kannada and Hindi |
 | Dec 29 | Alignment: titles, back arrows, columns and lists start at the same place on every page, and Tamil Settings no longer steps sideways |
 | Dec 29 | Icons lose their circles: the word sits beside the icon, and only voice and phone calls stay round. The pencil and bin line up at the right edge |
 | Dec 29 | The loader says what is opening, such as “Getting the medicines”, on seven pages. The rest still say “Getting this ready” |
@@ -53,7 +54,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | 5 | Voice recap after a call | P0 | Partly | A spoken or typed note, checked before saving, on the Health tab and used by Ask. Server code that picks out problems exists but misses too many, so nothing uses it |
 | 6 | Emergency numbers | P0 | Partly | The page works for everyone, signed in or not, with 112 first and 28 states and territories to choose from. Only numbers verified on government pages show. Nobody has phoned them |
 | 7 | Doctors | P1 | Partly | Each person’s doctors from their prescriptions, with a call button, and adding or changing a number. No joining of two spellings yet |
-| 8 | Your settings | P1 | Partly | Language, a choice of three colours, who is signed in, who to be reminded to call, and sign out, which asks first in demo mode |
+| 8 | Your settings | P1 | Partly | Language, who is signed in, who to be reminded to call, and sign out, which asks first in demo mode |
 | 9 | Appointments and "I'll take her" | P1 | Not started | |
 | 10 | Visit card | P1 | Partly | One page for each doctor, to show or print, from what is saved. No Sarvam and no database change. The family can’t add its own questions yet. Seen with pretend services only |
 | 11 | After-visit update | P1 | Not started | |
@@ -65,8 +66,6 @@ December 25's goal was for two people to join one family. It is built and passes
 ## Decisions waiting for Aravindh
 
 - [ ] The five plan changes in [Sarvam test results](test-results.md#proposed-plan-changes-not-decided-yet). The one about recaps matters most, because it changes how feature 5 is built
-- [ ] The landing page opening. The design starts with “The small white one, after breakfast.” The suggestion is to keep it, and add a plain line under it saying what the app does
-- [ ] Whether to update the landing page to match the new design. It still uses older words
 
 ## Waiting on Aravindh
 
@@ -113,7 +112,7 @@ December 25's goal was for two people to join one family. It is built and passes
 - The Hindi and Kannada emergency words need checking by someone who speaks each language.
 - Security review of sign-in, Ask and the database, with the `security-and-hardening` skill. Aravindh chose to do it once the database is built.
 - The Hindi and Kannada family words, such as “Mom”, are not in the list yet.
-- The pictures in `docs/pictures/` show the old designs. The online design system and final screens are also behind the app: smaller laptop text, medicines grouped by prescription, Ask as a conversation, and the kolam loading sign.
+- The pictures in `docs/pictures/` show the old designs. The online design system and final screens are also behind the app: the cream look, the call card on Home, medicines by time of day, Ask as a conversation, and the kolam loading sign.
 - `CLAUDE.md` mentions three rules files in `.claude/rules/`, but they don't exist.
 
 ## Last full check

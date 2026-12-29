@@ -1,13 +1,15 @@
 # Yavarum Nalam
 
-**யாவரும் நலம், "everyone is well."** A web app that helps a family living apart know what a parent or grandparent takes.
+**யாவரும் நலம், "everyone is well."** A web app that helps a family living apart call home more, and know what a parent or grandparent takes.
 
-Ask Paati what she takes, and she says, "the small white one, after breakfast." The real answer is in a pile of prescriptions. Photograph one, check what the AI read, and anyone in the family can ask about it by voice in Tamil, Kannada, Hindi or English.
+When did you last call home? The app says who to call today, and reminds you what they said last time: "He wants to plant tomatoes." After the call, say how it went, and the whole family can read it.
 
-- **Try it:** [yavarum-nalam.vercel.app](https://yavarum-nalam.vercel.app). Tap **Get started**, then **Try it without an account**.
-- **Watch it:** [demo video, 4 minutes](docs/demo/yavarum-nalam-demo.mp4). GitHub may ask you to download it.
+It also keeps the family's medicines ready. Ask Paati what she takes, and she says, "the small white one, after breakfast." The real answer is in a pile of prescriptions. Photograph one, check what the AI read, and anyone in the family can ask about it by voice in Tamil, Kannada, Hindi or English.
 
-[![Home, with a question box, what needs the family today, and the saved prescriptions](docs/demo/home.png)](docs/demo/yavarum-nalam-demo.mp4)
+- **Try it:** [yavarum-nalam.vercel.app](https://yavarum-nalam.vercel.app). Tap **Try a sample family** to look around a made-up family, with no account.
+- **Watch it:** [demo video](https://youtu.be/eYYqYIhk3XY). It was recorded before the newest look.
+
+![Home, with who to call today, their last words, a box to ask Nalam AI, and news of everyone else](docs/demo/home.png)
 
 Made for the Sarvam Year-End Hackathon, December 2026, track Call Family More. All people, prescriptions and reports shown are made up. The app keeps records. It does not give medical advice.
 
@@ -20,7 +22,7 @@ Made for the Sarvam Year-End Hackathon, December 2026, track Call Family More. A
 | See each person's medicines by time of day, and their doctors      |                       |
 | One dated list of calls, prescriptions and reports                 |                       |
 | Try a made-up family, with no account                              |                       |
-| Ask by voice or typing, and hear the answer                        | Reminders on Telegram |
+| Ask by voice or typing, and hear the answer                        |                       |
 | Reminders to call home, and a note after each call                 |                       |
 | Emergency numbers by state                                         |                       |
 | The whole app in four languages                                    |                       |
@@ -93,11 +95,11 @@ This is a lookup, not a search through documents (RAG), because a wrong medicine
 
 It is made for people of seventy as well as people of twenty.
 
-- **Look:** a kolam, the pattern drawn at South Indian doorways, on neem green with one turmeric yellow. Lotus and red oxide are a choice in Settings. The main colour is for things you can tap. Yellow is for asking.
+- **Look:** a kolam, the pattern drawn at South Indian doorways, on a calm cream page. Green is for things you can tap. Yellow is only for the microphone.
 - **Size:** buttons are at least 48 pixels high, and body text is 18 pixels on phones.
 - **Words:** plain and short, with buttons that say what they do, such as "Save for Paati". Medicine names stay in English, as printed.
 - **Never judging:** a test result is never called good or bad, and never turns red or green.
-- **Fonts:** the Tiro family for headings, and Hind Madurai, Anek Kannada and Hind for text, so every script looks at home.
+- **Fonts:** the Tiro family for headings, and the Anek family for text, so every script looks at home.
 - **Themes:** light, dark and high contrast, following the phone's setting.
 
 Every colour, size and space is written once, in `styles/tokens.json`. `npm run tokens` turns that into the CSS, and a check fails if a colour is written anywhere else. The building blocks, such as buttons and rows, are in `components/ui/`.

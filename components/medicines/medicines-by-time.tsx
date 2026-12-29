@@ -18,10 +18,24 @@ export async function MedicinesByTime({ medicines, today }: MedicinesByTimeProps
   const current = medicines.filter((medicine) => !toAsk.includes(medicine));
 
   return (
-    <div className="flex max-w-read-width flex-col gap-6">
+    <div className="flex flex-col gap-5">
+      {toAsk.length > 0 && (
+        <div className="yn-card laptop:pl-[calc(112px+var(--space-5)*2)]!">
+          <MedicineList
+            // Without its times, or it could look like one to take tonight.
+            medicines={toAsk.map((medicine) => ({
+              ...describeMedicine(medicine, medicines, today, phrases),
+              when: "",
+            }))}
+          />
+        </div>
+      )}
       {groupByTime(current).map(({ time, medicines: group }) => (
-        <section key={time ?? "unknown"}>
-          <h2 className="body-strong yn-muted first-letter:uppercase">
+        <section
+          key={time ?? "unknown"}
+          className="laptop:grid laptop:grid-cols-[112px_minmax(0,1fr)] laptop:items-baseline laptop:gap-x-5"
+        >
+          <h2 className="small yn-muted first-letter:uppercase">
             {time ? phrases.answers.times[time] : phrases.medicines.otherTimes}
           </h2>
           <ul>
@@ -33,11 +47,6 @@ export async function MedicinesByTime({ medicines, today }: MedicinesByTimeProps
           </ul>
         </section>
       ))}
-      {toAsk.length > 0 && (
-        <MedicineList
-          medicines={toAsk.map((medicine) => describeMedicine(medicine, medicines, today, phrases))}
-        />
-      )}
     </div>
   );
 

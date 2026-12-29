@@ -106,11 +106,11 @@ The tables, access rules and key queries are in [Database design](4-database.md)
 
 | Screen | What is on it |
 | --- | --- |
-| Landing | The problem, Ask, how it works, a language list, and a way to Welcome, where people choose a language and sign in |
+| Landing | “When did you last call home?”, a call card, Ask, a language list, and a way to Welcome, where people choose a language and sign in |
 | Start a family | List of members and an “Add family member” button with what you call them, their name on prescriptions, phone number and consent |
 | Current medicines | Photograph the prescriptions she has now, or choose who is near her and send them a link |
 | Home | Ready questions to ask, call nudge, next appointment, family news. On the first day: add a prescription, resend invites |
-| Ask | Listening (sound bars, no live words), finding the answer, the spoken answer with its source, and “I don’t have that yet” |
+| Ask | Listening (a ring that follows the voice, no live words), finding the answer, the spoken answer with its source, and “I don’t have that yet” |
 | Record and confirm a recap | One screen: the mic, then what it heard and the details to save |
 | Family | Everyone in the family, call reminders, emergency numbers, “Add family member” |
 | Profile: medicines | Medicines with time of day, what is new after a visit, last updated, links to prescriptions and emergency numbers |
@@ -120,7 +120,7 @@ The tables, access rules and key queries are in [Database design](4-database.md)
 | Join a family | Who invited you, what everyone can see, where reminders appear, two ways to join |
 | Emergency numbers | Numbers for the state the person is in, a state switch, someone nearby, and a call button on each that opens the dialer |
 | Profile: doctors | Each doctor’s specialty, hospital, address, number and call button, or “Add number” |
-| Your settings | Language, who to be reminded to call and how often, connect or switch off Telegram, pause all, sign out |
+| Your settings | Language, who to be reminded to call and how often, connect or switch off Telegram, pause all, sign out (on a laptop, in the side menu) |
 | Add a visit | Person, doctor, date, time and an optional reason |
 | Profile: health | Latest and earlier BP, sugar, lab values and problems, from the readings and health notes tables |
 | Add papers | Photo or file, then a list of what was added, each with a check link |

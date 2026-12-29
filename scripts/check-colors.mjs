@@ -36,10 +36,6 @@ const RULES = [
     message: "Tailwind's own colour",
     pattern: new RegExp(`-(?:(?:${TAILWIND_COLORS})-\\d{2,3}|white|black)\\b`, "g"),
   },
-  {
-    message: "A shade. Use a role, such as action or ink",
-    pattern: /\b(?:neem|turmeric)-\d{2,3}\b/g,
-  },
 ];
 
 function listFiles(folder) {

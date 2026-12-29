@@ -13,8 +13,6 @@ import { LONGEST_QUESTION_LETTERS } from "@/shared/schemas/ask";
 
 export const generateMetadata = createTitle("ask");
 
-const MOST_READY_QUESTIONS = 3;
-
 type AskPageProps = PageProps<"/[language]/ask">;
 
 export default function AskPage({ searchParams }: AskPageProps) {
@@ -41,7 +39,7 @@ async function AskFamily({ searchParams }: Pick<AskPageProps, "searchParams">) {
   }
 
   // Home sends a question this way. A new one starts a new screen, which checks it came from Home.
-  const { question, spoken } = await searchParams;
+  const { question } = await searchParams;
   const firstQuestion = typeof question === "string" ? question.trim() : "";
 
   const readyQuestions = await getReadyQuestions(family);
@@ -50,16 +48,18 @@ async function AskFamily({ searchParams }: Pick<AskPageProps, "searchParams">) {
     <AskScreen
       key={firstQuestion}
       firstQuestion={firstQuestion.slice(0, LONGEST_QUESTION_LETTERS)}
-      isFirstSpoken={spoken !== undefined}
       readyQuestions={readyQuestions}
     />
   );
 }
 
-/** The ones Home shows. Home writes new ones when they are out of date, so there may be none. */
+/** Null when they are out of date. The page then has new ones written. */
 async function getReadyQuestions(family: Family) {
   const items = listSavedItems(await getRecords(family.people));
-  const questions = await findReadyQuestions(family, items, (await getPhrases()).language);
 
-  return questions?.slice(0, MOST_READY_QUESTIONS) ?? [];
+  if (items.length === 0) {
+    return [];
+  }
+
+  return findReadyQuestions(family, items, (await getPhrases()).language);
 }

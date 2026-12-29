@@ -21,7 +21,7 @@ Older people of seventy use this app, on phones. These limits win over your tast
 - Body text stays 18px or more, and buttons stay at least 48px high. Headings and labels may shrink.
 - Safety lines stay: "Not on the latest prescription. Ask Dr. Kumar.", dates and sources of health facts, and emergency numbers. You may improve how they look.
 - The app never says a health value is good, bad, high or low, and never uses colour to suggest it.
-- Medicine names stay exactly as printed. Green means tappable. One yellow button per screen, at most.
+- Medicine names stay exactly as printed. Green means tappable. Yellow is only for the microphone.
 
 ## How you work
 

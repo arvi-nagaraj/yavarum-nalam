@@ -20,7 +20,7 @@ export function KolamMark({ size = 36, isDrawing = false, isDrawnOnce = false }:
       viewBox="-65 -65 130 130"
       fill="none"
       stroke="currentColor"
-      strokeWidth="4"
+      strokeWidth="5.5"
       strokeLinejoin="round"
       className={isDrawing ? "yn-drawing" : drawnOnceClass}
     >

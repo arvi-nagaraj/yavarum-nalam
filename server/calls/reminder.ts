@@ -8,8 +8,6 @@ import { ApiError } from "@/server/api-error";
 import { getCallPlan, type DueReminder } from "@/server/calls/get-calls";
 import { requireFamily } from "@/server/family/get-family";
 import { getRequestLanguage } from "@/server/language/request-language";
-import { getCaution } from "@/server/medicines/describe-medicine";
-import { getMedicines, type PersonMedicine } from "@/server/medicines/get-medicines";
 import { fillForm } from "@/server/sarvam/fill-form";
 import {
   parseReminder,
@@ -18,21 +16,15 @@ import {
   type ReminderFacts,
 } from "@/server/sarvam/request-reminder";
 import { requestSpokenTranslation } from "@/server/sarvam/request-spoken-translation";
-import { getToday } from "@/shared/format-date";
-import { phrases } from "@/shared/phrases/en";
 import type { Language } from "@/shared/languages";
 
 /** Raise it when the instructions change, so every reminder is written again. */
-const RULES_VERSION = 3;
+const RULES_VERSION = 4;
 
 /** Null when it must be written, because it is a new day or something was saved since. */
-export function findSavedReminder(
-  due: DueReminder,
-  medicines: PersonMedicine[],
-  language: Language,
-) {
+export function findSavedReminder(due: DueReminder, language: Language) {
   const { reminder, madeFrom } = due.saved;
-  return madeFrom === hashFacts(collectFacts(due, medicines), language) ? reminder : null;
+  return madeFrom === hashFacts(collectFacts(due), language) ? reminder : null;
 }
 
 export async function writeReminder() {
@@ -44,7 +36,7 @@ export async function writeReminder() {
   }
 
   const language = await getRequestLanguage();
-  const facts = collectFacts(due, await getMedicines(due.person.id));
+  const facts = collectFacts(due);
   const reminder = await trackAiRun({ pipeline: "home", model: REMINDER_MODEL }, async () => {
     const written = await fillForm(
       (problem) => requestReminder(facts, problem),
@@ -70,21 +62,12 @@ export async function writeReminder() {
   return { reminder };
 }
 
-function collectFacts(
-  { person, daysSince, lastNote }: DueReminder,
-  medicines: PersonMedicine[],
-): ReminderFacts {
-  const today = getToday();
-
+function collectFacts({ person, daysSince, lastNote }: DueReminder): ReminderFacts {
   return {
     person: person.name,
     relation: person.relation,
     days_since_last_call: daysSince,
     note_after_last_call: lastNote,
-    // One the doctor may have ended is left out, so nobody is asked how they get on with it.
-    medicines: medicines
-      .filter((medicine) => !getCaution(medicine, today, phrases))
-      .map(({ name, purpose }) => ({ name, purpose })),
   };
 }
 

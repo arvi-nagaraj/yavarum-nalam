@@ -9,13 +9,11 @@ export function SampleNotice() {
   const { sample } = usePhrases();
 
   return (
-    <div className="border-b border-line">
-      <div className="yn-split w-full max-w-page flex-wrap gap-y-0! px-5 py-3 laptop:px-7">
-        <p className="body yn-muted min-w-0 flex-[1_1_180px]">{sample.notice}</p>
-        <form action={() => leaveApp("/welcome")} className="max-w-full">
-          <SubmitButton look="link">{sample.startOwn}</SubmitButton>
-        </form>
-      </div>
+    <div className="yn-split w-full max-w-app flex-wrap gap-y-0! px-5 pt-2 laptop:px-7">
+      <p className="small yn-muted min-w-0 flex-[1_1_180px]">{sample.notice}</p>
+      <form action={() => leaveApp("/welcome")} className="max-w-full">
+        <SubmitButton look="link">{sample.startOwn}</SubmitButton>
+      </form>
     </div>
   );
 }

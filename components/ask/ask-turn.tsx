@@ -6,8 +6,9 @@ import { ListenButton } from "@/components/ask/listen-button";
 import { AnswerView } from "@/components/ask/answer-view";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { KolamMark } from "@/components/ui/kolam-mark";
 import { Message } from "@/components/ui/message";
-import { ROUND_BUTTON_CLASSES, ROW_END } from "@/components/ui/round-button";
+import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { usePhrases } from "@/hooks/use-phrases";
 import { findEmergencyNumbers } from "@/shared/emergency";
 import { fill } from "@/shared/phrases/fill";
@@ -41,28 +42,30 @@ export function AskTurn(props: AskTurnProps) {
   const nextQuestions = isLast && state.step === "answered" ? listNextQuestions(state.answer) : [];
 
   return (
-    <article ref={element} className="flex scroll-mt-5 flex-col gap-5">
-      <div className="flex flex-col items-end gap-1">
-        <div className="yn-bubble yn-bubble--me">
-          <h2 className="body wrap-anywhere">{question}</h2>
-        </div>
+    <article ref={element} className="flex scroll-mt-5 flex-col gap-4">
+      <div className="flex items-start gap-1">
+        <h2 className="body yn-muted py-3 wrap-anywhere">{question}</h2>
         {canChange && (
           <button
             type="button"
             aria-label={ask.changeWords}
             onClick={onChangeWords}
-            className={`${ROUND_BUTTON_CLASSES.plain} ${ROW_END}`}
+            className={ROUND_BUTTON_CLASSES.plain}
           >
-            <Icon name="change" />
+            <Icon name="change" size={20} />
           </button>
         )}
       </div>
-      {state.step === "waiting" && <Message isWaiting title={ask.looking} />}
+      {state.step === "waiting" && (
+        <p role="status" className="body yn-muted flex items-center gap-3">
+          <KolamMark isDrawing size={40} />
+          {ask.looking}
+        </p>
+      )}
       {state.step === "answered" && (
-        <>
-          <AnswerView answer={state.answer} />
+        <AnswerView answer={state.answer}>
           <ListenButton text={describeForListening(state.answer)} readAloud={readAloud} />
-        </>
+        </AnswerView>
       )}
       {state.step === "failed" && <FailedAnswer state={state} onTryAgain={onTryAgain} />}
       {nextQuestions.length > 0 && (

@@ -3,15 +3,17 @@
 @import "../styles/theme.css";
 @import "../styles/components.css";
 
-/* laptop: the menu moves from the bottom to the left. page: the landing page's widest line. */
+/* laptop: the menu moves from the bottom to the left. page: the landing page's widest line. app: every
+   page with the menu. */
 @theme {
   --breakpoint-laptop: 900px;
   --container-page: 1160px;
+  --container-app: 936px;
 }
 
-/* Keeps the box someone is typing in above the phone menu and its microphone. */
+/* Keeps the box someone is typing in above the phone menu. */
 html {
-  scroll-padding-bottom: calc(var(--ask-tab) + var(--space-7));
+  scroll-padding-bottom: calc(var(--tap-main) + var(--space-7));
 }
 
 /* The name of a button that shows only an icon. A phone has no pointer to hover with. */
@@ -88,9 +90,4 @@ button .yn-drawing {
    whole space beside the menu, not in the middle of that column. */
 .page-column:has(> :is(.yn-loading, .middle-block)) {
   max-width: none;
-}
-
-/* On Home and a person's page, the corner is on the coloured header. */
-.yn-content:has(.yn-header) .theme-corner {
-  color: var(--on-header);
 }

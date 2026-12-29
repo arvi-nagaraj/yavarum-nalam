@@ -1,6 +1,7 @@
 // Light or dark, when someone chooses it. Until then, the app follows the phone or laptop.
 
-import { COLOR_CHANGED } from "@/shared/color-choice";
+/** Sent to the window after a new choice, because "storage" reaches only the other tabs. */
+export const THEME_CHANGED = "theme-changed";
 
 /** The theme script reads this name too. */
 const STORAGE_NAME = "theme";
@@ -20,5 +21,5 @@ export function switchTheme() {
     // Nothing can be remembered in this browser, so it keeps following the phone.
   }
 
-  window.dispatchEvent(new Event(COLOR_CHANGED));
+  window.dispatchEvent(new Event(THEME_CHANGED));
 }

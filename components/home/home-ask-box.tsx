@@ -13,15 +13,9 @@ export function HomeAskBox() {
   const [isOpening, startOpening] = useTransition();
 
   function openAnswer(question: string, wasSpoken: boolean) {
-    const query = new URLSearchParams({ question });
-
-    // Ask then offers to correct misheard words.
-    if (wasSpoken) {
-      query.set("spoken", "yes");
-    }
-
-    markQuestion(question);
-    startOpening(() => router.push(`/ask?${query}`));
+    // Ask then offers to correct misheard words, and reads the answer aloud.
+    markQuestion(question, wasSpoken);
+    startOpening(() => router.push(`/ask?${new URLSearchParams({ question })}`));
   }
 
   return <AskBox onAsk={openAnswer} placeholder={phrases.ask.title} isWaiting={isOpening} />;

@@ -9,8 +9,15 @@ import { ResultRow } from "@/components/ui/result-row";
 import { usePhrases } from "@/hooks/use-phrases";
 import { fill } from "@/shared/phrases/fill";
 import type { AskAnswer, PersonRows } from "@/shared/schemas/ask";
+import type { ReactNode } from "react";
 
-export function AnswerView({ answer }: { answer: AskAnswer }) {
+type AnswerViewProps = {
+  answer: AskAnswer;
+  /** The button that reads it aloud, beside the words it reads. */
+  children: ReactNode;
+};
+
+export function AnswerView({ answer, children }: AnswerViewProps) {
   const phrases = usePhrases();
   if (answer.kind === "message") {
     return (
@@ -24,16 +31,20 @@ export function AnswerView({ answer }: { answer: AskAnswer }) {
             </a>
           </div>
         ))}
+        {children}
       </Message>
     );
   }
 
   return (
     <section className="flex flex-col gap-5">
-      <p className="title wrap-anywhere" lang={answer.language}>
-        {answer.sentence}
-      </p>
-      {answer.isGeneral && <p className="body yn-muted">{phrases.answers.general}</p>}
+      <div className="yn-card flex flex-col gap-2">
+        <p className="lead wrap-anywhere" lang={answer.language}>
+          {answer.sentence}
+        </p>
+        {answer.isGeneral && <p className="small yn-muted">{phrases.answers.general}</p>}
+        {children}
+      </div>
       {answer.buttons.length > 0 && <AnswerButtons buttons={answer.buttons} />}
       {answer.people.map((person) => (
         <PersonFacts key={person.id} person={person} hasName={answer.people.length > 1} />

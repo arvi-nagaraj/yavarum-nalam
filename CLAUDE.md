@@ -21,7 +21,7 @@ The developer is Aravindh. Explain things in plain words, keep questions few, an
 
 Read only the parts a task needs. Each file is long.
 
-**If two files disagree:** for tables and access, `4-database.md` wins. For sign-in, `5-sign-in.md` wins. For everything else technical, `3-architecture.md` wins. For looks, the design system wins. Then tell Aravindh, so the losing file gets fixed.
+**If two files disagree:** for tables and access, `4-database.md` wins. For sign-in, `5-sign-in.md` wins. For everything else technical, `3-architecture.md` wins. For looks, `styles/` wins while the online design system is behind the app. Then tell Aravindh, so the losing file gets fixed.
 
 ## Rules that must never break
 
@@ -133,11 +133,9 @@ docs/                 the plan. Read these; the app never imports them
 - Ask before adding a package. Say what it does and why we can't do without it.
 - TypeScript is in strict mode. No `any`, and no `@ts-ignore`.
 
-More rules load by themselves when you work on matching files: `.claude/rules/nextjs-react.md`, `server-nodejs.md` and `database.md`.
-
 ## How it looks
 
-- **No hard-coded colours anywhere.** Every colour is written once, in `styles/tokens.json`, which is a copy of `project/tokens.json` in the design system. After changing it, run `npm run tokens`. Never edit `styles/tokens.css`, `styles/theme.css` or `shared/theme-colors.ts` by hand.
+- **No hard-coded colours anywhere.** Every colour is written once, in `styles/tokens.json`, After changing it, run `npm run tokens`, `npm run icons` and `npm run share-picture`. Never edit `styles/tokens.css`, `styles/theme.css` or `shared/theme-colors.ts` by hand.
 - In `app/globals.css`, load in this order: `tailwindcss`, `styles/tokens.css`, `styles/theme.css`, `styles/components.css`.
 - Use role names: `bg-action`, `text-ink`, `border-line`, or `var(--ink)` in CSS. Never a colour code, a colour name, or a shade such as `neem-600`. Icons use `currentColor`. If a token is missing, ask.
 - Tailwind's own colours, text sizes and shadows are switched off, so `bg-blue-500` does nothing. Spacing is `0` to `7` from our tokens. For text, use our classes: `title`, `body`, `small`.
@@ -145,17 +143,17 @@ More rules load by themselves when you work on matching files: `.claude/rules/ne
 - Wrap each `yn-` class in a small React component. Use Tailwind for layout only.
 - **The designs live online, not in this repository.** Read them with the artifact tools, `list_files` then `read_file`, and read the current version each time, because Aravindh edits them there:
   - [Final screens](https://claude.ai/artifact/9uFLnZqwxgnK1PDHxfom16): one `project/<Screen>.dc.html` per screen, with names and numbers in `project/canvas.json`.
+  - **Both are behind the app since December 29.** For the look, `styles/` in this repository wins until they are updated.
   - [Design system](https://claude.ai/artifact/WJzrcsr7Lyv6QwvK241sUH): `project/README.md`, `tokens.json`, `components/bundle.css`, and a `README.md` and `preview.html` for each component.
 - Match the layout and the words in the final screens. The HTML is a drawing: rebuild it as components, don't paste it.
-- If `tokens.json` or `bundle.css` changes online, copy it to `styles/tokens.json` or `styles/components.css`, then run `npm run tokens`.
 - **Keep screens plain.** No slogans, and no small labels above headings. Show each fact once.
 - Buttons name the action: "Save for Paati", not "Submit".
-- The main colour is only for headers and things you can tap. It is neem green, unless someone chooses Lotus or Red oxide in Settings. Use one yellow button per screen, at most.
+- The page is cream and calm, with white cards only for what matters now. Green is only for things you can tap. Yellow is only for the microphone.
 - Safety lines and our design system always win over these three rules.
 - Phone and laptop browsers are both primary. Test at 390px and 1280px wide.
 - Buttons are at least 48px high. Body text is 18px on phones and 16px on laptops. This is for people of seventy too.
 - Themes follow the phone: dark with `prefers-color-scheme`, high contrast with `prefers-contrast: more`. The switch at the top right can choose light or dark instead, but high contrast always wins. Set `data-theme` on `<html>` before the page paints.
-- Load fonts with `next/font/google`: Tiro Tamil, Tiro Kannada, Tiro Devanagari Hindi, Hind Madurai, Anek Kannada, Hind.
+- Load fonts with `next/font/google`: Tiro Tamil, Tiro Kannada and Tiro Devanagari Hindi for page headings (`hero`, `title`), and Anek Latin, Tamil, Kannada and Devanagari for everything else.
 
 ## First-time setup
 

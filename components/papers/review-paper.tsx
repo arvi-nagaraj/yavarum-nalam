@@ -143,7 +143,7 @@ export function ReviewPaper({ recordId, draft, people, doctors, today }: ReviewP
         )}
       </div>
       {draft?.shouldAskForClearerPhoto && (
-        <div className="yn-caution body-strong">{check.clearerPhoto}</div>
+        <div className="yn-notice body">{check.clearerPhoto}</div>
       )}
       {draft?.type === "" && review.type === "" && <p className="body">{check.notAPaper}</p>}
       {draft?.type ? null : (

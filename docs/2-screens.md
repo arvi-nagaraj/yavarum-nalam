@@ -6,9 +6,17 @@ The app now shows fewer words than these pictures. An icon stands alone only whe
 
 **Changed on December 27, and not in the pictures:** Home shows each person with their newest news, and holds the invites. Medicines are grouped by time of day. Health is one list by date. Notebook, the same list for the whole family, replaces the Family page.
 
+**Changed on December 29, and not in the pictures:**
+
+- **Look:** a cream page, a serif for headings, white cards only for what matters now, and yellow only for the microphone. The green header and the choice of colours are gone.
+- **Home:** the person to call today comes first. Their card says who they are to you, the reminder, the family’s last words in quotation marks, and for someone abroad the time in India. Then comes a box to ask Nalam AI, and then everyone else.
+- **Talking:** Ask and “How was the call?” share one big round microphone in the middle.
+- **Medicines:** one that is not on the latest prescription comes first, without its times, so it can’t look like one to take tonight.
+- **Sign out:** in the side menu below Settings on a laptop, and on the Settings page on a phone.
+
 ## Landing page
 
-Screen 1. It names the problem, shows Ask, and explains the two habits that keep answers ready. “Try a sample family” lets a visitor or judge use the whole app without signing in.
+Screen 1. It asks “When did you last call home?”, shows the card for a call that is due, and then shows Ask with a grandmother’s “small white one”. “Try a sample family” lets a visitor or judge use the whole app without signing in.
 
 ![Landing page: The small white one, after breakfast, with a link to try a sample family](pictures/landing.png)
 
@@ -41,7 +49,7 @@ Screens 12 and 13. The reminder is on Home first (screen 7). Screen 12 shows the
 **This part has changed, and is drawn in [Call reminders](https://claude.ai/artifact/TwznpudEbBoi6aNyjAU6jB).** The app has version 3B, with each word beside its icon:
 
 1. Someone just added is called every 2 days. Settings changes that for each person, from “Never” to “Every 2 weeks”, and shows “Pause all reminders” when there are two or more. If everyone is on “Never”, Home asks “Who do you want to call?”. “Add to my calendar, 6 PM” adds a repeating 6 PM event to the phone’s own calendar, which says only “Call Paati”.
-2. When a call is due, Home shows the person’s name, a reminder written by Sarvam, and three buttons: “Call”, “I called” and “Tomorrow”. A laptop shows the phone number in place of “Call”.
+2. When a call is due, Home shows the person’s name, a reminder written by Sarvam, the family’s last note, and three buttons: “Call”, “I called” and “Tomorrow”. “Call” fills the row on a phone, and shows the number on a laptop. The reminder asks about life, such as a plan or a visit, and never about a medicine.
 3. “I called” saves the call, with Undo. Then “How was the call?” takes a spoken or typed note, which is checked before it is saved. It can be skipped.
 4. The family reads notes on the person’s Health tab, and Ask uses them for “How has Paati been?”.
 

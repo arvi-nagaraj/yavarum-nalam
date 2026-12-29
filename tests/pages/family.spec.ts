@@ -154,7 +154,7 @@ test("an invite works once, on another phone, without an account", async ({ page
 
   await appaPage.goto("/settings");
   await appaPage.getByRole("button", { name: settings.signOut }).click();
-  await expect(appaPage.getByText(settings.signOutWarning)).toBeVisible();
+  await expect(appaPage.getByText(settings.signOutWarning).filter({ visible: true })).toBeVisible();
   await phone.close();
 
   await page.reload();

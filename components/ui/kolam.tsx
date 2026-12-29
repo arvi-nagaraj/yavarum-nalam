@@ -21,7 +21,7 @@ const tablets = DOT_ROWS.flatMap((row) =>
 
 type KolamProps = { className?: string; onClick?: () => void };
 
-/** The large kolam sits on the green header, so its tablets are scored in the header colour. */
+/** The large kolam. Its tablets are scored in the colour of the page behind them. */
 export function Kolam({ className, onClick }: KolamProps) {
   return (
     <svg aria-hidden="true" viewBox="-297 -297 594 594" className={className} onClick={onClick}>
@@ -40,7 +40,7 @@ export function Kolam({ className, onClick }: KolamProps) {
           style={{ "--steps": stepsFromCentre } as CSSProperties}
         >
           <circle r="8.4" fill="currentColor" />
-          <path d="M0 -5.2V5.2" stroke="var(--header)" strokeWidth="1.1" strokeLinecap="round" />
+          <path d="M0 -5.2V5.2" stroke="var(--surface)" strokeWidth="1.1" strokeLinecap="round" />
         </g>
       ))}
     </svg>

@@ -25,8 +25,8 @@ export function MedicineList({ medicines, headingLevel = 2 }: MedicineListProps)
 
         return (
           <section key={groupKey} aria-label={heading}>
-            <Heading className="body yn-muted wrap-anywhere">{heading}</Heading>
-            {caution && <div className="yn-caution body-strong mt-2">{caution}</div>}
+            <Heading className="small yn-muted wrap-anywhere">{heading}</Heading>
+            {caution && <div className="yn-notice body mt-2">{caution}</div>}
             <ul>
               {group.map((medicine) => (
                 <MedicineRow

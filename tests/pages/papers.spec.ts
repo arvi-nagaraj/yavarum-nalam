@@ -136,7 +136,7 @@ test("a lab report fills Health, with the value before it", async ({ page }) => 
   // The report, with its four results inside.
   await expect(page.getByRole("listitem")).toHaveCount(5);
 
-  await page.getByRole("link", { name: health.add }).click();
+  await page.getByRole("link", { name: papers.addTitle }).click();
   await addPaper(page, "report-2-paati-december-28", daysAgo(5));
   await save(page);
 

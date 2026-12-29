@@ -17,9 +17,11 @@ type AddPaperProps = {
   personId: string;
   /** For a page where adding is not the main thing to do. Its buttons are then smaller. */
   isQuiet?: boolean;
+  /** One line on a phone too, which then offers its camera or a file by itself. */
+  isOneLine?: boolean;
 };
 
-export function AddPaper({ personId, isQuiet = false }: AddPaperProps) {
+export function AddPaper({ personId, isQuiet = false, isOneLine = false }: AddPaperProps) {
   const { papers } = usePhrases();
   const router = useRouter();
   const isReady = useIsReady();
@@ -75,7 +77,7 @@ export function AddPaper({ personId, isQuiet = false }: AddPaperProps) {
         aria-label={papers.chooseFile}
         onChange={(event) => add(event.currentTarget)}
       />
-      {isQuiet && (
+      {isQuiet && !isOneLine && (
         <div className="flex flex-wrap gap-3 laptop:hidden">
           <Button
             icon="camera"
@@ -113,7 +115,7 @@ export function AddPaper({ personId, isQuiet = false }: AddPaperProps) {
         </div>
       )}
       {/* A laptop has no camera to point at a paper, so a file is the main way there. */}
-      <div className="hidden laptop:block">
+      <div className={isOneLine ? undefined : "hidden laptop:block"}>
         {isQuiet ? (
           <Button
             icon="add"

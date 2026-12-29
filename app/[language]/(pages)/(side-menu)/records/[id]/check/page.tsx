@@ -18,7 +18,7 @@ type CheckPaperPageProps = PageProps<"/[language]/records/[id]/check">;
 
 export default function CheckPaperPage({ params }: CheckPaperPageProps) {
   return (
-    <div className="page-column flex w-full max-w-page flex-1 flex-col gap-4 px-5 pt-7 pb-5 laptop:px-7">
+    <div className="page-column flex w-full max-w-page flex-1 flex-col gap-4 px-5 pt-5 pb-5 laptop:px-7 laptop:pt-[calc(var(--space-6)+6px)]">
       <Suspense fallback={<Loading />}>
         <PaperToCheck params={params} />
       </Suspense>

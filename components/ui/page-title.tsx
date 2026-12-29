@@ -11,7 +11,7 @@ type PageTitleProps = {
 export function PageTitle({ children, backHref, backLabel }: PageTitleProps) {
   return (
     <div className="flex items-center">
-      <div className="-mr-2 flex flex-none laptop:hidden [.yn-header_&]:pt-2">
+      <div className="-mr-2 flex flex-none laptop:hidden">
         <BackLink href={backHref} aria-label={backLabel} />
       </div>
       <h1 className="title min-w-0 wrap-anywhere">{children}</h1>

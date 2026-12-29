@@ -1,4 +1,5 @@
 import { AskDemo } from "@/components/landing/ask-demo";
+import { CallExample } from "@/components/landing/call-example";
 import { LandingFooter } from "@/components/landing/landing-footer";
 import { LandingHero } from "@/components/landing/landing-hero";
 import { getPhrases } from "@/server/language/get-phrases";
@@ -19,24 +20,20 @@ export default async function LandingPage() {
     <>
       <main>
         <LandingHero />
-        <div className="mx-auto flex max-w-page flex-col gap-[calc(var(--space-7)*2)] px-5 py-[calc(var(--space-7)*2)]">
-          <section className="flex flex-col gap-6">
-            <div className="flex flex-col gap-4">
+        <div className="mx-auto flex max-w-page flex-col gap-[calc(var(--space-7)*1.5)] px-5 py-[calc(var(--space-7)*1.5)] laptop:gap-[calc(var(--space-7)*2.5)] laptop:px-7 laptop:py-[calc(var(--space-7)*2.5)]">
+          <section className="flex flex-col gap-5 laptop:grid laptop:grid-cols-2 laptop:items-center laptop:gap-x-[calc(var(--space-7)*2)]">
+            <div className="flex max-w-[400px] flex-col gap-2">
+              <h2 className="title">{landing.callTitle}</h2>
+              <p className="body yn-muted">{landing.callText}</p>
+            </div>
+            <CallExample />
+          </section>
+          <section className="flex flex-col gap-5 laptop:grid laptop:grid-cols-2 laptop:items-center laptop:gap-x-[calc(var(--space-7)*2)]">
+            <div className="flex max-w-[400px] flex-col gap-2">
               <h2 className="title">{landing.askTitle}</h2>
               <p className="body yn-muted">{landing.askText}</p>
             </div>
             <AskDemo />
-          </section>
-          <section className="flex flex-col gap-6">
-            <h2 className="title">{landing.habitsTitle}</h2>
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(400px,100%),1fr))] gap-x-7 gap-y-6">
-              {landing.habits.map((habit) => (
-                <div key={habit.title} className="flex flex-col gap-2 border-t border-line pt-5">
-                  <h3 className="fact">{habit.title}</h3>
-                  <p className="body yn-muted max-w-[28em]">{habit.text}</p>
-                </div>
-              ))}
-            </div>
           </section>
         </div>
       </main>

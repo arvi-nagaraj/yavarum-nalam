@@ -49,12 +49,12 @@ async function Medicines({ params }: Pick<MedicinesPageProps, "params">) {
   return (
     <>
       <MedicinesByTime medicines={medicines} today={getToday()} />
-      <ButtonLink look="link" icon="file" href={recordsPage}>
+      <ButtonLink look="quiet" icon="file" href={recordsPage}>
         {phrases.titles.papers}
       </ButtonLink>
       {/* A laptop has it in its side menu. */}
       <div className="yn-foot items-start laptop:hidden!">
-        <ButtonLink look="link" icon="firstAid" href="/emergency">
+        <ButtonLink look="quiet" icon="firstAid" href="/emergency">
           {phrases.menu.emergency}
         </ButtonLink>
       </div>

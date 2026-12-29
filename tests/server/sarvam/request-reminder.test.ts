@@ -6,7 +6,6 @@ const facts: ReminderFacts = {
   relation: "grandmother",
   days_since_last_call: 6,
   note_after_last_call: "Knee hurts, and a high fever",
-  medicines: [{ name: "Paracetamol", purpose: "knee" }],
 };
 const isAllowed = (reminder: string, changes: Partial<ReminderFacts> = {}) =>
   parseReminder(JSON.stringify({ aboutPersonNow: null, reminder }), { ...facts, ...changes })

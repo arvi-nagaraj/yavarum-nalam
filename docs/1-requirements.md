@@ -57,7 +57,7 @@ Each journey says where it starts. [Screens](2-screens.md) shows every screen an
 
 **Starts on the landing page.**
 
-1. Priya reads “The small white one, after breakfast” and taps “Add your family”.
+1. Priya reads “When did you last call home?” and taps “Get started”.
 2. She chooses her language and signs in with Google.
 3. She adds Appa and Arjun with their phone numbers, and a managed profile for Paati, who agrees to it. For each person she picks what they are to her, such as “grandmother”, so the app knows who she means. She can also add the name on Paati’s prescriptions, Akhila, now or later. She becomes the admin.
 4. She sends the invite link from her phone, in whichever app the family already uses.
@@ -219,12 +219,12 @@ The app is a web app for phone and laptop browsers, designed for phones first, w
 
 ## Design
 
-The [final screens](https://claude.ai/artifact/9uFLnZqwxgnK1PDHxfom16) show 26 screens in order, with Paati’s Medicines both before and after the visit, plus laptop views, waiting and trouble screens, and two extra themes. Follow the screens for layout and the [design system](https://claude.ai/artifact/WJzrcsr7Lyv6QwvK241sUH) for how everything looks. If they differ, the design system wins.
+The [final screens](https://claude.ai/artifact/9uFLnZqwxgnK1PDHxfom16) show 26 screens in order, with Paati’s Medicines both before and after the visit, plus laptop views, waiting and trouble screens, and two extra themes. **Both the screens and the [design system](https://claude.ai/artifact/WJzrcsr7Lyv6QwvK241sUH) are behind the app since December 29.** For the look, `styles/` in this repository wins.
 
-- **Brand:** a kolam whose dots are small white tablets, joined by one line, as calls join a family. It is large on the landing page and small inside the app.
-- **Colour:** neem green `#17573F` with warm near-white `#FCFBF6`. Turmeric yellow `#FFC23D` marks the Ask button. In Settings, someone can choose Lotus or Red oxide instead. Each phone or laptop remembers its own. High contrast has one set of colours.
-- **Type:** Tiro Tamil, Tiro Kannada and Tiro Devanagari Hindi for headings and people’s words; Hind Madurai for everything else. Hind Madurai has no Kannada or Hindi letters, so Anek Kannada and Hind fill in for those.
-- **Ask comes first:** it is the raised button in the centre of the menu, and Home opens with ready questions.
+- **Brand:** a kolam, one line that joins every dot, as calls join a family. It is large on the landing page, and a small four-petal one is the logo.
+- **Colour:** a cream page `#FAF7F0` with near-white cards `#FFFEFB`. Green `#365844` is only for things you can tap. Yellow `#F6C859` is only for the microphone. Dark and high contrast each have their own set. The choice of Lotus or Red oxide was taken out on December 29.
+- **Type:** Tiro Tamil, Tiro Kannada and Tiro Devanagari Hindi for page headings. The Anek family, which has all four scripts, for everything else.
+- **Calling and asking come first:** Home opens with who to call today, then a box to ask Nalam AI.
 - **Paati’s own words:** each medicine can carry what she calls it, such as “the small white one, after breakfast”, beside its real name.
 - **Easy to use:** one main action per screen, large text, and few boxes.
 

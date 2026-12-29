@@ -60,12 +60,11 @@ export function AddPeople({ isAddingMore = false }: { isAddingMore?: boolean }) 
   if (step === "talking") {
     return (
       <MiddleBlock>
-        <div className="flex flex-col gap-4 laptop:pb-5 laptop:text-center">
+        <div className="flex flex-col gap-4 laptop:pb-5 text-center">
           <h1 className="title">{setup.talkTitle}</h1>
           <p className="body yn-muted">{setup.talkExample}</p>
         </div>
-        {/* The room above is for the sound bars, so they never cover the example. */}
-        <div className="mt-auto pt-[calc(var(--space-7)*1.5)] laptop:pt-7">
+        <div className="pt-5">
           <VoiceRecorder onHeard={(text) => void makeList(text)} onTypeInstead={typeInstead} />
         </div>
       </MiddleBlock>

@@ -20,17 +20,9 @@ type WelcomeFormProps = {
   /** Saves the language, then goes on. */
   action: (form: FormData) => Promise<void>;
   next?: string;
-  /** The page is green on Welcome, and light on an invite. */
-  buttonLook?: "onHeader" | "main";
 };
 
-export function WelcomeForm({
-  words,
-  startLanguage,
-  action,
-  next,
-  buttonLook = "onHeader",
-}: WelcomeFormProps) {
+export function WelcomeForm({ words, startLanguage, action, next }: WelcomeFormProps) {
   const questionId = useId();
   const [language, setLanguage] = useState(startLanguage);
   const { question, beta, button, problem } = words[language];
@@ -65,8 +57,8 @@ export function WelcomeForm({
                 checked={choice === language}
                 onChange={(event) => choose(event.target.value)}
               >
-                <span className="flex flex-col py-5">
-                  <span className="title" lang={choice}>
+                <span className="flex flex-col py-3">
+                  <span className="fact" lang={choice}>
                     {greeting}
                   </span>
                   <span className="small yn-muted" lang={choice}>
@@ -80,9 +72,7 @@ export function WelcomeForm({
         </fieldset>
         {next && <input type="hidden" name="next" value={next} />}
         <div className="yn-foot">
-          <SubmitButton look={buttonLook} isWide>
-            {button}
-          </SubmitButton>
+          <SubmitButton isWide>{button}</SubmitButton>
         </div>
       </MiddleBlock>
     </form>

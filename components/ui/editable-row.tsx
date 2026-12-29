@@ -65,7 +65,7 @@ export function EditableRow(props: EditableRowProps) {
         </div>
       )}
       {!isOpen && warning && (
-        <div className="yn-caution body-strong">
+        <div className="yn-notice body">
           <span>{warning}</span>
           {onConfirm && (
             <button

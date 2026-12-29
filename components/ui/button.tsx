@@ -6,11 +6,12 @@ import type { ComponentProps } from "react";
 const BUTTON_CLASSES = {
   main: "yn-btn body-strong",
   second: "yn-btn yn-btn--secondary body-strong",
-  onHeader: "yn-btn yn-btn--on-header body-strong",
+  /** Talking, and nothing else. */
+  talk: "yn-btn yn-btn--talk body-strong",
   link: "yn-link body-strong gap-2",
-  /** An icon with its word beside it, for an action that needs no shape around it. */
+  /** A coloured word, with or without an icon, for an action that needs no shape around it. */
   quiet:
-    "body-strong inline-flex min-h-(--tap-main) cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left text-action no-underline underline-offset-4 hover:underline",
+    "body inline-flex min-h-(--tap-main) cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left text-action no-underline underline-offset-4 hover:underline",
 };
 
 type ButtonLook = { look?: keyof typeof BUTTON_CLASSES; isWide?: boolean; icon?: IconName };
@@ -26,8 +27,8 @@ export function Button({
   return (
     <button type="button" className={getClasses(look, isWide)} {...buttonProps}>
       {/* In the icon's place, so nothing moves. */}
-      {isWaiting && <KolamMark isDrawing size={22} />}
-      {icon && !isWaiting && <Icon name={icon} size={22} />}
+      {isWaiting && <KolamMark isDrawing size={20} />}
+      {icon && !isWaiting && <Icon name={icon} size={20} />}
       {children}
     </button>
   );
@@ -42,7 +43,7 @@ export function ButtonLink({
 }: ComponentProps<typeof Link> & ButtonLook) {
   return (
     <Link className={getClasses(look, isWide)} {...linkProps}>
-      {icon && <Icon name={icon} size={22} />}
+      {icon && <Icon name={icon} size={20} />}
       {children}
     </Link>
   );

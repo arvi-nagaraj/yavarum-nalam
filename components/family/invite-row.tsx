@@ -42,7 +42,7 @@ export function InviteRow({ person }: { person: FamilyMember }) {
   }
 
   return (
-    <li className="border-b border-line py-3 last:border-b-0">
+    <li className="py-3">
       <div className="yn-split">
         <div className="min-w-0">
           <p className="body-strong wrap-anywhere">{person.name}</p>

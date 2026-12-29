@@ -5,29 +5,23 @@ import { useReadAloud } from "@/hooks/use-read-aloud";
 import { useEffect, useRef, useState } from "react";
 import { AskBox } from "@/components/ask/ask-box";
 import { AskTurn, type Turn, type TurnState } from "@/components/ask/ask-turn";
+import { AskStart } from "@/components/ask/ask-start";
 import { sendQuestion } from "@/components/ask/send-question";
 import { takeMark } from "@/components/ask/question-from-home";
 import { Button } from "@/components/ui/button";
-import { Header } from "@/components/ui/header";
-import { VoiceRecorder } from "@/components/voice/voice-recorder";
 import { usePhrases } from "@/hooks/use-phrases";
 import type { PersonRows, PreviousAnswer } from "@/shared/schemas/ask";
 
-/** Equal room above and below. A short phone still keeps enough above for the sound bars. */
-const MIDDLE_OF_PAGE =
-  "flex flex-1 flex-col before:min-h-5 before:flex-1 before:content-[''] after:flex-1 after:content-['']";
-
 type AskScreenProps = {
   firstQuestion: string;
-  isFirstSpoken: boolean;
   /** From what this family has saved, so each one has an answer. */
-  readyQuestions: string[];
+  readyQuestions: string[] | null;
 };
 
-export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskScreenProps) {
+export function AskScreen({ firstQuestion, readyQuestions }: AskScreenProps) {
   const { ask } = usePhrases();
   const [turns, setTurns] = useState<Turn[]>(() =>
-    firstQuestion ? [createTurn(firstQuestion, isFirstSpoken)] : [],
+    firstQuestion ? [createTurn(firstQuestion, false)] : [],
   );
   const [isTyping, setIsTyping] = useState(false);
   const [wordsToChange, setWordsToChange] = useState("");
@@ -72,8 +66,10 @@ export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskS
 
   /** A link from outside only fills the box, so nobody asks something without a tap. */
   function openFirstQuestion() {
-    if (takeMark(firstQuestion)) {
-      void askQuestion(firstQuestion, isFirstSpoken, []);
+    const mark = takeMark(firstQuestion);
+
+    if (mark) {
+      void askQuestion(firstQuestion, mark.wasSpoken, []);
       return;
     }
 
@@ -108,61 +104,55 @@ export function AskScreen({ firstQuestion, isFirstSpoken, readyQuestions }: AskS
   const isOnlyCalling = isEmergency && !isAskingAgain && !isTyping;
 
   return (
-    <>
-      <Header title={ask.title} note={lastTurn ? undefined : ask.introduction} />
-      <div className="flex flex-1 flex-col gap-6 px-5 pt-5 pb-7 laptop:px-7 laptop:pt-6">
-        <div aria-live="polite" className="mx-auto flex w-full max-w-read-width flex-col gap-7">
-          {turns.map((turn, index) => (
-            <AskTurn
-              key={index}
-              turn={turn}
-              isLast={turn === lastTurn}
-              readAloud={readAloud}
-              element={turn === lastTurn ? lastTurnElement : undefined}
-              onAsk={askNext}
-              onTryAgain={() =>
-                void askQuestion(turn.question, turn.wasSpoken, turns.slice(0, index))
-              }
-              onChangeWords={isTyping ? undefined : changeWords}
-            />
-          ))}
-        </div>
-        <div className={`mx-auto w-full max-w-read-width ${lastTurn ? "mt-auto" : MIDDLE_OF_PAGE}`}>
-          {isOnlyCalling && (
+    <div
+      className={`${lastTurn ? "max-w-app" : ""} flex w-full flex-1 flex-col gap-6 px-5 pt-5 pb-5 laptop:px-7 laptop:pt-6 laptop:pb-7`}
+    >
+      {/* Once there is a question, the question is what the page is about. */}
+      {lastTurn && <h1 className="sr-only">{ask.title}</h1>}
+      <div aria-live="polite" className="flex w-full max-w-read-width flex-col gap-7 empty:-mb-6">
+        {turns.map((turn, index) => (
+          <AskTurn
+            key={index}
+            turn={turn}
+            isLast={turn === lastTurn}
+            readAloud={readAloud}
+            element={turn === lastTurn ? lastTurnElement : undefined}
+            onAsk={askNext}
+            onTryAgain={() =>
+              void askQuestion(turn.question, turn.wasSpoken, turns.slice(0, index))
+            }
+            onChangeWords={isTyping ? undefined : changeWords}
+          />
+        ))}
+      </div>
+      {!lastTurn && (
+        <AskStart
+          isTyping={isTyping}
+          startText={wordsToChange}
+          readyQuestions={readyQuestions}
+          onAsk={askNext}
+          onTypeInstead={() => setIsTyping(true)}
+        />
+      )}
+      {lastTurn && (
+        <div className="mt-auto w-full max-w-read-width">
+          {isOnlyCalling ? (
             <Button look="link" onClick={() => setIsAskingAgain(true)}>
               {ask.askAgain}
             </Button>
-          )}
-          {!isOnlyCalling && (lastTurn || isTyping) && (
+          ) : (
             <AskBox
               key={wordsToChange}
               onAsk={askNext}
-              placeholder={lastTurn ? ask.askAgain : ask.talkOrType}
+              placeholder={ask.askAgain}
               isWaiting={isWaiting}
               startText={wordsToChange}
               hasFocus={isTyping}
             />
           )}
-          {!lastTurn && !isTyping && (
-            <VoiceRecorder
-              onHeard={(heardText) => askNext(heardText, true)}
-              onTypeInstead={() => setIsTyping(true)}
-            >
-              {readyQuestions.length > 0 && (
-                <div className="mx-auto grid w-fit gap-3 pt-5">
-                  <h2 className="sr-only">{ask.orTap}</h2>
-                  {readyQuestions.map((question) => (
-                    <Button key={question} look="second" onClick={() => askNext(question)}>
-                      {question}
-                    </Button>
-                  ))}
-                </div>
-              )}
-            </VoiceRecorder>
-          )}
         </div>
-      </div>
-    </>
+      )}
+    </div>
   );
 }
 

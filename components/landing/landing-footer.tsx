@@ -14,22 +14,18 @@ const AUTHOR_LINKS = [
 export async function LandingFooter() {
   const { landing } = await getPhrases();
   return (
-    <footer className="border-0 border-t border-solid border-line bg-surface-raised">
-      <div className="mx-auto flex max-w-page flex-col gap-6 px-5 pt-7 pb-6">
-        <section lang="en" className="flex flex-col gap-2">
-          <p className="body">{landing.authorText}</p>
-          <div className="-ml-3 flex">
-            {AUTHOR_LINKS.map(({ name, icon, href }) => (
-              <a key={name} href={href} aria-label={name} className={ROUND_BUTTON_CLASSES.plain}>
-                <Icon name={icon} />
-              </a>
-            ))}
-          </div>
-        </section>
-        <div className="border-0 border-t border-solid border-line pt-5">
-          <p className="small yn-muted">{landing.footer}</p>
+    <footer className="mx-auto flex max-w-page flex-col gap-5 px-5 pb-7 laptop:grid laptop:grid-cols-2 laptop:gap-x-[calc(var(--space-7)*2)] laptop:px-7">
+      <section lang="en" className="flex max-w-[400px] flex-col gap-1">
+        <p className="small yn-muted">{landing.authorText}</p>
+        <div className="-ml-3 flex">
+          {AUTHOR_LINKS.map(({ name, icon, href }) => (
+            <a key={name} href={href} aria-label={name} className={ROUND_BUTTON_CLASSES.muted}>
+              <Icon name={icon} size={20} />
+            </a>
+          ))}
         </div>
-      </div>
+      </section>
+      <p className="small yn-muted max-w-[400px]">{landing.footer}</p>
     </footer>
   );
 }

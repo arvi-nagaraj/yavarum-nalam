@@ -1,7 +1,6 @@
 "use client";
 
-import { Icon } from "@/components/ui/icon";
-import { KolamMark } from "@/components/ui/kolam-mark";
+import { Button } from "@/components/ui/button";
 import { usePhrases } from "@/hooks/use-phrases";
 import type { ReadAloud } from "@/hooks/use-read-aloud";
 
@@ -17,20 +16,15 @@ export function ListenButton({ text, readAloud }: { text: string; readAloud: Rea
 
   return (
     <div>
-      {/* The margin puts the icon, not its larger tap area, in line with the answer. */}
-      <button
-        type="button"
-        aria-label={label}
-        onClick={() => (step === "playing" ? readAloud.stop() : void readAloud.start(text))}
+      <Button
+        look="second"
+        icon={step === "playing" ? "stop" : "listen"}
+        isWaiting={step === "loading"}
         disabled={step === "loading"}
-        className="yn-icon-tip -ml-4 flex laptop:-ml-3 size-(--tap-main) cursor-pointer items-center justify-center rounded-pill border-0 bg-transparent p-0 text-action"
+        onClick={() => (step === "playing" ? readAloud.stop() : void readAloud.start(text))}
       >
-        {step === "loading" ? (
-          <KolamMark isDrawing size={24} />
-        ) : (
-          <Icon name={step === "playing" ? "stop" : "listen"} />
-        )}
-      </button>
+        {label}
+      </Button>
       <div aria-live="polite">
         {step === "failed" && <p className="body yn-muted">{ask.noVoice}</p>}
       </div>

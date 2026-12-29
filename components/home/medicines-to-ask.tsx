@@ -1,4 +1,4 @@
-import { RowLink } from "@/components/ui/row-link";
+import Link from "next/link";
 import { getPhrases } from "@/server/language/get-phrases";
 import { fill } from "@/shared/phrases/fill";
 import type { PersonRecords } from "@/server/ask/get-saved-items";
@@ -12,7 +12,7 @@ export type MedicineToAsk = {
   caution: string;
 };
 
-/** Medicines that a doctor should be asked about. */
+/** Medicines that a doctor should be asked about. Quiet, but on Home, so nobody misses them. */
 export async function MedicinesToAsk({ medicines }: { medicines: MedicineToAsk[] }) {
   const { home } = await getPhrases();
 
@@ -21,15 +21,19 @@ export async function MedicinesToAsk({ medicines }: { medicines: MedicineToAsk[]
   }
 
   return (
-    <section>
-      <h2 className="body-strong yn-muted">{home.todayTitle}</h2>
+    <section className="flex flex-col gap-4">
+      <h2 className="sr-only">{home.todayTitle}</h2>
       {medicines.map(({ person, medicine, caution }) => (
-        <RowLink
+        <Link
           key={medicine.id}
           href={`/people/${person.id}/medicines`}
-          title={fill(home.personMedicine, { person: person.name, medicine: medicine.name })}
-          detail={caution}
-        />
+          className="yn-notice block text-ink no-underline"
+        >
+          <span className="body-strong block wrap-anywhere">
+            {fill(home.personMedicine, { person: person.name, medicine: medicine.name })}
+          </span>
+          <span className="body yn-muted block">{caution}</span>
+        </Link>
       ))}
     </section>
   );

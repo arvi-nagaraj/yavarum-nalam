@@ -70,7 +70,6 @@ async function Invite({ params, searchParams }: JoinPageProps) {
         words={getWelcomeWords(({ welcome }) => welcome.continue)}
         startLanguage={language}
         action={chooseInviteLanguage.bind(null, token)}
-        buttonLook="main"
       />
     );
   }

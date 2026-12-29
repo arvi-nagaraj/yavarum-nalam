@@ -70,7 +70,7 @@ export async function NewsList(props: NewsListProps) {
         const paperResults = results?.get(entry.id) ?? [];
 
         return (
-          <li key={entry.id} className="border-b border-line last:border-b-0">
+          <li key={entry.id}>
             <RowLink
               href={`/records/${entry.id}`}
               title={name ?? title}

@@ -38,15 +38,13 @@ const NOT_TRANSLATED = [
 const MEANINGS: Record<string, string> = {
   "landing.exampleQuestion": "“What does Paati take for her knee pain?”",
   "landing.exampleAnswer": "Paati takes Paracetamol for her knee pain.",
-  "landing.habitsTitle": "You only need to do these two things",
 };
 
 /** Notes for one text, or for all that start the same way. The first one that fits is used. */
 const NOTES: [idStart: string, note: string][] = [
   ["landing.example", "Someone says it aloud. Keep Paracetamol in English letters."],
-  ["landing.askTitle", "All you need to do is ask."],
+  ["landing.askTitle", "How a grandmother describes her tablet."],
   ["landing.askText", "It is about a grandmother, so use the polite form for her."],
-  ["landing.habits", "What the family does to keep the app useful."],
   ["landing.playAgain", "Shows a short animation again."],
   ["menu.label", "Name of the menu, read out to blind people. Main menu."],
   ["menu.home", "The first page of the app. Not a house."],

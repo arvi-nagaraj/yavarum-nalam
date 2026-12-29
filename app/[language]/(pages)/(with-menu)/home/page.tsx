@@ -1,20 +1,18 @@
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { AddPersonLink } from "@/components/family/add-person-link";
 import { InviteList } from "@/components/family/invite-list";
-import { HomeAskBox } from "@/components/home/home-ask-box";
 import { HomeHeader } from "@/components/home/home-header";
 import { MedicinesToAsk, type MedicineToAsk } from "@/components/home/medicines-to-ask";
 import { PeopleList } from "@/components/home/people-list";
-import { ReadyQuestions } from "@/components/home/ready-questions";
 import { SampleNotice } from "@/components/home/sample-notice";
 import { StartList } from "@/components/home/start-list";
 import { AddPaper } from "@/components/papers/add-paper";
 import { UnsavedPapers } from "@/components/papers/unsaved-papers";
-import { ButtonLink } from "@/components/ui/button";
-import { PlayableKolam } from "@/components/ui/playable-kolam";
+import { Icon } from "@/components/ui/icon";
 import { Loading } from "@/components/ui/loading";
-import { TwoColumns } from "@/components/ui/two-columns";
 import { RowLink } from "@/components/ui/row-link";
+import { findEmergencyNumbers } from "@/shared/emergency";
 import type { PersonRecords } from "@/server/ask/get-saved-items";
 import type { Family, FamilyMember } from "@/server/family/get-family";
 import { getHome } from "@/server/home/get-home";
@@ -33,42 +31,11 @@ type HomePageProps = PageProps<"/[language]/home">;
 export default function HomePage({ searchParams }: HomePageProps) {
   return (
     <>
-      <HomeHeader>
-        {/* Keeps the box's place, so the page below doesn't jump when it comes. */}
-        <Suspense fallback={<div className="h-(--tap-main)" />}>
-          <HomeAsk />
-        </Suspense>
-      </HomeHeader>
+      <HomeHeader />
       <Suspense fallback={<Loading page="home" />}>
         <Today searchParams={searchParams} />
       </Suspense>
     </>
-  );
-}
-
-/** Left out when there is nothing saved to ask about, or the list of first steps already asks. */
-async function HomeAsk() {
-  const { canAsk, questions, expectedQuestions } = await getHome();
-
-  return (
-    canAsk && (
-      <>
-        {/* Without the box, the header is too short for it. Still until a click, because Home is opened daily. */}
-        <PlayableKolam
-          isStillAtFirst
-          className="yn-kolam top-0! right-7! hidden size-[calc(var(--space-7)*4)] laptop:block"
-        />
-        <HomeAskBox />
-        {/* Tall enough for the kolam, even when there are no questions. */}
-        <div className="laptop:min-h-[calc(var(--space-7)*1.5)]">
-          <ReadyQuestions
-            key={questions?.join() ?? ""}
-            questions={questions}
-            expectedCount={expectedQuestions}
-          />
-        </div>
-      </>
-    )
   );
 }
 
@@ -85,7 +52,7 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
     plan.people.length > 0 &&
     plan.people.every(({ everyDays }) => everyDays === null);
   const isPaperNext = openStep === "paper";
-  const hasPapers = saved.length > 0 || toCheck.length > 0;
+  const [{ phoneNumber }] = findEmergencyNumbers(undefined).numbers;
 
   return (
     <>
@@ -108,41 +75,32 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
             />
           </div>
         )}
-        <TwoColumns>
-          <div className="flex flex-col gap-4">
-            <PeopleList
-              family={family}
-              plan={plan}
-              reminder={reminder}
-              papers={saved}
-              doctors={doctors}
-              today={today}
-            />
-            {canChooseCalls && <RowLink href="/settings" title={phrases.calls.whoToCall} />}
-            {canInvite && <AddPersonLink isNext={people.length === 1} />}
-          </div>
-          <div className="flex flex-col gap-6">
-            <MedicinesToAsk medicines={findMedicinesToAsk(records, today, phrases)} />
-            {/* The list of first steps already has the big button for it. */}
-            {!isPaperNext && (
-              <section className="flex flex-col gap-3">
-                {/* On a laptop, the smaller button says the same. */}
-                <h2 className={`body-strong yn-muted ${hasPapers ? "laptop:hidden" : ""}`}>
-                  {phrases.papers.addTitle}
-                </h2>
-                {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
-                <AddPaper personId={me.id} isQuiet={hasPapers} />
-              </section>
-            )}
-            {/* The first steps show it when it comes next. */}
-            {canInvite && openStep !== "invite" && <InviteList people={others} />}
-            <div className="laptop:hidden">
-              <ButtonLink look="link" icon="firstAid" href="/emergency">
-                {phrases.menu.emergency}
-              </ButtonLink>
-            </div>
-          </div>
-        </TwoColumns>
+        <PeopleList
+          family={family}
+          plan={plan}
+          reminder={reminder}
+          papers={saved}
+          doctors={doctors}
+          today={today}
+        />
+        <MedicinesToAsk medicines={findMedicinesToAsk(records, today, phrases)} />
+        {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
+        {!isPaperNext && <AddPaper personId={me.id} isQuiet isOneLine />}
+        {canChooseCalls && <RowLink href="/settings" title={phrases.calls.whoToCall} />}
+        {/* The first steps show it when it comes next. */}
+        {canInvite && openStep !== "invite" && <InviteList people={others} />}
+        {canInvite && <AddPersonLink isNext={people.length === 1} />}
+        {/* A laptop has it in its side menu. */}
+        <Link
+          href="/emergency"
+          className="yn-split body mt-auto min-h-(--tap-min) text-ink no-underline laptop:hidden!"
+        >
+          <span className="flex items-center gap-1">
+            {phrases.menu.emergency}
+            <Icon name="open" size={16} />
+          </span>
+          <span className="yn-muted">{phoneNumber}</span>
+        </Link>
       </PageBody>
     </>
   );
@@ -150,7 +108,7 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
 
 function PageBody({ children }: { children: ReactNode }) {
   return (
-    <div className="flex w-full max-w-page flex-1 flex-col gap-6 px-5 pt-6 pb-7 laptop:px-7">
+    <div className="flex w-full max-w-app flex-1 flex-col gap-6 px-5 pt-5 pb-5 laptop:px-7 laptop:pb-7">
       {children}
     </div>
   );

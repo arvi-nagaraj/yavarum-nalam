@@ -16,10 +16,6 @@
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-tint: var(--surface-tint);
-  --color-header: var(--header);
-  --color-on-header: var(--on-header);
-  --color-on-header-muted: var(--on-header-muted);
-  --color-header-line: var(--header-line);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-line: var(--line);
@@ -29,13 +25,9 @@
   --color-on-action: var(--on-action);
   --color-ask: var(--ask);
   --color-on-ask: var(--on-ask);
-  --color-caution: var(--caution);
-  --color-on-caution: var(--on-caution);
-  --color-caution-line: var(--caution-line);
   --color-disabled: var(--disabled);
   --color-on-disabled: var(--on-disabled);
   --color-focus: var(--focus);
-  --color-focus-on-header: var(--focus-on-header);
 
   --spacing-0: 0px;
   --spacing-1: var(--space-1);
@@ -47,8 +39,6 @@
   --spacing-7: var(--space-7);
   --spacing-tap-min: var(--tap-min);
   --spacing-tap-main: var(--tap-main);
-  --spacing-ask-tab: var(--ask-tab);
-  --spacing-ask-large: var(--ask-large);
   --spacing-phone-width: var(--phone-width);
   --spacing-read-width: var(--read-width);
 
@@ -57,6 +47,5 @@
   --radius-lg: var(--radius-lg);
   --radius-pill: var(--radius-pill);
 
-  --font-serif: var(--font-serif);
   --font-sans: var(--font-sans);
 }

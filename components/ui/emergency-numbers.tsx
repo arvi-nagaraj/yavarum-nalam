@@ -16,7 +16,7 @@ export function EmergencyNumbers() {
   return (
     <div className="grid gap-4 laptop:grid-cols-2 laptop:gap-5">
       {anyEmergency && (
-        <section className="flex flex-col gap-5 rounded-lg bg-surface-tint p-5 laptop:p-6">
+        <section className="flex flex-col gap-5 rounded-lg bg-surface-raised p-5 laptop:p-6">
           <div>
             <h2 className="body-strong">{words.anyEmergency}</h2>
             <p className="body">{answers.emergencyTextNoState}</p>
@@ -27,7 +27,7 @@ export function EmergencyNumbers() {
           </a>
         </section>
       )}
-      <section className="flex flex-col gap-3 rounded-lg border border-line bg-surface-raised p-5 laptop:p-6">
+      <section className="flex flex-col gap-3 py-3 laptop:p-6">
         <SelectField
           label={words.whichState}
           value={stateCode}

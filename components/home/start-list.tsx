@@ -43,7 +43,7 @@ export function StartList({ steps, ...props }: StartListProps) {
       </div>
       <ol>
         {steps.map((step) => (
-          <li key={step.name} className="border-b border-line last:border-b-0">
+          <li key={step.name}>
             {step === nextStep ? (
               <NextStep name={step.name} {...props} />
             ) : (

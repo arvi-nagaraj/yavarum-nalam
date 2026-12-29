@@ -460,8 +460,9 @@ The other two claim functions follow the same pattern.
 | 13. Sample family | `create_sample_family`, and lower daily limits for it | Written in `supabase/migrations/20261228120000_sample_family.sql`. On the Supabase project since December 27, 2026 |
 | 14. Sunday letter, removed | None | Tried and taken out on December 27, 2026. `supabase/migrations/20261228140000_sunday_letters.sql` added its table, and `20261228160000_remove_sunday_letters.sql` drops it |
 | 15. Review fixes | Both doses of a medicine, a full name the family can correct, and separate daily limits for sample families | Written in `supabase/migrations/20261228180000_review_fixes.sql` and tested. On the Supabase project since December 29, 2026 |
-| 16. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
-| 17. Visits | `appointments`, `health_notes` | Later |
+| 16. Sample family’s words | None. The visitor’s language for what a medicine is for, how it is used, and call notes | Written in `supabase/migrations/20261229160000_sample_family_words.sql` and tested. On the Supabase project since December 29, 2026 |
+| 17. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
+| 18. Visits | `appointments`, `health_notes` | Later |
 
 `npm run test:db` applies every migration to PGlite, a small PostgreSQL inside the tests, and checks the rules as two families. PGlite has no Supabase sign-in, storage or timers, so those are checked on the real project.
 

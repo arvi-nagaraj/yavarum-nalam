@@ -1,10 +1,9 @@
 import { LanguageSelect } from "@/components/language/language-select";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { SignOutButton } from "@/components/access/sign-out-button";
+import { SignOut } from "@/components/access/sign-out";
 import { CallChoices } from "@/components/calls/call-choices";
 import { PageTitle } from "@/components/ui/page-title";
-import { ColorSelect } from "@/components/ui/color-select";
 import { Loading } from "@/components/ui/loading";
 import { ReadPage } from "@/components/ui/read-page";
 import { getSignedInUser } from "@/server/access/get-signed-in-user";
@@ -25,7 +24,6 @@ export default async function SettingsPage() {
         {titles.settings}
       </PageTitle>
       <LanguageSelect place="settings" />
-      <ColorSelect />
       <Suspense fallback={<Loading />}>
         <SignedInPerson />
       </Suspense>
@@ -45,8 +43,6 @@ async function SignedInPerson() {
   const me = family?.me;
   const plan = family && family.people.length > 1 ? await getCallPlan(family) : null;
   const name = me?.name ?? user.name ?? "";
-  // Nobody can send the admin a new link.
-  const warning = me?.isAdmin ? settings.adminSignOutWarning : settings.signOutWarning;
 
   return (
     <>
@@ -71,7 +67,10 @@ async function SignedInPerson() {
         <h2 className="fact">{settings.account}</h2>
         <div className="yn-split flex-wrap border-b border-line py-2">
           <p className="body min-w-0 wrap-anywhere">{name}</p>
-          <SignOutButton warning={user.isAnonymous ? warning : undefined} />
+          {/* A laptop has it in the side menu, below Settings. */}
+          <div className="laptop:hidden">
+            <SignOut place="settings" />
+          </div>
         </div>
       </section>
     </>

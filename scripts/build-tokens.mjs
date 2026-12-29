@@ -51,7 +51,6 @@ function buildThemeFile() {
     "",
     ...radiusLines,
     "",
-    "  --font-serif: var(--font-serif);",
     "  --font-sans: var(--font-sans);",
     "}",
     "",
@@ -100,16 +99,6 @@ function buildTokensFile() {
     return [`${selector} {`, ...lines, "}"].join("\n");
   });
 
-  // Someone can choose another palette. It changes light and dark. High contrast stays the same.
-  const paletteBlocks = tokens.color.palettes.flatMap((palette) =>
-    ["light", "dark"].map((themeId) => {
-      const lines = Object.entries(palette[themeId]).map(
-        ([name, value]) => `  --${name}: ${value.toLowerCase()};`,
-      );
-      return [`[data-color="${palette.id}"][data-theme="${themeId}"] {`, ...lines, "}"].join("\n");
-    }),
-  );
-
   const textStyles = tokens.type.groups.flatMap((group) =>
     group.styles.map(
       (style) =>
@@ -121,7 +110,6 @@ function buildTokensFile() {
   return [
     `/* ${notice} */`,
     ...themeBlocks,
-    ...paletteBlocks,
     ":root {",
     ...sizeTokens.map((token) => `  --${token.name}: ${token.value};`),
     `  --font-serif: ${tokens.type.families.serif};`,

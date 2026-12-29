@@ -1,5 +1,5 @@
 // Draws the small kolam as the browser tab icon and the iPhone home screen icon.
-// Run it after changing the kolam or the header colours, with: npm run icons
+// Run it after changing the kolam or the colours, with: npm run icons
 
 import { writeFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
@@ -31,7 +31,7 @@ await writeFile("app/apple-icon.png", await drawIcon(PHONE_ICON));
 await browser.close();
 
 async function drawIcon({ size, lineWidth, reach, hasSquareCorners = false }) {
-  const { header, "on-header": lineColor } = themeColors.light;
+  const { action, "on-action": lineColor } = themeColors.light;
   const width = reach * 2;
   const corner = hasSquareCorners ? 0 : reach * 0.42;
 
@@ -41,7 +41,7 @@ async function drawIcon({ size, lineWidth, reach, hasSquareCorners = false }) {
       <svg style="display: block" width="${size}" height="${size}"
         viewBox="${-reach} ${-reach} ${width} ${width}">
         <rect x="${-reach}" y="${-reach}" width="${width}" height="${width}" rx="${corner}"
-          fill="${header}" />
+          fill="${action}" />
         <path d="${KOLAM_MARK_LINE}" fill="none" stroke="${lineColor}"
           stroke-width="${lineWidth}" stroke-linejoin="round" />
       </svg>

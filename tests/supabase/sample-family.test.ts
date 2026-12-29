@@ -26,6 +26,26 @@ it("gives each visitor their own copy", async () => {
   expect(firstPeople.rows).not.toContainEqual(secondPeople.rows[0]);
 });
 
+it("speaks the visitor's language, but keeps medicine names in English", async () => {
+  const visitor = await startSample();
+  const { rows } = await runAs(
+    database,
+    visitor,
+    "select name, purpose, used_on, times_written from medicines where used_on is not null",
+  );
+  const notes = await runAs(database, visitor, "select note from calls where note ~ '[A-Za-z]'");
+
+  expect(rows).toEqual([
+    {
+      name: "Carboxymethylcellulose",
+      purpose: "கண் வறட்சி",
+      used_on: "ரெண்டு கண்ணுலயும்",
+      times_written: "ஒரு நாளைக்கு 4 தடவை",
+    },
+  ]);
+  expect(notes.rows).toHaveLength(0);
+});
+
 it("is only for a visitor without an account or a family", async () => {
   const visitor = await startSample();
   const account = await createLogin(database);

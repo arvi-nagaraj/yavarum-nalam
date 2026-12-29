@@ -140,7 +140,7 @@ Screen 12 is the Telegram conversation, not a page.
 | Player | Plays the spoken answer after a tap; phones often block sound that starts by itself | The answer is always on screen |
 | Call button | Opens the dialer on a phone; shows the number with a copy button on a laptop | The number is always visible |
 
-**Sound bars.** While listening, the bars follow the real microphone level, read in the browser with an `AnalyserNode` on the same stream the recorder uses. No library and no Sarvam call. If the level stays flat for 3 seconds, the screen says “We can’t hear you. Come closer to the phone.” If the meter fails, recording carries on with a simple pulse. While an answer plays, a fixed wave shape fills with colour as a progress bar. With Reduce Motion on, the listening bars stay still beside the word “Listening”.
+**Voice ring.** While listening, a ring around the microphone follows the real microphone level, read in the browser with an `AnalyserNode` on the same stream the recorder uses. No library and no Sarvam call. If the level stays flat for 3 seconds, the screen says “We can’t hear you. Come closer to the phone.” If the meter fails, recording carries on with a simple pulse. While an answer plays, a fixed wave shape fills with colour as a progress bar. With Reduce Motion on, the listening bars stay still beside the word “Listening”.
 
 **Themes** follow the phone: Dark with its dark setting, High contrast with its increased contrast setting. High contrast wins if both are on. A sun or moon at the top right switches between light and dark: on every page on a laptop, and on Home and the landing page on a phone. The choice stays in that browser only, as `theme` in `localStorage`. Choosing what the phone already has forgets it, so the app follows the phone again. High contrast hides the switch.
 
@@ -271,8 +271,8 @@ A call button shows only when that phone number is saved.
 ### Call reminder
 
 1. `server/calls/find-due-call.ts` works out who is due, from the last call and the chosen days. No timer is needed. At most one person a day, the longest wait first.
-2. Sarvam 105B writes the reminder in English from the person’s name, the days since the last call, the note from it and their current medicines. Mayura then translates it. Asked to write in Tamil, Kannada or Hindi directly, 105B changed a number and sometimes answered in English.
-3. The words are shown exactly as they come. Our code doesn’t check or change them, so the instructions must say what may be used. This was Aravindh’s decision on December 26.
+2. Sarvam 105B writes the reminder in English from the person’s name, the days since the last call and the note from it. It is never given a medicine, because a call home is not a check-up. Mayura then translates it. Asked to write in Tamil, Kannada or Hindi directly, 105B changed a number and sometimes answered in English.
+3. The words are shown exactly as they come. Our code never changes them. It only refuses a number or a name that wasn’t given, a verdict or unsafe advice, and then asks Sarvam once more.
 4. They are saved with a hash of the facts, so Sarvam is asked about once a day for each person who is due. If it fails, the name and buttons still show.
 
 ### Paper reader
@@ -400,7 +400,7 @@ Every voice feature uses the same steps, so a new one brings only its own form a
 
 | Step | Shared piece | What it does |
 | --- | --- | --- |
-| Record | `hooks/use-recorder.ts`, `components/voice/voice-recorder.tsx` | Up to 29 seconds, with the last 10 counted down, sound bars, cancel, “Type instead” |
+| Record | `hooks/use-recorder.ts`, `components/voice/voice-recorder.tsx` | Up to 29 seconds, with the last 10 counted down, a ring that follows the voice, cancel, “Type instead” |
 | Hear | `POST /api/voice`, `server/voice/` | Checks login, limit, size and type. Adds the family’s names as hints. Returns text; the sound is never stored |
 | Understand | `server/sarvam/fill-form.ts` | Gets a valid form from Sarvam 105B, asking again once if it is wrong. Typed words join here |
 | Check | Each feature’s own code | Keeps only what was really said |

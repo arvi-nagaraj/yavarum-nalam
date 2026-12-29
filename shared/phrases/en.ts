@@ -29,12 +29,19 @@ export const phrases = {
   landing: {
     signIn: "Sign in",
     start: "Get started",
-    title: "“The small white one, after breakfast.”",
+    title: "When did you last call home?",
     introduction:
-      "That is how Paati knows her tablet. If a doctor asked you tonight, could you tell them its name?",
-    askTitle: "Just ask",
+      "Yavarum Nalam reminds you to call, remembers what they told you, and keeps the family’s medicines and reports ready.",
+    callTitle: "Something to talk about",
+    callText:
+      "On the day, you see what they said last time. After the call, say how it went, and the whole family can read it.",
+    exampleReminder:
+      "It has been 4 days since you last spoke to Appa. Ask if he has planted the tomatoes.",
+    exampleNote: "He wants to plant tomatoes.",
+    exampleNoteFrom: "Priya, 25 December",
+    askTitle: "“The small white one, after breakfast.”",
     askText:
-      "Say it in the language you speak at home. The answer comes from her own prescriptions and reports, never a guess.",
+      "That is how Paati knows her tablet. Photograph her prescription once and check it. Then ask in the language you speak at home. The answer is never a guess.",
     youAsk: "You ask",
     exampleQuestion: "“பாட்டி முட்டி வலிக்கு என்ன சாப்பிடுறாங்க?”",
     exampleQuestionInEnglish: "What does Paati take for her knee pain?",
@@ -44,17 +51,6 @@ export const phrases = {
     exampleDetails: "Morning and night, after food. Dr. Kumar, 12 December.",
     skipToAnswer: "Skip to the answer",
     playAgain: "Play again",
-    habitsTitle: "Two things keep it ready",
-    habits: [
-      {
-        title: "Photograph prescriptions and reports",
-        text: "Nalam AI lists the medicines and test results. You check them before they’re saved.",
-      },
-      {
-        title: "Call home",
-        text: "Get a reminder to call. Then say how she is, and the whole family can read it.",
-      },
-    ],
     authorText:
       "I’m Aravindh. I built Yavarum Nalam to help families call home more, for the Sarvam Year-End Hackathon.",
     footer:
@@ -269,6 +265,7 @@ export const phrases = {
     /** One word under an icon. The longer words above are read out to blind people. */
     callWord: "Call",
     calledWord: "I called",
+    timeInIndia: "It’s {time} in India.",
     tomorrowWord: "Tomorrow",
     saved: "Your call is saved.",
     undo: "Undo",
@@ -338,6 +335,8 @@ export const phrases = {
     /** Inside a sentence. A document is one whose type nobody knows yet. */
     names: { prescription: "prescription", lab_report: "report", unknown: "document" },
     addTitle: "Add a prescription or report",
+    /** Beside a name. The longer words above are read out to blind people. */
+    addWord: "Add",
     takePhoto: "Take a photo",
     chooseFile: "Choose a file",
     photoWord: "Photo",
@@ -459,7 +458,6 @@ export const phrases = {
   },
   settings: {
     language: "Language",
-    colors: { title: "Colours", neem: "Neem", lotus: "Lotus", oxide: "Red oxide" },
     account: "Your account",
     signOut: "Sign out",
     signOutQuestion: "Do you want to sign out?",
@@ -499,7 +497,7 @@ export const phrases = {
     gettingVoice: "Getting the voice ready",
     noVoice: "Sorry, we can’t read this aloud just now.",
     changeWords: "Change the words",
-    looking: "Nalam AI is looking in the family’s records",
+    looking: "Looking…",
     failedTitle: "Sorry, I can’t answer right now",
     helpText: "If someone needs help, please call now.",
     limitTitle: "Nalam AI can answer more tomorrow",

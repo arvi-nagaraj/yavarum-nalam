@@ -13,7 +13,8 @@ const ICON_ONLY = `${ICON_TIP} flex size-(--tap-min) flex-none cursor-pointer it
 
 export const ROUND_BUTTON_CLASSES = {
   plain: `${ICON_ONLY} bg-transparent text-action hover:bg-surface-tint`,
-  onHeader: `${ICON_ONLY} bg-transparent text-on-header`,
-  /** The only circle that always shows: for talking, or for calling someone in a row. */
+  /** For the corner of a page, where the words matter more. */
+  muted: `${ICON_ONLY} bg-transparent text-ink-muted hover:bg-surface-tint`,
+  /** The only circle that always shows, for talking. */
   voice: `${ICON_ONLY} bg-surface-tint text-action`,
 };

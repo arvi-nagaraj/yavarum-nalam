@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
+import { VoiceRing } from "@/components/voice/voice-ring";
 import { Icon } from "@/components/ui/icon";
 import { KolamMark } from "@/components/ui/kolam-mark";
 import { ICON_TIP, TIP_ON_LEFT } from "@/components/ui/round-button";
@@ -8,9 +9,7 @@ import { useSpeech } from "@/hooks/use-speech";
 import { usePhrases } from "@/hooks/use-phrases";
 import { LONGEST_QUESTION_LETTERS } from "@/shared/schemas/ask";
 
-const BUTTON_CLASSES = `yn-ask yn-ask--box relative isolate ${ICON_TIP} ${TIP_ON_LEFT}`;
-/** Stays inside the gap between the button and the box. */
-const LARGEST_RING_GROWTH = 0.25;
+const BUTTON_CLASSES = `yn-ask ${ICON_TIP} ${TIP_ON_LEFT}`;
 
 type AskBoxProps = {
   onAsk: (question: string, wasSpoken: boolean) => void;
@@ -93,7 +92,7 @@ export function AskBox(props: AskBoxProps) {
           >
             {speech.isRecording && <VoiceRing level={speech.levels.at(-1) ?? 0} />}
             {speech.isHearing ? (
-              <KolamMark isDrawing />
+              <KolamMark isDrawing size={28} />
             ) : (
               <Icon name={speech.isRecording ? "stop" : "ask"} />
             )}
@@ -106,16 +105,5 @@ export function AskBox(props: AskBoxProps) {
         <p className="sr-only">{speech.timeWarning}</p>
       </div>
     </form>
-  );
-}
-
-/** Grows with the voice and is still in silence, so people see that they are heard. */
-function VoiceRing({ level }: { level: number }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute inset-0 -z-1 rounded-pill bg-ask opacity-35 transition-transform duration-100 ease-linear motion-reduce:hidden"
-      style={{ transform: `scale(${1 + Math.min(1, level * 2) * LARGEST_RING_GROWTH})` }}
-    />
   );
 }

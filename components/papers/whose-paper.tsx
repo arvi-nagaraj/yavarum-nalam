@@ -44,7 +44,7 @@ export function WhosePaper({ review, people, onChoose }: WhosePaperProps) {
         </p>
       )}
       {person && isOtherName(review, person) && (
-        <div role="alert" className="yn-caution body-strong">
+        <div role="alert" className="yn-notice body">
           {fill(check.otherName, { person: person.name, name: person.fullName ?? "" })}
         </div>
       )}

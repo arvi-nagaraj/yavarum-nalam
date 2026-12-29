@@ -17,7 +17,7 @@ export function VisitCard({ card }: { card: Card }) {
         <span className="flex-none text-action">
           <KolamMark />
         </span>
-        <p className="fact font-serif! font-normal!">
+        <p className="fact">
           {phrases.app.name}{" "}
           <span lang="ta" className="yn-muted">
             {phrases.app.nameInTamil}

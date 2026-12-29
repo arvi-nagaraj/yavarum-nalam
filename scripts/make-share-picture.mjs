@@ -9,7 +9,7 @@ import { themeColors } from "../shared/theme-colors.ts";
 
 const PICTURE_SIZE = { width: 1200, height: 630 };
 const FONTS =
-  "https://fonts.googleapis.com/css2?family=Hind+Madurai:wght@400&family=Tiro+Tamil&display=block";
+  "https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500&family=Anek+Tamil:wght@400&display=block";
 
 // Vite lets a script import the app's own words.
 const { module } = await runnerImport("./shared/phrases/en.ts", {
@@ -17,7 +17,7 @@ const { module } = await runnerImport("./shared/phrases/en.ts", {
   resolve: { tsconfigPaths: true },
 });
 const { app, search } = module.phrases;
-const { header, "on-header": lightText, "on-header-muted": mutedText } = themeColors.light;
+const { surface, action, ink, "ink-muted": mutedText } = themeColors.light;
 
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ viewport: PICTURE_SIZE });
@@ -25,15 +25,15 @@ const page = await browser.newPage({ viewport: PICTURE_SIZE });
 await page.setContent(
   `<link rel="stylesheet" href="${FONTS}" />
   <body style="margin: 0; height: 630px; box-sizing: border-box; padding: 0 80px; display: flex;
-    align-items: center; gap: 72px; background: ${header}; color: ${lightText}">
+    align-items: center; gap: 72px; background: ${surface}; color: ${ink}">
     <svg width="300" height="300" viewBox="-60 -60 120 120" style="flex: none">
-      <path d="${KOLAM_MARK_LINE}" fill="none" stroke="${lightText}" stroke-width="5"
+      <path d="${KOLAM_MARK_LINE}" fill="none" stroke="${action}" stroke-width="5"
         stroke-linejoin="round" />
     </svg>
     <div>
-      <div style="font: 84px/1.15 'Tiro Tamil'">${app.name}</div>
-      <div lang="ta" style="font: 56px/1.5 'Tiro Tamil'">${app.nameInTamil}</div>
-      <div style="font: 38px/1.35 'Hind Madurai'; margin-top: 28px; text-wrap: balance; color: ${mutedText}">
+      <div style="font: 500 84px/1.15 'Anek Latin'">${app.name}</div>
+      <div lang="ta" style="font: 56px/1.5 'Anek Tamil'">${app.nameInTamil}</div>
+      <div style="font: 38px/1.35 'Anek Latin'; margin-top: 28px; text-wrap: balance; color: ${mutedText}">
         ${search.landingTitle}
       </div>
     </div>
