@@ -170,7 +170,7 @@ One row for each pair, such as “Arjun, about Paati”.
 | --- | --- | --- | --- |
 | `owner_id`, `about_id` | person | Yes | Unique pair; cannot be the same person |
 | `calls_them` | text | No | What the owner calls them, such as “Amma”. Used for display. Empty means use their name at home |
-| `relation` | text | No | What they are to the owner, from a fixed list, such as `mother`. Used to find who “Mom” or “my son” is. Never shown |
+| `relation` | text | No | What they are to the owner, from a fixed list, such as `mother`. Used to find who “Mom” or “my son” is. Shown to the owner on that person’s page, but never a word such as `child` |
 | `every_days` | number | No | Starts as 2 for someone just added. Empty means “Never” |
 | `snoozed_until` | date | No | “Remind me tomorrow” |
 | `reminder` | text | No | Today’s reminder, as Sarvam wrote it. Only its owner can read it |
@@ -459,7 +459,7 @@ The other two claim functions follow the same pattern.
 | 12. Call every 2 days | New people start with a reminder every 2 days | Written in `supabase/migrations/20261228110000_call_every_two_days.sql`. On the Supabase project since December 27, 2026 |
 | 13. Sample family | `create_sample_family`, and lower daily limits for it | Written in `supabase/migrations/20261228120000_sample_family.sql`. On the Supabase project since December 27, 2026 |
 | 14. Sunday letter, removed | None | Tried and taken out on December 27, 2026. `supabase/migrations/20261228140000_sunday_letters.sql` added its table, and `20261228160000_remove_sunday_letters.sql` drops it |
-| 15. Review fixes | Both doses of a medicine, a full name the family can correct, and separate daily limits for sample families | Written in `supabase/migrations/20261228180000_review_fixes.sql` and tested. **Not on the Supabase project yet** |
+| 15. Review fixes | Both doses of a medicine, a full name the family can correct, and separate daily limits for sample families | Written in `supabase/migrations/20261228180000_review_fixes.sql` and tested. On the Supabase project since December 29, 2026 |
 | 16. Telegram and timers | `deliveries`, `telegram_links`, `telegram_inbox`, `answers`, timers | Later |
 | 17. Visits | `appointments`, `health_notes` | Later |
 

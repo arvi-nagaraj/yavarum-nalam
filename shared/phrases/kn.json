@@ -159,6 +159,8 @@
   },
   "family": {
     "you": "ನೀವು",
+    "calledAndRelated": "{name}, ನಿಮ್ಮ {relation}",
+    "related": "ನಿಮ್ಮ {relation}",
     "notHere": "ಇನ್ನೂ ಸೇರದವರು",
     "invite": "ಆಹ್ವಾನಿಸಿ",
     "newLink": "ಹೊಸ ಲಿಂಕ್",

@@ -7,6 +7,7 @@ import { Loading } from "@/components/ui/loading";
 import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { findPersonForPage } from "@/server/family/find-person";
 import { getPhrases } from "@/server/language/get-phrases";
+import { introducePerson } from "@/shared/phrases/introduce-person";
 
 type PersonLayoutProps = LayoutProps<"/[language]/people/[id]">;
 
@@ -27,7 +28,8 @@ export default function PersonLayout({ children, params }: PersonLayoutProps) {
 
 async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
   const phrases = await getPhrases();
-  const { person } = await findPersonForPage((await params).id);
+  const { person, family } = await findPersonForPage((await params).id);
+  const { title, line } = introducePerson(person, person.id === family.me.id, phrases);
 
   return (
     <header className="yn-header px-0! pt-5!">
@@ -36,7 +38,7 @@ async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
         {/* Beside the name, because the details are about this person. */}
         <div className="flex items-center gap-1">
           <PageTitle isBackOnPhoneOnly backHref="/home" backLabel={phrases.menu.home}>
-            {person.name}
+            {title}
           </PageTitle>
           <Link
             href={`/people/${person.id}/details`}
@@ -46,9 +48,7 @@ async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
             <Icon name="details" />
           </Link>
         </div>
-        {person.fullName && person.fullName !== person.name && (
-          <p className="yn-sub body">{person.fullName}</p>
-        )}
+        {line && <p className="yn-sub body">{line}</p>}
         <PersonTabs personId={person.id} name={person.name} />
       </div>
     </header>

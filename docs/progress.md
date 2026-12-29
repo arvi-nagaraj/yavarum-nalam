@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: December 28, 2026. Submit by midday on December 30.
+Last updated: December 29, 2026. Submit by midday on December 30.
 
 This page says what is built, what comes next and what is waiting. The plan is in [Technical design](6-technical-design.md), and Sarvam scores are in [Sarvam test results](test-results.md).
 
@@ -13,7 +13,7 @@ December 25's goal was for two people to join one family. It is built and passes
 ### Next
 
 1. Shorter answers from Nalam AI. It needs at most 45 paid Sarvam calls to check, so ask Aravindh first.
-2. Try the newest instructions with the real Sarvam: 4 whole questions, and the 75 sorting sentences again, because that form changed. Then put database file 15 on Supabase. Both need Aravindh’s yes.
+2. Try the newest instructions with the real Sarvam: 4 whole questions, and the 75 sorting sentences again, because that form changed. It needs Aravindh’s yes.
 3. Try the live app on a real phone, with call reminders and the calendar icon.
 4. The other 28 review findings, if there is time.
 
@@ -23,6 +23,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- |
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
+| Dec 29 | A person’s page shows their full name first, then what you call them and who they are to you: “Paati, your grandmother”. Seen on phone and laptop, in four languages. Answers with medicine times are no longer translated, because a Tamil list mixed the times up: our own sentence and the saved times show instead. Database file 15 is on Supabase |
 | Dec 28 | Four reviews (code, AI instructions, speed, accessibility) gave 45 findings. The 17 that matter most are fixed: a hidden second dose, medicines hidden by a time of day, unsafe sentences that passed the checks, the wrong “Amma”, a 10-second limit before 112 shows, a new link for someone who lost their sign-in, and more. 377 unit and database tests and 132 browser tests pass. Ten whole questions were tried with the real Sarvam in 40 calls. They showed a fever left out of an answer and a wrong “Amma”, now fixed. Questions about a time of day often still get our own sentence, and the newest wording is not yet tried. Also, database file 15 is not on Supabase yet |
 | Dec 27 | The automatic tests are up to date again. The phone sign-in failures came from Next.js’s own developer badge covering the button, so it is switched off |
 | Dec 27 | The printed visit card has the app’s name at the top and its address at the bottom, on one A4 page |

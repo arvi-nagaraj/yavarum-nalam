@@ -159,6 +159,8 @@
   },
   "family": {
     "you": "आप",
+    "calledAndRelated": "{name}, {relation}",
+    "related": "{relation}",
     "notHere": "जो अभी नहीं जुड़े",
     "invite": "न्योता भेजें",
     "newLink": "नया लिंक",

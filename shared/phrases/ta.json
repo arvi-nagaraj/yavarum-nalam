@@ -159,6 +159,8 @@
   },
   "family": {
     "you": "நீங்க",
+    "calledAndRelated": "{name}, உங்க {relation}",
+    "related": "உங்க {relation}",
     "notHere": "இன்னும் சேராதவங்க",
     "invite": "சேர அழைங்க",
     "newLink": "புது லிங்க்",

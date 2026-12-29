@@ -178,7 +178,9 @@
     "papers.photoWord": "போட்டோ",
     "papers.fileWord": "ஃபைல்",
     "voice.secondsLeft": "இன்னும் {seconds} நொடி",
-    "family.lostSignIn": "ஆப்பை திறக்க முடியலையா?"
+    "family.lostSignIn": "ஆப்பை திறக்க முடியலையா?",
+    "family.calledAndRelated": "{name}, உங்க {relation}",
+    "family.related": "உங்க {relation}"
   },
   "hi": {
     "landing.title": "“छोटी सफ़ेद वाली, नाश्ते के बाद।”",
@@ -284,7 +286,9 @@
     "papers.photoWord": "फ़ोटो",
     "papers.fileWord": "फ़ाइल",
     "voice.secondsLeft": "{seconds} सेकंड बाकी",
-    "family.lostSignIn": "ऐप नहीं खुल रहा?"
+    "family.lostSignIn": "ऐप नहीं खुल रहा?",
+    "family.calledAndRelated": "{name}, {relation}",
+    "family.related": "{relation}"
   },
   "kn": {
     "landing.introduction": "ಪಾಟಿ ತಮ್ಮ ಮಾತ್ರೆಯನ್ನ ಗುರುತಿಸೋದು ಹೀಗೆ. ಇವತ್ತು ರಾತ್ರಿ ಡಾಕ್ಟರ್ ಕೇಳಿದ್ರೆ, ಅದರ ಹೆಸರು ನಿಮಗೆ ಹೇಳೋಕೆ ಆಗುತ್ತಾ?",
@@ -386,6 +390,8 @@
     "papers.photoWord": "ಫೋಟೋ",
     "papers.fileWord": "ಫೈಲ್",
     "voice.secondsLeft": "ಇನ್ನೂ {seconds} ಸೆಕೆಂಡು",
-    "family.lostSignIn": "ಆ್ಯಪ್ ತೆರೆಯಲು ಆಗುತ್ತಿಲ್ಲವೇ?"
+    "family.lostSignIn": "ಆ್ಯಪ್ ತೆರೆಯಲು ಆಗುತ್ತಿಲ್ಲವೇ?",
+    "family.calledAndRelated": "{name}, ನಿಮ್ಮ {relation}",
+    "family.related": "ನಿಮ್ಮ {relation}"
   }
 }

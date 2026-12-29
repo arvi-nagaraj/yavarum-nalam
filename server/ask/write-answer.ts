@@ -13,6 +13,9 @@ import { requestAnswer, type AnswerFacts } from "@/server/sarvam/request-answer"
 import { requestSpokenTranslation } from "@/server/sarvam/request-spoken-translation";
 import type { Language } from "@/shared/languages";
 
+/** The blank for when a medicine is taken, such as {M1.when}. */
+const SAYS_WHEN = /\{M\d+\.when\}/;
+
 /** Null when Sarvam can't be reached, or nothing it wrote may be used. The records still show. */
 export async function writeAnswer(
   kind: AnswerKindName,
@@ -82,6 +85,12 @@ export async function translateAnswer(
 ): Promise<(string | null)[]> {
   return Promise.all(
     texts.map(async (text) => {
+      // Translated in a list, "morning and night" once moved to the next medicine. Names and numbers
+      // were unchanged, so no check could see it. Our own sentence and the saved times show instead.
+      if (language !== "en" && SAYS_WHEN.test(text)) {
+        return null;
+      }
+
       const filled = fillBlanks(text, blanks);
       const translated = await requestSpokenTranslation(filled, language).catch(() => null);
 

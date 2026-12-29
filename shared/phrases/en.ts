@@ -174,6 +174,8 @@ export const phrases = {
   },
   family: {
     you: "You",
+    calledAndRelated: "{name}, your {relation}",
+    related: "Your {relation}",
     notHere: "Not here yet",
     invite: "Invite",
     newLink: "New link",

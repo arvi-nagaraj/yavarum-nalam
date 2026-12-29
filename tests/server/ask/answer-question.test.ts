@@ -274,6 +274,23 @@ describe("a broken rule", () => {
     );
   });
 
+  it("never translates when medicines are taken, because a list once mixed the times up", async () => {
+    const tamil = await loadPhrases("ta");
+    vi.mocked(getRequestPhrases).mockResolvedValue(tamil);
+    vi.mocked(requestAnswer).mockResolvedValue(
+      JSON.stringify({
+        answer: "Paati takes {M1} {M1.when}, {M2} {M2.when} and {M3} {M3.when}.",
+        next_questions: [],
+      }),
+    );
+    const answer = await answerQuestion("When does Paati take her tablets?");
+
+    expect(requestSpokenTranslation).not.toHaveBeenCalled();
+    expect(answer).toMatchObject({
+      sentence: fill(tamil.answers.foundTitle, { person: "Paati" }),
+    });
+  });
+
   it("still sends people to the doctor when Sarvam can't write", async () => {
     choose("medicine_decision", ["M1"]);
     vi.mocked(requestAnswer).mockRejectedValue(new ApiError("ai_unavailable"));
