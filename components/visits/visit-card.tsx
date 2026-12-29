@@ -88,7 +88,7 @@ export function VisitCard({ card }: { card: Card }) {
 
 // Side by side on a laptop and on paper, and under each other on a phone.
 const ROW =
-  "break-inside-avoid laptop:grid laptop:grid-cols-5 laptop:gap-4 print:grid print:grid-cols-[2fr_1.4fr_1.4fr_1.5fr] print:gap-3";
+  "break-inside-avoid laptop:grid laptop:grid-cols-5 laptop:items-baseline laptop:gap-4 print:grid print:grid-cols-[2fr_1.4fr_1.4fr_1.5fr] print:gap-3";
 const ROW_NAME = "laptop:col-span-2 print:col-span-1 wrap-anywhere";
 
 function CardPart({ title, children }: { title: string; children: ReactNode }) {

@@ -28,7 +28,7 @@ export function DoctorPhone({ doctorId, name, phone }: DoctorPhoneProps) {
 
   if (!isEditing && phone) {
     return (
-      <div className="laptop:-my-2 flex items-center gap-2">
+      <div className="-mt-2 laptop:-my-2 flex items-center gap-2">
         <p className="body">{phone}</p>
         <IconButton
           icon="change"
@@ -42,7 +42,7 @@ export function DoctorPhone({ doctorId, name, phone }: DoctorPhoneProps) {
 
   if (!isEditing) {
     return (
-      <div className="laptop:-my-2">
+      <div className="-mt-2 laptop:-my-2">
         <Button
           look="link"
           aria-label={fill(doctors.addNumberFor, { name })}

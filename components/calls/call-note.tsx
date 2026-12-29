@@ -90,11 +90,15 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
         event.preventDefault();
         run(() => saveCallNote(callId, note, nextPage));
       }}
-      className="flex w-full max-w-read-width flex-1 flex-col gap-4 laptop:m-auto laptop:flex-none"
+      className="middle-block flex w-full max-w-read-width flex-1 flex-col gap-4 laptop:m-auto laptop:flex-none"
     >
       <div className="yn-split">
         <h1 className="title">{step === "checking" ? titles.checkPaper : calls.howWasIt}</h1>
-        {savedNote && <RemoveNote callId={callId} nextPage={nextPage} />}
+        {savedNote && (
+          <div className="-my-2">
+            <RemoveNote callId={callId} nextPage={nextPage} />
+          </div>
+        )}
       </div>
       <label className="flex flex-col gap-3">
         <span className="body yn-muted">{calls.familySees}</span>

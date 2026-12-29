@@ -23,6 +23,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- |
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
+| Dec 29 | Alignment: titles, back arrows, columns and lists start at the same place on every page, and Tamil Settings no longer steps sideways |
 | Dec 29 | Icons lose their circles: the word sits beside the icon, and only voice and phone calls stay round. The pencil and bin line up at the right edge |
 | Dec 29 | The loader says what is opening, such as “Getting the medicines”, on seven pages. The rest still say “Getting this ready” |
 | Dec 29 | On a laptop, loaders and empty pages sit in the middle of the space beside the menu, not in the middle of the text column |

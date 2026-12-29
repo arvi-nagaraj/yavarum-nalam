@@ -4,7 +4,7 @@ import { describePaper, namePaper } from "@/components/papers/describe-paper";
 import { PaperFacts } from "@/components/papers/paper-facts";
 import { PaperPhoto } from "@/components/papers/paper-photo";
 import { RemovePaper } from "@/components/papers/remove-paper";
-import { PageTitle } from "@/components/ui/page-title";
+import { BackLink } from "@/components/ui/back-link";
 import { Loading } from "@/components/ui/loading";
 import { ReadPage } from "@/components/ui/read-page";
 import { getFamily } from "@/server/family/get-family";
@@ -54,12 +54,13 @@ async function SavedPaper({ params }: Pick<PaperPageProps, "params">) {
 
   return (
     <>
+      <BackLink href={`/people/${paper.person_id}/records`}>{titles.papers}</BackLink>
       {/* On a laptop the paper is on the right, beside its details. */}
-      <div className="flex flex-col gap-4 laptop:grid laptop:grid-cols-2 laptop:items-start laptop:gap-x-7">
+      <div
+        className={`flex flex-col gap-4 ${hasPhoto ? "laptop:grid laptop:grid-cols-2 laptop:items-start laptop:gap-x-7" : "max-w-read-width"}`}
+      >
         <div className="flex flex-col gap-4">
-          <PageTitle backHref={`/people/${paper.person_id}/records`} backLabel={titles.papers}>
-            {title}
-          </PageTitle>
+          <h1 className="title wrap-anywhere">{title}</h1>
           <div>
             <p className="body-strong">{detail}</p>
             {person && (

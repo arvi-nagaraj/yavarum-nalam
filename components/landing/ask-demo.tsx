@@ -65,7 +65,7 @@ export function AskDemo() {
       <div
         ref={element}
         data-scene={scene}
-        className="yn-demo grid w-full gap-5 laptop:grid-cols-2"
+        className="yn-demo grid w-full gap-5 laptop:grid-cols-2 laptop:gap-x-7"
       >
         <div className="yn-note gap-4! p-5!">
           <h3 className="fact">{landing.youAsk}</h3>

@@ -37,7 +37,7 @@ export function LanguageSelect({ place }: { place: "header" | "settings" }) {
       <label htmlFor={selectId} className="body-strong">
         {settings.language}
       </label>
-      <span className="yn-field ml-auto flex-none">
+      <span className="yn-field flex-none">
         <select id={selectId} className="body" {...selectProps} />
       </span>
     </div>

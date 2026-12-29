@@ -18,7 +18,7 @@ export async function MedicinesByTime({ medicines, today }: MedicinesByTimeProps
   const current = medicines.filter((medicine) => !toAsk.includes(medicine));
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex max-w-read-width flex-col gap-6">
       {groupByTime(current).map(({ time, medicines: group }) => (
         <section key={time ?? "unknown"}>
           <h2 className="body-strong yn-muted first-letter:uppercase">

@@ -51,7 +51,7 @@ export async function LandingHero() {
             )}
           </div>
         </div>
-        <div className="min-w-0 flex-[0_1_300px]">
+        <div className="mx-auto min-w-0 flex-[0_1_300px] laptop:mx-0">
           <PlayableKolam className="yn-kolam yn-kolam--slow block h-auto w-full" />
         </div>
       </section>

@@ -56,7 +56,7 @@ async function Papers({ params }: Pick<PapersPageProps, "params">) {
     <>
       {backLink}
       <div className="flex w-full max-w-read-width flex-col gap-5">
-        <div className="yn-split flex-wrap">
+        <div className="yn-split flex-wrap gap-y-4! laptop:-my-2">
           <h1 className="title">{titles.papers}</h1>
           <AddPaper personId={person.id} isQuiet />
         </div>

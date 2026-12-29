@@ -21,7 +21,7 @@ export default async function SettingsPage() {
   const { menu, titles } = await getPhrases();
   return (
     <ReadPage>
-      <PageTitle isBackOnPhoneOnly backHref="/home" backLabel={menu.home}>
+      <PageTitle backHref="/home" backLabel={menu.home}>
         {titles.settings}
       </PageTitle>
       <LanguageSelect place="settings" />

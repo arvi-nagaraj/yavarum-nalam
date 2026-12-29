@@ -39,7 +39,7 @@ async function PersonHeader({ params }: Pick<PersonLayoutProps, "params">) {
       <div className="flex w-full max-w-page flex-col px-5 laptop:px-7">
         {/* Beside the name, because the details are about this person. */}
         <div className="flex items-center gap-1">
-          <PageTitle isBackOnPhoneOnly backHref="/home" backLabel={phrases.menu.home}>
+          <PageTitle backHref="/home" backLabel={phrases.menu.home}>
             {title}
           </PageTitle>
           <Link

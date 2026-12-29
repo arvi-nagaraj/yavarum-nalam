@@ -78,7 +78,7 @@ function PersonChoice({ id, name, everyDays, isSaving, onChange }: PersonChoiceP
         <label htmlFor={selectId} className="body-strong min-w-0 wrap-anywhere">
           {fill(calls.call, { name })}
         </label>
-        <span className="yn-field ml-auto flex-none">
+        <span className="yn-field flex-none">
           <select
             id={selectId}
             className="body"
@@ -99,7 +99,7 @@ function PersonChoice({ id, name, everyDays, isSaving, onChange }: PersonChoiceP
         <a
           href={`/api/calendar/${id}`}
           aria-label={`${calls.addToCalendar}, ${name}`}
-          className="body-strong flex min-h-tap-main items-center gap-3 self-start text-action no-underline"
+          className="body-strong flex min-h-tap-main items-center gap-2 self-start py-2 text-action no-underline"
         >
           <Icon name="calendar" size={22} />
           {calls.addToCalendar}

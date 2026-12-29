@@ -43,7 +43,8 @@ async function Doctors({ params }: Pick<DoctorsPageProps, "params">) {
   }
 
   return (
-    <ul className="laptop:grid laptop:grid-cols-2 laptop:gap-x-[calc(var(--space-7)*1.5)]">
+    // The first row's own space is taken back, so every tab starts at the same height.
+    <ul className="-mt-4! laptop:*:border-b-0! laptop:grid laptop:grid-cols-2 laptop:gap-x-[calc(var(--space-7)*1.5)]">
       {doctors.map((doctor) => (
         <DoctorRow
           key={doctor.id}

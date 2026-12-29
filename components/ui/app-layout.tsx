@@ -29,7 +29,7 @@ export function AppLayout({ children, menu }: AppLayoutProps) {
       )}
       <div className="yn-content relative">
         {/* A phone has it on Home, beside Settings, where it can't cover a long title. */}
-        <div className="theme-corner absolute top-3 right-3 z-10 hidden text-action laptop:block print:hidden!">
+        <div className="theme-corner absolute top-5 right-[calc(var(--space-7)-var(--space-3))] z-10 hidden text-action laptop:block print:hidden!">
           <ThemeSwitch />
         </div>
         <main className="flex flex-1 flex-col">{children}</main>

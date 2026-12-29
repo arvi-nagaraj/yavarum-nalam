@@ -36,7 +36,8 @@ export async function PeopleList(props: PeopleListProps) {
   }
 
   return (
-    <ul>
+    // Without the first row's own space, both columns start at the same height.
+    <ul className="laptop:-mt-3!">
       {due && (
         <li className="border-b border-line">
           <DueCall
