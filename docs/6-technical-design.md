@@ -106,7 +106,7 @@ The tables, access rules and key queries are in [Database design](4-database.md)
 
 | Screen | What is on it |
 | --- | --- |
-| Landing | “When did you last call home?”, a call card, Ask, a language list, and a way to Welcome, where people choose a language and sign in |
+| Landing | “When did you last call home?”, a call card, Ask, the doctor’s card, a language list, and a way to Welcome, where people choose a language and sign in |
 | Start a family | List of members and an “Add family member” button with what you call them, their name on prescriptions, phone number and consent |
 | Current medicines | Photograph the prescriptions she has now, or choose who is near her and send them a link |
 | Home | Ready questions to ask, call nudge, next appointment, family news. On the first day: add a prescription, resend invites |

@@ -39,6 +39,8 @@
     "exampleDetails": "सुबह और रात, खाने के बाद। डॉ. कुमार, 12 दिसंबर।",
     "skipToAnswer": "जवाब पर जाएँ",
     "playAgain": "फिर से चलाएँ",
+    "cardTitle": "डॉक्टर के लिए एक पन्ना",
+    "cardText": "डॉक्टर के पास जाने से पहले, डॉक्टर वाला कार्ड खोलें। उसमें हर डॉक्टर की दी हुई दवाएँ, टेस्ट के नतीजे, परिवार ने जो देखा, और डॉक्टर से क्या पूछना है, सब होता है। फ़ोन पर दिखाएँ या प्रिंट करें।",
     "authorText": "I’m Aravindh. I built Yavarum Nalam to help families call home more, for the Sarvam Year-End Hackathon.",
     "footer": "यहाँ दिखाए गए लोग और दवाएं केवल उदाहरण हैं। Yavarum Nalam रिकॉर्ड रखता है और चिकित्सा सलाह नहीं देता।"
   },

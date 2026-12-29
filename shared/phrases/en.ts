@@ -51,6 +51,9 @@ export const phrases = {
     exampleDetails: "Morning and night, after food. Dr. Kumar, 12 December.",
     skipToAnswer: "Skip to the answer",
     playAgain: "Play again",
+    cardTitle: "One page for the doctor",
+    cardText:
+      "Before a visit, open the doctor’s card. It has the medicines from every doctor, the test results, what the family noticed, and what to ask. Show it on your phone or print it.",
     authorText:
       "I’m Aravindh. I built Yavarum Nalam to help families call home more, for the Sarvam Year-End Hackathon.",
     footer:

@@ -8,7 +8,18 @@ import type { CardMedicine, VisitCard as Card } from "@/server/visits/get-visit-
 
 /** One page for the doctor, on a phone or on paper. A part with nothing in it is left out. */
 export function VisitCard({ card }: { card: Card }) {
-  const { name, doctorName, date, toAsk, latestDate, notes, latest, notOnLatest, results } = card;
+  const {
+    name,
+    doctorName,
+    date,
+    toAsk,
+    latestDate,
+    notes,
+    latest,
+    latestFromOthers,
+    notOnLatest,
+    results,
+  } = card;
 
   return (
     <article lang="en" className="flex flex-col gap-5 print:gap-4">
@@ -29,7 +40,7 @@ export function VisitCard({ card }: { card: Card }) {
         <p className="body yn-muted">{fill(words.forDoctor, { doctor: doctorName, date })}</p>
       </header>
       {toAsk.length > 0 && (
-        <CardPart title={words.toAsk}>
+        <CardPart title={fill(words.toAsk, { doctor: doctorName })}>
           {toAsk.map((medicine) => (
             <li key={medicine.id} className="break-inside-avoid">
               <p className="fact wrap-anywhere">{medicine.name}</p>
@@ -54,6 +65,9 @@ export function VisitCard({ card }: { card: Card }) {
         </CardPart>
       )}
       {latest.length > 0 && <MedicinePart title={words.latest} medicines={latest} />}
+      {latestFromOthers.length > 0 && (
+        <MedicinePart title={words.latestFromOthers} medicines={latestFromOthers} />
+      )}
       {notOnLatest.length > 0 && <MedicinePart title={words.notOnLatest} medicines={notOnLatest} />}
       {results.length > 0 && (
         <CardPart title={words.results}>

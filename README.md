@@ -19,7 +19,7 @@ Made for the Sarvam Year-End Hackathon, December 2026, track Call Family More. A
 | ------------------------------------------------------------------ | --------------------- |
 | Start a family by talking or typing, and invite others with a link | Doctor visits         |
 | Read prescriptions and lab reports from a photo or PDF             | Reminders on Telegram |
-| See each person's medicines by time of day, and their doctors      |                       |
+| Medicines by time of day, and a one-page card for the doctor       |                       |
 | One dated list of calls, prescriptions and reports                 |                       |
 | Try a made-up family, with no account                              |                       |
 | Ask by voice or typing, and hear the answer                        |                       |

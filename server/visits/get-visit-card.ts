@@ -54,7 +54,13 @@ export async function getVisitCard(person: FamilyMember, people: FamilyMember[],
     notes: calls
       .filter((call) => call.note && (!latestDate || call.called_on >= latestDate))
       .map((call) => describeNote(call, people)),
-    latest: medicines.filter(({ is_on_latest: isOnLatest }) => isOnLatest).map(describeRow),
+    latest: medicines
+      .filter((medicine) => medicine.is_on_latest && isOwn(medicine))
+      .map(describeRow),
+    // What else was prescribed, so this doctor sees all of it.
+    latestFromOthers: medicines
+      .filter((medicine) => medicine.is_on_latest && !isOwn(medicine))
+      .map(describeRow),
     // Another doctor's, so this one isn't asked about it, but should still know.
     notOnLatest: medicines
       .filter((medicine) => !medicine.is_on_latest && !isOwn(medicine))

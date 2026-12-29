@@ -87,6 +87,19 @@
 .yn-demo :is(.yn-demo-bars,.yn-demo-question,.yn-demo-answer,.yn-demo-looking){transition:opacity .4s}
 .yn-demo:is([data-scene=ready],[data-scene=listening]) .yn-demo-question,.yn-demo:not([data-scene=answered]) .yn-demo-answer,.yn-demo:not([data-scene=looking]) .yn-demo-looking,.yn-demo:not([data-scene=listening]) .yn-demo-bars{opacity:0}
 @media (prefers-reduced-motion:no-preference){.yn-demo[data-scene=listening] .yn-demo-bars i{animation:yn-speak .7s ease-in-out infinite alternate}@keyframes yn-speak{from{transform:scaleY(.25)}}}
+/* Two cards on the landing page. The reminder follows the words it came from, and the doctor's card
+   comes out below its first lines, like paper from a printer. If the page's code never starts, both show after 4 seconds. */
+@media (prefers-reduced-motion:no-preference) and (scripting:enabled){
+.yn-play-after{animation:yn-appear .7s 4s ease-out backwards}
+.yn-play-paper{animation:yn-paper 1.5s 4s cubic-bezier(.4,0,.2,1) backwards}
+.yn-play[data-play=waiting] :is(.yn-play-after,.yn-play-paper){animation-play-state:paused}
+.yn-play[data-play=playing] .yn-play-after{animation-name:yn-after;animation-delay:.8s}
+.yn-play[data-play=playing] .yn-play-paper{animation-name:yn-page;animation-delay:.3s}
+/* The same movements under a second name, because only a new name starts one again. */
+@keyframes yn-after{from{opacity:0}}
+@keyframes yn-paper{from{clip-path:inset(-40px -40px calc(100% - 92px))}to{clip-path:inset(-40px -40px -60px)}}
+@keyframes yn-page{from{clip-path:inset(-40px -40px calc(100% - 92px))}to{clip-path:inset(-40px -40px -60px)}}
+}
 @media (max-width:640px){.yn .hero{font-size:28px;line-height:1.32}}
 /* A laptop is easier to read than a phone, so its text is smaller. */
 @media (min-width:900px){
