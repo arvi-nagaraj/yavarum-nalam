@@ -84,6 +84,12 @@ button .yn-drawing {
   }
 }
 
+/* A page's text starts at the left, in a column. A loader or an empty page sits in the middle of the
+   whole space beside the menu, not in the middle of that column. */
+.page-column:has(> :is(.yn-loading, .middle-block)) {
+  max-width: none;
+}
+
 /* On Home and a person's page, the corner is on the coloured header. */
 .yn-content:has(.yn-header) .theme-corner {
   color: var(--on-header);

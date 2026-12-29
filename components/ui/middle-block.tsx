@@ -10,7 +10,7 @@ export function MiddleBlock({
 }) {
   return (
     <div
-      className={`flex flex-1 flex-col gap-5 laptop:m-auto laptop:w-full laptop:flex-none ${isWide ? "laptop:max-w-read-width" : "laptop:max-w-phone-width"}`}
+      className={`middle-block flex flex-1 flex-col gap-5 laptop:m-auto laptop:w-full laptop:flex-none ${isWide ? "laptop:max-w-read-width" : "laptop:max-w-phone-width"}`}
     >
       {children}
     </div>
