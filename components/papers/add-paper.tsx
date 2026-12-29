@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { shrinkPhoto } from "@/components/papers/shrink-photo";
 import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
-import { ICON_WORD_CLASSES, IconWord } from "@/components/ui/icon-word";
 import { Message } from "@/components/ui/message";
 import { useIsReady } from "@/hooks/use-is-ready";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -17,12 +15,11 @@ type Problem = keyof Phrases["papers"]["problems"];
 
 type AddPaperProps = {
   personId: string;
-  /** For a page where adding is not the main thing to do. It then shows only icons. */
+  /** For a page where adding is not the main thing to do. Its buttons are then smaller. */
   isQuiet?: boolean;
-  isAtRightEdge?: boolean;
 };
 
-export function AddPaper({ personId, isQuiet = false, isAtRightEdge = false }: AddPaperProps) {
+export function AddPaper({ personId, isQuiet = false }: AddPaperProps) {
   const { papers } = usePhrases();
   const router = useRouter();
   const isReady = useIsReady();
@@ -79,25 +76,24 @@ export function AddPaper({ personId, isQuiet = false, isAtRightEdge = false }: A
         onChange={(event) => add(event.currentTarget)}
       />
       {isQuiet && (
-        <div className="flex gap-5 laptop:hidden">
-          <button
-            type="button"
+        <div className="flex flex-wrap gap-3 laptop:hidden">
+          <Button
+            icon="camera"
             aria-label={papers.takePhoto}
             disabled={!isReady}
             onClick={() => camera.current?.click()}
-            className={ICON_WORD_CLASSES}
           >
-            <IconWord icon="camera" look="main" word={papers.photoWord} />
-          </button>
-          <button
-            type="button"
+            {papers.photoWord}
+          </Button>
+          <Button
+            icon="file"
+            look="second"
             aria-label={papers.chooseFile}
             disabled={!isReady}
             onClick={() => files.current?.click()}
-            className={ICON_WORD_CLASSES}
           >
-            <IconWord icon="file" word={papers.fileWord} />
-          </button>
+            {papers.fileWord}
+          </Button>
         </div>
       )}
       {!isQuiet && (
@@ -119,13 +115,14 @@ export function AddPaper({ personId, isQuiet = false, isAtRightEdge = false }: A
       {/* A laptop has no camera to point at a paper, so a file is the main way there. */}
       <div className="hidden laptop:block">
         {isQuiet ? (
-          <IconButton
+          <Button
             icon="add"
-            label={papers.addTitle}
-            isTipOnLeft={isAtRightEdge}
+            look="quiet"
             disabled={!isReady}
             onClick={() => files.current?.click()}
-          />
+          >
+            {papers.addTitle}
+          </Button>
         ) : (
           <Button icon="file" isWide disabled={!isReady} onClick={() => files.current?.click()}>
             {papers.chooseFile}

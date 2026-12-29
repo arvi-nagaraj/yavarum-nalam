@@ -1,7 +1,7 @@
 import { DoctorPhone } from "@/components/doctors/doctor-phone";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
-import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
+import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { findPhoneNumber } from "@/server/doctors/find-phone-number";
 import { getPhrases } from "@/server/language/get-phrases";
 import { fill } from "@/shared/phrases/fill";
@@ -13,7 +13,6 @@ export async function DoctorRow({ doctor, personId, isAdmin }: DoctorRowProps) {
   const phrases = await getPhrases();
   const { id, name, specialty, hospital, address, phone } = doctor;
   const numberToCall = phone && findPhoneNumber(phone);
-  const placeId = `place-${id}`;
   const nameId = `doctor-${id}`;
   const place = [hospital, address].filter(Boolean).join(", ");
 
@@ -29,7 +28,7 @@ export async function DoctorRow({ doctor, personId, isAdmin }: DoctorRowProps) {
         {numberToCall && (
           <a
             href={`tel:${numberToCall}`}
-            className={`${ROUND_BUTTON_CLASSES.main} laptop:hidden!`}
+            className={`${ROUND_BUTTON_CLASSES.voice} laptop:hidden!`}
             aria-label={fill(phrases.doctors.callDoctor, { name })}
           >
             <Icon name="call" />
@@ -38,21 +37,18 @@ export async function DoctorRow({ doctor, personId, isAdmin }: DoctorRowProps) {
       </div>
       {place && (
         // The tap area is taller than one line, so without this a laptop shows uneven gaps.
-        <div className="laptop:-my-2 flex items-center gap-2">
-          <p id={placeId} className="body min-w-0 wrap-anywhere">
+        <a
+          href={getMapAddress(place)}
+          target="_blank"
+          rel="noreferrer"
+          className="body flex min-h-(--tap-min) items-center gap-2 self-start text-action no-underline underline-offset-4 hover:underline laptop:-my-2"
+        >
+          <Icon name="place" size={22} />
+          <span className="min-w-0 wrap-anywhere">
             {place}
-          </p>
-          <a
-            href={getMapAddress(place)}
-            target="_blank"
-            rel="noreferrer"
-            className={`${ROUND_BUTTON_CLASSES.plain} ${TIP_ON_LEFT}`}
-            aria-label={phrases.doctors.openMap}
-            aria-describedby={placeId}
-          >
-            <Icon name="place" />
-          </a>
-        </div>
+            <span className="sr-only">, {phrases.doctors.openMap}</span>
+          </span>
+        </a>
       )}
       {phone && !isAdmin ? (
         <p className="body">{phone}</p>

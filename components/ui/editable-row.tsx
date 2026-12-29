@@ -40,9 +40,8 @@ export function EditableRow(props: EditableRowProps) {
         {!isOpen && (
           <IconButton
             icon="change"
-            look="plain"
             label={fill(check.editItem, { name: title })}
-            isTipOnLeft
+            isRowEnd
             onClick={onOpen}
           />
         )}
@@ -57,9 +56,8 @@ export function EditableRow(props: EditableRowProps) {
             {onRemove && (
               <IconButton
                 icon="remove"
-                look="plain"
                 label={fill(check.removeItem, { name: title })}
-                isTipOnLeft
+                isRowEnd
                 onClick={onRemove}
               />
             )}

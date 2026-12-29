@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition } from "react";
-import { ICON_WORD_CLASSES, IconWord } from "@/components/ui/icon-word";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { recordCall, remindTomorrow } from "@/server/calls/call-actions";
 import { KolamMark } from "@/components/ui/kolam-mark";
 import { usePhrases } from "@/hooks/use-phrases";
@@ -71,43 +72,39 @@ export function DueCall({ personId, name, phone, reminder }: DueCallProps) {
         {phone && <p className="body-strong number hidden laptop:block">{phone}</p>}
         {hasFailed && <p className="body-strong">{calls.failed}</p>}
       </div>
-      <div className="flex gap-5">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         {phone && (
-          <a
-            href={`tel:${phone}`}
-            aria-label={callLabel}
-            className={`${ICON_WORD_CLASSES} laptop:hidden!`}
-          >
-            <IconWord icon="call" look="main" word={calls.callWord} />
-          </a>
+          <div className="w-full laptop:hidden">
+            <a
+              href={`tel:${phone}`}
+              aria-label={callLabel}
+              className="yn-btn yn-btn--wide body-strong"
+            >
+              <Icon name="call" size={22} />
+              {calls.callWord}
+            </a>
+          </div>
         )}
-        <button
-          type="button"
+        <Button
+          icon="done"
+          look="second"
           aria-label={calledLabel}
           disabled={isSaving}
+          isWaiting={isSaving && tapped === "called"}
           onClick={() => save("called", recordCall)}
-          className={ICON_WORD_CLASSES}
         >
-          <IconWord
-            icon="done"
-            look={phone ? "mainOnLaptop" : "main"}
-            word={calls.calledWord}
-            isWaiting={isSaving && tapped === "called"}
-          />
-        </button>
-        <button
-          type="button"
+          {calls.calledWord}
+        </Button>
+        <Button
+          icon="later"
+          look="quiet"
           aria-label={calls.tomorrow}
           disabled={isSaving}
+          isWaiting={isSaving && tapped === "tomorrow"}
           onClick={() => save("tomorrow", remindTomorrow)}
-          className={ICON_WORD_CLASSES}
         >
-          <IconWord
-            icon="later"
-            word={calls.tomorrowWord}
-            isWaiting={isSaving && tapped === "tomorrow"}
-          />
-        </button>
+          {calls.tomorrowWord}
+        </Button>
       </div>
     </article>
   );

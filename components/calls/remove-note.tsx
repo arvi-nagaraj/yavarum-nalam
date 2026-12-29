@@ -17,9 +17,8 @@ export function RemoveNote({ callId, nextPage }: { callId: string; nextPage: str
     <>
       <IconButton
         icon="remove"
-        look="plain"
         label={calls.removeNote}
-        isTipOnLeft
+        isRowEnd
         onClick={() => dialog.current?.showModal()}
       />
       <QuestionDialog element={dialog} question={calls.removeQuestion}>

@@ -30,9 +30,8 @@ export function RemovePaper({ recordId, name }: RemovePaperProps) {
     <>
       <IconButton
         icon="remove"
-        look="plain"
         label={fill(papers.removePaper, { paper: name })}
-        isTipOnLeft
+        isRowEnd
         onClick={() => dialog.current?.showModal()}
       />
       <QuestionDialog element={dialog} question={fill(papers.removeQuestion, { paper: name })}>

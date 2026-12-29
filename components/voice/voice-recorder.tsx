@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { IconButton } from "@/components/ui/icon-button";
 import { InfoTip } from "@/components/ui/info-tip";
@@ -68,16 +69,13 @@ export function VoiceRecorder({ onHeard, onTypeInstead, children }: VoiceRecorde
           </div>
         )}
       </div>
-      <div>
+      <div className="flex min-h-(--tap-main) items-center">
         {isRecording ? (
           <IconButton icon="close" label={voice.cancel} onClick={speech.cancel} />
         ) : (
-          <IconButton
-            icon="keyboard"
-            label={voice.typeInstead}
-            disabled={!speech.isReady}
-            onClick={onTypeInstead}
-          />
+          <Button icon="keyboard" look="quiet" disabled={!speech.isReady} onClick={onTypeInstead}>
+            {voice.typeInstead}
+          </Button>
         )}
       </div>
       {children && <div className={canTapOthers ? "w-full" : "invisible w-full"}>{children}</div>}

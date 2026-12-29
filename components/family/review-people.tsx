@@ -6,7 +6,6 @@ import { createNewPerson, prepareToSave, type NewPerson } from "@/components/fam
 import { PersonFields } from "@/components/family/person-fields";
 import { Button } from "@/components/ui/button";
 import { Choice } from "@/components/ui/choice";
-import { IconButton } from "@/components/ui/icon-button";
 import { addPeople } from "@/server/family/family-actions";
 import { usePhrases } from "@/hooks/use-phrases";
 import { MOST_NEW_PEOPLE } from "@/shared/schemas/family";
@@ -64,13 +63,17 @@ export function ReviewPeople({ people, onChange, onSayMore }: ReviewPeopleProps)
         ))}
       </div>
       {people.length < MOST_NEW_PEOPLE && (
-        <div className="flex gap-4">
-          <IconButton
+        <div className="flex flex-wrap gap-x-5">
+          <Button
             icon="addPerson"
-            label={setup.addAnother}
+            look="quiet"
             onClick={() => onChange([...people, createNewPerson()])}
-          />
-          <IconButton icon="ask" label={setup.sayMore} onClick={onSayMore} />
+          >
+            {setup.addAnother}
+          </Button>
+          <Button icon="ask" look="quiet" onClick={onSayMore}>
+            {setup.sayMore}
+          </Button>
         </div>
       )}
       <div className="yn-foot laptop:mt-5!">

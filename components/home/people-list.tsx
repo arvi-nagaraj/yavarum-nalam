@@ -98,7 +98,7 @@ function PersonLine({ person, phone, news, callLabel }: PersonLineProps) {
         <a
           href={`tel:${phone}`}
           aria-label={callLabel}
-          className={`${ROUND_BUTTON_CLASSES.second} laptop:hidden!`}
+          className={`${ROUND_BUTTON_CLASSES.voice} laptop:hidden!`}
         >
           <Icon name="call" />
         </a>

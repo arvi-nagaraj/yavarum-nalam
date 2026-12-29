@@ -35,8 +35,7 @@ export function StartList({ steps, ...props }: StartListProps) {
         <h1 className="title">{start.title}</h1>
         <IconButton
           icon="close"
-          look="plain"
-          isTipOnLeft
+          isRowEnd
           label={start.close}
           disabled={isClosing}
           onClick={() => startClosing(closeStartList)}

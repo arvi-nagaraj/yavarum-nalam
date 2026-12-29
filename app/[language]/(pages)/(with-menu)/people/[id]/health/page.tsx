@@ -1,13 +1,10 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { NewsList } from "@/components/news/news-list";
 import { ButtonLink } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
 import { PaperSaved } from "@/components/papers/paper-saved";
 import { Loading } from "@/components/ui/loading";
 import { Message } from "@/components/ui/message";
 import { MiddleBlock } from "@/components/ui/middle-block";
-import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { getCalls } from "@/server/calls/get-calls";
 import { findPersonForPage } from "@/server/family/find-person";
 import { describeReading } from "@/server/health/describe-reading";
@@ -68,9 +65,11 @@ async function Health({ params }: Pick<HealthPageProps, "params">) {
           new Map(saved.map((paper) => [paper.id, listResults(paper, readings, today, phrases)]))
         }
       />
-      <Link href={recordsPage} aria-label={health.add} className={ROUND_BUTTON_CLASSES.second}>
-        <Icon name="add" />
-      </Link>
+      <div>
+        <ButtonLink icon="add" look="quiet" href={recordsPage}>
+          {health.add}
+        </ButtonLink>
+      </div>
     </>
   );
 }

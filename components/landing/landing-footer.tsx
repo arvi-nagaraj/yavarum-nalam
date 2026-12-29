@@ -18,9 +18,9 @@ export async function LandingFooter() {
       <div className="mx-auto flex max-w-page flex-col gap-6 px-5 pt-7 pb-6">
         <section lang="en" className="flex flex-col gap-2">
           <p className="body">{landing.authorText}</p>
-          <div className="flex gap-4">
+          <div className="-ml-3 flex">
             {AUTHOR_LINKS.map(({ name, icon, href }) => (
-              <a key={name} href={href} aria-label={name} className={ROUND_BUTTON_CLASSES.second}>
+              <a key={name} href={href} aria-label={name} className={ROUND_BUTTON_CLASSES.plain}>
                 <Icon name={icon} />
               </a>
             ))}

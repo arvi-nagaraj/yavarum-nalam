@@ -51,14 +51,11 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
               </p>
             </div>
             {canUndo && (
-              <IconButton
-                icon="undo"
-                look="plain"
-                label={calls.undo}
-                isTipOnLeft
-                disabled={isSaving}
-                onClick={() => run(() => undoCall(callId))}
-              />
+              <span className="flex-none">
+                <Button look="link" disabled={isSaving} onClick={() => run(() => undoCall(callId))}>
+                  {calls.undo}
+                </Button>
+              </span>
             )}
           </div>
           {problem}
@@ -95,7 +92,10 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
       }}
       className="flex w-full max-w-read-width flex-1 flex-col gap-4 laptop:m-auto laptop:flex-none"
     >
-      <h1 className="title">{step === "checking" ? titles.checkPaper : calls.howWasIt}</h1>
+      <div className="yn-split">
+        <h1 className="title">{step === "checking" ? titles.checkPaper : calls.howWasIt}</h1>
+        {savedNote && <RemoveNote callId={callId} nextPage={nextPage} />}
+      </div>
       <label className="flex flex-col gap-3">
         <span className="body yn-muted">{calls.familySees}</span>
         <textarea
@@ -112,6 +112,7 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
         {!savedNote && (
           <IconButton
             icon="ask"
+            look="voice"
             label={step === "checking" ? calls.sayAgain : calls.talkInstead}
             onClick={() => setStep("talking")}
           />
@@ -125,11 +126,6 @@ export function CallNote({ callId, savedNote, canUndo, nextPage }: CallNoteProps
           {savedNote ? voice.cancel : calls.skip}
         </ButtonLink>
       </div>
-      {savedNote && (
-        <div className="self-center">
-          <RemoveNote callId={callId} nextPage={nextPage} />
-        </div>
-      )}
     </form>
   );
 }

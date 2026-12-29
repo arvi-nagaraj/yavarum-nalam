@@ -64,7 +64,7 @@ export function PaperPhoto({ paper, isWhole = false, children }: PaperPhotoProps
           </a>
         ) : (
           <a
-            className={ROUND_BUTTON_CLASSES.plain}
+            className={`${ROUND_BUTTON_CLASSES.plain} -ml-3`}
             aria-label={isPdf ? papers.openPdf : papers.openPhoto}
             href={address}
             target="_blank"

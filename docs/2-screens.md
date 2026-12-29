@@ -2,7 +2,7 @@
 
 These are the final designs, built from the [design system](https://claude.ai/artifact/WJzrcsr7Lyv6QwvK241sUH). The app has 26 screens. Pictures 1–31 include Paati’s Medicines before and after a visit, and four laptop views. Pictures 32–34 show waiting and trouble. [Open the final screens](https://claude.ai/artifact/9uFLnZqwxgnK1PDHxfom16) to tap through them. If a picture and the screens differ, the screens are newer.
 
-The app now shows fewer words than these pictures. Icons replace words that repeat, such as Edit, Copy link and Type instead, and a laptop shows each icon’s name as a tooltip. Words stay for saving, removing, signing out, consent, emergencies and medicine warnings.
+The app now shows fewer words than these pictures. An icon stands alone only when most people know it, such as back, edit, remove and close, and a laptop then shows its name as a tooltip. Any other action has its word beside the icon, never under it. A circle means voice or a phone call. Words stay for saving, removing, signing out, consent, emergencies and medicine warnings.
 
 **Changed on December 27, and not in the pictures:** Home shows each person with their newest news, and holds the invites. Medicines are grouped by time of day. Health is one list by date. Notebook, the same list for the whole family, replaces the Family page.
 
@@ -38,10 +38,10 @@ Screens 12 and 13. The reminder is on Home first (screen 7). Screen 12 shows the
 
 ![Screens 12 and 13: Telegram reminder, then telling the app how she is](pictures/call.png)
 
-**This part has changed, and is drawn in [Call reminders](https://claude.ai/artifact/TwznpudEbBoi6aNyjAU6jB).** The app has version 3B, with icons only:
+**This part has changed, and is drawn in [Call reminders](https://claude.ai/artifact/TwznpudEbBoi6aNyjAU6jB).** The app has version 3B, with each word beside its icon:
 
 1. Someone just added is called every 2 days. Settings changes that for each person, from “Never” to “Every 2 weeks”, and shows “Pause all reminders” when there are two or more. If everyone is on “Never”, Home asks “Who do you want to call?”. “Add to my calendar, 6 PM” adds a repeating 6 PM event to the phone’s own calendar, which says only “Call Paati”.
-2. When a call is due, Home shows the person’s name, a reminder written by Sarvam, and three round icons: call, “I called”, and “Remind me tomorrow”. A laptop shows the names of the icons as tooltips, and the phone number in place of the call icon. Screen readers read the names.
+2. When a call is due, Home shows the person’s name, a reminder written by Sarvam, and three buttons: “Call”, “I called” and “Tomorrow”. A laptop shows the phone number in place of “Call”.
 3. “I called” saves the call, with Undo. Then “How was the call?” takes a spoken or typed note, which is checked before it is saved. It can be skipped.
 4. The family reads notes on the person’s Health tab, and Ask uses them for “How has Paati been?”.
 

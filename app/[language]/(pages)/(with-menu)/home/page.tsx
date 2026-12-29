@@ -85,6 +85,7 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
     plan.people.length > 0 &&
     plan.people.every(({ everyDays }) => everyDays === null);
   const isPaperNext = openStep === "paper";
+  const hasPapers = saved.length > 0 || toCheck.length > 0;
 
   return (
     <>
@@ -118,16 +119,19 @@ async function Today({ searchParams }: Pick<HomePageProps, "searchParams">) {
               today={today}
             />
             {canChooseCalls && <RowLink href="/settings" title={phrases.calls.whoToCall} />}
-            {canInvite && <AddPersonLink hasWords={people.length === 1} />}
+            {canInvite && <AddPersonLink isNext={people.length === 1} />}
           </div>
           <div className="flex flex-col gap-6">
             <MedicinesToAsk medicines={findMedicinesToAsk(records, today, phrases)} />
             {/* The list of first steps already has the big button for it. */}
             {!isPaperNext && (
               <section className="flex flex-col gap-3">
-                <h2 className="body-strong yn-muted">{phrases.papers.addTitle}</h2>
+                {/* On a laptop, the smaller button says the same. */}
+                <h2 className={`body-strong yn-muted ${hasPapers ? "laptop:hidden" : ""}`}>
+                  {phrases.papers.addTitle}
+                </h2>
                 {/* Whose paper it is gets asked on the next screen, whoever's page it starts from. */}
-                <AddPaper personId={me.id} isQuiet={saved.length > 0 || toCheck.length > 0} />
+                <AddPaper personId={me.id} isQuiet={hasPapers} />
               </section>
             )}
             {/* The first steps show it when it comes next. */}

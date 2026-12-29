@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
-import { IconButton } from "@/components/ui/icon-button";
 import { useIsLaptop } from "@/hooks/use-is-laptop";
 import { usePhrases } from "@/hooks/use-phrases";
 import { createInvite } from "@/server/family/family-actions";
@@ -94,26 +93,21 @@ function NewLink({ link, name, isLaptop, copying, onCopy }: NewLinkProps) {
 
   return (
     <div className="flex flex-col gap-3 pt-3">
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap gap-3">
         {canShare() && !isLaptop && (
-          <IconButton
-            icon="share"
-            look="main"
-            label={family.share}
-            onClick={() => void shareLink(fill(family.message, { link }))}
-          />
+          <Button icon="share" onClick={() => void shareLink(fill(family.message, { link }))}>
+            {family.share}
+          </Button>
         )}
-        <IconButton
-          icon={copying === "done" ? "done" : "copy"}
-          look={canShare() && !isLaptop ? "second" : "main"}
-          label={copying === "done" ? family.copied : family.copy}
-          onClick={onCopy}
-        />
-        <p role="status" className="body yn-muted">
-          {copying === "done" && `${family.copied}. `}
-          {family.linkText}
-        </p>
+        <Button icon={copying === "done" ? "done" : "copy"} look="second" onClick={onCopy}>
+          {copying === "done" ? family.copied : family.copy}
+        </Button>
       </div>
+      <p role="status" className="body yn-muted">
+        {/* The button shows it, but only this is read out. */}
+        {copying === "done" && <span className="sr-only">{family.copied}. </span>}
+        {family.linkText}
+      </p>
       {copying === "blocked" && (
         <Field
           label={fill(family.linkLabel, { name })}

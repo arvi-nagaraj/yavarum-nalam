@@ -23,6 +23,7 @@ December 25's goal was for two people to join one family. It is built and passes
 | --- | --- | --- |
 | Dec 25 | Sarvam tests, setup, sign-in, family group, Telegram bot | Built; joining still to be tried for real |
 | Dec 26 | A photo becomes a confirmed medicine card | Done. Aravindh uploaded papers with the real Sarvam and Supabase on December 26 |
+| Dec 29 | Icons lose their circles: the word sits beside the icon, and only voice and phone calls stay round. The pencil and bin line up at the right edge |
 | Dec 29 | The loader says what is opening, such as “Getting the medicines”, on seven pages. The rest still say “Getting this ready” |
 | Dec 29 | On a laptop, loaders and empty pages sit in the middle of the space beside the menu, not in the middle of the text column |
 | Dec 29 | A person’s page shows their full name first, then what you call them and who they are to you: “Paati, your grandmother”. Seen on phone and laptop, in four languages. Answers with medicine times are no longer translated, because a Tamil list mixed the times up: our own sentence and the saved times show instead. Database file 15 is on Supabase |

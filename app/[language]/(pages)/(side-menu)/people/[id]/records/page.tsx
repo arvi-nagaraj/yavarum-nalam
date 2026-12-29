@@ -58,7 +58,7 @@ async function Papers({ params }: Pick<PapersPageProps, "params">) {
       <div className="flex w-full max-w-read-width flex-col gap-5">
         <div className="yn-split flex-wrap">
           <h1 className="title">{titles.papers}</h1>
-          <AddPaper personId={person.id} isQuiet isAtRightEdge />
+          <AddPaper personId={person.id} isQuiet />
         </div>
         <UnsavedPapers papers={toCheck} today={today} />
         <section>

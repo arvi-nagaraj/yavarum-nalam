@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AskButton } from "@/components/ui/ask-button";
-import { Icon } from "@/components/ui/icon";
+import { Button } from "@/components/ui/button";
 import { KolamMark } from "@/components/ui/kolam-mark";
-import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { usePhrases } from "@/hooks/use-phrases";
 
 /** What is on screen, in order, and how long each part stays. */
@@ -106,14 +105,13 @@ export function AskDemo() {
           </div>
         </div>
       </div>
-      <button
-        type="button"
-        aria-label={isPlaying ? landing.skipToAnswer : landing.playAgain}
+      <Button
+        icon={isPlaying ? "skip" : "replay"}
+        look="quiet"
         onClick={() => setScene(isPlaying ? "answered" : "listening")}
-        className={ROUND_BUTTON_CLASSES.second}
       >
-        <Icon name={isPlaying ? "skip" : "replay"} />
-      </button>
+        {isPlaying ? landing.skipToAnswer : landing.playAgain}
+      </Button>
     </div>
   );
 }

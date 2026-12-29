@@ -83,9 +83,8 @@ export function PersonFields({ person, number, onChange, onRemove }: PersonField
         {onRemove && (
           <IconButton
             icon="remove"
-            look="plain"
             label={fill(setup.removePerson, { name: title })}
-            isTipOnLeft
+            isRowEnd
             onClick={onRemove}
           />
         )}

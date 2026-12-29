@@ -273,7 +273,7 @@ A call button shows only when that phone number is saved.
 1. `server/calls/find-due-call.ts` works out who is due, from the last call and the chosen days. No timer is needed. At most one person a day, the longest wait first.
 2. Sarvam 105B writes the reminder in English from the person’s name, the days since the last call, the note from it and their current medicines. Mayura then translates it. Asked to write in Tamil, Kannada or Hindi directly, 105B changed a number and sometimes answered in English.
 3. The words are shown exactly as they come. Our code doesn’t check or change them, so the instructions must say what may be used. This was Aravindh’s decision on December 26.
-4. They are saved with a hash of the facts, so Sarvam is asked about once a day for each person who is due. If it fails, the name and icons still show.
+4. They are saved with a hash of the facts, so Sarvam is asked about once a day for each person who is due. If it fails, the name and buttons still show.
 
 ### Paper reader
 
@@ -400,7 +400,7 @@ Every voice feature uses the same steps, so a new one brings only its own form a
 
 | Step | Shared piece | What it does |
 | --- | --- | --- |
-| Record | `hooks/use-recorder.ts`, `components/voice/voice-recorder.tsx` | Up to 29 seconds, with the last 10 counted down, sound bars, cancel, a keyboard icon to type instead |
+| Record | `hooks/use-recorder.ts`, `components/voice/voice-recorder.tsx` | Up to 29 seconds, with the last 10 counted down, sound bars, cancel, “Type instead” |
 | Hear | `POST /api/voice`, `server/voice/` | Checks login, limit, size and type. Adds the family’s names as hints. Returns text; the sound is never stored |
 | Understand | `server/sarvam/fill-form.ts` | Gets a valid form from Sarvam 105B, asking again once if it is wrong. Typed words join here |
 | Check | Each feature’s own code | Keeps only what was really said |

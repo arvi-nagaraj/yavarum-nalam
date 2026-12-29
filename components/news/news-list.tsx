@@ -4,7 +4,7 @@ import { RemoveNote } from "@/components/calls/remove-note";
 import { describePaper } from "@/components/papers/describe-paper";
 import { Icon } from "@/components/ui/icon";
 import { ResultRow } from "@/components/ui/result-row";
-import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
+import { ROUND_BUTTON_CLASSES, ROW_END } from "@/components/ui/round-button";
 import { RowLink } from "@/components/ui/row-link";
 import { describeNote } from "@/server/calls/describe-note";
 import { getPhrases } from "@/server/language/get-phrases";
@@ -47,17 +47,20 @@ export async function NewsList(props: NewsListProps) {
               person={name ? { name, href: `/people/${entry.personId}/health` } : undefined}
               note={describeNote(entry.call, family.people, today, phrases)}
             >
-              <NoteButton call={entry.call} family={family} page={page} />
-              {name && (
-                <Link
-                  href={`/people/${entry.personId}/health`}
-                  // The words beside it are the same link.
-                  aria-hidden="true"
-                  tabIndex={-1}
-                  className="flex-none text-action"
-                >
-                  <Icon name="open" />
-                </Link>
+              {canChange(entry.call, family) ? (
+                <NoteButton call={entry.call} family={family} page={page} />
+              ) : (
+                name && (
+                  <Link
+                    href={`/people/${entry.personId}/health`}
+                    // The words beside it are the same link.
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    className="flex-none text-action"
+                  >
+                    <Icon name="open" />
+                  </Link>
+                )
               )}
             </NoteRow>
           );
@@ -88,6 +91,10 @@ export async function NewsList(props: NewsListProps) {
 }
 
 /** Only the caller can change their own words. The admin can remove anyone's. */
+function canChange(call: Call, { me }: Family) {
+  return call.caller_id === me.id || me.isAdmin;
+}
+
 async function NoteButton({ call, family, page }: { call: Call; family: Family; page: string }) {
   const { calls } = await getPhrases();
 
@@ -96,12 +103,12 @@ async function NoteButton({ call, family, page }: { call: Call; family: Family; 
       <Link
         href={`/calls/${call.id}`}
         aria-label={calls.changeNote}
-        className={`${ROUND_BUTTON_CLASSES.plain} ${TIP_ON_LEFT}`}
+        className={`${ROUND_BUTTON_CLASSES.plain} ${ROW_END}`}
       >
         <Icon name="change" />
       </Link>
     );
   }
 
-  return family.me.isAdmin ? <RemoveNote callId={call.id} nextPage={page} /> : null;
+  return <RemoveNote callId={call.id} nextPage={page} />;
 }

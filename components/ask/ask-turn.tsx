@@ -7,7 +7,7 @@ import { AnswerView } from "@/components/ask/answer-view";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Message } from "@/components/ui/message";
-import { ROUND_BUTTON_CLASSES, TIP_ON_LEFT } from "@/components/ui/round-button";
+import { ROUND_BUTTON_CLASSES, ROW_END } from "@/components/ui/round-button";
 import { usePhrases } from "@/hooks/use-phrases";
 import { findEmergencyNumbers } from "@/shared/emergency";
 import { fill } from "@/shared/phrases/fill";
@@ -51,7 +51,7 @@ export function AskTurn(props: AskTurnProps) {
             type="button"
             aria-label={ask.changeWords}
             onClick={onChangeWords}
-            className={`${ROUND_BUTTON_CLASSES.plain} ${TIP_ON_LEFT}`}
+            className={`${ROUND_BUTTON_CLASSES.plain} ${ROW_END}`}
           >
             <Icon name="change" />
           </button>
