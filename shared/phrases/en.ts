@@ -467,6 +467,16 @@ export const phrases = {
     adminSignOutWarning: "You can’t come back to this family after you sign out.",
     signOutWarning: "You will need a new link to come back.",
   },
+  /** While a page opens. A page that isn't here says states.loading. */
+  loadingPages: {
+    home: "Seeing how everyone is",
+    notebook: "Opening the notebook",
+    medicines: "Getting the medicines",
+    health: "Getting notes and results",
+    doctors: "Getting the doctors",
+    papers: "Getting the prescriptions and reports",
+    visitCard: "Making the card for the doctor",
+  },
   states: {
     loading: "Getting this ready",
     errorTitle: "Sorry, something went wrong",

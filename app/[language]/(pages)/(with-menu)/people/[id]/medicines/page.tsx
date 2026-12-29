@@ -18,7 +18,7 @@ type MedicinesPageProps = PageProps<"/[language]/people/[id]/medicines">;
 
 export default function MedicinesPage({ params, searchParams }: MedicinesPageProps) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<Loading page="medicines" />}>
       <PaperSaved searchParams={searchParams} />
       <Medicines params={params} />
     </Suspense>

@@ -16,7 +16,7 @@ type DoctorsPageProps = PageProps<"/[language]/people/[id]/doctors">;
 
 export default function DoctorsPage({ params }: DoctorsPageProps) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<Loading page="doctors" />}>
       <Doctors params={params} />
     </Suspense>
   );

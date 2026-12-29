@@ -39,7 +39,7 @@ export default function HomePage({ searchParams }: HomePageProps) {
           <HomeAsk />
         </Suspense>
       </HomeHeader>
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<Loading page="home" />}>
         <Today searchParams={searchParams} />
       </Suspense>
     </>

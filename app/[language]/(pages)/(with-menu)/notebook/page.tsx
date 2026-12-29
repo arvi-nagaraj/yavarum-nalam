@@ -22,7 +22,7 @@ export default async function NotebookPage() {
   return (
     <ReadPage>
       <h1 className="title">{titles.notebook}</h1>
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<Loading page="notebook" />}>
         <Notebook />
       </Suspense>
     </ReadPage>

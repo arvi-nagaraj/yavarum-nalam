@@ -17,7 +17,7 @@ type VisitPageProps = PageProps<"/[language]/people/[id]/visit/[doctorId]">;
 export default function VisitPage({ params }: VisitPageProps) {
   return (
     <ReadPage isWide>
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<Loading page="visitCard" />}>
         <SavedCard params={params} />
       </Suspense>
     </ReadPage>

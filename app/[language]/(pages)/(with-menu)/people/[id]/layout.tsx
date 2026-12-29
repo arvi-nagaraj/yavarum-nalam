@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { PersonLoading } from "@/components/people/person-loading";
 import { PersonTabs } from "@/components/people/person-tabs";
 import { PageTitle } from "@/components/ui/page-title";
 import { Icon } from "@/components/ui/icon";
-import { Loading } from "@/components/ui/loading";
 import { ROUND_BUTTON_CLASSES } from "@/components/ui/round-button";
 import { findPersonForPage } from "@/server/family/find-person";
 import { getPhrases } from "@/server/language/get-phrases";
@@ -16,7 +16,7 @@ export default function PersonLayout({ children, params }: PersonLayoutProps) {
     <Suspense
       fallback={
         <div className="p-5 laptop:p-7">
-          <Loading />
+          <PersonLoading />
         </div>
       }
     >

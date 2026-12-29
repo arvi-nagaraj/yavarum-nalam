@@ -25,7 +25,7 @@ type HealthPageProps = PageProps<"/[language]/people/[id]/health">;
 
 export default function HealthPage({ params, searchParams }: HealthPageProps) {
   return (
-    <Suspense fallback={<Loading />}>
+    <Suspense fallback={<Loading page="health" />}>
       <PaperSaved searchParams={searchParams} />
       <Health params={params} />
     </Suspense>

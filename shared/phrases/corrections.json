@@ -180,7 +180,14 @@
     "voice.secondsLeft": "இன்னும் {seconds} நொடி",
     "family.lostSignIn": "ஆப்பை திறக்க முடியலையா?",
     "family.calledAndRelated": "{name}, உங்க {relation}",
-    "family.related": "உங்க {relation}"
+    "family.related": "உங்க {relation}",
+    "loadingPages.home": "எல்லாரும் எப்படி இருக்காங்கன்னு பார்க்கிறோம்",
+    "loadingPages.notebook": "நோட்புக்கை திறக்கிறோம்",
+    "loadingPages.medicines": "மருந்துகளை எடுக்கிறோம்",
+    "loadingPages.health": "குறிப்புகளையும் ரிசல்ட்டுகளையும் எடுக்கிறோம்",
+    "loadingPages.doctors": "டாக்டர்களோட விவரங்களை எடுக்கிறோம்",
+    "loadingPages.papers": "பிரிஸ்கிரிப்ஷன்களையும் ரிப்போர்ட்டுகளையும் எடுக்கிறோம்",
+    "loadingPages.visitCard": "டாக்டருக்கான குறிப்பை தயார் பண்றோம்"
   },
   "hi": {
     "landing.title": "“छोटी सफ़ेद वाली, नाश्ते के बाद।”",
@@ -288,7 +295,14 @@
     "voice.secondsLeft": "{seconds} सेकंड बाकी",
     "family.lostSignIn": "ऐप नहीं खुल रहा?",
     "family.calledAndRelated": "{name}, {relation}",
-    "family.related": "{relation}"
+    "family.related": "{relation}",
+    "loadingPages.home": "देख रहे हैं कि सब कैसे हैं",
+    "loadingPages.notebook": "नोटबुक खोल रहे हैं",
+    "loadingPages.medicines": "दवाएं ला रहे हैं",
+    "loadingPages.health": "नोट्स और रिज़ल्ट ला रहे हैं",
+    "loadingPages.doctors": "डॉक्टरों की जानकारी ला रहे हैं",
+    "loadingPages.papers": "पर्चे और रिपोर्ट ला रहे हैं",
+    "loadingPages.visitCard": "डॉक्टर के लिए कार्ड बना रहे हैं"
   },
   "kn": {
     "landing.introduction": "ಪಾಟಿ ತಮ್ಮ ಮಾತ್ರೆಯನ್ನ ಗುರುತಿಸೋದು ಹೀಗೆ. ಇವತ್ತು ರಾತ್ರಿ ಡಾಕ್ಟರ್ ಕೇಳಿದ್ರೆ, ಅದರ ಹೆಸರು ನಿಮಗೆ ಹೇಳೋಕೆ ಆಗುತ್ತಾ?",
@@ -392,6 +406,13 @@
     "voice.secondsLeft": "ಇನ್ನೂ {seconds} ಸೆಕೆಂಡು",
     "family.lostSignIn": "ಆ್ಯಪ್ ತೆರೆಯಲು ಆಗುತ್ತಿಲ್ಲವೇ?",
     "family.calledAndRelated": "{name}, ನಿಮ್ಮ {relation}",
-    "family.related": "ನಿಮ್ಮ {relation}"
+    "family.related": "ನಿಮ್ಮ {relation}",
+    "loadingPages.home": "ಎಲ್ಲರೂ ಹೇಗಿದ್ದಾರೆ ಎಂದು ನೋಡುತ್ತಿದ್ದೇವೆ",
+    "loadingPages.notebook": "ನೋಟ್‌ಬುಕ್ ತೆರೆಯುತ್ತಿದ್ದೇವೆ",
+    "loadingPages.medicines": "ಔಷಧಿಗಳನ್ನು ತರುತ್ತಿದ್ದೇವೆ",
+    "loadingPages.health": "ಟಿಪ್ಪಣಿಗಳು ಮತ್ತು ಫಲಿತಾಂಶಗಳನ್ನು ತರುತ್ತಿದ್ದೇವೆ",
+    "loadingPages.doctors": "ಡಾಕ್ಟರ್‌ಗಳ ವಿವರಗಳನ್ನು ತರುತ್ತಿದ್ದೇವೆ",
+    "loadingPages.papers": "ಪ್ರಿಸ್ಕ್ರಿಪ್ಷನ್‌ಗಳು ಮತ್ತು ರಿಪೋರ್ಟ್‌ಗಳನ್ನು ತರುತ್ತಿದ್ದೇವೆ",
+    "loadingPages.visitCard": "ಡಾಕ್ಟರ್‌ಗೆ ತೋರಿಸುವ ಕಾರ್ಡ್ ಸಿದ್ಧಪಡಿಸುತ್ತಿದ್ದೇವೆ"
   }
 }

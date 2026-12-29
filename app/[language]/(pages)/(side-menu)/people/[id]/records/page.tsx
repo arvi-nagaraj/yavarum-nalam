@@ -20,7 +20,7 @@ type PapersPageProps = PageProps<"/[language]/people/[id]/records">;
 export default function PapersPage({ params }: PapersPageProps) {
   return (
     <ReadPage isWide>
-      <Suspense fallback={<Loading />}>
+      <Suspense fallback={<Loading page="papers" />}>
         <Papers params={params} />
       </Suspense>
     </ReadPage>
